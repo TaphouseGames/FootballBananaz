@@ -185,6 +185,9 @@ var ball_coverer: Player
 ## of where the receiver would have run to.
 var pass_placement: Placement = Placement.NORMAL
 var pass_short: float = 0.0
+## How many yards from where the quarterback aimed it the pass in the air comes
+## down: his accuracy, not the placement.
+var pass_miss: float = 0.0
 ## Set by pass_aim(): whether the receiver's route cuts or stops before the ball
 ## would get there, and which way he is then heading (zero if stopped).
 var aim_cuts: bool = false
@@ -2320,8 +2323,8 @@ func throw_ball(target: Player, power: float = 0.5, placement: Placement = Place
 		elif placement == Placement.UNDER:
 			# Taking something off it can take off too much.
 			point += shift * randf() * tuning.pass_under_error
-	# Every pass sprays a little, more the further it has to travel. Whether his
-	# feet are set makes no difference to it.
+	# Every pass sprays a little, more the further it has to travel and more
+	# again for a deep one. Whether his feet are set makes no difference to it.
 	var error: float = PlayerRatings.blend(arm.accuracy, tuning.accuracy_error_low, tuning.accuracy_error_high)
 	if bad:
 		# The arm was hit, or he never got his body into it.
@@ -2331,13 +2334,17 @@ func throw_ball(target: Player, power: float = 0.5, placement: Placement = Place
 		point.y = 0.0
 		error += tuning.hit_throw_error
 		game.add_stat(&"bad_hit_throws")
+	var aimed: Vector3 = point
 	if error > 0.0:
-		var miss: float = _flat_distance(qb.position, point) * error
+		var far: float = _flat_distance(qb.position, point)
+		var deep: float = lerpf(1.0, tuning.accuracy_deep_scale, smoothstep(tuning.accuracy_deep_from, tuning.accuracy_deep_full, far))
+		var miss: float = far * error * deep
 		point += Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * miss * sqrt(randf())
 	var limit_z: float = tuning.half_width() - 0.5
 	var back: float = tuning.end_zone_depth - 1.0
 	point.x = clampf(point.x, -back, tuning.field_length + back)
 	point.z = clampf(point.z, -limit_z, limit_z)
+	pass_miss = _flat_distance(aimed, point)
 	# On the run it is thrown with a flourish, and the game takes a breath for
 	# the person's own quarterback. (In the air he is busy enough already.) For
 	# show only: the pass itself is the same one.
@@ -2582,6 +2589,8 @@ func catch_chance(receiver: Player, point: Vector3) -> float:
 	for opponent: Player in defense.players:
 		if (opponent.is_airborne() or opponent.dive_reach_timer > 0.0) and _flat_distance(opponent.position, point) <= catch_reach(opponent, point):
 			chance -= tuning.contest_penalty
+	# A ball off the spot has to be reached or turned for.
+	chance -= maxf(pass_miss - tuning.pass_miss_free, 0.0) * tuning.pass_miss_penalty
 	chance *= _catch_scale(receiver)
 	chance *= RubberBand.good(receiver.team, game)
 	return clampf(chance, tuning.catch_min_chance, 1.0)

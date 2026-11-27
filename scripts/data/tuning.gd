@@ -342,12 +342,12 @@ extends Resource
 @export var catch_blend_time: float = 0.18
 @export var catch_base_chance: float = 0.96
 ## Defenders closer than this to the receiver reduce the catch chance.
-@export var cover_radius: float = 3.0
+@export var cover_radius: float = 3.5
 ## Chance removed by one defender standing right on the receiver.
 @export var cover_penalty: float = 0.95
 ## How fast that penalty falls away with distance: 1 = evenly out to
 ## cover_radius, more = a man right on him costs far more than one a step off.
-@export var cover_penalty_curve: float = 1.5
+@export var cover_penalty_curve: float = 1.2
 ## Share of that penalty a receiver takes off by shielding the ball: he is
 ## standing still or coming back to it, and the defender is behind him.
 @export var cover_shield: float = 0.4
@@ -355,6 +355,11 @@ extends Resource
 ## receiver, between him and the ball.
 @export var cover_front: float = 0.25
 @export var catch_min_chance: float = 0.12
+## A pass that comes down off the spot the quarterback aimed at (his accuracy:
+## see accuracy_error_low) is harder to hold on to, even for a man who gets to
+## it: catch chance lost per yard it missed by, beyond the first pass_miss_free.
+@export var pass_miss_free: float = 1.0
+@export var pass_miss_penalty: float = 0.1
 @export var defender_catch_radius: float = 1.7
 ## Interception chance when the receiver fails the catch and a defender is at the ball.
 @export var interception_chance: float = 0.18
@@ -459,8 +464,8 @@ extends Resource
 ## Each pair is the value for a player rated 0 and one rated 100; ratings in
 ## between blend linearly, so 50 sits halfway.
 ## Run speed multiplier.
-@export var speed_scale_low: float = 0.88
-@export var speed_scale_high: float = 1.12
+@export var speed_scale_low: float = 0.70
+@export var speed_scale_high: float = 1.14
 ## Stamina multiplier: how fast sprinting drains the meter and what every move
 ## costs (see Player.stamina_cost).
 @export var endurance_drain_low: float = 1.5
@@ -486,8 +491,15 @@ extends Resource
 @export var pass_speed_scale_low: float = 0.85
 @export var pass_speed_scale_high: float = 1.15
 ## Yards a pass can miss by per yard thrown.
-@export var accuracy_error_low: float = 0.08
-@export var accuracy_error_high: float = 0.0
+@export var accuracy_error_low: float = 0.12
+@export var accuracy_error_high: float = 0.015
+## A deep ball is harder to put on the spot: the error per yard above is as it
+## is up to accuracy_deep_from yards thrown, and grows to accuracy_deep_scale
+## times that at accuracy_deep_full yards and beyond. 1 = no further than its
+## distance alone makes it.
+@export var accuracy_deep_from: float = 15.0
+@export var accuracy_deep_full: float = 45.0
+@export var accuracy_deep_scale: float = 3.0
 ## Multiplies pass_overlead_chance.
 @export var accuracy_overlead_scale_low: float = 1.5
 @export var accuracy_overlead_scale_high: float = 0.5
