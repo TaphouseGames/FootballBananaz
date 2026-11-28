@@ -85,7 +85,7 @@ var joined: bool = false
 ## Two people start the match, one team each. Set as it starts.
 var versus: bool = false
 ## The team on the left and the one on the right, as places in the league's
-## teams. Never the same one twice.
+## teams. Both may be the same team.
 var picks: Array[int] = [0, 1]
 ## Per panel: the bars of its team's ratings (see Roster.team_ratings()).
 var rating_bars: Array[Array] = []
@@ -310,19 +310,17 @@ func _move_to(seat: int, to: int) -> void:
 
 
 ## The next team (`by` +1) or the one before (-1) on the side the controller
-## of `seat` is under, passing over the one the other side has.
+## of `seat` is under. It may be the one the other side has: a team can play
+## itself, the left one in white (Team.white_kit).
 func _cycle(seat: int, by: int) -> void:
 	var place: int = _place(seat)
 	if place == 0:
 		_flash_choose_hint()
 		return
-	if _teams.size() < 3:
+	if _teams.size() < 2:
 		return
 	var index: int = 0 if place < 0 else 1
-	var to: int = posmod(picks[index] + by, _teams.size())
-	if to == picks[1 - index]:
-		to = posmod(to + by, _teams.size())
-	picks[index] = to
+	picks[index] = posmod(picks[index] + by, _teams.size())
 	_refresh(false)
 	moved.emit()
 	team_changed.emit()

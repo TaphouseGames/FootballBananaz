@@ -105,24 +105,24 @@ func _tick() -> void:
 			_press(JOY_BUTTON_DPAD_UP)
 		13:
 			_expect_picks(0, 1, "after down, up on the right")
-			# Up from the second team would be the first, which the left has.
+			# Up from the second team is the first, which the left has: a team can play itself.
 			_press(JOY_BUTTON_DPAD_UP)
 		14:
-			_expect_picks(0, _last_team(), "after up past the left side's team")
+			_expect_picks(0, 0, "after up to the team the left side has")
 			_press(JOY_BUTTON_DPAD_LEFT)
 		15:
 			# In the middle there is no team to change.
 			_press(JOY_BUTTON_DPAD_DOWN)
 		16:
-			_expect_picks(0, _last_team(), "after down in the middle")
+			_expect_picks(0, 0, "after down in the middle")
 			_press(JOY_BUTTON_DPAD_LEFT)
 		17:
 			_press(JOY_BUTTON_DPAD_DOWN)
 		18:
-			_expect_picks(1, _last_team(), "after down on the left")
+			_expect_picks(1, 0, "after down on the left")
 			_press(JOY_BUTTON_DPAD_DOWN)
 		19:
-			_expect_picks(2, _last_team(), "after down twice on the left")
+			_expect_picks(2, 0, "after down twice on the left")
 			_expect_ratings("after both sides changed team")
 			_expect_mascots("after both sides changed team")
 			_press(JOY_BUTTON_DPAD_RIGHT)
@@ -149,7 +149,8 @@ func _wait_for_match() -> void:
 		if game.human.team != game.away:
 			_failures.append("the person is not on the away team")
 		var league: League = game.league
-		var last: TeamData = league.teams[league.teams.size() - 1]
+		# The right side went up to the team the left side had at the time.
+		var last: TeamData = league.teams[0]
 		if game.home.short_name != league.teams[2].short_name or game.away.short_name != last.short_name:
 			_failures.append("the match is %s against %s, not the teams picked" % [game.home.short_name, game.away.short_name])
 		if game.away.roster != last.roster:

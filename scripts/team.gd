@@ -42,7 +42,14 @@ static func marker_of(color: Color) -> Color:
 	return color.lightened(0.4) if color.get_luminance() < 0.3 else color
 
 
+## A team playing itself: both sides have the one colour, so the side in white
+## (the home team) is marked in white.
 func marker_color() -> Color:
+	if white_kit and opponent != null:
+		# The other side may not be set up yet: its colour is its league team's.
+		var theirs: Color = opponent.data.team_color if opponent.data != null else opponent.team_color
+		if theirs.is_equal_approx(team_color):
+			return Color.WHITE
 	return marker_of(team_color)
 
 
