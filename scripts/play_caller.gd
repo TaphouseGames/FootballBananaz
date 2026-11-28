@@ -16,6 +16,8 @@ const CATEGORIES: int = 3
 ## an offense running the clock down moves toward.
 const HURRY_MIX: Array[float] = [0.0, 0.25, 0.75]
 const KILL_MIX: Array[float] = [0.8, 0.18, 0.02]
+## ...and the ones a defense expects of an offense that lives on the deep ball.
+const DEEP_MIX: Array[float] = [0.1, 0.3, 0.6]
 ## Plays the starting guess of a play's length is worth. See situation().
 const TIME_PRIOR: float = 4.0
 ## What a goal line play's chance of being called is multiplied by near the goal
@@ -327,13 +329,40 @@ func _defense_weights(plays: Array[DefensePlay], game: Game) -> PackedFloat32Arr
 		for i: int in CATEGORIES:
 			expect[i] = lerpf(expect[i], tendency[i] / maxf(total, 0.001), trust)
 
+	# An offense built for the deep ball, or one that keeps throwing it: more of
+	# what holds up deep, and men kept back whatever the play's numbers say (a
+	# blitz that gets home looks good against the deep pass until it does not).
+	var alert: float = deep_alert(game)
+	if _at_goal_line(game):
+		alert = 0.0
+	for i: int in CATEGORIES:
+		expect[i] = lerpf(expect[i], DEEP_MIX[i], alert * game.tuning.ai_deep_alert_call)
+
 	var weights: PackedFloat32Array = PackedFloat32Array()
 	for play: DefensePlay in plays:
 		var fit: float = 0.0
 		for i: int in CATEGORIES:
 			fit += expect[i] * play.fit(i as OffensePlay.Category)
-		weights.append((pow(fit, SHARPNESS) + 0.01) * _goal_line_scale(play.goal_line, game))
+		var weight: float = (pow(fit, SHARPNESS) + 0.01) * _goal_line_scale(play.goal_line, game)
+		if alert > 0.0 and not play.goal_line:
+			var safeties: int = play.deep_zones()
+			if safeties == 0:
+				weight *= lerpf(1.0, game.tuning.ai_deep_alert_no_safety, alert)
+			elif safeties >= 2:
+				weight *= lerpf(1.0, game.tuning.ai_deep_alert_safety, alert)
+		weights.append(weight)
 	return weights
+
+
+## How wary a play caller is of the deep ball from the team that has it (0..1).
+## See Scout.deep_threat.
+func deep_alert(game: Game) -> float:
+	return clampf(game.scout.deep_threat(game.offense) * game.tuning.ai_deep_alert_strength, 0.0, 1.0)
+
+
+func _at_goal_line(game: Game) -> bool:
+	var dir: int = game.offense.attack_dir
+	return (game.tuning.goal_x(dir) - game.los_x) * float(dir) <= game.tuning.ai_goal_line_distance
 
 
 ## One play to reach the end zone: a deep pass, the deeper the better, and no
@@ -439,14 +468,17 @@ func _need(game: Game) -> float:
 
 
 ## How much more or less often a shot play (OffensePlay.shot_play) is called:
-## seldom on an ordinary down, often in long yardage, with the half running
-## out, or well behind in the second half.
+## seldom on an ordinary down (unless the team is built for it), often in long
+## yardage, with the half running out, or well behind in the second half.
 func _shot_scale(game: Game, now: GameSituation) -> float:
 	var long_yardage: float = clampf(_need(game) - 1.0, 0.0, 1.0)
 	var behind: float = 0.0
 	if game.half >= 2 and now.margin < 0:
 		behind = clampf(float(-now.margin) / SHOT_DEFICIT, 0.0, 1.0)
-	return lerpf(SHOT_ORDINARY, SHOT_NEEDED, maxf(long_yardage, maxf(now.urgency, behind)))
+	# A team built for the deep ball takes its shots on an ordinary down too.
+	var taste: float = game.offense.call_bias[OffensePlay.Category.DEEP]
+	var ordinary: float = clampf(SHOT_ORDINARY * taste * taste, SHOT_ORDINARY * 0.5, 1.0)
+	return lerpf(ordinary, SHOT_NEEDED, maxf(long_yardage, maxf(now.urgency, behind)))
 
 
 ## How much more or less often a play is called for where the ball is: a goal

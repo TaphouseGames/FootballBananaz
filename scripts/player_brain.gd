@@ -651,9 +651,17 @@ func _quarterback(pc: PlayController) -> void:
 
 	var pressured: bool = pc.nearest_opponent_distance(player) < tuning.ai_qb_pressure_radius
 	var out_of_time: bool = pc.live_time >= tuning.ai_qb_max_time
-	var checkdowns: bool = pressured or pc.live_time >= tuning.ai_qb_checkdown_time
+	var checkdowns: bool = pressured or pc.live_time >= tuning.ai_qb_checkdown_time * _deep_patience(pc)
 	var best: Player = _best_receiver(pc, checkdowns)
 	var best_open: float = _open_for(pc, best) if best != null else -1.0
+	if not pressured and not pc.faking():
+		var long: Player = _go_ball(pc)
+		if long != null:
+			# The man going long has his defender beaten: up it goes, for him
+			# to run under.
+			pc.game.add_stat(&"go_balls")
+			pc.throw_ball(long, tuning.ai_qb_lob_power, choose_placement(pc, long, tuning.ai_qb_lob_power))
+			return
 
 	if _takes_off(pc, pressured, best_open):
 		return
@@ -674,6 +682,71 @@ func _quarterback(pc: PlayController) -> void:
 	if best_open >= tuning.ai_qb_open_distance or pressured or out_of_time:
 		var power: float = choose_pass(pc, best, best_open, pressured)
 		pc.throw_ball(best, power, choose_placement(pc, best, power))
+
+
+## How much this team's offense is built for the deep ball, past an average
+## one: 0 for most, 1 for one that lives on it. See Roster.call_bias().
+func _deep_taste() -> float:
+	return clampf(player.team.call_bias[OffensePlay.Category.DEEP] - 1.0, 0.0, 1.0)
+
+
+## On a deep pass play a team that likes the deep ball gives its routes longer
+## to come open before it looks underneath. Not with the clock against it.
+func _deep_patience(pc: PlayController) -> float:
+	if pc.off_play.category != OffensePlay.Category.DEEP:
+		return 1.0
+	return lerpf(1.0, tuning.ai_qb_deep_patience, _deep_taste() * (1.0 - pc.qb_urgency))
+
+
+## Yards downfield a receiver has to be for the quarterback to look at him
+## before he starts taking checkdowns. On a deep pass play a team built for the
+## deep ball does not take the first short man who comes open.
+func _first_look_depth(pc: PlayController) -> float:
+	if pc.off_play.category != OffensePlay.Category.DEEP:
+		return tuning.ai_qb_min_depth
+	return lerpf(tuning.ai_qb_min_depth, tuning.ai_qb_go_ball_depth, _deep_taste() * (1.0 - pc.qb_urgency))
+
+
+## The receiver to throw the go ball to, or null: a man running deep who is
+## not open by the yard yet but has won. Nobody is deeper than he is anywhere
+## near him, the nearest defender is no faster, and a lob he runs under comes
+## down inside the quarterback's range with nobody waiting for it. The deepest
+## such man. Only a team built for the deep ball throws it.
+func _go_ball(pc: PlayController) -> Player:
+	var taste: float = _deep_taste()
+	if taste <= 0.0 or not pc.can_pass() or randf() >= tuning.ai_qb_go_ball_chance * taste:
+		return null
+	var speed: float = pc.pass_speed(tuning.ai_qb_lob_power)
+	var best: Player = null
+	var best_depth: float = tuning.ai_qb_go_ball_depth
+	for receiver: Player in pc.eligible:
+		if receiver.is_down() or receiver.brain.chipping(pc):
+			continue
+		var depth: float = (receiver.position.x - pc.los_x) * pc.off_dir
+		if depth < best_depth or receiver.velocity.x * pc.off_dir < tuning.run_speed * 0.7:
+			continue
+		var beaten: bool = true
+		var nearest: Player = null
+		var nearest_dist: float = INF
+		for opponent: Player in receiver.team.opponent.players:
+			if opponent.is_down():
+				continue
+			var gap: float = _flat_distance(opponent.position, receiver.position)
+			if gap < nearest_dist:
+				nearest_dist = gap
+				nearest = opponent
+			if (opponent.position.x - receiver.position.x) * pc.off_dir > 0.0 and gap < tuning.ai_qb_lob_clear:
+				beaten = false
+				break
+		if not beaten or (nearest != null and nearest.ratings.speed > receiver.ratings.speed):
+			continue
+		var spot: Vector3 = pc.pass_spot(receiver, speed)
+		var throw: float = _flat_distance(player.position, spot)
+		if throw > pc.pass_range() or _open_at_spot(receiver, spot, throw / speed) < tuning.ai_qb_open_distance:
+			continue
+		best = receiver
+		best_depth = depth
+	return best
 
 
 ## How much of a runner this quarterback is: 0 for a statue, 1 about average.
@@ -827,7 +900,7 @@ func _best_receiver(pc: PlayController, checkdowns: bool) -> Player:
 		if receiver.is_down() or receiver.brain.chipping(pc):
 			continue
 		var downfield: float = (receiver.position.x - pc.los_x) * pc.off_dir
-		if not checkdowns and downfield < tuning.ai_qb_min_depth:
+		if not checkdowns and downfield < _first_look_depth(pc):
 			continue
 		# No point throwing further than his arm reaches.
 		if _flat_distance(receiver.position, player.position) > pc.pass_range():
@@ -1926,7 +1999,7 @@ func _cover_zone(pc: PlayController) -> void:
 		var spot: Vector3 = _cover_spot(pc, threat)
 		if deep:
 			# Over the top of him, shaded toward the middle of the zone.
-			aim = Vector3(spot.x + pc.off_dir * tuning.ai_deep_cushion, 0.0, lerpf(zone_center.z, spot.z, tuning.ai_zone_tightness))
+			aim = Vector3(spot.x + pc.off_dir * _deep_cushion(threat), 0.0, lerpf(zone_center.z, spot.z, tuning.ai_zone_tightness))
 		else:
 			aim = zone_center.lerp(spot, tuning.ai_zone_tightness)
 			aim.x += pc.off_dir * tuning.ai_cover_cushion
@@ -1940,7 +2013,7 @@ func _cover_zone(pc: PlayController) -> void:
 		for receiver: Player in pc.eligible:
 			if receiver.is_down() or absf(receiver.position.z - zone_center.z) > zone_radius:
 				continue
-			var floor_x: float = receiver.position.x + pc.off_dir * tuning.ai_deep_cushion
+			var floor_x: float = receiver.position.x + pc.off_dir * _deep_cushion(receiver)
 			if (floor_x - aim.x) * pc.off_dir > 0.0:
 				aim.x = floor_x
 		# ...and do not get pulled up by short routes.
@@ -1954,6 +2027,18 @@ func _cover_zone(pc: PlayController) -> void:
 	if threat != null and _bust_timer <= 0.0:
 		var behind: float = (threat.position.x - player.position.x) * pc.off_dir
 		player.wants_turbo = behind > tuning.ai_cover_beaten_depth or (not deep and _flat_distance(player.position, threat.position) > tuning.ai_cover_beaten_gap)
+
+
+## Yards a deep-zone defender stays behind `target`. A defense wary of the
+## deep ball (PlayController.deep_alert) gives more to a man who is faster than
+## the defender, who would otherwise run through the cushion.
+func _deep_cushion(target: Player) -> float:
+	var alert: float = player.play.deep_alert
+	if alert <= 0.0:
+		return tuning.ai_deep_cushion
+	var mine: float = PlayerRatings.blend(player.ratings.speed, tuning.speed_scale_low, tuning.speed_scale_high)
+	var his: float = PlayerRatings.blend(target.ratings.speed, tuning.speed_scale_low, tuning.speed_scale_high)
+	return tuning.ai_deep_cushion + maxf(his - mine, 0.0) * tuning.run_speed * tuning.ai_deep_speed_cushion * alert
 
 
 ## Speed factor while the defender is still catching up with a cut: the further
@@ -2052,24 +2137,32 @@ func _reading_run(pc: PlayController, carrier: Player) -> bool:
 
 
 ## Run to where the target will be, not where it is.
-## A carrier who has broken into the open field is run down as a team: the men
-## ahead of him take the angle that cuts him off, everybody sprints, the widest
-## man ahead keeps him off the sideline, and the last man in front of him stays
-## on his feet between him and the goal line until help is there.
+## A carrier who has broken into the open field is run down as a team: every
+## man who can still get to a point on the carrier's way to the goal line runs
+## for that point, the angle that cuts him off, and not at his back. Everybody
+## sprints, the widest man ahead keeps him off the sideline, and the last man
+## in front of him stays on his feet between him and the goal line until help
+## is there.
 func _pursue(pc: PlayController, target: Player, allow_turbo: bool = true) -> void:
 	var dist: float = _flat_distance(player.position, target.position)
 	var dir: float = float(target.team.attack_dir)
 	var loose: bool = target.has_ball and pc.phase == PlayController.Phase.RUN \
 			and (target.team != pc.offense or (target.position.x - pc.los_x) * dir >= tuning.ai_pursuit_open_yards)
 	var ahead: bool = loose and (player.position.x - target.position.x) * dir > 0.0
-	var lead: float = Ball.intercept_time(player.position, target.position, target.velocity, player.max_speed())
-	lead = minf(lead, tuning.ai_pursuit_cutoff_lead if ahead else tuning.ai_pursuit_max_lead)
-	var aim: Vector3 = target.position + target.velocity * lead
+	var heading: Vector3 = target.velocity
+	var lead: float = 0.0
+	if loose:
+		heading = _carrier_heading(target, dir)
+		lead = _cutoff_lead(target, heading, dir, allow_turbo, ahead)
+	else:
+		lead = minf(Ball.intercept_time(player.position, target.position, heading, player.max_speed()), tuning.ai_pursuit_max_lead)
+	var aim: Vector3 = target.position + heading * lead
 	var turbo: bool = allow_turbo and (loose or dist < tuning.ai_turbo_range)
 	var dive_range: float = tuning.ai_dive_range
-	if ahead:
-		var limit: float = tuning.half_width() - 0.5
+	var limit: float = tuning.half_width() - 0.5
+	if loose:
 		aim.z = clampf(aim.z, -limit, limit)
+	if ahead:
 		var to_goal: float = (tuning.goal_x(target.team.attack_dir) - target.position.x) * dir
 		if pc.last_defender(target) == player and to_goal > tuning.ai_last_man_goal_yards and not pc.tackle_help(target, player):
 			if not _last_man_noted:
@@ -2109,6 +2202,40 @@ func _pursue(pc: PlayController, target: Player, allow_turbo: bool = true) -> vo
 	# TODO(jump-dive): shelved 2026-11-19. Re-enable or delete once we decide whether to keep it.
 #	elif target.has_ball:
 #		_leap_at_carrier(pc, target, dist)
+
+
+## Where a carrier loose in the open field is going, as a velocity: his speed
+## now, along a line between the way he is running and straight at the goal
+## line, since that is where he will turn to.
+func _carrier_heading(target: Player, dir: float) -> Vector3:
+	var run: Vector3 = Vector3(target.velocity.x, 0.0, target.velocity.z)
+	var pace: float = run.length()
+	if pace < 0.5:
+		return run
+	var way: Vector3 = (run / pace).lerp(Vector3(dir, 0.0, 0.0), tuning.ai_pursuit_goal_bias)
+	if way.length_squared() < 0.01:
+		# Running straight back the way he came: no saying where he will turn.
+		return run
+	return way.normalized() * pace
+
+
+## Seconds ahead of a loose carrier this pursuer aims, with the carrier going
+## `heading`. A man who can meet him before the goal line aims at the meeting
+## point, wherever he is coming from. One who cannot (the carrier is past him
+## and as fast) still runs for a point well ahead of him, to be there if the
+## carrier slows, cuts back or is turned in by somebody else.
+func _cutoff_lead(target: Player, heading: Vector3, dir: float, allow_turbo: bool, ahead: bool) -> float:
+	var speed: float = player.max_speed()
+	if allow_turbo and not player.turbo_locked and player.turbo > 0.0:
+		speed *= tuning.turbo_speed_multiplier
+	var to_goal: float = (tuning.goal_x(target.team.attack_dir) - target.position.x) * dir
+	var goal_time: float = to_goal / maxf(heading.x * dir, 0.5)
+	var meet: float = Ball.meeting_time(player.position, target.position, heading, speed)
+	if meet >= 0.0 and (meet <= goal_time or ahead):
+		return minf(meet, tuning.ai_pursuit_cutoff_lead)
+	if ahead:
+		return minf(_flat_distance(player.position, target.position) / maxf(speed, 0.01), tuning.ai_pursuit_cutoff_lead)
+	return clampf(goal_time, 0.0, tuning.ai_pursuit_cutoff_lead)
 
 
 # --- Ball in the air / dead ball ------------------------------------------------
@@ -2233,16 +2360,21 @@ func _has_help_behind(pc: PlayController, landing: Vector3) -> bool:
 ## late in the flight. If he misses he is on the turf and the catch is free.
 func _hits_receiver(pc: PlayController, landing: Vector3, time_left: float) -> bool:
 	var target: Player = pc.ball.intended
-	if _air_hit_decided or target == null or target.is_down() or time_left > tuning.ai_air_hit_time:
+	# A deep ball is the one worth leaving his feet for: from further off, sooner
+	# and much more often.
+	var deep: bool = pc.is_deep_pass(landing)
+	if _air_hit_decided or target == null or target.is_down() or time_left > (tuning.ai_air_hit_deep_time if deep else tuning.ai_air_hit_time):
 		return false
-	if _flat_distance(player.position, target.position) > tuning.ai_air_hit_range:
+	if _flat_distance(player.position, target.position) > (tuning.ai_air_hit_deep_range if deep else tuning.ai_air_hit_range):
 		return false
 	# With a play on the ball he makes that instead.
 	if _flat_distance(player.position + player.velocity * time_left, landing) <= pc.catch_reach(player, landing):
 		return false
 	_air_hit_decided = true
-	if randf() >= _sharp(tuning.ai_air_hit_chance, tuning.ai_edge_air_hit_chance):
+	if randf() >= _sharp(tuning.ai_air_hit_chance, tuning.ai_air_hit_deep_chance if deep else tuning.ai_edge_air_hit_chance):
 		return false
+	if deep:
+		pc.game.add_stat(&"air_hit_tries_deep")
 	takeout_target = target
 	hit_man = true
 	_contest_decided = true

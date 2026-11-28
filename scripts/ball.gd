@@ -112,23 +112,32 @@ func _ready() -> void:
 
 
 ## Time until something moving at `speed` from `from` can meet a target moving at
-## a constant velocity. Used for both pass leading and pursuit angles.
+## a constant velocity. Used for both pass leading and pursuit angles. With no
+## way to meet it (the target is as fast or faster and going away): the time
+## it would take to get to where the target is now.
 static func intercept_time(from: Vector3, target: Vector3, target_velocity: Vector3, speed: float) -> float:
+	var time: float = meeting_time(from, target, target_velocity, speed)
+	if time >= 0.0:
+		return time
+	return Vector2(target.x - from.x, target.z - from.z).length() / maxf(speed, 0.01)
+
+
+## The same, but -1 with no way to meet it.
+static func meeting_time(from: Vector3, target: Vector3, target_velocity: Vector3, speed: float) -> float:
 	var to_target: Vector3 = target - from
 	to_target.y = 0.0
 	var vel: Vector3 = target_velocity
 	vel.y = 0.0
-	var fallback: float = to_target.length() / maxf(speed, 0.01)
 	var a: float = vel.length_squared() - speed * speed
 	var b: float = 2.0 * to_target.dot(vel)
 	var c: float = to_target.length_squared()
 	if absf(a) < 0.0001:
 		if b >= -0.0001:
-			return fallback
+			return -1.0
 		return -c / b
 	var disc: float = b * b - 4.0 * a * c
 	if disc < 0.0:
-		return fallback
+		return -1.0
 	var root: float = sqrt(disc)
 	var t1: float = (-b - root) / (2.0 * a)
 	var t2: float = (-b + root) / (2.0 * a)
@@ -137,7 +146,7 @@ static func intercept_time(from: Vector3, target: Vector3, target_velocity: Vect
 		best = t1
 	if t2 > 0.0 and (best < 0.0 or t2 < best):
 		best = t2
-	return best if best > 0.0 else fallback
+	return best if best > 0.0 else -1.0
 
 
 ## With `settle` above 0 the ball stays where it is and eases into the carrier's

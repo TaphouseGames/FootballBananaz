@@ -143,12 +143,17 @@ var players: Array[Player] = []
 ## and the receiver it expects the ball to go to (or null). See Scout.
 var read: float = 0.0
 var read_target: Player
+## How wary the defense is of the deep ball on this play (0..1): the offense is
+## built for it or keeps throwing it. See deep_alert_against().
+var deep_alert: float = 0.0
 ## Seconds the quarterback has now had the ball tucked (turbo held) in the pocket.
 var qb_tuck_time: float = 0.0
 ## For the scout: the first receiver thrown to (his place in `eligible`, -1 =
 ## no pass) and whether the quarterback ran a pass play over the line himself.
 var _pass_target: int = -1
 var _qb_ran: bool = false
+## For the scout: a pass was thrown a long way downfield (Tuning.ai_deep_pass_yards).
+var _pass_deep: bool = false
 ## A pass was caught by the offense on this play.
 var _completed: bool = false
 ## The tipped pass in the air has not been touched by anyone (nobody can catch
@@ -320,7 +325,9 @@ func line_up(p_off: OffensePlay, p_def: DefensePlay, p_flipped: bool = false, p_
 		if assignment.job == DefenseAssignment.Job.RUSH and assignment.start.x <= tuning.line_depth:
 			player.speed_scale = tuning.line_speed_scale
 		player.brain.assign_defense(assignment, start, target, to_world(_def_point(assignment.zone_center, deepest, room), def_flip))
+	deep_alert = deep_alert_against(offense, defense)
 	_scout_defense()
+	_deep_help_adjust(p_def, -face_off)
 	_assign_peel()
 	_roll_blown_coverage()
 	_roll_technique(p_def)
@@ -731,6 +738,7 @@ func _reset_play() -> void:
 	read_target = null
 	_pass_target = -1
 	_qb_ran = false
+	_pass_deep = false
 	_completed = false
 	catch_open = -1.0
 	catch_nearest = null
@@ -960,6 +968,100 @@ func _reassign(defender: Player, job: DefenseAssignment.Job, target: Player, und
 	defender.brain.assign_defense(assignment, defender.brain.start_point, target, Vector3.ZERO)
 
 
+## How wary a defense of `def` is of the deep ball from `off` (0..1). Only the
+## sharper CPU team is (see team_edge): a person's teammates do as the play says.
+func deep_alert_against(off: Team, def: Team) -> float:
+	return clampf(game.scout.deep_threat(off) * tuning.ai_deep_alert_strength * team_edge(def), 0.0, 1.0)
+
+
+## A pass that comes down at `point` is a deep one.
+func is_deep_pass(point: Vector3) -> bool:
+	return (point.x - los_x) * off_dir >= tuning.ai_deep_pass_yards
+
+
+## The fastest of the offense's receivers split out wide of the line, or of all
+## of them with nobody out there: the man a wary defense watches.
+func deep_threat_receiver() -> Player:
+	var best: Player = null
+	var best_speed: float = -INF
+	for receiver: Player in eligible:
+		var wide: bool = absf(receiver.position.z) >= DefenseAligner.LINE_WIDTH
+		var speed: float = float(receiver.ratings.speed) + (100.0 if wide else 0.0)
+		if speed > best_speed:
+			best_speed = speed
+			best = receiver
+	return best
+
+
+## A defense wary of the deep ball does not leave the deep field empty. In a
+## play with fewer than two deep zones, one defender it can spare drops back
+## before the snap and plays safety: a blitzer from off the line first, then a
+## zone defender underneath, then a second man on a receiver. Never the only
+## man on somebody, and not at the goal line, where there is no deep field.
+func _deep_help_adjust(play: DefensePlay, face: Vector3) -> void:
+	if deep_alert <= 0.0 or play.goal_line or defense.human != null:
+		return
+	var to_goal: float = (tuning.goal_x(offense.attack_dir) - los_x) * off_dir
+	var depth: float = minf(tuning.ai_deep_alert_safety_depth, _def_room() - 1.0)
+	if to_goal <= tuning.ai_goal_line_distance or depth < tuning.ai_deep_alert_safety_depth * 0.5:
+		return
+	var deep_zones: int = 0
+	var men_on: Dictionary[Player, int] = {}
+	for defender: Player in defense.players:
+		var job: DefenseAssignment = defender.brain.def_assign
+		if job.job == DefenseAssignment.Job.ZONE and job.deep:
+			deep_zones += 1
+		var covered: Player = defender.brain.man_target
+		if job.job == DefenseAssignment.Job.MAN and covered != null:
+			men_on[covered] = men_on.get(covered, 0) + 1
+	if deep_zones >= 2 or randf() >= deep_alert * tuning.ai_deep_alert_safety_chance:
+		return
+	var blitzers: Array[Player] = []
+	var zones: Array[Player] = []
+	var doubles: Array[Player] = []
+	for defender: Player in defense.players:
+		var job: DefenseAssignment = defender.brain.def_assign
+		match job.job:
+			DefenseAssignment.Job.RUSH:
+				if job.start.x > tuning.line_depth:
+					blitzers.append(defender)
+			DefenseAssignment.Job.ZONE:
+				if not job.deep:
+					zones.append(defender)
+			DefenseAssignment.Job.MAN:
+				var covered: Player = defender.brain.man_target
+				if covered != null and men_on.get(covered, 0) > 1 and (job.underneath or covered != read_target):
+					doubles.append(defender)
+	var safety: Player = null
+	var pools: Array[Array] = [blitzers, zones, doubles]
+	for pool: Array in pools:
+		if not pool.is_empty():
+			safety = pool.pick_random()
+			break
+	if safety == null:
+		return
+	# Over the middle, shaded to the side of the man most likely to go long;
+	# further over with a deep man in the middle already.
+	var limit: float = tuning.half_width() - 6.0
+	var threat: Player = deep_threat_receiver()
+	var across: float = 0.0
+	if threat != null:
+		across = clampf(threat.position.z * (0.7 if deep_zones > 0 else 0.4), -limit, limit)
+	var spot: Vector3 = Vector3(los_x + off_dir * depth, 0.0, across)
+	var old: DefenseAssignment = safety.brain.def_assign
+	var assignment: DefenseAssignment = DefenseAssignment.new()
+	assignment.label = "S"
+	assignment.start = Vector2(depth, old.start.y)
+	assignment.job = DefenseAssignment.Job.ZONE
+	assignment.deep = true
+	assignment.zone_radius = tuning.ai_deep_alert_safety_radius
+	safety.reset_for_play(spot, face)
+	safety.speed_scale = 1.0
+	safety.brain.assign_defense(assignment, spot, null, spot)
+	game.add_stat(&"deep_safeties")
+	gambles.append(&"safety")
+
+
 ## A back nobody covers man to man would walk out of the backfield free on a
 ## side that has no flat defender either. The rusher coming from off the line
 ## nearest him peels: he leaves the rush for the back if the back comes out on
@@ -1056,10 +1158,8 @@ func cpu_edge(player: Player) -> float:
 ## what is lofted over them. Each also shades him to one side or the other. A
 ## man the play draws up at the line is pressing and stays tight.
 func _roll_technique(play: DefensePlay) -> void:
-	var deep_help: bool = false
-	for assignment: DefenseAssignment in play.assignments:
-		if assignment.job == DefenseAssignment.Job.ZONE and assignment.deep:
-			deep_help = true
+	# A safety a wary defense has dropped back counts as much as a drawn one.
+	var behind: bool = play.deep_zones() > 0 or deep_help()
 	for defender: Player in defense.players:
 		var brain: PlayerBrain = defender.brain
 		var assignment: DefenseAssignment = brain.def_assign
@@ -1069,10 +1169,17 @@ func _roll_technique(play: DefensePlay) -> void:
 		if assignment.start.x <= tuning.ai_cover_press_depth:
 			continue
 		var roll: float = randf()
-		if roll < tuning.ai_cover_off_chance:
+		var off_chance: float = tuning.ai_cover_off_chance
+		var trail_chance: float = tuning.ai_cover_trail_chance
+		if deep_alert > 0.0 and brain.man_target.ratings.speed > defender.ratings.speed:
+			# A faster man on a team that throws long: room for him, and never
+			# a place behind him.
+			off_chance = lerpf(off_chance, tuning.ai_deep_alert_off_chance, deep_alert)
+			trail_chance *= 1.0 - deep_alert
+		if roll < off_chance:
 			brain.technique = PlayerBrain.Technique.OFF
 			game.add_stat(&"technique_off")
-		elif deep_help and roll < tuning.ai_cover_off_chance + tuning.ai_cover_trail_chance:
+		elif behind and roll < off_chance + trail_chance:
 			brain.technique = PlayerBrain.Technique.TRAIL
 			game.add_stat(&"technique_trail")
 
@@ -1086,9 +1193,14 @@ func _roll_technique(play: DefensePlay) -> void:
 func _roll_takeout() -> void:
 	if gambles.has(&"blown") or not deep_help():
 		return
-	if randf() >= tuning.ai_takeout_chance * team_edge(defense):
+	# deep_alert has the defense's edge in it already.
+	var chance: float = maxf(tuning.ai_takeout_chance * team_edge(defense), tuning.ai_takeout_deep_chance * deep_alert)
+	if randf() >= chance:
 		return
 	var hot: Player = hot_receiver()
+	# Wary of the deep ball: the man most likely to go long is hit first, and
+	# early, while he is still within reach of the line.
+	var long: Player = deep_threat_receiver() if randf() < deep_alert else null
 	var candidates: Array[Player] = []
 	var first: Player = null
 	for defender: Player in defense.players:
@@ -1099,6 +1211,8 @@ func _roll_takeout() -> void:
 			candidates.append(defender)
 			var target: Player = defender.brain.man_target
 			if hot != null and target == hot:
+				first = defender
+			elif long != null and target == long and (first == null or first.brain.man_target != hot):
 				first = defender
 			elif target == runner and first == null and randf() < 0.5:
 				first = defender
@@ -1112,7 +1226,12 @@ func _roll_takeout() -> void:
 		candidates.push_front(first)
 	var hitters: int = 2 if randf() < tuning.ai_takeout_second_chance else 1
 	for i: int in mini(hitters, candidates.size()):
-		candidates[i].brain.takeout_time = randf_range(tuning.ai_takeout_time_min, tuning.ai_takeout_time_max)
+		var hitter: PlayerBrain = candidates[i].brain
+		if long != null and hitter.man_target == long:
+			hitter.takeout_time = randf_range(tuning.ai_takeout_deep_time_min, tuning.ai_takeout_deep_time_max)
+			game.add_stat(&"takeout_plans_deep")
+		else:
+			hitter.takeout_time = randf_range(tuning.ai_takeout_time_min, tuning.ai_takeout_time_max)
 		game.add_stat(&"takeout_plans")
 		gambles.append(&"takeout")
 
@@ -1936,7 +2055,7 @@ func end_play(p_result: Result, spot_x: float) -> void:
 	if not kickoff:
 		var gain: float = (spot_x - los_x) * off_dir if final_team == offense else 0.0
 		game.play_caller.record(offense, off_play, gain, live_time)
-		game.scout.record(offense, off_play, _pass_target, _qb_ran, gain)
+		game.scout.record(offense, off_play, _pass_target, _qb_ran, gain, _pass_deep)
 		if _completed and result != Result.TOUCHDOWN and gain >= tuning.audio_hot_pass_yards:
 			game.audio.quip(&"color_hot", AudioDirector.QUIP_HOT)
 		# For the tests: what a CPU quarterback's runs come to, by why he ran.
@@ -2373,6 +2492,9 @@ func throw_ball(target: Player, power: float = 0.5, placement: Placement = Place
 	_remember_target(target)
 	if _pass_target < 0:
 		_pass_target = eligible.find(target)
+	if is_deep_pass(ball.target_point):
+		_pass_deep = true
+		game.add_stat(&"deep_passes")
 	if (target.position.x - los_x) * off_dir >= tuning.ai_qb_min_depth and target.brain.is_wide_open(self):
 		game.add_stat(&"wide_open_throws")
 	_pick_ball_breakers()

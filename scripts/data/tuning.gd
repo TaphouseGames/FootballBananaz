@@ -1451,6 +1451,58 @@ extends Resource
 @export var ai_takeout_range: float = 2.3
 @export var ai_takeout_give_up: float = 3.0
 
+@export_group("AI deep threat")
+## How much a CPU defense does about an offense that throws long (0 = nothing):
+## one whose roster is built for it, or one that keeps doing it. See
+## PlayController.deep_alert. Like the other sharper-CPU behaviour it scales
+## with cpu_skill, and the person's own teammates do none of it.
+@export var ai_deep_alert_strength: float = 1.0
+## A pass that comes down this many yards or more past the line is a deep one.
+@export var ai_deep_pass_yards: float = 15.0
+## Fully alert, the play caller expects a deep pass this much more (0..1)...
+@export_range(0.0, 1.0) var ai_deep_alert_call: float = 0.6
+## ...calls a play with no deep zone this much as often, and one with two or
+## more this much as often.
+@export var ai_deep_alert_no_safety: float = 0.25
+@export var ai_deep_alert_safety: float = 1.5
+## Fully alert, chance that a play with fewer than two deep zones gets one
+## more: a blitzer, an underneath zone or a second man on a receiver drops back
+## to `depth` yards behind the line as a safety, with a zone of `radius` yards.
+@export_range(0.0, 1.0) var ai_deep_alert_safety_chance: float = 0.8
+@export var ai_deep_alert_safety_depth: float = 16.0
+@export var ai_deep_alert_safety_radius: float = 14.0
+## Fully alert, a deep-zone defender gives a faster receiver more room: this
+## many yards for every yard a second the man is faster than he is.
+@export var ai_deep_speed_cushion: float = 1.2
+## Fully alert, the man on a receiver faster than himself plays off him this
+## often (in place of ai_cover_off_chance) and never trails him.
+@export_range(0.0, 1.0) var ai_deep_alert_off_chance: float = 0.7
+## Fully alert, in place of ai_takeout_chance, and how soon after the snap the
+## man on the fastest receiver goes for him.
+@export_range(0.0, 1.0) var ai_takeout_deep_chance: float = 0.85
+@export var ai_takeout_deep_time_min: float = 0.25
+@export var ai_takeout_deep_time_max: float = 0.7
+## A deep pass in the air: in place of ai_air_hit_chance (at full edge),
+## ai_air_hit_range and ai_air_hit_time.
+@export_range(0.0, 1.0) var ai_air_hit_deep_chance: float = 0.6
+@export var ai_air_hit_deep_range: float = 3.5
+@export var ai_air_hit_deep_time: float = 0.45
+## A pursuer of a loose carrier works out where to meet him from where the
+## carrier is going: this much of the way from his heading now to the straight
+## line to the goal line.
+@export_range(0.0, 1.0) var ai_pursuit_goal_bias: float = 0.5
+## A CPU quarterback throws to a receiver who is not open yet but has his man
+## beaten deep (level with him or past him, faster, nobody over the top) this
+## often each time he looks, times his team's taste for the deep ball.
+@export_range(0.0, 1.0) var ai_qb_go_ball_chance: float = 0.5
+## ...with the receiver at least this many yards past the line.
+@export var ai_qb_go_ball_depth: float = 10.0
+## On a deep pass play a team that likes the deep ball waits up to this much
+## longer before it takes a checkdown (multiplies ai_qb_checkdown_time), and
+## until then looks only at men up to ai_qb_go_ball_depth yards downfield (in
+## place of ai_qb_min_depth).
+@export var ai_qb_deep_patience: float = 1.3
+
 @export_group("CPU play calling")
 ## The clock only runs while the ball is live, so the time left is really a
 ## number of plays: the clock divided by how long a play lasts. This is the

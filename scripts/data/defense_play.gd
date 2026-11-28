@@ -35,6 +35,15 @@ func fit(category: OffensePlay.Category) -> float:
 @export var assignments: Array[DefenseAssignment] = []
 
 
+## How many of its defenders play a deep zone: the safeties behind the coverage.
+func deep_zones() -> int:
+	var count: int = 0
+	for assignment: DefenseAssignment in assignments:
+		if assignment.job == DefenseAssignment.Job.ZONE and assignment.deep:
+			count += 1
+	return count
+
+
 ## The quick audible against a play of `kind` from the tab of `called`: the play
 ## that fits it best and is not the called one. Null: the tab has no other play.
 static func quick_pick(plays: Array[DefensePlay], called: DefensePlay, kind: OffensePlay.Category) -> DefensePlay:

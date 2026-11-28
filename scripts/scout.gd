@@ -18,16 +18,27 @@ const GOOD_GAIN: float = 8.0
 const SPY_SCRAMBLES: int = 3
 const SCRAMBLE_GAIN: float = 2.0
 
+## Deep passes within MEMORY that make a defense fully wary of the deep ball,
+## when they gain GOOD_GAIN yards a throw or more. Ones that gain nothing still
+## count for DEEP_MISS of that: he will hit one sooner or later.
+const DEEP_PASSES: float = 3.0
+const DEEP_MISS: float = 0.35
+## A roster's taste for the deep ball (Roster.call_bias) from which a defense
+## starts to worry, and at which it is fully wary before a pass is thrown.
+const DEEP_BIAS_FROM: float = 1.1
+const DEEP_BIAS_FULL: float = 1.8
+
 ## Per offensive team: its last plays, newest last. Each entry is
-## { play: OffensePlay, target: int, scrambled: bool, gain: float }.
+## { play: OffensePlay, target: int, scrambled: bool, gain: float, deep: bool }.
 var _log: Dictionary[Team, Array] = {}
 
 
 ## Called at the whistle. `target` is the receiver thrown to (his place in the
-## play's order of receivers), or -1 if there was no pass.
-func record(team: Team, play: OffensePlay, target: int, scrambled: bool, gain: float) -> void:
+## play's order of receivers), or -1 if there was no pass. `deep`: the pass was
+## thrown a long way downfield, caught or not.
+func record(team: Team, play: OffensePlay, target: int, scrambled: bool, gain: float, deep: bool = false) -> void:
 	var log: Array = _log.get(team, [])
-	log.append({"play": play, "target": target, "scrambled": scrambled, "gain": gain})
+	log.append({"play": play, "target": target, "scrambled": scrambled, "gain": gain, "deep": deep})
 	while log.size() > MEMORY:
 		log.pop_front()
 	_log[team] = log
@@ -72,3 +83,20 @@ func scramble_threat(team: Team) -> float:
 		if entry["scrambled"] and float(entry["gain"]) >= SCRAMBLE_GAIN:
 			scrambles += 1
 	return clampf(float(scrambles) / float(SPY_SCRAMBLES), 0.0, 1.0)
+
+
+## How much the deep ball worries the defense (0..1), from what this offense
+## has done lately: every deep pass counts, one that gained a lot the most.
+func deep_habit(team: Team) -> float:
+	var worry: float = 0.0
+	for entry: Dictionary in _log.get(team, []):
+		if entry.get("deep", false):
+			worry += clampf(float(entry["gain"]) / GOOD_GAIN, DEEP_MISS, 1.0)
+	return clampf(worry / DEEP_PASSES, 0.0, 1.0)
+
+
+## How much the deep ball worries a defense facing `team` (0..1): what its
+## roster is built for or what it keeps doing, whichever is more.
+func deep_threat(team: Team) -> float:
+	var built: float = clampf(inverse_lerp(DEEP_BIAS_FROM, DEEP_BIAS_FULL, team.call_bias[OffensePlay.Category.DEEP]), 0.0, 1.0)
+	return maxf(built, deep_habit(team))
