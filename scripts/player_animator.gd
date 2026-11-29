@@ -58,11 +58,21 @@ const ARM_RADIUS: float = 0.055
 const MODE_CELEBRATE: int = 30
 const GRIP_OUT: float = 0.12
 ## A ball tucked under the arm: its middle this far from the elbow (0) to the
-## palm (1), so one end is in the hand and the other in the crook of the elbow,
-## and this far in from the forearm toward the chest, in metres, so it lies
-## along the inside of the arm instead of through it.
-const TUCK_ALONG: float = 0.5
-const TUCK_IN: float = 0.15
+## palm (1), so one end is in the hand and the other in the crook of the elbow.
+## It lies along the inside of the forearm, against his body: on the trunk as
+## measured off his model, this share of the way up it from the crotch to the
+## neck, and this far round from straight ahead toward the arm that has it, in
+## degrees. Pressed into his jersey by this share of its own half width.
+const TUCK_ALONG: float = 0.68
+const TUCK_HEIGHT: float = 0.62
+const TUCK_ROUND: float = 42.0
+const TUCK_PRESS: float = 0.2
+## How far each joint of a finger bends round a ball in the hand, in degrees,
+## and the fingers that do.
+const FINGER_CURL: float = 34.0
+const FINGERS: PackedStringArray = ["Index", "Mid", "Ring", "Pinky"]
+## Seconds the ball takes to go from one hand to the other.
+const HAND_SWITCH_TIME: float = 0.22
 ## How many dances a scorer has, ways his teammates cheer and ways the other
 ## team sulks. The last sulk is the one who walks off.
 const DANCES: int = 4
@@ -168,6 +178,29 @@ var _grip_now: float = 0.0
 ## same way.
 var _tuck: bool = false
 var _tuck_now: float = 0.0
+## His trunk as measured off his own model (see set_body), from the crotch up
+## to the neck. Per ring: the bone that carries it, its middle in that bone's
+## own space, the directions "left" and "forward" there, and half its width
+## and its depth in front of and behind that middle, in skeleton units.
+var _ring_bone: PackedInt32Array = PackedInt32Array()
+var _ring_local: PackedVector3Array = PackedVector3Array()
+var _ring_left: PackedVector3Array = PackedVector3Array()
+var _ring_fwd: PackedVector3Array = PackedVector3Array()
+var _ring_size: PackedVector3Array = PackedVector3Array()
+## The same rings as he is posed now, in skeleton space (see _pose_body).
+var _ring_at: PackedVector3Array = PackedVector3Array()
+var _ring_left_now: PackedVector3Array = PackedVector3Array()
+var _ring_fwd_now: PackedVector3Array = PackedVector3Array()
+## How thick his forearm and thigh are (skin to bone), in skeleton units.
+var _forearm_radius: float = ARM_RADIUS
+var _thigh_radius: float = 0.09
+## The middle of each palm as his fingers say, and the way it faces, in that
+## hand bone's own space. The same as `_palm_l` and so on on a model with no
+## finger bones.
+var _grip_l: Vector3 = Vector3(0.0, 0.15, 0.0)
+var _grip_r: Vector3 = Vector3(0.0, 0.15, 0.0)
+var _grip_out_l: Vector3 = Vector3.DOWN
+var _grip_out_r: Vector3 = Vector3.DOWN
 ## Middle of the head, in the head bone's own space.
 var _head_centre: Vector3 = Vector3(0.0, HEAD_RISE, 0.0)
 ## How much each hand is resting on its hip this tick (0..1).
@@ -206,6 +239,26 @@ var _threw_ahead: float = 0.0
 ## The throwing motion being played is a toss to the back, not a pass.
 var _toss: bool = false
 var _ball_hand: int = B.HAND_L
+## Which hand the ball is in just now: 0 the left, 1 the right, in between
+## while it goes across from one to the other.
+var _hand_now: float = 0.0
+## The line across the knuckles of each hand, from the first finger to the
+## little one, in that hand bone's own space: the way a ball in the hand lies.
+var _across_l: Vector3 = Vector3.ZERO
+var _across_r: Vector3 = Vector3.ZERO
+## The joints of the fingers of each hand, the rotation each has at rest, and
+## the axis (in its own space) it turns about to close on the palm. How far
+## each hand is closed now (0 open, 1 round a ball), and as last written.
+var _finger_l: PackedInt32Array = PackedInt32Array()
+var _finger_r: PackedInt32Array = PackedInt32Array()
+var _finger_rest_l: Array[Quaternion] = []
+var _finger_rest_r: Array[Quaternion] = []
+var _finger_axis_l: PackedVector3Array = PackedVector3Array()
+var _finger_axis_r: PackedVector3Array = PackedVector3Array()
+var _curl_l: float = 0.0
+var _curl_r: float = 0.0
+var _curl_l_set: float = 0.0
+var _curl_r_set: float = 0.0
 ## His other hand is on the ball he holds in `_ball_hand` (a quarterback with
 ## his feet set). `_support_now` is the eased value.
 var _support: bool = false
@@ -340,10 +393,240 @@ func _init(p_player: Player, p_skeleton: Skeleton3D) -> void:
 		# a full arm's length from the middle.
 		_hands_reach = sqrt(maxf(arm * arm - half_width * half_width, 0.01)) * 0.9
 		_arm_length = arm
+	_grip_l = _palm_l
+	_grip_r = _palm_r
+	_grip_out_l = _palm_out_l
+	_grip_out_r = _palm_out_r
+	_measure_palm(B.HAND_L, 1.0)
+	_measure_palm(B.HAND_R, -1.0)
+	# Where the fingers say the palm is and faces is what the ball goes by.
+	_palm_out_l = _grip_out_l
+	_palm_out_r = _grip_out_r
+	set_body(PackedVector4Array(), 0.0, 0.0)
 	# Start each player at a different point of the idle sway.
 	_clock = float(player.index) * 1.7 + (0.0 if player.team == null else float(player.team.attack_dir))
 	_wave_offset = _rng.randf_range(0.0, TAU)
 	_fight_side = 1.0 if _rng.randf() < 0.5 else -1.0
+
+
+## Finds the middle of a palm and the way it faces from the finger bones: half
+## way from the wrist to the knuckle of the middle finger, facing square to the
+## fingers and to the line across the knuckles. `side` is +1 for the left hand.
+func _measure_palm(hand: int, side: float) -> void:
+	if _bone[hand] < 0:
+		return
+	var prefix: String = "L_" if side > 0.0 else "R_"
+	var mid: int = skeleton.find_bone(prefix + "Mid1")
+	var index: int = skeleton.find_bone(prefix + "Index1")
+	var pinky: int = skeleton.find_bone(prefix + "Pinky1")
+	if mid < 0 or index < 0 or pinky < 0:
+		return
+	var to_hand: Transform3D = skeleton.get_bone_global_rest(_bone[hand]).affine_inverse()
+	var knuckle: Vector3 = to_hand * skeleton.get_bone_global_rest(mid).origin
+	var across: Vector3 = to_hand * skeleton.get_bone_global_rest(index).origin - to_hand * skeleton.get_bone_global_rest(pinky).origin
+	var out: Vector3 = knuckle.cross(across) * side
+	if out.length_squared() < 0.0000001:
+		return
+	if side > 0.0:
+		_grip_l = knuckle * 0.5
+		_grip_out_l = out.normalized()
+		_across_l = -across.normalized()
+	else:
+		_grip_r = knuckle * 0.5
+		_grip_out_r = out.normalized()
+		_across_r = -across.normalized()
+	# A finger closes by turning from the way it points toward the way the
+	# palm faces.
+	var hand_rest: Basis = skeleton.get_bone_global_rest(_bone[hand]).basis.orthonormalized()
+	var hinge: Vector3 = (hand_rest * knuckle.normalized()).cross(hand_rest * out.normalized()).normalized()
+	for finger: String in FINGERS:
+		for joint: int in [1, 2, 3]:
+			var idx: int = skeleton.find_bone("%s%s%d" % [prefix, finger, joint])
+			if idx < 0:
+				continue
+			var rest: Quaternion = skeleton.get_bone_rest(idx).basis.orthonormalized().get_rotation_quaternion()
+			var axis: Vector3 = skeleton.get_bone_global_rest(idx).basis.orthonormalized().inverse() * hinge
+			if side > 0.0:
+				_finger_l.append(idx)
+				_finger_rest_l.append(rest)
+				_finger_axis_l.append(axis)
+			else:
+				_finger_r.append(idx)
+				_finger_rest_r.append(rest)
+				_finger_axis_r.append(axis)
+
+
+## Closes the fingers of each hand by `left` and `right` (0 open, 1 round a
+## ball). Only writes to the skeleton when something has changed.
+func _curl_fingers(left: float, right: float) -> void:
+	if absf(left - _curl_l_set) > 0.005:
+		_curl_l_set = left
+		for i: int in _finger_l.size():
+			skeleton.set_bone_pose_rotation(_finger_l[i], _finger_rest_l[i] * Quaternion(_finger_axis_l[i], deg_to_rad(FINGER_CURL) * left))
+	if absf(right - _curl_r_set) > 0.005:
+		_curl_r_set = right
+		for i: int in _finger_r.size():
+			skeleton.set_bone_pose_rotation(_finger_r[i], _finger_rest_r[i] * Quaternion(_finger_axis_r[i], deg_to_rad(FINGER_CURL) * right))
+
+
+## Tells the animator the shape of this player's body, in skeleton units as he
+## stands at rest: `rings` is his trunk from the crotch up to the neck (per
+## ring its height, half its width, and how far it reaches in front of and
+## behind the skeleton's origin). With no rings he is taken for a round tube
+## from hips to chest, TORSO_RADIUS thick.
+func set_body(rings: PackedVector4Array, forearm_radius: float, thigh_radius: float) -> void:
+	if forearm_radius > 0.0:
+		_forearm_radius = forearm_radius
+	if thigh_radius > 0.0:
+		_thigh_radius = thigh_radius
+	_ring_bone.clear()
+	_ring_local.clear()
+	_ring_left.clear()
+	_ring_fwd.clear()
+	_ring_size.clear()
+	var spine: Array[int] = []
+	for i: int in [B.HIPS, B.SPINE, B.CHEST, B.NECK]:
+		if _bone[i] >= 0:
+			spine.append(i)
+	if spine.size() < 2:
+		return
+	if rings.is_empty():
+		var low: Vector3 = skeleton.get_bone_global_rest(_bone[spine[0]]).origin
+		var high: Vector3 = skeleton.get_bone_global_rest(_bone[spine[mini(2, spine.size() - 1)]]).origin
+		for at: Vector3 in [low, high]:
+			rings.append(Vector4(at.y, TORSO_RADIUS, at.z + TORSO_RADIUS, TORSO_RADIUS - at.z))
+	for ring: Vector4 in rings:
+		# The bone at or below this height carries the ring; its middle is on
+		# the line of the spine there.
+		var carrier: int = spine[0]
+		var above: int = spine[1]
+		for k: int in spine.size() - 1:
+			if skeleton.get_bone_global_rest(_bone[spine[k]]).origin.y <= ring.x:
+				carrier = spine[k]
+				above = spine[k + 1]
+		var rest: Transform3D = skeleton.get_bone_global_rest(_bone[carrier])
+		var next: Vector3 = skeleton.get_bone_global_rest(_bone[above]).origin
+		var rise: float = next.y - rest.origin.y
+		var share: float = clampf((ring.x - rest.origin.y) / rise, 0.0, 1.0) if absf(rise) > 0.0001 else 0.0
+		var middle: Vector3 = Vector3(lerpf(rest.origin.x, next.x, share), ring.x, lerpf(rest.origin.z, next.z, share))
+		var to_bone: Basis = rest.basis.orthonormalized().inverse()
+		_ring_bone.append(_bone[carrier])
+		_ring_local.append(rest.affine_inverse() * middle)
+		_ring_left.append(to_bone * Vector3.RIGHT)
+		_ring_fwd.append(to_bone * Vector3.BACK)
+		_ring_size.append(Vector3(ring.y, maxf(ring.z - middle.z, 0.02), maxf(ring.w + middle.z, 0.02)))
+	_ring_at.resize(_ring_bone.size())
+	_ring_left_now.resize(_ring_bone.size())
+	_ring_fwd_now.resize(_ring_bone.size())
+
+
+## Works out where the rings of his trunk are as he is posed now.
+func _pose_body() -> void:
+	for i: int in _ring_bone.size():
+		var pose: Transform3D = skeleton.get_bone_global_pose(_ring_bone[i])
+		var basis: Basis = pose.basis.orthonormalized()
+		_ring_at[i] = pose * _ring_local[i]
+		_ring_left_now[i] = basis * _ring_left[i]
+		_ring_fwd_now[i] = basis * _ring_fwd[i]
+
+
+## Where `point` has to be for something `radius` thick there to be outside his
+## trunk as measured off his model (itself, if it already is). In skeleton
+## space, as he was posed when _pose_body() last ran.
+func _outside_trunk(point: Vector3, radius: float) -> Vector3:
+	var count: int = _ring_at.size()
+	if count < 2:
+		return point
+	# The nearest place on the line through the middles of the rings.
+	var best: float = INF
+	var nearest: Vector3 = point
+	var seg: int = 0
+	var share: float = 0.0
+	for i: int in count - 1:
+		var along: Vector3 = _ring_at[i + 1] - _ring_at[i]
+		var t: float = clampf((point - _ring_at[i]).dot(along) / maxf(along.length_squared(), 0.000001), 0.0, 1.0)
+		var on: Vector3 = _ring_at[i] + along * t
+		var d: float = point.distance_squared_to(on)
+		if d < best:
+			best = d
+			nearest = on
+			seg = i
+			share = t
+	var left: Vector3 = _ring_left_now[seg].lerp(_ring_left_now[seg + 1], share).normalized()
+	var fwd: Vector3 = _ring_fwd_now[seg].lerp(_ring_fwd_now[seg + 1], share).normalized()
+	var size: Vector3 = _ring_size[seg].lerp(_ring_size[seg + 1], share)
+	var off: Vector3 = point - nearest
+	var x: float = off.dot(left)
+	var z: float = off.dot(fwd)
+	var rest: Vector3 = off - left * x - fwd * z
+	# Past either end of the trunk: only what is level with the end counts.
+	if rest.length() > radius:
+		return point
+	var wide: float = size.x + radius
+	var deep: float = (size.y if z >= 0.0 else size.z) + radius
+	var inside: float = (x / wide) * (x / wide) + (z / deep) * (z / deep)
+	if inside >= 1.0:
+		return point
+	if inside < 0.0001:
+		# Dead centre there is no way out to prefer: forward will do.
+		return nearest + rest + fwd * (size.y + radius)
+	var grow: float = 1.0 / sqrt(inside)
+	return nearest + rest + (left * x + fwd * z) * grow
+
+
+## How far into his own trunk something `radius` thick at `point` is (0 when
+## it is clear of it). `point` is in world space and the answer in metres.
+## For tests.
+func trunk_depth(point: Vector3, radius: float) -> float:
+	_pose_body()
+	var scale: float = skeleton.global_basis.get_scale().x
+	var local: Vector3 = skeleton.global_transform.affine_inverse() * point
+	return local.distance_to(_outside_trunk(local, radius / scale)) * scale
+
+
+## How far into his own trunk his arms are, by his own measurements, in
+## metres. For tests.
+func arm_depth() -> float:
+	_pose_body()
+	var worst: float = 0.0
+	for arm: Array in [[B.ARM_L, B.FORE_L, B.HAND_L, _grip_l], [B.ARM_R, B.FORE_R, B.HAND_R, _grip_r]]:
+		var upper_idx: int = _bone[arm[0]]
+		var fore_idx: int = _bone[arm[1]]
+		var hand_idx: int = _bone[arm[2]]
+		if upper_idx < 0 or fore_idx < 0 or hand_idx < 0:
+			continue
+		var shoulder: Vector3 = skeleton.get_bone_global_pose(upper_idx).origin
+		var elbow: Vector3 = skeleton.get_bone_global_pose(fore_idx).origin
+		var hand: Transform3D = skeleton.get_bone_global_pose(hand_idx)
+		var palm_local: Vector3 = arm[3]
+		# The top of the upper arm is in the shoulder whatever he does.
+		for point: Vector3 in [shoulder.lerp(elbow, 0.6), elbow, elbow.lerp(hand.origin, 0.5), hand.origin, hand * palm_local]:
+			worst = maxf(worst, point.distance_to(_outside_trunk(point, _forearm_radius)))
+	return worst * skeleton.global_basis.get_scale().x
+
+
+## Each hand bone (left, right) in world space as he is posed now. For tests.
+func hand_frames() -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	for hand: int in [B.HAND_L, B.HAND_R]:
+		if _bone[hand] < 0:
+			result.append(player.global_transform)
+		else:
+			result.append(skeleton.global_transform * skeleton.get_bone_global_pose(_bone[hand]))
+	return result
+
+
+## The middle of each palm (left, right) as his fingers say, in world space as
+## he is posed now. For tests.
+func palms() -> PackedVector3Array:
+	var result: PackedVector3Array = PackedVector3Array()
+	for hand: Array in [[B.HAND_L, _grip_l], [B.HAND_R, _grip_r]]:
+		var local: Vector3 = hand[1]
+		if _bone[hand[0]] < 0:
+			result.append(player.global_position)
+		else:
+			result.append(skeleton.global_transform * (skeleton.get_bone_global_pose(_bone[hand[0]]) * local))
+	return result
 
 
 ## The palm sits a little past the wrist, along the line of the forearm at rest.
@@ -407,64 +690,173 @@ func nearest_reach(point: Vector3, shift: Vector3) -> Vector3:
 
 
 func _palm_world() -> Vector3:
-	var idx: int = _bone[_ball_hand]
-	if idx < 0:
+	if _bone[B.HAND_L] < 0 or _bone[B.HAND_R] < 0:
 		return player.global_position + Vector3(0.0, 1.1, 0.0)
-	var hand: Transform3D = skeleton.get_bone_global_pose(idx)
-	var right: bool = _ball_hand == B.HAND_R
-	var palm: Vector3 = hand * (_palm_r if right else _palm_l)
-	if _grip_now > 0.0:
-		# Back toward the heel of the hand and out off the palm by half the
-		# ball's width, so the hand is round it and not through it.
-		var out: Vector3 = (hand.basis.orthonormalized() * (_palm_out_r if right else _palm_out_l)).normalized()
-		var held: Vector3 = hand.origin.lerp(palm, GRIP_ALONG) + out * (GRIP_OUT / skeleton.global_basis.get_scale().x)
-		palm = palm.lerp(held, _grip_now)
+	_pose_body()
+	var share: float = smoothstep(0.0, 1.0, _hand_now)
+	var held: Vector3
+	if share <= 0.0:
+		held = _held_point(false)
+	elif share >= 1.0:
+		held = _held_point(true)
+	else:
+		held = _held_point(false).lerp(_held_point(true), share)
+	# Wherever the arm has got to, the ball is not inside him.
+	if _tuck_now > 0.0 or (share > 0.0 and share < 1.0):
+		held = _outside_trunk(held, _ball_radius() * (1.0 - TUCK_PRESS))
+	return skeleton.global_transform * held
+
+
+## Half the width of the ball, in skeleton units.
+func _ball_radius() -> float:
+	return GRIP_OUT / skeleton.global_basis.get_scale().x
+
+
+## Middle of the ball as one hand has it, in skeleton space: on the palm, or
+## tucked along that forearm.
+func _held_point(right: bool) -> Vector3:
+	var hand: Transform3D = skeleton.get_bone_global_pose(_bone[B.HAND_R if right else B.HAND_L])
+	# Off the palm by half the ball's width, so the hand is round it and not
+	# through it.
+	var out: Vector3 = (hand.basis.orthonormalized() * (_palm_out_r if right else _palm_out_l)).normalized()
+	var held: Vector3 = hand * (_palm_r if right else _palm_l) + out * _ball_radius()
 	if _tuck_now > 0.0:
-		palm = palm.lerp(_tuck_point(), _tuck_now)
-	return skeleton.global_transform * palm
+		held = held.lerp(_tuck_point(right), _tuck_now)
+	return held
 
 
-## Middle of a ball tucked under the carrying arm, in skeleton space: halfway
-## down the forearm, pushed in off it toward the chest by about half the ball's
-## width plus the arm's.
-func _tuck_point() -> Vector3:
-	var right: bool = _ball_hand == B.HAND_R
+## Middle of a ball tucked under one arm, in skeleton space: halfway down the
+## forearm, in off it toward his body by the arm's thickness and nearly half
+## the ball's width.
+func _tuck_point(right: bool) -> Vector3:
 	var fore_idx: int = _bone[B.FORE_R if right else B.FORE_L]
-	var hand_idx: int = _bone[_ball_hand]
-	var chest_idx: int = _bone[B.CHEST]
-	if fore_idx < 0 or hand_idx < 0 or chest_idx < 0:
+	var hand_idx: int = _bone[B.HAND_R if right else B.HAND_L]
+	if fore_idx < 0 or hand_idx < 0:
 		return skeleton.get_bone_global_pose(maxi(hand_idx, 0)).origin
 	var elbow: Vector3 = skeleton.get_bone_global_pose(fore_idx).origin
 	var palm: Vector3 = skeleton.get_bone_global_pose(hand_idx) * (_palm_r if right else _palm_l)
 	var along: Vector3 = elbow.lerp(palm, TUCK_ALONG)
 	var axis: Vector3 = (palm - elbow).normalized()
-	var to_chest: Vector3 = skeleton.get_bone_global_pose(chest_idx).origin - along
-	var inward: Vector3 = to_chest - axis * to_chest.dot(axis)
+	var to_body: Vector3 = _trunk_middle(TUCK_HEIGHT) - along
+	var inward: Vector3 = to_body - axis * to_body.dot(axis)
 	if inward.length_squared() < 0.000001:
 		return along
-	return along + inward.normalized() * (TUCK_IN / skeleton.global_basis.get_scale().x)
+	return along + inward.normalized() * (_forearm_radius + _ball_radius() * 0.85)
+
+
+## The middle of his trunk `share` of the way up it (0 the crotch, 1 the neck),
+## in skeleton space, as he was posed when _pose_body() last ran.
+func _trunk_middle(share: float) -> Vector3:
+	var count: int = _ring_at.size()
+	if count < 2:
+		return skeleton.get_bone_global_pose(maxi(_bone[B.CHEST], 0)).origin
+	var at: float = clampf(share, 0.0, 1.0) * float(count - 1)
+	var ring: int = mini(int(at), count - 2)
+	return _ring_at[ring].lerp(_ring_at[ring + 1], at - float(ring))
+
+
+## Where the middle of a ball tucked under one arm belongs: against the front
+## of his body on that side, wherever his own shape puts that. Skeleton space,
+## as he was posed when _pose_body() last ran.
+func _tuck_spot(right: bool) -> Vector3:
+	var count: int = _ring_at.size()
+	if count < 2:
+		return _tuck_point(right)
+	var at: float = TUCK_HEIGHT * float(count - 1)
+	var ring: int = mini(int(at), count - 2)
+	var share: float = at - float(ring)
+	var middle: Vector3 = _ring_at[ring].lerp(_ring_at[ring + 1], share)
+	var left: Vector3 = _ring_left_now[ring].lerp(_ring_left_now[ring + 1], share).normalized()
+	var fwd: Vector3 = _ring_fwd_now[ring].lerp(_ring_fwd_now[ring + 1], share).normalized()
+	var size: Vector3 = _ring_size[ring].lerp(_ring_size[ring + 1], share)
+	var reach: float = _ball_radius() * (1.0 - TUCK_PRESS)
+	var round: float = deg_to_rad(TUCK_ROUND)
+	var across: float = sin(round) / (size.x + reach)
+	var ahead: float = cos(round) / (size.y + reach)
+	var out: float = 1.0 / sqrt(across * across + ahead * ahead)
+	return middle + (fwd * cos(round) + left * sin(round) * (-1.0 if right else 1.0)) * out
+
+
+## Brings the arm that has the ball tucked under it to where that puts the ball
+## against his body (see _tuck_spot), whatever his build. Runs after the pose
+## has been written to the skeleton and works on the bones directly.
+func _fit_tuck(right: bool, weight: float) -> void:
+	if weight <= 0.0 or _ring_at.size() < 2:
+		return
+	var upper: int = B.ARM_R if right else B.ARM_L
+	var fore: int = B.FORE_R if right else B.FORE_L
+	var hand: int = B.HAND_R if right else B.HAND_L
+	if _bone[upper] < 0 or _bone[fore] < 0 or _bone[hand] < 0:
+		return
+	var palm_local: Vector3 = _palm_r if right else _palm_l
+	var want: Vector3 = _tuck_spot(right)
+	# Moving the palm moves the middle of the forearm less far, so a few goes.
+	for i: int in 3:
+		var palm: Vector3 = skeleton.get_bone_global_pose(_bone[hand]) * palm_local
+		_reach_arm(upper, fore, hand, palm_local, palm + (want - _tuck_point(right)), weight)
+
+
+## Brings the hand that has the ball in it (not tucked) out to where the ball
+## is clear of his body, where the pose alone would put it inside him: a pose
+## made for a lean man has the hands of a big one in his chest. Runs after the
+## pose has been written to the skeleton and works on the bones directly.
+func _fit_grip(right: bool, weight: float) -> void:
+	if weight <= 0.0 or _ring_at.size() < 2:
+		return
+	var upper: int = B.ARM_R if right else B.ARM_L
+	var fore: int = B.FORE_R if right else B.FORE_L
+	var hand: int = B.HAND_R if right else B.HAND_L
+	if _bone[upper] < 0 or _bone[fore] < 0 or _bone[hand] < 0:
+		return
+	var hand_pose: Transform3D = skeleton.get_bone_global_pose(_bone[hand])
+	var palm_local: Vector3 = _palm_r if right else _palm_l
+	var out: Vector3 = (hand_pose.basis.orthonormalized() * (_palm_out_r if right else _palm_out_l)).normalized()
+	var have: Vector3 = hand_pose * palm_local + out * _ball_radius()
+	var want: Vector3 = _outside_trunk(have, _ball_radius())
+	if want.distance_squared_to(have) < 0.000001:
+		return
+	_reach_arm(upper, fore, hand, palm_local, hand_pose * palm_local + (want - have), weight)
 
 
 ## Which way the long axis of the carried ball points, in world space: along the
-## forearm when it is tucked, otherwise ahead and a little up.
+## forearm when it is tucked, otherwise the way it lies in the hand that has it.
 func ball_axis() -> Vector3:
 	var dir: Vector3 = player.facing
 	if not player.is_down():
 		dir = dir + Vector3(0.0, 0.45, 0.0)
 	dir = dir.normalized()
-	if _tuck_now <= 0.0:
+	if _bone[B.HAND_L] < 0 or _bone[B.HAND_R] < 0:
 		return dir
-	var right: bool = _ball_hand == B.HAND_R
+	var share: float = smoothstep(0.0, 1.0, _hand_now)
+	var left: Vector3 = _held_axis(false, dir) if share < 1.0 else dir
+	var right: Vector3 = _held_axis(true, dir) if share > 0.0 else dir
+	if share <= 0.0:
+		return left
+	if share >= 1.0:
+		return right
+	return left.slerp(right, share).normalized()
+
+
+## The same for a ball in one hand. `ahead` is the way it points with nothing
+## to go by.
+func _held_axis(right: bool, ahead: Vector3) -> Vector3:
 	var fore_idx: int = _bone[B.FORE_R if right else B.FORE_L]
-	var hand_idx: int = _bone[_ball_hand]
-	if fore_idx < 0 or hand_idx < 0:
+	var hand: Transform3D = skeleton.get_bone_global_pose(_bone[B.HAND_R if right else B.HAND_L])
+	var dir: Vector3 = ahead
+	var across: Vector3 = _across_r if right else _across_l
+	if across != Vector3.ZERO:
+		# Across the palm, whichever end of it is the one more nearly ahead.
+		dir = (skeleton.global_basis * (hand.basis.orthonormalized() * across)).normalized()
+		if dir.dot(ahead) < 0.0:
+			dir = -dir
+	if _tuck_now <= 0.0 or fore_idx < 0:
 		return dir
 	var elbow: Vector3 = skeleton.get_bone_global_pose(fore_idx).origin
-	var palm: Vector3 = skeleton.get_bone_global_pose(hand_idx) * (_palm_r if right else _palm_l)
+	var palm: Vector3 = hand * (_palm_r if right else _palm_l)
 	var fore: Vector3 = skeleton.global_basis * (palm - elbow)
 	if fore.length_squared() < 0.000001:
 		return dir
-	return dir.slerp(fore.normalized(), _tuck_now)
+	return dir.slerp(fore.normalized(), _tuck_now).normalized()
 
 
 ## In an online match's picture the person has let go of a pass: the arm goes
@@ -525,6 +917,8 @@ func update(delta: float, instant: bool) -> void:
 	var blend: float = 1.0 if instant else 1.0 - exp(-rate * delta)
 	_grip_now = lerpf(_grip_now, 1.0 if _grip else 0.0, blend)
 	_tuck_now = lerpf(_tuck_now, 1.0 if _tuck else 0.0, blend)
+	var hand_to: float = 1.0 if _ball_hand == B.HAND_R else 0.0
+	_hand_now = hand_to if instant or not player.has_ball else move_toward(_hand_now, hand_to, delta / HAND_SWITCH_TIME)
 	_ground_current = lerpf(_ground_current, _ground, blend)
 	_hop_current = lerpf(_hop_current, _hop, blend)
 	for i: int in B.COUNT:
@@ -542,6 +936,20 @@ func update(delta: float, instant: bool) -> void:
 		var g: Quaternion = _rest_global[i]
 		skeleton.set_bone_pose_rotation(idx, _rest_local[i] * (g.inverse() * _current[i] * g))
 	_plant_feet()
+	# The hand the ball is in closes round it; the other one too while it is on it.
+	var holds: float = 1.0 if player.has_ball else 0.0
+	var other: float = holds * (0.7 if _support else 0.0)
+	var in_right: float = smoothstep(0.0, 1.0, _hand_now)
+	_curl_l = lerpf(_curl_l, lerpf(holds, other, in_right), blend)
+	_curl_r = lerpf(_curl_r, lerpf(other, holds, in_right), blend)
+	_curl_fingers(_curl_l if _curl_l > 0.01 else 0.0, _curl_r if _curl_r > 0.01 else 0.0)
+	if player.has_ball:
+		_pose_body()
+		var to_right: float = smoothstep(0.0, 1.0, _hand_now)
+		_fit_tuck(false, _tuck_now * (1.0 - to_right))
+		_fit_tuck(true, _tuck_now * to_right)
+		_fit_grip(false, (1.0 - _tuck_now) * (1.0 - to_right))
+		_fit_grip(true, (1.0 - _tuck_now) * to_right)
 	if _hands_weight > 0.0:
 		_anchor_rest = _palm_world()
 		var pc: PlayController = player.play
@@ -2330,6 +2738,8 @@ func _scorer_dance(pc: PlayController, still: float) -> void:
 		_pose[B.ARM_R] = Vector3(-150.0, 0.0, -66.0)
 		_pose[B.FORE_R] = Vector3(0.0, -70.0, 0.0)
 		_blend_from_stash(still)
+		# Up there it is in his hand, not under his arm.
+		_tuck = still < 0.5
 		return
 	if _spike_timer > 0.0:
 		# The arm that had the ball comes through hard, the body after it.

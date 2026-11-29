@@ -25,6 +25,14 @@ const TUCK_FADE: float = 0.05
 ## How tall, to the top of its collar, the body is that the heads' fit
 ## (PlayerParts.HEADS) is given for.
 const HEAD_UNIT: float = 0.8
+## The trunk of a whole character is measured in this many rings, from this
+## share of hip-to-neck below the hip joint (the crotch) up to the neck.
+const TRUNK_RINGS: int = 8
+const TRUNK_BELOW_HIP: float = 0.2
+const PART_OTHER: int = 0
+const PART_TRUNK: int = 1
+const PART_FOREARM: int = 2
+const PART_THIGH: int = 3
 
 static var _cache: Dictionary[String, KitBase] = {}
 ## The whole characters still to be made ahead of time (see warm_start()).
@@ -56,6 +64,14 @@ var boot_z: float
 var front_number: Vector3
 var back_number: Vector3
 var back_name: Vector3
+## The shape of a whole character's trunk as it stands at rest, from the crotch
+## up to the neck: per ring its height, half its width, and how far the body
+## reaches in front of and behind the middle of the model. Arms, legs and head
+## are left out. Empty for a body that takes a head.
+var trunk: PackedVector4Array = PackedVector4Array()
+## How thick a forearm and a thigh are: the furthest the skin is from the bone.
+var forearm_radius: float = 0.0
+var thigh_radius: float = 0.0
 
 ## Per head id: [its mesh fitted to this body, in the body's space; the
 ## height of the top of it; the height of the middle of the head].
@@ -335,7 +351,24 @@ func _bake_person(entry: Dictionary) -> void:
 	_measure(skeleton, entry)
 	_measure_print(skeleton, entry)
 	_head_middle = _joint(skeleton, "Head").z
+	# Which part of the body each bone is, and the joints its shape is taken from.
+	var part: PackedInt32Array = PackedInt32Array()
+	for bind: int in skin.get_bind_count():
+		var bone: String = skin.get_bind_name(bind)
+		if bone == "" and skeleton != null:
+			bone = skeleton.get_bone_name(skin.get_bind_bone(bind))
+		part.append(_bone_part(bone))
+	var hip: float = _joint(skeleton, "Hip").z
+	var neck: float = _joint(skeleton, "NeckTwist01").z
+	var trunk_low: float = hip - (neck - hip) * TRUNK_BELOW_HIP
+	var elbow: Vector3 = _joint(skeleton, "L_Forearm")
+	var wrist: Vector3 = _joint(skeleton, "L_Hand")
+	var thigh: Vector3 = _joint(skeleton, "L_Thigh")
+	var knee: Vector3 = _joint(skeleton, "L_Calf")
 	root.free()
+	trunk.resize(TRUNK_RINGS)
+	for ring: int in TRUNK_RINGS:
+		trunk[ring] = Vector4(lerpf(trunk_low, neck, (float(ring) + 0.5) / float(TRUNK_RINGS)), 0.0, 0.0, 0.0)
 
 	var arrays: Array = source.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -351,10 +384,23 @@ func _bake_person(entry: Dictionary) -> void:
 	custom.resize(count * 4)
 	for i: int in count:
 		var share: Color = Color(0.0, 0.0, 0.0, 0.0)
+		var most: float = 0.0
+		var which: int = PART_OTHER
 		for k: int in per:
 			share += worth[bones[i * per + k]] * weights[i * per + k]
+			if weights[i * per + k] > most:
+				most = weights[i * per + k]
+				which = part[bones[i * per + k]]
 		colors[i] = share
 		var point: Vector3 = _to_kit(points[i])
+		if which == PART_TRUNK and point.z >= trunk_low and point.z < neck:
+			var ring: int = mini(int((point.z - trunk_low) / (neck - trunk_low) * float(TRUNK_RINGS)), TRUNK_RINGS - 1)
+			var size: Vector4 = trunk[ring]
+			trunk[ring] = Vector4(size.x, maxf(size.y, absf(point.x)), maxf(size.z, -point.y), maxf(size.w, point.y))
+		elif which == PART_FOREARM:
+			forearm_radius = maxf(forearm_radius, _off_bone(point, elbow, wrist, 0.25, 0.75))
+		elif which == PART_THIGH:
+			thigh_radius = maxf(thigh_radius, _off_bone(point, thigh, knee, 0.2, 0.6))
 		custom[i * 4] = point.x
 		custom[i * 4 + 1] = point.y
 		custom[i * 4 + 2] = point.z
@@ -368,6 +414,29 @@ func _bake_person(entry: Dictionary) -> void:
 	var format: int = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 	format |= source.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+
+
+## How far `point` is from the line of a bone from `from` to `to`, or 0 if it is
+## not beside the stretch of it between the shares `low` and `high` of the way.
+func _off_bone(point: Vector3, from: Vector3, to: Vector3, low: float, high: float) -> float:
+	var along: Vector3 = to - from
+	var share: float = (point - from).dot(along) / maxf(along.length_squared(), 0.000001)
+	if share < low or share > high:
+		return 0.0
+	return point.distance_to(from + along * share)
+
+
+## Which part of the body a bone moves, for measuring its shape. Only the left
+## forearm and thigh are measured, the right being the same.
+func _bone_part(bone: String) -> int:
+	for word: String in ["Hip", "Pelvis", "Waist", "Spine", "Clavicle", "BoneRoot"]:
+		if bone.contains(word):
+			return PART_TRUNK
+	if bone.begins_with("L_Forearm"):
+		return PART_FOREARM
+	if bone.begins_with("L_Thigh"):
+		return PART_THIGH
+	return PART_OTHER
 
 
 ## A place in the model of a person (y up, facing +z) in the space of this class.

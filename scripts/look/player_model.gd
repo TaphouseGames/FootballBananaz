@@ -181,6 +181,34 @@ func head_height() -> float:
 	return _info.head_middle_z(_head_id) / _info.top_z(_head_id) * look.height_m() * _info.body_scale
 
 
+## The shape of his trunk for PlayerAnimator, in the skeleton's own units as it
+## stands at rest, from the crotch up to the neck: per ring its height, half
+## its width, and how far the body reaches in front of (+z) and behind the
+## skeleton's origin. Empty for a body nothing was measured on.
+func trunk_rings() -> PackedVector4Array:
+	var rings: PackedVector4Array = PackedVector4Array()
+	if _info == null:
+		return rings
+	for ring: Vector4 in _info.trunk:
+		rings.append(ring * _rig_unit())
+	return rings
+
+
+## How thick his forearm and his thigh are (skin to bone), in the skeleton's
+## units; 0 where nothing was measured.
+func forearm_radius() -> float:
+	return 0.0 if _info == null else _info.forearm_radius * _rig_unit()
+
+
+func thigh_radius() -> float:
+	return 0.0 if _info == null else _info.thigh_radius * _rig_unit()
+
+
+## How many of the skeleton's units one unit of the body as modelled is.
+func _rig_unit() -> float:
+	return RIG_HEIGHT / _info.top_z(_head_id)
+
+
 ## Puts the body in: its scene with the baked mesh and the kit material, and
 ## the head on its head bone.
 func _build_rig() -> void:
