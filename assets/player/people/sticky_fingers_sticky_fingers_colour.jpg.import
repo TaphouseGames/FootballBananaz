@@ -3,22 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dits2thoddcor"
-path="res://.godot/imported/sticky_fingers_sticky_fingers_colour.jpg-b161e3b484a7860854e1d1db6e6d128a.ctex"
+path.s3tc="res://.godot/imported/sticky_fingers_sticky_fingers_colour.jpg-b161e3b484a7860854e1d1db6e6d128a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "e8cb31b9d89b192fa29135acd0c16a1f"
+"md5": "2d7a914542cf2934383dbbfadb770a2c"
 }
 
 [deps]
 
 source_file="res://assets/player/people/sticky_fingers_sticky_fingers_colour.jpg"
-dest_files=["res://.godot/imported/sticky_fingers_sticky_fingers_colour.jpg-b161e3b484a7860854e1d1db6e6d128a.ctex"]
+dest_files=["res://.godot/imported/sticky_fingers_sticky_fingers_colour.jpg-b161e3b484a7860854e1d1db6e6d128a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

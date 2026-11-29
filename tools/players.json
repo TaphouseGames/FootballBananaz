@@ -31,12 +31,12 @@
         "team": "bananaz",
         "position": "LINE",
         "number": 61,
-        "summary": "heavy, scowling white man in his fifties with thin sandy hair, a red nose, a short grey-blond beard and hairy forearms, brown work boots",
+        "summary": "heavy, scowling white man in his fifties bald on top with short grey hair at the sides and back, a red nose, a short grey beard and hairy forearms, brown work boots",
         "gender": "man",
         "age": "fifties",
         "heritage": "white American",
         "build": "very wide and heavy, big round belly, thick neck, thick hairy forearms, short thick legs",
-        "look": "thin sandy blond hair over a balding top, heavy sandy eyebrows pulled into a scowl, big red nose, red cheeks, short beard",
+        "look": "bald and smooth on top, short grey hair round the sides and back, heavy grey-brown eyebrows pulled into a scowl, big red nose, red cheeks, short grey beard the colour of his hair",
         "personality": "grumpy, slow and immovable; complains about everything and never smiles",
         "plays_like": "average lineman, a bit better at blocking (62) than anything else"
       },
@@ -46,9 +46,10 @@
         "assets/player/source/tripo/ref_moe_peel.png",
         "assets/stadium/source/tripo/people/p02_concept/tripo-out/crowd-p02-concept-1ce539f5/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/moe_peel_rig/tripo-out/player-moe-peel-rig-9ad17c24/model.fbx",
+      "source": "assets/player/source/tripo/moe_peel_rig/tripo-out/player-moe-peel-rig-3-1a33b86a/model.fbx",
       "options": {
-        "socks_from": 0.15
+        "socks_from": 0.15,
+        "hem_up": 0.015
       }
     },
     "sticky_fingers": {
@@ -690,7 +691,7 @@
         "team": "applez",
         "position": "WR",
         "number": 85,
-        "summary": "lean Japanese American man in his late twenties with spiky black hair with bleached blond tips, sharp eyebrows and a cool, level stare, white sneakers with red trim",
+        "summary": "lean Japanese American man in his late twenties with spiky black hair with bleached blond tips, sharp eyebrows and a cool, level stare, white sneakers with a red stripe on the side",
         "gender": "man",
         "age": "late twenties",
         "heritage": "Japanese American",
@@ -704,7 +705,7 @@
       "images": [
         "assets/player/source/tripo/miles_frond_concept/tripo-out/player-miles-frond-concept2-242d0609/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/fuji_stem_rig/tripo-out/player-fuji-stem-rig-d5bc2166/model.fbx"
+      "source": "assets/player/source/tripo/fuji_stem_rig/tripo-out/player-fuji-stem-rig-2-b393a34b/model.fbx"
     },
     "honey_crisp": {
       "name": "Honey Crisp",
@@ -726,7 +727,10 @@
       "images": [
         "assets/player/source/tripo/slip_chiquita_concept/tripo-out/player-slip-chiquita-concept-863dcbb3/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/honey_crisp_rig/tripo-out/player-honey-crisp-rig-ca85fd8f/model.fbx"
+      "source": "assets/player/source/tripo/honey_crisp_rig/tripo-out/player-honey-crisp-rig-2-9aa95e21/model.fbx",
+      "options": {
+        "chroma": 0.3
+      }
     },
     "bram_russet": {
       "name": "Bram Russet",

@@ -131,7 +131,13 @@ colour, about 10-25 %). A garment
 at 0 % or far off means the mask went wrong: look at `<id>_kit_front.png` and
 `<id>_kit_back.png` in the preview folder. Per player `options` in `players.json` that help:
 `socks_from` (share of the height below which nothing is a sock: for high boots), `chroma`
-(0.5: lower if skin is being painted, higher if kit is left out).
+(0.5: lower if skin is being painted, higher if kit is left out), `hem_up`
+(0.03: lower, down to 0, if the shadow under a belly is painted as pants on the jersey's hem).
+
+After changing how the script finds the kit, run it with `only=<id> compare=<dir>` over the
+players whose masks were painted by hand (the Applez, Dash Plantain): it writes nothing to the
+project, prints how much of the model differs from the hand-painted mask garment by garment,
+and saves pictures of where. A change is good when those numbers go down.
 
 A `JOINED` line means the model came as separate torso and legs with a see-through gap at
 the waist (Fuji Stem did), which the script closed: look at the waist in the preview pictures.

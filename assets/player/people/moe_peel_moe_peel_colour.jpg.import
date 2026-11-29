@@ -3,22 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://l8mx85wja7ui"
-path="res://.godot/imported/moe_peel_moe_peel_colour.jpg-0d7730517b7bebe87580e7309c4d3510.ctex"
+path.s3tc="res://.godot/imported/moe_peel_moe_peel_colour.jpg-0d7730517b7bebe87580e7309c4d3510.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "8afbb3560e83b97e2bd769871ec1d9dd"
+"md5": "5cfe5a843fe66a5efb334fb0216d8f9d"
 }
 
 [deps]
 
 source_file="res://assets/player/people/moe_peel_moe_peel_colour.jpg"
-dest_files=["res://.godot/imported/moe_peel_moe_peel_colour.jpg-0d7730517b7bebe87580e7309c4d3510.ctex"]
+dest_files=["res://.godot/imported/moe_peel_moe_peel_colour.jpg-0d7730517b7bebe87580e7309c4d3510.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

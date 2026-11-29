@@ -2,7 +2,7 @@
 
 Run from the project root:
 
-    blender -b --factory-startup --python tools/prep_player.py -- [only=<id>] [preview=<dir>] [textures=1] [obj=<dir>] [trim=1]
+    blender -b --factory-startup --python tools/prep_player.py -- [only=<id>] [preview=<dir>] [textures=1] [obj=<dir>] [trim=1] [compare=<dir>]
 
 It reads tools/players.json (every player with a `source`, or the one named)
 and writes, per player:
@@ -54,10 +54,20 @@ Per player in players.json, all optional:
     yaw       degrees to turn the model so it faces -Y (-90 if not given: Tripo's face +X)
     options   chroma (0.5: how far toward the skin's hue a kit texel may be, 0..1),
               luma ([0.3, 1.9]: how much darker and brighter than the jersey a texel of it may be),
-              socks_from (0.0: no sock below this height, as a share of the player's)
+              socks_from (0.0: no sock below this height, as a share of the player's),
+              hem_up (0.03: how far above its middle height the hem of the jersey may be
+              found, as a share of the player's: 0 where the shadow of a belly on the
+              hem is being taken for the pants)
 
 With `preview`, pictures are saved there: the model as painted and in a test
 kit from four sides, and its mask.
+
+With `compare`, nothing is written but a comparison: for a player whose mask
+was painted by hand, how much of the model the kit this script finds differs
+from it, garment by garment, and pictures of where in that folder (red: kit
+by hand that the script left out, blue: kit the hand took away, green:
+another garment), with the script's kit and the hand's beside them. Run it
+over the players painted by hand after changing how the kit is found.
 """
 
 import json
@@ -84,6 +94,10 @@ TRIM_COLLAR = 0.575
 TRIM_SLEEVE = 0.5
 # Darker than this a plain texel on a leg is a sock, not the pants.
 SOCK_DARK = 0.2
+# The pants come with shadows painted into them (under a belly, round the
+# crotch), which a light kit shows as grey smudges: this much of how far a
+# texel of the pants is below their middle tone is kept (as in kit_painter.gd).
+PANTS_SHADOW = 0.25
 # How many ways round the body the hem of the jersey is looked for.
 SECTORS = 48
 GARMENTS = ((JERSEY, "jersey"), (PANTS, "pants"), (SOCKS, "socks"))
@@ -105,9 +119,9 @@ NEEDED = [
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 options = dict(arg.split("=", 1) for arg in argv)
-unknown = [key for key in options if key not in ("only", "preview", "textures", "obj", "trim")]
+unknown = [key for key in options if key not in ("only", "preview", "textures", "obj", "trim", "compare")]
 if unknown:
-    raise SystemExit("usage: prep_player.py -- [only=<id>] [preview=<dir>] [textures=1] [obj=<dir>] [trim=1]  (unknown: %s)" % ", ".join(unknown))
+    raise SystemExit("usage: prep_player.py -- [only=<id>] [preview=<dir>] [textures=1] [obj=<dir>] [trim=1] [compare=<dir>]  (unknown: %s)" % ", ".join(unknown))
 preview_dir = options.get("preview")
 
 with open(os.path.join(ROOT, "tools", "players.json"), encoding="utf-8") as handle:
@@ -202,6 +216,19 @@ def raster(uvs, values, size):
             empty = out < 0
             out[empty] = moved[empty]
     return out
+
+
+def corner_shares(uvs, face_map):
+    """How much of each corner of its triangle a texel is: (SIZE, SIZE, 3)."""
+    corners = (np.mod(uvs, 1.0) * SIZE)[face_map]
+    a, b, c = corners[:, :, 0], corners[:, :, 1], corners[:, :, 2]
+    gy, gx = np.mgrid[0:SIZE, 0:SIZE] + 0.5
+    d = (b[..., 1] - c[..., 1]) * (a[..., 0] - c[..., 0]) + (c[..., 0] - b[..., 0]) * (a[..., 1] - c[..., 1])
+    d = np.where(np.abs(d) < 1e-12, 1e-12, d)
+    w0 = ((b[..., 1] - c[..., 1]) * (gx - c[..., 0]) + (c[..., 0] - b[..., 0]) * (gy - c[..., 1])) / d
+    w1 = ((c[..., 1] - a[..., 1]) * (gx - c[..., 0]) + (a[..., 0] - c[..., 0]) * (gy - c[..., 1])) / d
+    weights = np.clip(np.stack([w0, w1, 1.0 - w0 - w1], -1), 0.0, 1.0)
+    return weights / np.maximum(weights.sum(-1, keepdims=True), 1e-6)
 
 
 def load(player_id, entry):
@@ -400,7 +427,9 @@ def find_kit(player_id, entry, armature, body, texture):
     on_model = face_map >= 0
     face_map = np.maximum(face_map, 0)
     kind_map = np.where(on_model, shares[tris].mean(1).argmax(1)[face_map], -1)
-    z_map = centres[:, 2][face_map]
+    # (The height of the texel itself, not of its triangle: a hem is a line, not a row of teeth.)
+    at_map = (at[tris[face_map]] * corner_shares(uvs, face_map)[..., None]).sum(2)
+    z_map = at_map[:, :, 2]
     x_map = centres[:, 0][face_map]
     # How much a texel's triangle faces up (1) or down (-1).
     across = np.cross(at[tris[:, 1]] - at[tris[:, 0]], at[tris[:, 2]] - at[tris[:, 0]])
@@ -408,7 +437,7 @@ def find_kit(player_id, entry, armature, body, texture):
     # Which way round the body a texel is, in SECTORS steps.
     hip = np.array(armature.data.bones["Hip"].head_local)
     knee = min(armature.data.bones["L_Calf"].head_local.z, armature.data.bones["R_Calf"].head_local.z)
-    sector_map = (np.floor((np.arctan2(centres[:, 1] - hip[1], centres[:, 0] - hip[0]) + math.pi) / (2.0 * math.pi) * SECTORS).astype(int) % SECTORS)[face_map]
+    sector_map = np.floor((np.arctan2(at_map[:, :, 1] - hip[1], at_map[:, :, 0] - hip[0]) + math.pi) / (2.0 * math.pi) * SECTORS).astype(int) % SECTORS
 
     def is_kind(*kinds):
         return np.isin(kind_map, [KINDS.index(kind) for kind in kinds])
@@ -495,6 +524,7 @@ def find_kit(player_id, entry, armature, body, texture):
     # hue a shadow on it has, and well out from it nothing is, however pale
     # the arm.
     bones = armature.data.bones
+    arms = []
     for side in ("L_", "R_"):
         shoulder = np.array(bones[side + "Upperarm"].head_local)
         along = np.array(bones[side + "Forearm"].head_local) - shoulder
@@ -502,10 +532,15 @@ def find_kit(player_id, entry, armature, body, texture):
         out = ((centres - shoulder) @ along)[face_map]
         arm = is_kind("arm") & (x_map * shoulder[0] > 0.0) & (out > 0.0)
         if (arm & bare).sum() > 30 and (arm & (hue < lean)).sum() > 30:
-            cuff = part(out[arm & bare], out[arm & (hue < lean)], 0.0, float(out[arm].max()))
-            # (In from the shoulder too: the collarbone's part of the jersey.)
-            plain |= is_kind("arm") & (x_map * shoulder[0] > 0.0) & (out < cuff - 0.012 * tall)
-            plain &= ~(arm & (out > cuff + 0.03 * tall))
+            arms.append([shoulder, out, arm, part(out[arm & bare], out[arm & (hue < lean)], 0.0, float(out[arm].max()))])
+    # (Both sleeves are as long: where one arm says its sleeve is much longer
+    # than the other's, it has taken a pale or shaded arm for the sleeve.)
+    if len(arms) == 2 and abs(arms[0][3] - arms[1][3]) > 0.02 * tall:
+        arms[0][3] = arms[1][3] = min(arms[0][3], arms[1][3])
+    for shoulder, out, arm, cuff in arms:
+        # (In from the shoulder too: the collarbone's part of the jersey.)
+        plain |= is_kind("arm") & (x_map * shoulder[0] > 0.0) & (out < cuff - 0.012 * tall)
+        plain &= ~(arm & (out > cuff + 0.03 * tall))
     # The collar: in the neckline the throat shows, and it hangs on the bones
     # of the chest as much as on those of the neck. There, in front and close
     # round the neck, a texel is the jersey only if it has no hue, shadow or
@@ -543,16 +578,18 @@ def find_kit(player_id, entry, armature, body, texture):
     # from any side there is one height where the one ends and the other
     # begins, and a dark crease above it is still the jersey.
     # (The underside of the hem lies in shadow and is as dark as the pants:
-    # what faces down says nothing, and next to the line it is the hem.)
+    # what faces down says nothing, and right at the line it is the hem.
+    # Further under it, it is the top of the pants.)
     under = up_map < -0.35
     waist = line(either & (luma >= split) & ~under, either & (luma < split) & ~under, knee, hip[2] + 0.2 * tall)
     # A hem is level, give or take: where one side of the body says otherwise
     # (the lit side of wide shorts is as bright as a shaded jersey), it is wrong.
     level = float(np.median(waist))
-    waist = np.clip(waist, level - 0.03 * tall, level + 0.03 * tall)[sector_map]
+    # (Too low far more often than too high: under the hem the pants catch the light.)
+    waist = np.clip(waist, level - 0.01 * tall, level + float(given.get("hem_up", 0.03)) * tall)[sector_map]
     kind[either & (z_map > waist)] = JERSEY
     kind[either & (z_map <= waist)] = PANTS
-    kind[either & under & (z_map > waist - 0.04 * tall)] = JERSEY
+    kind[either & under & (z_map > waist - 0.01 * tall)] = JERSEY
     # Below the hem of the pants what is plain is a sock.
     lower = (may == (PANTS | SOCKS)) & plain
     socks_from = float(given.get("socks_from", 0.0)) * tall
@@ -562,6 +599,29 @@ def find_kit(player_id, entry, armature, body, texture):
     # above the ankle is still the sock.
     ankle = max(armature.data.bones["L_Foot"].head_local.z, armature.data.bones["R_Foot"].head_local.z)
     kind[is_kind("foot") & neutral & (luma < SOCK_DARK) & (z_map > max(ankle * 0.6, socks_from))] = SOCKS
+    # Socks are not always that dark: above the ankle, what has no hue and is
+    # about as dark as the socks found so far is the sock too.
+    if (kind == SOCKS).sum() > 200:
+        as_dark = min(float(np.median(luma[kind == SOCKS])) * 1.5, 0.5)
+        more = is_kind("foot", "calf") & neutral & (luma < as_dark) & (z_map > max(ankle, socks_from)) & (z_map <= hem) & (kind == 0)
+        kind[more] = SOCKS
+        plain |= more
+    # A sock goes all the way round the leg: at a height where a good part of
+    # the leg is sock, so is the rest of it that is dark and has little hue
+    # (ribs and shadows have some of their own; skin and shoes have more).
+    leg = is_kind("calf", "thigh") & on_model & (z_map <= hem) & (z_map > max(ankle, socks_from))
+    band = np.clip(np.floor(z_map / tall * 100.0).astype(int), 0, 99) * 2 + (x_map > 0.0)
+    socks_at = np.bincount(band[leg & (kind == SOCKS)], minlength=200)
+    all_at = np.bincount(band[leg], minlength=200)
+    round_leg = leg & (kind == 0) & (spread < 0.13) & (luma < 0.4) & ((socks_at > 0.35 * all_at) & (all_at > 20))[band]
+    kind[round_leg] = SOCKS
+    plain |= round_leg
+    # The legs of the pants are open below: what faces down just under their
+    # hem and lies in shadow is their rim and their inside, not the leg.
+    rim = (is_kind("thigh", "calf") & on_model & (up_map < -0.2) & (luma < 0.45 * float(skin @ LUMA))
+           & (z_map <= hem + 0.012 * tall) & (z_map > hem - 0.06 * tall) & (kind == 0))
+    kind[rim] = PANTS
+    plain |= rim
     # Specks go with what is round them, among what a texel may be.
     counts = [box_sum(kind == bit, 3) for bit, _name in GARMENTS]
     most = np.stack([box_sum(kind == 0, 3)] + counts).argmax(0)
@@ -576,6 +636,77 @@ def find_kit(player_id, entry, armature, body, texture):
         kind[(kind == JERSEY) & (share < 0.4)] = 0
         kind[(kind == 0) & on_model & ((may & JERSEY) > 0) & (share > 0.6)] = JERSEY
 
+    # The hem of the jersey is a band that hangs over the pants, and under a
+    # belly it lies in shadow and is taken for them. Its shape says where it
+    # ends: its underside faces down, and the lowest of that is the lowest of
+    # the band. Pants above it are the band.
+    trunk = on_model & is_kind("hips", "thigh", "spine")
+    lowest = np.full(SECTORS, np.nan)
+    for sector in range(SECTORS):
+        here = z_map[trunk & (kind == JERSEY) & (z_map < hip[2] + 0.2 * tall) & (sector_map == sector)]
+        if len(here) > 50:
+            lowest[sector] = np.percentile(here, 1)
+    if not np.isnan(lowest).all():
+        lowest[np.isnan(lowest)] = np.nanmedian(lowest)
+        edge = np.array([np.median(np.take(lowest, range(s - 4, s + 5), mode="wrap")) for s in range(SECTORS)])
+        # (The band is among the widest things there, if not as wide as a
+        # belly over it: what faces down nearer the middle is the crotch or
+        # the seat, not the band.)
+        out_map = np.hypot(at_map[:, :, 0] - hip[0], at_map[:, :, 1] - hip[1])
+        wide = np.full(SECTORS, np.nan)
+        for sector in range(SECTORS):
+            here = out_map[trunk & (kind == JERSEY) & (sector_map == sector) & (z_map > edge[sector]) & (z_map < edge[sector] + 0.03 * tall)]
+            if len(here) > 30:
+                wide[sector] = np.median(here)
+        wide[np.isnan(wide)] = np.nanmedian(wide) if not np.isnan(wide).all() else 0.0
+        on_band = out_map > 0.7 * wide[sector_map]
+        band = trunk & on_band & (up_map < -0.5) & (z_map > edge.min() - 0.05 * tall) & (z_map < edge.max() + 0.01 * tall)
+        under_at = np.full(SECTORS, np.nan)
+        for sector in range(SECTORS):
+            here = z_map[band & (sector_map == sector)]
+            if len(here) > 30:
+                under_at[sector] = np.percentile(here, 5)
+        if not np.isnan(under_at).all():
+            under_at[np.isnan(under_at)] = np.nanmedian(under_at)
+            bottom = np.array([np.median(np.take(under_at, range(s - 2, s + 3), mode="wrap")) for s in range(SECTORS)])
+            # (Never far below where the jersey was found to end: shorts that
+            # stand out from the legs have undersides of their own.)
+            # (Where the band itself was taken for the pants over a good
+            # width, as above a fly, the jersey found so far ends too high:
+            # what is round about says where it ends.)
+            about = np.array([np.median(np.take(lowest, range(s - 8, s + 9), mode="wrap")) for s in range(SECTORS)])
+            bottom = np.clip(bottom, about - 0.03 * tall, np.minimum(edge, about + 0.01 * tall))[sector_map]
+            # (And lighter than the pants are, in its shadow too, and not
+            # facing up: under a short jersey the waistband of the pants
+            # shows, lighter than they are, and that faces up and out.)
+            kind[trunk & on_band & (kind == PANTS) & (z_map > bottom + 0.002 * tall) & (luma > 1.1 * pants_luma)
+                 & (luma > 0.3 * jersey_luma) & (up_map < 0.05)] = JERSEY
+            # The pants cover each leg from their hem up to the jersey. The
+            # hem is where, going down the leg, less than half of it is pants.
+            # Above it what was left out (deep shadow at the crotch, the
+            # seams, which have the hue of skin) is the pants; below it what
+            # was painted is not (a pale knee), but for the rim right under it that faces down.
+            legs = on_model & is_kind("hips", "thigh", "calf") & (np.abs(x_map) < 0.3 * tall)
+            level = np.clip(np.floor(z_map / tall * 100.0).astype(int), 0, 99)
+            for side in (x_map > 0.0, x_map <= 0.0):
+                mine = legs & side & (kind == PANTS)
+                if mine.sum() < 200:
+                    continue
+                pants_at = np.bincount(level[mine], minlength=100)
+                all_at = np.bincount(level[legs & side], minlength=100)
+                at = int(np.median(level[mine]))
+                while at > 0 and pants_at[at - 1] > 0.5 * all_at[at - 1]:
+                    at -= 1
+                kind[legs & side & (kind == 0) & (level > at) & (z_map <= bottom + 0.002 * tall)] = PANTS
+                kind[legs & side & (kind == PANTS) & (level < at) & ~((up_map < -0.35) & (level >= at - 2))] = 0
+    # A sleeve whose end was found too far up the arm leaves its cuff as it
+    # came. On the arms nothing but the sleeve is light and without hue.
+    kind[on_model & is_kind("arm", "forearm") & (kind == 0) & (spread < 0.1) & (luma > 0.55 * jersey_luma)] = JERSEY
+    # Skin in the neckline that was taken for the jersey shows as a grey rim
+    # round the collar: close round the neck, what has the hue of skin, and
+    # plenty of it (a shadow on the jersey is warm too, but pale), is skin.
+    kind[(kind == JERSEY) & close & bare & (spread > 0.14) & (z_map > neck[2] - 0.07 * tall)] = 0
+
     # What is repainted is kept as its shading only: how light it is beside
     # the garment as a whole, at 0.8 of full to leave room for highlights.
     colour = texture.copy()
@@ -589,6 +720,8 @@ def find_kit(player_id, entry, armature, body, texture):
         if bit == SOCKS:
             # Socks are made as good as black: what shading they have is noise.
             shading = 0.75 + 0.25 * np.clip(shading, 0.0, 1.5)
+        if bit == PANTS:
+            shading = np.where(shading < 1.0, 1.0 - (1.0 - shading) * PANTS_SHADOW, shading)
         colour[fits] = np.clip(shading * 0.8, 0.0, 1.0)[:, None]
         mask[:, :, channel] = fits
         print("PAINTED %s: %s is %.1f %% of the texture" % (player_id, name, fits.mean() * 100.0))
@@ -626,17 +759,7 @@ def find_trim(body):
     face_map = raster(uvs, np.arange(len(tris)), SIZE)
     on_model = face_map >= 0
     face_map = np.maximum(face_map, 0)
-    # How much of each corner of its triangle a texel is.
-    corners = (np.mod(uvs, 1.0) * SIZE)[face_map]
-    a, b, c = corners[:, :, 0], corners[:, :, 1], corners[:, :, 2]
-    gy, gx = np.mgrid[0:SIZE, 0:SIZE] + 0.5
-    d = (b[..., 1] - c[..., 1]) * (a[..., 0] - c[..., 0]) + (c[..., 0] - b[..., 0]) * (a[..., 1] - c[..., 1])
-    d = np.where(np.abs(d) < 1e-12, 1e-12, d)
-    w0 = ((b[..., 1] - c[..., 1]) * (gx - c[..., 0]) + (c[..., 0] - b[..., 0]) * (gy - c[..., 1])) / d
-    w1 = ((c[..., 1] - a[..., 1]) * (gx - c[..., 0]) + (a[..., 0] - c[..., 0]) * (gy - c[..., 1])) / d
-    weights = np.clip(np.stack([w0, w1, 1.0 - w0 - w1], -1), 0.0, 1.0)
-    weights /= np.maximum(weights.sum(-1, keepdims=True), 1e-6)
-    share = (shares[tris[face_map]] * weights[..., None]).sum(2)
+    share = (shares[tris[face_map]] * corner_shares(uvs, face_map)[..., None]).sum(2)
     return on_model & ((share[:, :, 0] > TRIM_COLLAR) | (share[:, :, 1] > TRIM_SLEEVE))
 
 
@@ -659,8 +782,10 @@ def add_trim(player_id, body):
         print("TRIM %s: %.1f %% of the jersey (%s)" % (player_id, (jersey & trim).sum() * 100.0 / max(jersey.sum(), 1), path))
 
 
-def shoot_previews(player_id, armature, body, colour_image, mask, shading):
-    """Pictures of the model as painted and in a test kit, from four sides."""
+def shoot_previews(player_id, armature, body, colour_image, mask, shading, folder=None, extra=None):
+    """Pictures of the model as painted and in a test kit, from four sides.
+    With `extra`, a list of (label, texture), those are shot instead."""
+    folder = folder or preview_dir
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.light = "STUDIO"
@@ -676,22 +801,25 @@ def shoot_previews(player_id, armature, body, colour_image, mask, shading):
     cam_data.ortho_scale = max(tall, wide) * 1.08
     scene.render.resolution_x = scene.render.resolution_y = 900
 
-    test = shading.copy()
-    for channel, tint in enumerate(((0.98, 0.8, 0.1), (0.15, 0.2, 0.45), (0.98, 0.8, 0.1))):
-        on = mask[:, :, channel] > 0.5
-        test[on] = np.clip(shading[on] / 0.8, 0.0, 1.2) * np.array(tint)
-    test_image = new_image("TestKit", np.clip(test, 0.0, 1.0))
+    if extra:
+        shots = [(label, new_image("Shot_" + label, np.clip(array, 0.0, 1.0))) for label, array in extra]
+    else:
+        test = shading.copy()
+        for channel, tint in enumerate(((0.98, 0.8, 0.1), (0.15, 0.2, 0.45), (0.98, 0.8, 0.1))):
+            on = mask[:, :, channel] > 0.5
+            test[on] = np.clip(shading[on] / 0.8, 0.0, 1.2) * np.array(tint)
+        shots = (("painted", colour_image), ("kit", new_image("TestKit", np.clip(test, 0.0, 1.0))))
     material = body.data.materials[0]
     nodes = material.node_tree.nodes
     picture = next(n for n in nodes if n.type == "TEX_IMAGE" and n.image == colour_image)
-    for label, image in (("painted", colour_image), ("kit", test_image)):
+    for label, image in shots:
         picture.image = image
         nodes.active = picture
         for side, offset in (("front", (0.0, -6.0, 0.6)), ("quarter", (4.0, -4.5, 0.6)), ("side", (6.0, 0.0, 0.6)), ("back", (0.0, 6.0, 0.6))):
             aim = Vector((0.0, 0.0, tall * 0.5))
             cam.location = aim + Vector(offset)
             cam.rotation_euler = (aim - cam.location).to_track_quat("-Z", "Y").to_euler()
-            scene.render.filepath = os.path.join(preview_dir, "%s_%s_%s.png" % (player_id, label, side))
+            scene.render.filepath = os.path.join(folder, "%s_%s_%s.png" % (player_id, label, side))
             bpy.ops.render.render(write_still=True)
     picture.image = colour_image
     bpy.data.objects.remove(cam)
@@ -719,6 +847,57 @@ def export_obj(player_id, body, image, folder):
     print("OBJ %s (%d x %d texture)" % (path, image.size[0], image.size[1]))
 
 
+def compare(player_id, armature, body, colour_image, texture, found, painted):
+    """How far the mask this script finds is from the one painted by hand:
+    the texels of each garment that the hand took away or added, and pictures
+    of the model where they are (red: kit by hand that the script left out,
+    blue: kit of the script's that the hand took away, green: another garment)."""
+    if not os.path.exists(painted):
+        print("COMPARE %s: no mask painted by hand" % player_id)
+        return
+
+    def garments(mask):
+        jersey, pants, blue = (mask[:, :, c] > 0.5 for c in range(3))
+        pants = pants & ~jersey
+        out = np.zeros(mask.shape[:2], dtype=np.int8)
+        out[jersey] = 1
+        out[jersey & blue] = 2
+        out[pants] = 3
+        out[blue & ~jersey & ~pants] = 4
+        return out
+
+    names = ["none", "jersey", "trim", "pants", "socks"]
+    by_hand = (pixels_of(bpy.data.images.load(painted), SIZE) > 0.5).astype(float)
+    auto, hand = garments(found), garments(by_hand)
+    mesh = body.data
+    mesh.calc_loop_triangles()
+    loops = np.array([tri.loops[:] for tri in mesh.loop_triangles])
+    uv_all = np.empty(len(mesh.loops) * 2)
+    mesh.uv_layers.active.data.foreach_get("uv", uv_all)
+    on_model = raster(uv_all.reshape(-1, 2)[loops], np.arange(len(loops)), SIZE) >= 0
+    total = max(int(on_model.sum()), 1)
+    for a in range(5):
+        for h in range(5):
+            share = ((auto == a) & (hand == h) & on_model).sum() * 100.0 / total
+            if a != h and share >= 0.05:
+                print("COMPARE %s: %5.2f %% of the model  script %-6s -> hand %s" % (player_id, share, names[a], names[h]))
+    print("COMPARE %s: %.2f %% of the model differs" % (player_id, ((auto != hand) & on_model).sum() * 100.0 / total))
+    folder = options["compare"]
+    os.makedirs(folder, exist_ok=True)
+    luma = (texture @ LUMA)[:, :, None]
+    shown = np.repeat(0.25 + 0.5 * luma, 3, axis=2)
+    shown[(auto == 0) & (hand != 0)] = (1.0, 0.1, 0.1)
+    shown[(auto != 0) & (hand == 0)] = (0.1, 0.3, 1.0)
+    shown[(auto != 0) & (hand != 0) & (auto != hand)] = (0.1, 0.9, 0.2)
+    tints = np.array([(0, 0, 0), (0.98, 0.8, 0.1), (0.9, 0.2, 0.6), (0.15, 0.2, 0.45), (0.1, 0.7, 0.7)])
+    kits = []
+    for label, which in (("script", auto), ("hand", hand)):
+        kit = texture.copy()
+        kit[which > 0] = (np.clip(luma * 1.6, 0.0, 1.0) * tints[which])[which > 0]
+        kits.append((label, kit))
+    shoot_previews(player_id, armature, body, colour_image, None, None, folder, [("differs", shown)] + kits)
+
+
 def build(player_id, entry):
     armature, body = load(player_id, entry)
     if options.get("trim"):
@@ -736,11 +915,12 @@ def build(player_id, entry):
         return
     texture = pixels_of(found["colour"], SIZE)
     # The texture as it came, for the kit painter.
-    original = new_image(player_id + "_original", np.clip(texture, 0.0, 1.0))
-    original.filepath_raw = os.path.join(BLEND_DIR, "%s_colour.jpg" % player_id)
-    original.file_format = "JPEG"
-    original.save(quality=95)
-    bpy.data.images.remove(original)
+    if not options.get("compare"):
+        original = new_image(player_id + "_original", np.clip(texture, 0.0, 1.0))
+        original.filepath_raw = os.path.join(BLEND_DIR, "%s_colour.jpg" % player_id)
+        original.file_format = "JPEG"
+        original.save(quality=95)
+        bpy.data.images.remove(original)
     if options.get("textures"):
         print("TEXTURE %s" % player_id)
         return
@@ -759,6 +939,9 @@ def build(player_id, entry):
     trim = (mask[:, :, 0] > 0.5) & find_trim(body)
     mask[:, :, 2][trim] = 1.0
     print("PAINTED %s: %.1f %% of the jersey is its second colour" % (player_id, trim.sum() * 100.0 / max((mask[:, :, 0] > 0.5).sum(), 1)))
+    if options.get("compare"):
+        compare(player_id, armature, body, found["colour"], texture, mask, painted)
+        return
     if os.path.exists(painted):
         mask = (pixels_of(bpy.data.images.load(painted), SIZE) > 0.5).astype(float)
         # A texel is one garment only (blue on the jersey is its second colour).
@@ -771,7 +954,10 @@ def build(player_id, entry):
             if channel == 2:
                 on &= mask[:, :, 0] < 0.5
             if on.any():
-                colour[on] = np.clip(luma[on] / max(float(np.median(luma[on])), 0.02) * 0.8, 0.0, 1.0)[:, None]
+                shading = luma[on] / max(float(np.median(luma[on])), 0.02)
+                if channel == 1:
+                    shading = np.where(shading < 1.0, 1.0 - (1.0 - shading) * PANTS_SHADOW, shading)
+                colour[on] = np.clip(shading * 0.8, 0.0, 1.0)[:, None]
         print("MASK %s: painted by hand (%s)" % (player_id, painted))
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(BLEND_DIR, exist_ok=True)

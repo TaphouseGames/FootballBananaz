@@ -63,7 +63,8 @@ M              mirror left and right
 Tab            next view
 ,  .           previous / next player
 Ctrl+Z  Ctrl+Y undo / redo
-Ctrl+S         save"""
+Ctrl+S         save
+F1             hide / show this list"""
 
 const TEAMS_DIR: String = "res://resources/teams"
 const PAINT_DIR: String = "res://assets/player/source/people"
@@ -81,6 +82,10 @@ const TRIM: int = 5
 ## beside the middle of its garment, which comes out as this (as in
 ## prep_player.py).
 const KIT_TONE: float = 0.8
+## The pants come with shadows painted into them, which a light kit shows as
+## grey smudges: this much of how far a texel of the pants is below their
+## middle tone is kept (as in prep_player.py).
+const PANTS_SHADOW: float = 0.25
 ## How much darker and lighter than the skin colour painted skin may be.
 const SKIN_SHADE: Vector2 = Vector2(0.55, 1.3)
 ## How far up the colours of the hands, from darkest to lightest, the skin
@@ -224,6 +229,8 @@ var _mirror_box: CheckBox
 var _view_pick: OptionButton
 var _tone_swatch: ColorRect
 var _status: Label
+## The list of keys in the corner of the view, which F1 hides and shows.
+var _keys: Label
 var _quit_dialog: ConfirmationDialog
 
 
@@ -443,6 +450,7 @@ func _build_panel() -> void:
 	keys.add_theme_font_override(&"font", mono)
 	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(keys)
+	_keys = keys
 	keys.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
 
 	_quit_dialog = ConfirmationDialog.new()
@@ -709,7 +717,10 @@ func _compose(sheet: Sheet, texel: int) -> void:
 		blue = sheet.original[at + 2]
 	var garment: int = 0 if sheet.data[at] > 127 else 1 if sheet.data[at + 1] > 127 else 2 if sheet.data[at + 2] > 127 else -1
 	if garment >= 0:
-		red = clampi(roundi((0.3 * red + 0.59 * green + 0.11 * blue) / sheet.keys[garment] * KIT_TONE * 255.0), 0, 255)
+		var shading: float = (0.3 * red + 0.59 * green + 0.11 * blue) / sheet.keys[garment]
+		if garment == 1 and shading < 1.0:
+			shading = 1.0 - (1.0 - shading) * PANTS_SHADOW
+		red = clampi(roundi(shading * KIT_TONE * 255.0), 0, 255)
 		green = red
 		blue = red
 	sheet.shown[at] = red
@@ -1322,6 +1333,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_view((_view + 1) % VIEW_NAMES.size())
 		KEY_F:
 			_frame()
+		KEY_F1:
+			_keys.visible = not _keys.visible
 		KEY_COMMA:
 			_step_player(-1)
 		KEY_PERIOD:

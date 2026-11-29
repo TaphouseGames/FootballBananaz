@@ -1,10 +1,9 @@
-task created f333ff1e-f88b-44a2-b935-bff9aece870c (@player-fuji-stem-concept)
+task created bcb57b45-bb3c-4f41-a545-0f53c801dc5e (@player-fuji-stem-concept2)
 generate_image · queued
-generate_image · running · f333ff1e
-generate_image · running · f333ff1e
-generate_image · running · f333ff1e
-generate_image · success 100% · f333ff1e
-[32m✓[39m generate_image · f333ff1e-f88b-44a2-b935-bff9aece870c · 5 credits
+generate_image · running · bcb57b45
+generate_image · running · bcb57b45
+generate_image · success 100% · bcb57b45
+[32m✓[39m generate_image · bcb57b45-bb3c-4f41-a545-0f53c801dc5e · 5 credits
 downloading artifacts…
-[32m✓[39m artifacts saved to fuji_stem_concept\tripo-out\player-fuji-stem-concept-f333ff1e
-{"task_id":"f333ff1e-f88b-44a2-b935-bff9aece870c","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"fuji_stem_concept\\tripo-out\\player-fuji-stem-concept-f333ff1e","files":["generated_image.png","preview.png"],"preview":"fuji_stem_concept\\tripo-out\\player-fuji-stem-concept-f333ff1e\\preview.png"}
+[32m✓[39m artifacts saved to fuji_stem_concept\tripo-out\player-fuji-stem-concept2-bcb57b45
+{"task_id":"bcb57b45-bb3c-4f41-a545-0f53c801dc5e","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"fuji_stem_concept\\tripo-out\\player-fuji-stem-concept2-bcb57b45","files":["generated_image.png","preview.png"],"preview":"fuji_stem_concept\\tripo-out\\player-fuji-stem-concept2-bcb57b45\\preview.png"}

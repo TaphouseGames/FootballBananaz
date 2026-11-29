@@ -1,10 +1,8 @@
-task created c15c0bac-20e6-45e0-86e1-f24e4050df72 (@player-moe-peel-concept2)
+task created 3c7eb547-cc06-45f4-9d1c-84f7c79c717f (@player-moe-peel-concept5)
 generate_image · queued
-generate_image · running · c15c0bac
-generate_image · running · c15c0bac
-generate_image · running · c15c0bac
-generate_image · success 100% · c15c0bac
-[32m✓[39m generate_image · c15c0bac-20e6-45e0-86e1-f24e4050df72 · 5 credits
+generate_image · running · 3c7eb547
+generate_image · success 100% · 3c7eb547
+[32m✓[39m generate_image · 3c7eb547-cc06-45f4-9d1c-84f7c79c717f · 5 credits
 downloading artifacts…
-[32m✓[39m artifacts saved to moe_peel_concept\tripo-out\player-moe-peel-concept2-c15c0bac
-{"task_id":"c15c0bac-20e6-45e0-86e1-f24e4050df72","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"moe_peel_concept\\tripo-out\\player-moe-peel-concept2-c15c0bac","files":["generated_image.png","preview.png"],"preview":"moe_peel_concept\\tripo-out\\player-moe-peel-concept2-c15c0bac\\preview.png"}
+[32m✓[39m artifacts saved to moe_peel_concept\tripo-out\player-moe-peel-concept5-3c7eb547
+{"task_id":"3c7eb547-cc06-45f4-9d1c-84f7c79c717f","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"moe_peel_concept\\tripo-out\\player-moe-peel-concept5-3c7eb547","files":["generated_image.png","preview.png"],"preview":"moe_peel_concept\\tripo-out\\player-moe-peel-concept5-3c7eb547\\preview.png"}
