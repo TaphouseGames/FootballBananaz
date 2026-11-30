@@ -14,7 +14,7 @@ const HEADS: PackedStringArray = [
 	"res://TripoModels/crowd_head_m5_brown_beard/crowd_head_m5_brown_beard.fbx",
 	"res://TripoModels/crowd_head_m8_grey_beard/crowd_head_m8_grey_beard.fbx",
 	"res://TripoModels/crowd_head_m11_blond_grin/crowd_head_m11_blond_grin.fbx",
-	"res://TripoModels/player_head_dash_plantain/player_head_dash_plantain.fbx",
+	"res://TripoModels/player_head_handlebar_jones/player_head_handlebar_jones.fbx",
 ]
 ## Per head: how far forward it is moved and how many degrees it is tipped back
 ## round its neck. The crowd's heads are modelled with the chin pushed forward.

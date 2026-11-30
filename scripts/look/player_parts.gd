@@ -51,14 +51,14 @@ const BODIES: Dictionary[String, Dictionary] = {
 ##             narrowed to go into the collar, so raise it for a thick neck
 ##             that comes out of the collar wider than the collar
 const HEADS: Dictionary[String, Dictionary] = {
-	"dash_plantain": {
-		"name": "Dash Plantain", "gender": "male",
-		"path": "res://TripoModels/player_head_dash_plantain/player_head_dash_plantain.fbx",
+	"handlebar_jones": {
+		"name": "Handlebar Jones", "gender": "male",
+		"path": "res://TripoModels/player_head_handlebar_jones/player_head_handlebar_jones.fbx",
 		"size": 0.272, "neck": 0.205, "sink": 0.035, "forward": 0.027,
 	},
-	"moe_peel": {
-		"name": "Moe Peel", "gender": "male",
-		"path": "res://TripoModels/player_head_moe_peel/player_head_moe_peel.fbx",
+	"sourpuss_malone": {
+		"name": "Sourpuss Malone", "gender": "male",
+		"path": "res://TripoModels/player_head_sourpuss_malone/player_head_sourpuss_malone.fbx",
 		"size": 0.24, "neck": 0.235, "sink": 0.035, "forward": 0.008, "tilt": 8.0,
 	},
 }
@@ -71,130 +71,130 @@ const HEADS: Dictionary[String, Dictionary] = {
 ## build and head say. Where the print goes can be overridden as for BODIES
 ## (front_number, back_number, back_name).
 const PEOPLE: Dictionary[String, Dictionary] = {
-	"dash_plantain": {
-		"name": "Dash Plantain",
-		"path": "res://assets/player/people/dash_plantain.glb",
-		"mask": "res://assets/player/people/dash_plantain_mask.png",
+	"handlebar_jones": {
+		"name": "Handlebar Jones",
+		"path": "res://assets/player/people/handlebar_jones.glb",
+		"mask": "res://assets/player/people/handlebar_jones_mask.png",
 	},
-	"moe_peel": {
-		"name": "Moe Peel",
-		"path": "res://assets/player/people/moe_peel.glb",
-		"mask": "res://assets/player/people/moe_peel_mask.png",
+	"sourpuss_malone": {
+		"name": "Sourpuss Malone",
+		"path": "res://assets/player/people/sourpuss_malone.glb",
+		"mask": "res://assets/player/people/sourpuss_malone_mask.png",
 	},
 	"sticky_fingers": {
 		"name": "Sticky Fingers",
 		"path": "res://assets/player/people/sticky_fingers.glb",
 		"mask": "res://assets/player/people/sticky_fingers_mask.png",
 	},
-	"big_bunch": {
-		"name": "Big Bunch",
-		"path": "res://assets/player/people/big_bunch.glb",
-		"mask": "res://assets/player/people/big_bunch_mask.png",
+	"tiny_bunch": {
+		"name": "Tiny Bunch",
+		"path": "res://assets/player/people/tiny_bunch.glb",
+		"mask": "res://assets/player/people/tiny_bunch_mask.png",
 	},
-	"lou_ripe": {
-		"name": "Lou Ripe",
-		"path": "res://assets/player/people/lou_ripe.glb",
-		"mask": "res://assets/player/people/lou_ripe_mask.png",
+	"overripe_tanaka": {
+		"name": "Overripe Tanaka",
+		"path": "res://assets/player/people/overripe_tanaka.glb",
+		"mask": "res://assets/player/people/overripe_tanaka_mask.png",
 	},
-	"zip_cavendish": {
-		"name": "Zip Cavendish",
-		"path": "res://assets/player/people/zip_cavendish.glb",
-		"mask": "res://assets/player/people/zip_cavendish_mask.png",
+	"turbo_jenkins": {
+		"name": "Turbo Jenkins",
+		"path": "res://assets/player/people/turbo_jenkins.glb",
+		"mask": "res://assets/player/people/turbo_jenkins_mask.png",
 	},
-	"slip_chiquita": {
-		"name": "Slip Chiquita",
-		"path": "res://assets/player/people/slip_chiquita.glb",
-		"mask": "res://assets/player/people/slip_chiquita_mask.png",
+	"slippery_rosa": {
+		"name": "Slippery Rosa",
+		"path": "res://assets/player/people/slippery_rosa.glb",
+		"mask": "res://assets/player/people/slippery_rosa_mask.png",
 	},
-	"bo_split": {
-		"name": "Bo Split",
-		"path": "res://assets/player/people/bo_split.glb",
-		"mask": "res://assets/player/people/bo_split_mask.png",
+	"clockwork_kim": {
+		"name": "Clockwork Kim",
+		"path": "res://assets/player/people/clockwork_kim.glb",
+		"mask": "res://assets/player/people/clockwork_kim_mask.png",
 	},
-	"rocket_husk": {
-		"name": "Rocket Husk",
-		"path": "res://assets/player/people/rocket_husk.glb",
-		"mask": "res://assets/player/people/rocket_husk_mask.png",
+	"rocket_leota": {
+		"name": "Rocket Leota",
+		"path": "res://assets/player/people/rocket_leota.glb",
+		"mask": "res://assets/player/people/rocket_leota_mask.png",
 	},
-	"stone_palm": {
-		"name": "Stone Palm",
-		"path": "res://assets/player/people/stone_palm.glb",
-		"mask": "res://assets/player/people/stone_palm_mask.png",
+	"coco_stands_her_ground": {
+		"name": "Coco Stands Her Ground",
+		"path": "res://assets/player/people/coco_stands_her_ground.glb",
+		"mask": "res://assets/player/people/coco_stands_her_ground_mask.png",
 	},
-	"rex_shell": {
-		"name": "Rex Shell",
-		"path": "res://assets/player/people/rex_shell.glb",
-		"mask": "res://assets/player/people/rex_shell_mask.png",
+	"pardon_me_patel": {
+		"name": "Pardon Me Patel",
+		"path": "res://assets/player/people/pardon_me_patel.glb",
+		"mask": "res://assets/player/people/pardon_me_patel_mask.png",
 	},
-	"tank_copra": {
-		"name": "Tank Copra",
-		"path": "res://assets/player/people/tank_copra.glb",
-		"mask": "res://assets/player/people/tank_copra_mask.png",
+	"baby_face_tank": {
+		"name": "Baby Face Tank",
+		"path": "res://assets/player/people/baby_face_tank.glb",
+		"mask": "res://assets/player/people/baby_face_tank_mask.png",
 	},
-	"miles_frond": {
-		"name": "Miles Frond",
-		"path": "res://assets/player/people/miles_frond.glb",
-		"mask": "res://assets/player/people/miles_frond_mask.png",
+	"marathon_morales": {
+		"name": "Marathon Morales",
+		"path": "res://assets/player/people/marathon_morales.glb",
+		"mask": "res://assets/player/people/marathon_morales_mask.png",
 	},
-	"hands_kernel": {
-		"name": "Hands Kernel",
-		"path": "res://assets/player/people/hands_kernel.glb",
-		"mask": "res://assets/player/people/hands_kernel_mask.png",
+	"little_mittens": {
+		"name": "Little Mittens",
+		"path": "res://assets/player/people/little_mittens.glb",
+		"mask": "res://assets/player/people/little_mittens_mask.png",
 	},
-	"bruno_drupe": {
-		"name": "Bruno Drupe",
-		"path": "res://assets/player/people/bruno_drupe.glb",
-		"mask": "res://assets/player/people/bruno_drupe_mask.png",
+	"nonno_thunder": {
+		"name": "Nonno Thunder",
+		"path": "res://assets/player/people/nonno_thunder.glb",
+		"mask": "res://assets/player/people/nonno_thunder_mask.png",
 	},
-	"moose_macaroon": {
-		"name": "Moose Macaroon",
-		"path": "res://assets/player/people/moose_macaroon.glb",
-		"mask": "res://assets/player/people/moose_macaroon_mask.png",
+	"oopsie_daisy": {
+		"name": "Oopsie Daisy",
+		"path": "res://assets/player/people/oopsie_daisy.glb",
+		"mask": "res://assets/player/people/oopsie_daisy_mask.png",
 	},
-	"georgia_pitt": {
-		"name": "Georgia Pitt",
-		"path": "res://assets/player/people/georgia_pitt.glb",
-		"mask": "res://assets/player/people/georgia_pitt_mask.png",
+	"peaches_beauregard": {
+		"name": "Peaches Beauregard",
+		"path": "res://assets/player/people/peaches_beauregard.glb",
+		"mask": "res://assets/player/people/peaches_beauregard_mask.png",
 	},
-	"fuzz_melba": {
-		"name": "Fuzz Melba",
-		"path": "res://assets/player/people/fuzz_melba.glb",
-		"mask": "res://assets/player/people/fuzz_melba_mask.png",
+	"big_fuzz_melba": {
+		"name": "Big Fuzz Melba",
+		"path": "res://assets/player/people/big_fuzz_melba.glb",
+		"mask": "res://assets/player/people/big_fuzz_melba_mask.png",
 	},
-	"donut_clingstone": {
-		"name": "Donut Clingstone",
-		"path": "res://assets/player/people/donut_clingstone.glb",
-		"mask": "res://assets/player/people/donut_clingstone_mask.png",
+	"dessert_first_delgado": {
+		"name": "Dessert First Delgado",
+		"path": "res://assets/player/people/dessert_first_delgado.glb",
+		"mask": "res://assets/player/people/dessert_first_delgado_mask.png",
 	},
-	"hal_freestone": {
-		"name": "Hal Freestone",
-		"path": "res://assets/player/people/hal_freestone.glb",
-		"mask": "res://assets/player/people/hal_freestone_mask.png",
+	"audit_freestone": {
+		"name": "Audit Freestone",
+		"path": "res://assets/player/people/audit_freestone.glb",
+		"mask": "res://assets/player/people/audit_freestone_mask.png",
 	},
-	"belle_nectar": {
-		"name": "Belle Nectar",
-		"path": "res://assets/player/people/belle_nectar.glb",
-		"mask": "res://assets/player/people/belle_nectar_mask.png",
+	"motormouth_mehta": {
+		"name": "Motormouth Mehta",
+		"path": "res://assets/player/people/motormouth_mehta.glb",
+		"mask": "res://assets/player/people/motormouth_mehta_mask.png",
 	},
-	"skip_blossom": {
-		"name": "Skip Blossom",
-		"path": "res://assets/player/people/skip_blossom.glb",
-		"mask": "res://assets/player/people/skip_blossom_mask.png",
+	"pops_blossom": {
+		"name": "Pops Blossom",
+		"path": "res://assets/player/people/pops_blossom.glb",
+		"mask": "res://assets/player/people/pops_blossom_mask.png",
 	},
 	"rusty_cobbler": {
 		"name": "Rusty Cobbler",
 		"path": "res://assets/player/people/rusty_cobbler.glb",
 		"mask": "res://assets/player/people/rusty_cobbler_mask.png",
 	},
-	"dixie_crumble": {
-		"name": "Dixie Crumble",
-		"path": "res://assets/player/people/dixie_crumble.glb",
-		"mask": "res://assets/player/people/dixie_crumble_mask.png",
+	"mama_crumble": {
+		"name": "Mama Crumble",
+		"path": "res://assets/player/people/mama_crumble.glb",
+		"mask": "res://assets/player/people/mama_crumble_mask.png",
 	},
-	"cannon_cortland": {
-		"name": "Cannon Cortland",
-		"path": "res://assets/player/people/cannon_cortland.glb",
-		"mask": "res://assets/player/people/cannon_cortland_mask.png",
+	"howitzer_haddad": {
+		"name": "Howitzer Haddad",
+		"path": "res://assets/player/people/howitzer_haddad.glb",
+		"mask": "res://assets/player/people/howitzer_haddad_mask.png",
 	},
 	"granny_smith": {
 		"name": "Granny Smith",
@@ -206,110 +206,110 @@ const PEOPLE: Dictionary[String, Dictionary] = {
 		"path": "res://assets/player/people/mac_intosh.glb",
 		"mask": "res://assets/player/people/mac_intosh_mask.png",
 	},
-	"gala_core": {
-		"name": "Gala Core",
-		"path": "res://assets/player/people/gala_core.glb",
-		"mask": "res://assets/player/people/gala_core_mask.png",
+	"diva_delicious": {
+		"name": "Diva Delicious",
+		"path": "res://assets/player/people/diva_delicious.glb",
+		"mask": "res://assets/player/people/diva_delicious_mask.png",
 	},
-	"jet_pippin": {
-		"name": "Jet Pippin",
-		"path": "res://assets/player/people/jet_pippin.glb",
-		"mask": "res://assets/player/people/jet_pippin_mask.png",
+	"blink_warsame": {
+		"name": "Blink Warsame",
+		"path": "res://assets/player/people/blink_warsame.glb",
+		"mask": "res://assets/player/people/blink_warsame_mask.png",
 	},
-	"fuji_stem": {
-		"name": "Fuji Stem",
-		"path": "res://assets/player/people/fuji_stem.glb",
-		"mask": "res://assets/player/people/fuji_stem_mask.png",
+	"cool_hand_fuji": {
+		"name": "Cool Hand Fuji",
+		"path": "res://assets/player/people/cool_hand_fuji.glb",
+		"mask": "res://assets/player/people/cool_hand_fuji_mask.png",
 	},
 	"honey_crisp": {
 		"name": "Honey Crisp",
 		"path": "res://assets/player/people/honey_crisp.glb",
 		"mask": "res://assets/player/people/honey_crisp_mask.png",
 	},
-	"bram_russet": {
-		"name": "Bram Russet",
-		"path": "res://assets/player/people/bram_russet.glb",
-		"mask": "res://assets/player/people/bram_russet_mask.png",
+	"easy_does_it_begay": {
+		"name": "Easy Does It Begay",
+		"path": "res://assets/player/people/easy_does_it_begay.glb",
+		"mask": "res://assets/player/people/easy_does_it_begay_mask.png",
 	},
-	"jet_huckle": {
-		"name": "Jet Huckle",
-		"path": "res://assets/player/people/jet_huckle.glb",
-		"mask": "res://assets/player/people/jet_huckle_mask.png",
+	"scooter_huckleberry": {
+		"name": "Scooter Huckleberry",
+		"path": "res://assets/player/people/scooter_huckleberry.glb",
+		"mask": "res://assets/player/people/scooter_huckleberry_mask.png",
 	},
-	"pip_bramble": {
-		"name": "Pip Bramble",
-		"path": "res://assets/player/people/pip_bramble.glb",
-		"mask": "res://assets/player/people/pip_bramble_mask.png",
+	"shush_nguyen": {
+		"name": "Shush Nguyen",
+		"path": "res://assets/player/people/shush_nguyen.glb",
+		"mask": "res://assets/player/people/shush_nguyen_mask.png",
 	},
-	"tad_thorn": {
-		"name": "Tad Thorn",
-		"path": "res://assets/player/people/tad_thorn.glb",
-		"mask": "res://assets/player/people/tad_thorn_mask.png",
+	"prickly_pete": {
+		"name": "Prickly Pete",
+		"path": "res://assets/player/people/prickly_pete.glb",
+		"mask": "res://assets/player/people/prickly_pete_mask.png",
 	},
-	"sol_briar": {
-		"name": "Sol Briar",
-		"path": "res://assets/player/people/sol_briar.glb",
-		"mask": "res://assets/player/people/sol_briar_mask.png",
+	"mellow_briar": {
+		"name": "Mellow Briar",
+		"path": "res://assets/player/people/mellow_briar.glb",
+		"mask": "res://assets/player/people/mellow_briar_mask.png",
 	},
-	"ray_acai": {
-		"name": "Ray Acai",
-		"path": "res://assets/player/people/ray_acai.glb",
-		"mask": "res://assets/player/people/ray_acai_mask.png",
+	"barbecue_silva": {
+		"name": "Barbecue Silva",
+		"path": "res://assets/player/people/barbecue_silva.glb",
+		"mask": "res://assets/player/people/barbecue_silva_mask.png",
 	},
-	"cole_currant": {
-		"name": "Cole Currant",
-		"path": "res://assets/player/people/cole_currant.glb",
-		"mask": "res://assets/player/people/cole_currant_mask.png",
+	"whatever_currant": {
+		"name": "Whatever Currant",
+		"path": "res://assets/player/people/whatever_currant.glb",
+		"mask": "res://assets/player/people/whatever_currant_mask.png",
 	},
-	"flash_elder": {
-		"name": "Flash Elder",
-		"path": "res://assets/player/people/flash_elder.glb",
-		"mask": "res://assets/player/people/flash_elder_mask.png",
+	"abuela_lightning": {
+		"name": "Abuela Lightning",
+		"path": "res://assets/player/people/abuela_lightning.glb",
+		"mask": "res://assets/player/people/abuela_lightning_mask.png",
 	},
-	"boyd_mulberry": {
-		"name": "Boyd Mulberry",
-		"path": "res://assets/player/people/boyd_mulberry.glb",
-		"mask": "res://assets/player/people/boyd_mulberry_mask.png",
+	"whistle_okafor": {
+		"name": "Whistle Okafor",
+		"path": "res://assets/player/people/whistle_okafor.glb",
+		"mask": "res://assets/player/people/whistle_okafor_mask.png",
 	},
-	"clyde_concord": {
-		"name": "Clyde Concord",
-		"path": "res://assets/player/people/clyde_concord.glb",
-		"mask": "res://assets/player/people/clyde_concord_mask.png",
+	"colonel_concord": {
+		"name": "Colonel Concord",
+		"path": "res://assets/player/people/colonel_concord.glb",
+		"mask": "res://assets/player/people/colonel_concord_mask.png",
 	},
-	"mack_vine": {
-		"name": "Mack Vine",
-		"path": "res://assets/player/people/mack_vine.glb",
-		"mask": "res://assets/player/people/mack_vine_mask.png",
+	"mullet_mack": {
+		"name": "Mullet Mack",
+		"path": "res://assets/player/people/mullet_mack.glb",
+		"mask": "res://assets/player/people/mullet_mack_mask.png",
 	},
-	"otis_raisin": {
-		"name": "Otis Raisin",
-		"path": "res://assets/player/people/otis_raisin.glb",
-		"mask": "res://assets/player/people/otis_raisin_mask.png",
+	"wrinkles_papadakis": {
+		"name": "Wrinkles Papadakis",
+		"path": "res://assets/player/people/wrinkles_papadakis.glb",
+		"mask": "res://assets/player/people/wrinkles_papadakis_mask.png",
 	},
-	"brick_tannin": {
-		"name": "Brick Tannin",
-		"path": "res://assets/player/people/brick_tannin.glb",
-		"mask": "res://assets/player/people/brick_tannin_mask.png",
+	"mortar_fifita": {
+		"name": "Mortar Fifita",
+		"path": "res://assets/player/people/mortar_fifita.glb",
+		"mask": "res://assets/player/people/mortar_fifita_mask.png",
 	},
-	"gus_trellis": {
-		"name": "Gus Trellis",
-		"path": "res://assets/player/people/gus_trellis.glb",
-		"mask": "res://assets/player/people/gus_trellis_mask.png",
+	"stretch_trellis": {
+		"name": "Stretch Trellis",
+		"path": "res://assets/player/people/stretch_trellis.glb",
+		"mask": "res://assets/player/people/stretch_trellis_mask.png",
 	},
-	"hank_cluster": {
-		"name": "Hank Cluster",
-		"path": "res://assets/player/people/hank_cluster.glb",
-		"mask": "res://assets/player/people/hank_cluster_mask.png",
+	"hairnet_hernandez": {
+		"name": "Hairnet Hernandez",
+		"path": "res://assets/player/people/hairnet_hernandez.glb",
+		"mask": "res://assets/player/people/hairnet_hernandez_mask.png",
 	},
-	"crush_merlot": {
-		"name": "Crush Merlot",
-		"path": "res://assets/player/people/crush_merlot.glb",
-		"mask": "res://assets/player/people/crush_merlot_mask.png",
+	"avalanche_merlot": {
+		"name": "Avalanche Merlot",
+		"path": "res://assets/player/people/avalanche_merlot.glb",
+		"mask": "res://assets/player/people/avalanche_merlot_mask.png",
 	},
-	"bull_malbec": {
-		"name": "Bull Malbec",
-		"path": "res://assets/player/people/bull_malbec.glb",
-		"mask": "res://assets/player/people/bull_malbec_mask.png",
+	"el_toro_malbec": {
+		"name": "El Toro Malbec",
+		"path": "res://assets/player/people/el_toro_malbec.glb",
+		"mask": "res://assets/player/people/el_toro_malbec_mask.png",
 	},
 }
 const HEAD_FIT: Dictionary = {"size": 0.3, "neck": 0.15, "sink": 0.035, "forward": 0.0, "flare": 0.12, "tilt": 0.0}

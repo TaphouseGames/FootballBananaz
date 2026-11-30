@@ -4,18 +4,18 @@
 [ext_resource type="Script" uid="uid://dn4mrnpldg6x6" path="res://scripts/data/roster.gd" id="2_roster"]
 [ext_resource type="Script" uid="uid://ntulcvmygfjd" path="res://scripts/data/player_look.gd" id="3_look"]
 
-[sub_resource type="Resource" id="look_jet_huckle"]
+[sub_resource type="Resource" id="look_scooter_huckleberry"]
 script = ExtResource("3_look")
 build = 0
-person = "jet_huckle"
+person = "scooter_huckleberry"
 height_in = 60
 
 [sub_resource type="Resource" id="player_0"]
 script = ExtResource("1_ratings")
-display_name = "Jet Huckle"
+display_name = "Scooter Huckleberry"
 position = "QB"
 number = 1
-look = SubResource("look_jet_huckle")
+look = SubResource("look_scooter_huckleberry")
 speed = 94
 endurance = 85
 strength = 40
@@ -28,18 +28,18 @@ security = 62
 power = 39
 accuracy = 95
 
-[sub_resource type="Resource" id="look_pip_bramble"]
+[sub_resource type="Resource" id="look_shush_nguyen"]
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "pip_bramble"
+person = "shush_nguyen"
 height_in = 61
 
 [sub_resource type="Resource" id="player_1"]
 script = ExtResource("1_ratings")
-display_name = "Pip Bramble"
+display_name = "Shush Nguyen"
 number = 60
-look = SubResource("look_pip_bramble")
+look = SubResource("look_shush_nguyen")
 speed = 42
 strength = 38
 blocking = 61
@@ -47,17 +47,17 @@ tackling = 38
 coverage = 18
 get_open = 25
 
-[sub_resource type="Resource" id="look_tad_thorn"]
+[sub_resource type="Resource" id="look_prickly_pete"]
 script = ExtResource("3_look")
 build = 0
-person = "tad_thorn"
+person = "prickly_pete"
 height_in = 64
 
 [sub_resource type="Resource" id="player_2"]
 script = ExtResource("1_ratings")
-display_name = "Tad Thorn"
+display_name = "Prickly Pete"
 number = 67
-look = SubResource("look_tad_thorn")
+look = SubResource("look_prickly_pete")
 speed = 42
 strength = 40
 blocking = 61
@@ -65,17 +65,17 @@ tackling = 34
 coverage = 18
 get_open = 20
 
-[sub_resource type="Resource" id="look_sol_briar"]
+[sub_resource type="Resource" id="look_mellow_briar"]
 script = ExtResource("3_look")
 build = 0
-person = "sol_briar"
+person = "mellow_briar"
 height_in = 74
 
 [sub_resource type="Resource" id="player_3"]
 script = ExtResource("1_ratings")
-display_name = "Sol Briar"
+display_name = "Mellow Briar"
 number = 71
-look = SubResource("look_sol_briar")
+look = SubResource("look_mellow_briar")
 speed = 44
 strength = 36
 blocking = 57
@@ -83,17 +83,17 @@ tackling = 39
 coverage = 18
 get_open = 25
 
-[sub_resource type="Resource" id="look_ray_acai"]
+[sub_resource type="Resource" id="look_barbecue_silva"]
 script = ExtResource("3_look")
-person = "ray_acai"
+person = "barbecue_silva"
 height_in = 69
 
 [sub_resource type="Resource" id="player_4"]
 script = ExtResource("1_ratings")
-display_name = "Ray Acai"
+display_name = "Barbecue Silva"
 position = "WR"
 number = 11
-look = SubResource("look_ray_acai")
+look = SubResource("look_barbecue_silva")
 speed = 62
 endurance = 55
 strength = 40
@@ -103,18 +103,18 @@ coverage = 15
 get_open = 58
 catching = 60
 
-[sub_resource type="Resource" id="look_cole_currant"]
+[sub_resource type="Resource" id="look_whatever_currant"]
 script = ExtResource("3_look")
 build = 2
-person = "cole_currant"
+person = "whatever_currant"
 height_in = 68
 
 [sub_resource type="Resource" id="player_5"]
 script = ExtResource("1_ratings")
-display_name = "Cole Currant"
+display_name = "Whatever Currant"
 position = "WR"
 number = 19
-look = SubResource("look_cole_currant")
+look = SubResource("look_whatever_currant")
 speed = 58
 endurance = 55
 strength = 45
@@ -125,19 +125,19 @@ get_open = 55
 catching = 62
 juke = 45
 
-[sub_resource type="Resource" id="look_flash_elder"]
+[sub_resource type="Resource" id="look_abuela_lightning"]
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "flash_elder"
+person = "abuela_lightning"
 height_in = 62
 
 [sub_resource type="Resource" id="player_6"]
 script = ExtResource("1_ratings")
-display_name = "Flash Elder"
+display_name = "Abuela Lightning"
 position = "RB"
 number = 28
-look = SubResource("look_flash_elder")
+look = SubResource("look_abuela_lightning")
 speed = 83
 endurance = 55
 strength = 35
@@ -149,18 +149,18 @@ catching = 87
 juke = 45
 security = 32
 
-[sub_resource type="Resource" id="look_boyd_mulberry"]
+[sub_resource type="Resource" id="look_whistle_okafor"]
 script = ExtResource("3_look")
 gender = 1
-person = "boyd_mulberry"
+person = "whistle_okafor"
 height_in = 71
 
 [sub_resource type="Resource" id="player_7"]
 script = ExtResource("1_ratings")
-display_name = "Boyd Mulberry"
+display_name = "Whistle Okafor"
 position = "TE"
 number = 46
-look = SubResource("look_boyd_mulberry")
+look = SubResource("look_whistle_okafor")
 speed = 67
 endurance = 64
 strength = 56

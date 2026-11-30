@@ -1,9 +1,9 @@
 {
-  "_about": "The players who are whole characters of their own (tools/make_player.sh makes the raw models with Tripo, tools/prep_player.py turns them into assets/player/people/<id>.glb). `template` is the prompt for the concept picture, with `{who}` and `{refs}` from the player; `images` are the pictures given with it (image[1], image[2], from the project root). The kit is always three flat greys (jersey near-white, pants mid grey, socks dark grey): those are what the game repaints per team. `source` is the rigged model, from the project root; a player without one is skipped by prep_player.py. A player made after a face that already exists gets that face as image[1] and a concept as image[2]; the others get one concept as image[1] (Moe's for heavy people, Dash's for light ones: the body in the picture pulls a new one toward it). Moe Peel's concept was made first (template, then one image-to-image edit that gave him grey pants and dark socks) and is image[2] of the others, so that everybody wears the same kit in the same style: give a new player Moe's concept as image[2] too. `character` is who the player is, for anything made about him or her later (voice lines, commentary, a card): `summary` in one line, then `gender`, `age`, `heritage`, `build`, `look`, `personality` and `plays_like` (what the ratings say). It describes the model as it came out, which is not always what `who` asked for: keep it up to date when a player is redone.",
+  "_about": "The players who are whole characters of their own (tools/make_player.sh makes the raw models with Tripo, tools/prep_player.py turns them into assets/player/people/<id>.glb). `template` is the prompt for the concept picture, with `{who}` and `{refs}` from the player; `images` are the pictures given with it (image[1], image[2], from the project root). The kit is always three flat greys (jersey near-white, pants mid grey, socks dark grey): those are what the game repaints per team. `source` is the rigged model, from the project root; a player without one is skipped by prep_player.py. A player made after a face that already exists gets that face as image[1] and a concept as image[2]; the others get one concept as image[1] (Sourpuss's for heavy people, Handlebar's for light ones: the body in the picture pulls a new one toward it). Sourpuss Malone's concept was made first (template, then one image-to-image edit that gave him grey pants and dark socks) and is image[2] of the others, so that everybody wears the same kit in the same style: give a new player Sourpuss's concept as image[2] too. `character` is who the player is, for anything made about him or her later (voice lines, commentary, a card): `summary` in one line, then `gender`, `age`, `heritage`, `build`, `look`, `personality` and `plays_like` (what the ratings say). It describes the model as it came out, which is not always what `who` asked for: keep it up to date when a player is redone.",
   "template": "A new character: an amateur football player, {who}. {refs} Full body, front view, standing upright in a T-pose with arms straight out to the sides, palms down, fingers slightly apart, legs slightly apart. Stylized 3D cartoon character, an everyday person rather than an athlete, with a slightly big head, slightly oversized hands and shoes, smooth matte clay look, a detailed and expressive face, sculpted chunky hair, soft folds in the clothes, and well-defined hands, elbows and knees. The kit: a loose short-sleeved football jersey in plain near-white, pants ending just below the knee in plain mid grey, long socks in plain dark grey, each one flat colour with no logos, no numbers, no text, no stripes and no trim in another colour. Bare arms and bare hands, no helmet, no pads. Mouth closed. Matte, no gloss. Flat, even lighting. Single isolated figure on a plain flat blue-grey background, no floor shadow, no props.",
   "players": {
-    "dash_plantain": {
-      "name": "Dash Plantain",
+    "handlebar_jones": {
+      "name": "Handlebar Jones",
       "character": {
         "team": "bananaz",
         "position": "QB",
@@ -20,13 +20,13 @@
       "who": "a white man in his early thirties, a dashing and cocky quarterback, quick and nimble but not strong: lean and wiry with narrow hips, long legs, thin arms and his chest pushed out, standing very upright, wearing old white canvas sneakers",
       "refs": "His head and face are exactly those of the man in image[1], which shows the same head twice: bald and smooth on top with short neat black hair round the sides and back only, a big black handlebar moustache with thick curled tips, strong jaw, one eyebrow raised, a confident closed-mouth smirk. He wears exactly the same kit as the character in image[2] (white jersey, grey pants, dark grey socks up to the pants) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[2], but is a different person with a different body.",
       "images": [
-        "assets/player/source/tripo/ref_dash_plantain.png",
-        "assets/player/source/tripo/moe_peel_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
+        "assets/player/source/tripo/ref_handlebar_jones.png",
+        "assets/player/source/tripo/sourpuss_malone_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/dash_plantain_rig/tripo-out/player-dash-plantain-rig-9a206c0b/model.fbx"
+      "source": "assets/player/source/tripo/handlebar_jones_rig/tripo-out/player-dash-plantain-rig-9a206c0b/model.fbx"
     },
-    "moe_peel": {
-      "name": "Moe Peel",
+    "sourpuss_malone": {
+      "name": "Sourpuss Malone",
       "character": {
         "team": "bananaz",
         "position": "LINE",
@@ -43,10 +43,10 @@
       "who": "a white man in his fifties, a grumpy, slow and immovable lineman: very wide and heavy with a big round belly that pushes out his jersey, a thick neck, sloping shoulders, thick hairy forearms and short thick legs, wearing scuffed brown work boots",
       "refs": "His head and face are exactly those of the man in image[1], which shows the same head twice: a few thin strands of sandy blond hair over a balding top with more at the sides, heavy sandy eyebrows pulled into a scowl, a big red nose, red cheeks, grey stubble and a down-turned closed mouth. The body is in the art style and proportions of the character in image[2].",
       "images": [
-        "assets/player/source/tripo/ref_moe_peel.png",
+        "assets/player/source/tripo/ref_sourpuss_malone.png",
         "assets/stadium/source/tripo/people/p02_concept/tripo-out/crowd-p02-concept-1ce539f5/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/moe_peel_rig/tripo-out/player-moe-peel-rig-3-1a33b86a/model.fbx",
+      "source": "assets/player/source/tripo/sourpuss_malone_rig/tripo-out/player-moe-peel-rig-3-1a33b86a/model.fbx",
       "options": {
         "socks_from": 0.15,
         "hem_up": 0.015
@@ -71,12 +71,12 @@
       "refs": "Her face has the character and detail of the two men in image[1]. She wears exactly the same kit as the character in image[2] (white jersey, grey pants, dark grey socks up to the pants) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[2], but is a different person with a different body.",
       "images": [
         "assets/stadium/source/tripo/people/style_players.png",
-        "assets/player/source/tripo/moe_peel_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
+        "assets/player/source/tripo/sourpuss_malone_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
       ],
       "source": "assets/player/source/tripo/sticky_fingers_rig/tripo-out/player-sticky-fingers-rig-fe90ab1a/model.fbx"
     },
-    "big_bunch": {
-      "name": "Big Bunch",
+    "tiny_bunch": {
+      "name": "Tiny Bunch",
       "character": {
         "team": "bananaz",
         "position": "LINE",
@@ -93,12 +93,12 @@
       "who": "an African American man in his forties, the strongest and slowest man on the team, a gentle giant: very tall and enormous, with warm medium-dark brown skin, a shaved bald head, a short full black beard, a huge barrel chest, massive round shoulders, arms as thick as legs, a solid belly and thick legs, a calm, kind, sleepy closed-mouth smile, wearing big bright red high-top sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no blond hair, no red nose and no scowl.",
       "images": [
-        "assets/player/source/tripo/moe_peel_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
+        "assets/player/source/tripo/sourpuss_malone_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/big_bunch_rig/tripo-out/player-big-bunch-rig-1416865f/model.fbx"
+      "source": "assets/player/source/tripo/tiny_bunch_rig/tripo-out/player-big-bunch-rig-1416865f/model.fbx"
     },
-    "lou_ripe": {
-      "name": "Lou Ripe",
+    "overripe_tanaka": {
+      "name": "Overripe Tanaka",
       "character": {
         "team": "bananaz",
         "position": "LINE",
@@ -115,13 +115,13 @@
       "who": "a Japanese American man in his late sixties, a tough old tackler who has seen it all: short, compact and stocky, a man's flat broad chest, a thick straight waist with a small firm paunch, thick smooth hairless forearms and short strong slightly bowed legs, wearing old navy blue sneakers",
       "refs": "His head and face are exactly those of the old man in image[1]: light golden-tan skin, narrow dark eyes under straight grey eyebrows, a broad lined face, grey hair combed back, a grey moustache and a hard closed-mouth stare. Only the head is taken from image[1], not the body. He wears exactly the same kit as the man in image[2] and has a man's body like his, only smaller and with less belly, in exactly the same hand-sculpted clay art style, lighting and background as image[2].",
       "images": [
-        "assets/player/source/tripo/lou_ripe_concept/tripo-out/player-lou-ripe-concept4-f530943e/generated_image.png",
-        "assets/player/source/tripo/moe_peel_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
+        "assets/player/source/tripo/overripe_tanaka_concept/tripo-out/player-lou-ripe-concept4-f530943e/generated_image.png",
+        "assets/player/source/tripo/sourpuss_malone_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/lou_ripe_rig/tripo-out/player-lou-ripe-rig-1f3bd494/model.fbx"
+      "source": "assets/player/source/tripo/overripe_tanaka_rig/tripo-out/player-lou-ripe-rig-1f3bd494/model.fbx"
     },
-    "zip_cavendish": {
-      "name": "Zip Cavendish",
+    "turbo_jenkins": {
+      "name": "Turbo Jenkins",
       "character": {
         "team": "bananaz",
         "position": "WR",
@@ -138,12 +138,12 @@
       "who": "an African American teenage boy of sixteen, by far the fastest on the team but weak: tall, very skinny and gangly, all elbows and knees, with warm brown skin, a tall black high-top fade haircut, big ears, wide bright eager eyes, a huge cheeky closed-mouth grin, a long thin neck, stick-thin arms and long skinny legs, wearing oversized neon green running shoes",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no moustache, no bald head and no wrinkles: a smooth young face.",
       "images": [
-        "assets/player/source/tripo/dash_plantain_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
+        "assets/player/source/tripo/handlebar_jones_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/zip_cavendish_rig/tripo-out/player-zip-cavendish-rig-3a085ca4/model.fbx"
+      "source": "assets/player/source/tripo/turbo_jenkins_rig/tripo-out/player-zip-cavendish-rig-3a085ca4/model.fbx"
     },
-    "slip_chiquita": {
-      "name": "Slip Chiquita",
+    "slippery_rosa": {
+      "name": "Slippery Rosa",
       "character": {
         "team": "bananaz",
         "position": "RB",
@@ -160,12 +160,12 @@
       "who": "a Latina woman in her twenties, a slippery running back nobody can get hold of: small, light and nimble with strong quick legs, light brown skin, long dark brown hair in a high swinging ponytail, a headband in bright orange, sharp dark eyebrows, one eyebrow raised and a sly, teasing closed-mouth smirk, wearing bright orange sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no moustache, no bald head and no wrinkles: a smooth young face and a slim woman's figure.",
       "images": [
-        "assets/player/source/tripo/dash_plantain_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
+        "assets/player/source/tripo/handlebar_jones_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/slip_chiquita_rig/tripo-out/player-slip-chiquita-rig-c7b7f9dd/model.fbx"
+      "source": "assets/player/source/tripo/slippery_rosa_rig/tripo-out/player-slip-chiquita-rig-c7b7f9dd/model.fbx"
     },
-    "bo_split": {
-      "name": "Bo Split",
+    "clockwork_kim": {
+      "name": "Clockwork Kim",
       "character": {
         "team": "bananaz",
         "position": "TE",
@@ -182,12 +182,12 @@
       "who": "a Korean American woman in her late thirties, the dependable tight end who does a bit of everything: tall, sturdy and square-shouldered with strong arms and solid legs, light tan skin, a neat chin-length straight black bob with a fringe, rectangular sports glasses held on by a strap, a level, no-nonsense look and a small firm closed-mouth smile, wearing sky blue sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no moustache, no bald head and no wrinkles, and a sturdy woman's figure rather than a thin one.",
       "images": [
-        "assets/player/source/tripo/dash_plantain_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
+        "assets/player/source/tripo/handlebar_jones_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/bo_split_rig/tripo-out/player-bo-split-rig-b2503bdf/model.fbx"
+      "source": "assets/player/source/tripo/clockwork_kim_rig/tripo-out/player-bo-split-rig-b2503bdf/model.fbx"
     },
-    "rocket_husk": {
-      "name": "Rocket Husk",
+    "rocket_leota": {
+      "name": "Rocket Leota",
       "character": {
         "team": "coconuts",
         "position": "QB",
@@ -204,12 +204,12 @@
       "who": "a Samoan American man in his forties, a quarterback with a cannon for an arm who never moves his feet: very tall and big, heavy and broad with a thick waist, wide shoulders, huge thick arms and tree-trunk legs, warm brown skin, long wavy black hair tied in a knot on top of his head, thick black eyebrows, a broad nose, a clean-shaven round face and a calm, sure closed-mouth smile, wearing mustard yellow high-top sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no bald head and no beard: long hair in a top knot and a clean-shaven face.",
       "images": [
-        "assets/player/source/tripo/big_bunch_concept/tripo-out/player-big-bunch-concept-c3c28dda/generated_image.png"
+        "assets/player/source/tripo/tiny_bunch_concept/tripo-out/player-big-bunch-concept-c3c28dda/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/rocket_husk_rig/tripo-out/player-rocket-husk-rig-dc6b00ed/model.fbx"
+      "source": "assets/player/source/tripo/rocket_leota_rig/tripo-out/player-rocket-husk-rig-dc6b00ed/model.fbx"
     },
-    "stone_palm": {
-      "name": "Stone Palm",
+    "coco_stands_her_ground": {
+      "name": "Coco Stands Her Ground",
       "character": {
         "team": "coconuts",
         "position": "LINE",
@@ -226,12 +226,12 @@
       "who": "a Native American woman in her fifties, a stone-faced lineman and the hardest tackler on the team: short, stout and solid as a rock, with a wide waist, broad shoulders, thick strong arms and sturdy legs, copper-brown skin, grey-streaked black hair in one long thick braid over her shoulder, high cheekbones, heavy eyelids, deep lines by the mouth and a flat, unimpressed closed-mouth stare, wearing bright pink sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no glasses and no bob, and a shorter, much stouter and wider woman's figure.",
       "images": [
-        "assets/player/source/tripo/bo_split_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
+        "assets/player/source/tripo/clockwork_kim_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/stone_palm_rig/tripo-out/player-stone-palm-rig-9ac9436e/model.fbx"
+      "source": "assets/player/source/tripo/coco_stands_her_ground_rig/tripo-out/player-stone-palm-rig-9ac9436e/model.fbx"
     },
-    "rex_shell": {
-      "name": "Rex Shell",
+    "pardon_me_patel": {
+      "name": "Pardon Me Patel",
       "character": {
         "team": "coconuts",
         "position": "LINE",
@@ -248,12 +248,12 @@
       "who": "an Indian American man in his mid forties, an ordinary office dad who plays lineman and is perfectly average at everything: medium height with a soft dad body, a small round paunch, sloping shoulders and ordinary arms and legs, medium brown skin, thick neatly side-parted black hair, a short neat full black beard, round cheeks, big friendly brown eyes and a mild, polite closed-mouth smile, wearing bright green sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no grey hair, no wrinkles and no hard stare: a soft friendly face.",
       "images": [
-        "assets/player/source/tripo/lou_ripe_concept/tripo-out/player-lou-ripe-concept-3-4c5323ab/generated_image.png"
+        "assets/player/source/tripo/overripe_tanaka_concept/tripo-out/player-lou-ripe-concept-3-4c5323ab/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/rex_shell_rig/tripo-out/player-rex-shell-rig-7bc25ee7/model.fbx"
+      "source": "assets/player/source/tripo/pardon_me_patel_rig/tripo-out/player-rex-shell-rig-7bc25ee7/model.fbx"
     },
-    "tank_copra": {
-      "name": "Tank Copra",
+    "baby_face_tank": {
+      "name": "Baby Face Tank",
       "character": {
         "team": "coconuts",
         "position": "LINE",
@@ -270,12 +270,12 @@
       "who": "an African American man of twenty-two, a lineman built like a tank, the best blocker on the team: short and extremely wide, square as a box, with a thick neck, huge square shoulders, a broad flat chest, thick arms and short thick legs, dark brown skin, a black flat-top haircut, a smooth round baby face with a heavy brow, small serious eyes and a determined closed-mouth pout, wearing bright orange high-top sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no blond hair, no red nose, no beard, no wrinkles and no big belly: a smooth young face.",
       "images": [
-        "assets/player/source/tripo/moe_peel_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
+        "assets/player/source/tripo/sourpuss_malone_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/tank_copra_rig/tripo-out/player-tank-copra-rig-db27cecd/model.fbx"
+      "source": "assets/player/source/tripo/baby_face_tank_rig/tripo-out/player-tank-copra-rig-db27cecd/model.fbx"
     },
-    "miles_frond": {
-      "name": "Miles Frond",
+    "marathon_morales": {
+      "name": "Marathon Morales",
       "character": {
         "team": "coconuts",
         "position": "WR",
@@ -292,12 +292,12 @@
       "who": "a Latino man in his fifties, a keen marathon jogger who plays receiver and can run all day: medium height, lean and sinewy with narrow shoulders, thin arms, knobbly knees and long lean runner's legs, tanned olive-brown skin, short curly salt-and-pepper hair, a long thin face with a big nose, bushy dark eyebrows, laugh lines and a cheerful, eager closed-mouth smile, wearing turquoise running shoes",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no moustache and no bald head: a full head of curly hair and a clean-shaven face.",
       "images": [
-        "assets/player/source/tripo/dash_plantain_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
+        "assets/player/source/tripo/handlebar_jones_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/miles_frond_rig/tripo-out/player-miles-frond-rig-35a3795d/model.fbx"
+      "source": "assets/player/source/tripo/marathon_morales_rig/tripo-out/player-miles-frond-rig-35a3795d/model.fbx"
     },
-    "hands_kernel": {
-      "name": "Hands Kernel",
+    "little_mittens": {
+      "name": "Little Mittens",
       "character": {
         "team": "coconuts",
         "position": "WR",
@@ -314,12 +314,12 @@
       "who": "a Chinese American teenage girl of fifteen, not a little child, a receiver who catches everything: slight, with a teenager's long thin arms and legs and very big hands with long fingers, light skin, straight black hair in two short stubby pigtails with a straight fringe, a smooth young face with freckles on the nose, focused dark eyes and a proud little closed-mouth smile, wearing purple sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no high-top fade, no big grin and no brown skin, and shorter than him.",
       "images": [
-        "assets/player/source/tripo/zip_cavendish_concept/tripo-out/player-zip-cavendish-concept-b4293a44/generated_image.png"
+        "assets/player/source/tripo/turbo_jenkins_concept/tripo-out/player-zip-cavendish-concept-b4293a44/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/hands_kernel_rig/tripo-out/player-hands-kernel-rig-573363c8/model.fbx"
+      "source": "assets/player/source/tripo/little_mittens_rig/tripo-out/player-hands-kernel-rig-573363c8/model.fbx"
     },
-    "bruno_drupe": {
-      "name": "Bruno Drupe",
+    "nonno_thunder": {
+      "name": "Nonno Thunder",
       "character": {
         "team": "coconuts",
         "position": "RB",
@@ -336,12 +336,12 @@
       "who": "an Italian American man in his sixties, a running back who is by far the strongest on the team and runs straight through people: short and barrel-chested with a bull neck, huge round shoulders, very thick hairy forearms, a hard round belly and short powerful legs, olive skin, thick curly iron-grey hair, a big hooked nose, grey stubble, a jutting chin and a stubborn closed-mouth frown, wearing bright red sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no bald head, no black beard and no brown skin, and much shorter: curly grey hair and olive skin.",
       "images": [
-        "assets/player/source/tripo/big_bunch_concept/tripo-out/player-big-bunch-concept-c3c28dda/generated_image.png"
+        "assets/player/source/tripo/tiny_bunch_concept/tripo-out/player-big-bunch-concept-c3c28dda/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/bruno_drupe_rig/tripo-out/player-bruno-drupe-rig-27e51c35/model.fbx"
+      "source": "assets/player/source/tripo/nonno_thunder_rig/tripo-out/player-bruno-drupe-rig-27e51c35/model.fbx"
     },
-    "moose_macaroon": {
-      "name": "Moose Macaroon",
+    "oopsie_daisy": {
+      "name": "Oopsie Daisy",
       "character": {
         "team": "coconuts",
         "position": "TE",
@@ -358,15 +358,15 @@
       "who": "a white woman in her late twenties, a big, slow, gentle tight end who blocks like a wall: very tall and big-boned with wide shoulders, long heavy arms, wide hips and long thick legs, standing a little awkwardly, pale freckled skin, short curly ginger hair, a long face with a big chin, pale eyebrows, rosy cheeks and a shy, goofy closed-mouth smile, wearing light blue sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no glasses and no black bob, and a much taller, bigger and heavier-boned woman's figure.",
       "images": [
-        "assets/player/source/tripo/bo_split_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
+        "assets/player/source/tripo/clockwork_kim_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/moose_macaroon_rig/tripo-out/player-moose-macaroon-rig-f815d043/model.fbx",
+      "source": "assets/player/source/tripo/oopsie_daisy_rig/tripo-out/player-moose-macaroon-rig-f815d043/model.fbx",
       "options": {
         "chroma": 0.8
       }
     },
-    "georgia_pitt": {
-      "name": "Georgia Pitt",
+    "peaches_beauregard": {
+      "name": "Peaches Beauregard",
       "character": {
         "team": "peachez",
         "position": "QB",
@@ -383,15 +383,15 @@
       "who": "a white woman in her early fifties, a poised and proper Southern lady who plays quarterback: medium height with an ordinary soft middle-aged figure, rounded hips and slim arms, fair skin, a big stiff golden blonde bouffant hairdo swept up high off her forehead, thin arched eyebrows, bright blue eyes, a small pointed nose, pink cheeks and a gracious, slightly superior closed-mouth smile, wearing peach pink sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no glasses, no black bob and no fringe: big blonde hair, and a softer, less muscular figure.",
       "images": [
-        "assets/player/source/tripo/bo_split_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
+        "assets/player/source/tripo/clockwork_kim_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/georgia_pitt_rig/tripo-out/player-georgia-pitt-rig-8d5c9146/model.fbx",
+      "source": "assets/player/source/tripo/peaches_beauregard_rig/tripo-out/player-georgia-pitt-rig-8d5c9146/model.fbx",
       "options": {
         "chroma": 0.8
       }
     },
-    "fuzz_melba": {
-      "name": "Fuzz Melba",
+    "big_fuzz_melba": {
+      "name": "Big Fuzz Melba",
       "character": {
         "team": "peachez",
         "position": "LINE",
@@ -408,9 +408,9 @@
       "who": "an African American woman in her thirties, a cheerful and confident lineman, the best blocker on the team: tall, heavy and strong with broad shoulders, a full round middle, big strong arms and thick legs, deep brown skin, a huge round fuzzy black afro as wide as her shoulders, full cheeks, thick eyebrows, a broad nose and a warm, wide closed-mouth grin, wearing bright yellow sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no glasses and no straight bob: a huge round afro, and a taller, much heavier and wider woman's figure.",
       "images": [
-        "assets/player/source/tripo/bo_split_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
+        "assets/player/source/tripo/clockwork_kim_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/fuzz_melba_rig/tripo-out/player-fuzz-melba-rig-d0f6a859/model.fbx",
+      "source": "assets/player/source/tripo/big_fuzz_melba_rig/tripo-out/player-fuzz-melba-rig-d0f6a859/model.fbx",
       "keys": {
         "pants": [
           0.36,
@@ -419,8 +419,8 @@
         ]
       }
     },
-    "donut_clingstone": {
-      "name": "Donut Clingstone",
+    "dessert_first_delgado": {
+      "name": "Dessert First Delgado",
       "character": {
         "team": "peachez",
         "position": "LINE",
@@ -437,12 +437,12 @@
       "who": "a Mexican American man in his late twenties, a lineman as round as a donut: short and very round all over, with a big soft belly, soft round shoulders, chubby arms and short chubby legs, light brown skin, a short black buzz cut, a very round smooth face with chubby cheeks and a double chin, a small black chin-strap goatee, small happy eyes and a dreamy, contented closed-mouth smile, wearing bright pink sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no blond hair, no red nose, no scowl, no wrinkles and no hairy arms: a smooth young happy face.",
       "images": [
-        "assets/player/source/tripo/moe_peel_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
+        "assets/player/source/tripo/sourpuss_malone_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/donut_clingstone_rig/tripo-out/player-donut-clingstone-rig-dcc4a282/model.fbx"
+      "source": "assets/player/source/tripo/dessert_first_delgado_rig/tripo-out/player-donut-clingstone-rig-dcc4a282/model.fbx"
     },
-    "hal_freestone": {
-      "name": "Hal Freestone",
+    "audit_freestone": {
+      "name": "Audit Freestone",
       "character": {
         "team": "peachez",
         "position": "LINE",
@@ -459,12 +459,12 @@
       "who": "a Chinese American man in his mid forties, a dry, careful accountant who plays lineman: tall and thin with narrow sloping shoulders, a long neck, a flat chest, a very small paunch and long thin legs, light skin, neat side-parted black hair going grey at the temples, a long narrow face, tired eyes with bags under them and a thin, flat, patient closed-mouth line, wearing lime green sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no moustache, no bald head and no puffed-out chest: a full head of neatly parted hair, a clean-shaven face and a slouch.",
       "images": [
-        "assets/player/source/tripo/dash_plantain_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
+        "assets/player/source/tripo/handlebar_jones_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/hal_freestone_rig/tripo-out/player-hal-freestone-rig-a16a569e/model.fbx"
+      "source": "assets/player/source/tripo/audit_freestone_rig/tripo-out/player-hal-freestone-rig-a16a569e/model.fbx"
     },
-    "belle_nectar": {
-      "name": "Belle Nectar",
+    "motormouth_mehta": {
+      "name": "Motormouth Mehta",
       "character": {
         "team": "peachez",
         "position": "WR",
@@ -481,9 +481,9 @@
       "who": "an Indian American woman of twenty-one, the fastest on the team, a bubbly student: tall and slim with long legs and arms, medium brown skin, long wavy black hair with a centre parting falling behind her shoulders down her back, big round dark eyes with long lashes, soft dark eyebrows, a small round nose, dimples and a sweet, sunny closed-mouth smile, wearing violet purple running shoes",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no high-top fade and no boy's face: a young woman with long hair behind her shoulders, none of it in front of her jersey,.",
       "images": [
-        "assets/player/source/tripo/zip_cavendish_concept/tripo-out/player-zip-cavendish-concept-b4293a44/generated_image.png"
+        "assets/player/source/tripo/turbo_jenkins_concept/tripo-out/player-zip-cavendish-concept-b4293a44/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/belle_nectar_rig/tripo-out/player-belle-nectar-rig-10c08a2d/model.fbx",
+      "source": "assets/player/source/tripo/motormouth_mehta_rig/tripo-out/player-belle-nectar-rig-10c08a2d/model.fbx",
       "keys": {
         "jersey": [
           0.85,
@@ -492,8 +492,8 @@
         ]
       }
     },
-    "skip_blossom": {
-      "name": "Skip Blossom",
+    "pops_blossom": {
+      "name": "Pops Blossom",
       "character": {
         "team": "peachez",
         "position": "WR",
@@ -510,10 +510,10 @@
       "who": "an African American man in his mid seventies, a spry, twinkly grandfather who plays receiver: small, thin and light on his feet, with a flat stomach and no belly at all, narrow shoulders, thin wiry arms and thin bandy legs, wearing bright red sneakers",
       "refs": "His head and face are exactly those of the old man in image[1]: dark brown skin, a bald shiny head with short white woolly hair round the sides, a short white beard, bushy white eyebrows, big ears, laughing eyes with crow's feet and a mischievous grin, but with his mouth closed and no teeth showing. Only the head is taken from image[1], not the fat body. He wears exactly the same kit as the man in image[2] and has a thin man's body like his, only shorter, with dark brown arms and legs, in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[2].",
       "images": [
-        "assets/player/source/tripo/skip_blossom_concept/tripo-out/player-skip-blossom-concept-60ffc4cd/generated_image.png",
-        "assets/player/source/tripo/hal_freestone_concept/tripo-out/player-hal-freestone-concept-3ebf2828/generated_image.png"
+        "assets/player/source/tripo/pops_blossom_concept/tripo-out/player-skip-blossom-concept-60ffc4cd/generated_image.png",
+        "assets/player/source/tripo/audit_freestone_concept/tripo-out/player-hal-freestone-concept-3ebf2828/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/skip_blossom_rig/tripo-out/player-skip-blossom-rig-f5c11713/model.fbx"
+      "source": "assets/player/source/tripo/pops_blossom_rig/tripo-out/player-skip-blossom-rig-f5c11713/model.fbx"
     },
     "rusty_cobbler": {
       "name": "Rusty Cobbler",
@@ -533,15 +533,15 @@
       "who": "a white man in his mid thirties, a scruffy, easy-going running back: medium height, stocky and solid with a deep chest, strong freckled forearms and thick strong legs, pale freckled sunburnt skin, a messy mop of rust-red hair, a short scruffy rust-red beard, a snub nose, pale eyebrows, a lopsided, relaxed closed-mouth grin, wearing royal blue sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no grey hair, no wrinkles, no moustache alone and no hard stare: a young freckled face with red hair and less belly.",
       "images": [
-        "assets/player/source/tripo/lou_ripe_concept/tripo-out/player-lou-ripe-concept-3-4c5323ab/generated_image.png"
+        "assets/player/source/tripo/overripe_tanaka_concept/tripo-out/player-lou-ripe-concept-3-4c5323ab/generated_image.png"
       ],
       "source": "assets/player/source/tripo/rusty_cobbler_rig/tripo-out/player-rusty-cobbler-rig-2428485e/model.fbx",
       "options": {
         "chroma": 0.8
       }
     },
-    "dixie_crumble": {
-      "name": "Dixie Crumble",
+    "mama_crumble": {
+      "name": "Mama Crumble",
       "character": {
         "team": "peachez",
         "position": "TE",
@@ -558,12 +558,12 @@
       "who": "a Filipino American woman in her early sixties, a fussy, motherly baker: short and plump with a soft round bosom and middle, soft arms and short legs, light golden-brown skin, short tightly permed curly grey-black hair a round face with full cheeks and only a few laugh lines, thin eyebrows, smiling dark eyes, a flat button nose and a fond closed-mouth smile, wearing teal green sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no goatee, no buzz cut and no man's face: a kindly older woman with her eyes open and a woman's soft plump figure.",
       "images": [
-        "assets/player/source/tripo/donut_clingstone_concept/tripo-out/player-donut-clingstone-concept-2ed6f766/generated_image.png"
+        "assets/player/source/tripo/dessert_first_delgado_concept/tripo-out/player-donut-clingstone-concept-2ed6f766/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/dixie_crumble_rig/tripo-out/player-dixie-crumble-rig-96196399/model.fbx"
+      "source": "assets/player/source/tripo/mama_crumble_rig/tripo-out/player-dixie-crumble-rig-96196399/model.fbx"
     },
-    "cannon_cortland": {
-      "name": "Cannon Cortland",
+    "howitzer_haddad": {
+      "name": "Howitzer Haddad",
       "character": {
         "team": "applez",
         "position": "QB",
@@ -580,9 +580,9 @@
       "who": "a Lebanese American man in his mid forties, a slow, burly quarterback with a cannon of an arm: tall and barrel-chested with very thick upper arms and forearms, a solid belly and heavy slow legs, olive skin, short thick curly black hair, heavy black eyebrows, a strong curved nose, a square jaw dark with stubble and a proud, confident closed-mouth smile, wearing bright red sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no grey hair, no beard, no scowl and no old face: black hair and a proud younger face.",
       "images": [
-        "assets/player/source/tripo/bruno_drupe_concept/tripo-out/player-bruno-drupe-concept3-1652799d/generated_image.png"
+        "assets/player/source/tripo/nonno_thunder_concept/tripo-out/player-bruno-drupe-concept3-1652799d/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/cannon_cortland_rig/tripo-out/player-cannon-cortland-rig-58c200ab/model.fbx",
+      "source": "assets/player/source/tripo/howitzer_haddad_rig/tripo-out/player-cannon-cortland-rig-58c200ab/model.fbx",
       "options": {
         "chroma": 0.8
       }
@@ -605,7 +605,7 @@
       "who": "an African American grandmother in her mid seventies who is the best blocker on the team: tall, broad and heavy, built like a fridge, with wide shoulders, big strong arms, a big bosom and thick legs, dark brown skin, a short cap of snow-white curly hair, a wrinkled face with round cheeks, thin white eyebrows, a broad nose and a stern, no-nonsense closed mouth, wearing apple green sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no ginger curls, no freckles, no pale skin and no young face: an old woman with dark skin and white hair.",
       "images": [
-        "assets/player/source/tripo/moose_macaroon_concept/tripo-out/player-moose-macaroon-concept-ec036695/generated_image.png"
+        "assets/player/source/tripo/oopsie_daisy_concept/tripo-out/player-moose-macaroon-concept-ec036695/generated_image.png"
       ],
       "source": "assets/player/source/tripo/granny_smith_rig/tripo-out/player-granny-smith-rig-99404dfb/model.fbx"
     },
@@ -627,12 +627,12 @@
       "who": "a white man of twenty-five, a pudgy computer nerd playing lineman: medium height, soft and pudgy with narrow sloping shoulders, a round belly, soft arms and thick thighs, very pale skin, a messy brown bowl haircut, thick square black glasses, a small nose, a weak chin with a few wisps of chin fuzz and a blank, slightly puzzled closed-mouth look, wearing bright blue sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no beard, no brown skin and no side parting: a pale, clean-shaven, much younger face.",
       "images": [
-        "assets/player/source/tripo/rex_shell_concept/tripo-out/player-rex-shell-concept2-9cc374c6/generated_image.png"
+        "assets/player/source/tripo/pardon_me_patel_concept/tripo-out/player-rex-shell-concept2-9cc374c6/generated_image.png"
       ],
       "source": "assets/player/source/tripo/mac_intosh_rig/tripo-out/player-mac-intosh-rig-34ff20bd/model.fbx"
     },
-    "gala_core": {
-      "name": "Gala Core",
+    "diva_delicious": {
+      "name": "Diva Delicious",
       "character": {
         "team": "applez",
         "position": "LINE",
@@ -649,9 +649,9 @@
       "who": "a Latina woman in her mid forties, a glamorous diva who blocks like a door: tall and big-boned with broad shoulders, a full bust, strong thick arms, wide hips and sturdy legs, warm tan brown skin, big dark brown wavy hair piled up high on her head, arched dark eyebrows, long lashes, dark red lips and a proud, queenly closed-mouth smile, wearing magenta sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no blonde hair, no blue eyes, no fair skin and no freckles: tan brown skin, dark brown hair, and a taller, bigger-boned body.",
       "images": [
-        "assets/player/source/tripo/georgia_pitt_concept/tripo-out/player-georgia-pitt-concept-9159725b/generated_image.png"
+        "assets/player/source/tripo/peaches_beauregard_concept/tripo-out/player-georgia-pitt-concept-9159725b/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/gala_core_rig/tripo-out/player-gala-core-rig-3c173373/model.fbx",
+      "source": "assets/player/source/tripo/diva_delicious_rig/tripo-out/player-gala-core-rig-3c173373/model.fbx",
       "options": {
         "chroma": 0.8
       },
@@ -663,8 +663,8 @@
         ]
       }
     },
-    "jet_pippin": {
-      "name": "Jet Pippin",
+    "blink_warsame": {
+      "name": "Blink Warsame",
       "character": {
         "team": "applez",
         "position": "WR",
@@ -681,12 +681,12 @@
       "who": "a Somali American woman of nineteen, the fastest player on the team: tall and very thin, with narrow shoulders, long thin arms, a slim waist and very long thin legs, deep brown skin, black hair in neat cornrow braids into a round bun on top of her head, a narrow feminine face with high cheekbones, big dark eyes, full lips and a calm, determined closed mouth, wearing bright yellow running shoes",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no long loose hair and no round face: braided hair in a bun, darker skin and a taller, thinner woman's body.",
       "images": [
-        "assets/player/source/tripo/belle_nectar_concept/tripo-out/player-belle-nectar-concept-2-1415a1c8/generated_image.png"
+        "assets/player/source/tripo/motormouth_mehta_concept/tripo-out/player-belle-nectar-concept-2-1415a1c8/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/jet_pippin_rig/tripo-out/player-jet-pippin-rig-934eef69/model.fbx"
+      "source": "assets/player/source/tripo/blink_warsame_rig/tripo-out/player-jet-pippin-rig-934eef69/model.fbx"
     },
-    "fuji_stem": {
-      "name": "Fuji Stem",
+    "cool_hand_fuji": {
+      "name": "Cool Hand Fuji",
       "character": {
         "team": "applez",
         "position": "WR",
@@ -703,9 +703,9 @@
       "who": "a Japanese American man in his late twenties, a quick, sure-handed receiver: medium height, lean and neat with slim shoulders and slim legs, light skin, spiky black hair with bleached blond tips, thin straight eyebrows, narrow dark eyes, a small nose, a narrow chin and a cool, unbothered closed-mouth half smile, wearing white and red sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no curly grey hair, no bushy eyebrows, no grin and no wrinkles: a young smooth face.",
       "images": [
-        "assets/player/source/tripo/miles_frond_concept/tripo-out/player-miles-frond-concept2-242d0609/generated_image.png"
+        "assets/player/source/tripo/marathon_morales_concept/tripo-out/player-miles-frond-concept2-242d0609/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/fuji_stem_rig/tripo-out/player-fuji-stem-rig-2-b393a34b/model.fbx"
+      "source": "assets/player/source/tripo/cool_hand_fuji_rig/tripo-out/player-fuji-stem-rig-2-b393a34b/model.fbx"
     },
     "honey_crisp": {
       "name": "Honey Crisp",
@@ -725,15 +725,15 @@
       "who": "a white woman in her mid twenties, a tiny, quick, delicate running back: very short and petite with narrow shoulders, thin arms and slim legs, fair rosy skin, honey blonde hair in two round buns on top of her head with a short fringe, light eyebrows, big hazel eyes, a small upturned nose, a few freckles and a sweet closed-mouth smile with dimples, wearing honey yellow sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no ponytail, no headband, no dark hair and no smirk: honey blonde hair and a sweet face.",
       "images": [
-        "assets/player/source/tripo/slip_chiquita_concept/tripo-out/player-slip-chiquita-concept-863dcbb3/generated_image.png"
+        "assets/player/source/tripo/slippery_rosa_concept/tripo-out/player-slip-chiquita-concept-863dcbb3/generated_image.png"
       ],
       "source": "assets/player/source/tripo/honey_crisp_rig/tripo-out/player-honey-crisp-rig-2-9aa95e21/model.fbx",
       "options": {
         "chroma": 0.3
       }
     },
-    "bram_russet": {
-      "name": "Bram Russet",
+    "easy_does_it_begay": {
+      "name": "Easy Does It Begay",
       "character": {
         "team": "applez",
         "position": "TE",
@@ -752,7 +752,7 @@
       "images": [
         "assets/player/source/tripo/rusty_cobbler_concept/tripo-out/player-rusty-cobbler-concept2-f41f1a2c/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/bram_russet_rig/tripo-out/player-bram-russet-rig-9c183d63/model.fbx",
+      "source": "assets/player/source/tripo/easy_does_it_begay_rig/tripo-out/player-bram-russet-rig-9c183d63/model.fbx",
       "options": {
         "chroma": 0.8,
         "luma": [
@@ -768,8 +768,8 @@
         ]
       }
     },
-    "jet_huckle": {
-      "name": "Jet Huckle",
+    "scooter_huckleberry": {
+      "name": "Scooter Huckleberry",
       "character": {
         "team": "berries",
         "position": "QB",
@@ -786,12 +786,12 @@
       "who": "a white boy of twelve, a tiny quarterback nobody can catch: small and scrawny with thin arms, knobbly knees and skinny legs, fair sunburnt skin, a messy mop of straw blond hair sticking out in all directions, lots of freckles, ears that stick out, bright blue eyes, a snub nose and a mischievous closed-mouth grin, wearing bright blue sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no high-top fade, no dark skin and no teenager's height: a smaller, younger white boy with blond hair.",
       "images": [
-        "assets/player/source/tripo/zip_cavendish_concept/tripo-out/player-zip-cavendish-concept-b4293a44/generated_image.png"
+        "assets/player/source/tripo/turbo_jenkins_concept/tripo-out/player-zip-cavendish-concept-b4293a44/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/jet_huckle_rig/tripo-out/player-jet-huckle-rig-018682e1/model.fbx"
+      "source": "assets/player/source/tripo/scooter_huckleberry_rig/tripo-out/player-jet-huckle-rig-018682e1/model.fbx"
     },
-    "pip_bramble": {
-      "name": "Pip Bramble",
+    "shush_nguyen": {
+      "name": "Shush Nguyen",
       "character": {
         "team": "berries",
         "position": "LINE",
@@ -808,12 +808,12 @@
       "who": "a Vietnamese American woman in her mid forties, a timid librarian who is far too small to be a lineman: short and slight with narrow shoulders, thin arms and thin legs, light golden skin, black hair pulled back into a low bun at the neck, a small oval face with faint lines, thin worried eyebrows, small dark eyes and a nervous, tight closed mouth, wearing lavender sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no pigtails, no fringe, no freckles and not a child: a grown woman in her forties.",
       "images": [
-        "assets/player/source/tripo/hands_kernel_concept/tripo-out/player-hands-kernel-concept-2-e7a5957a/generated_image.png"
+        "assets/player/source/tripo/little_mittens_concept/tripo-out/player-hands-kernel-concept-2-e7a5957a/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/pip_bramble_rig/tripo-out/player-pip-bramble-rig-53dacc56/model.fbx"
+      "source": "assets/player/source/tripo/shush_nguyen_rig/tripo-out/player-pip-bramble-rig-53dacc56/model.fbx"
     },
-    "tad_thorn": {
-      "name": "Tad Thorn",
+    "prickly_pete": {
+      "name": "Prickly Pete",
       "character": {
         "team": "berries",
         "position": "LINE",
@@ -830,12 +830,12 @@
       "who": "a white man in his mid sixties, a prickly little lineman: short and skinny with bony shoulders, thin sinewy arms and thin bowed legs, pale leathery skin, a spiky bristling grey crew cut, sharp grey eyebrows, small squinting eyes, a long pointed nose, a pointed chin with grey stubble, hollow cheeks and a sour, thin-lipped closed-mouth scowl, wearing orange sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no beard, no bald head, no dark skin and no smile: a white man with a spiky grey crew cut and a scowl.",
       "images": [
-        "assets/player/source/tripo/skip_blossom_concept/tripo-out/player-skip-blossom-concept-2-7a50c958/generated_image.png"
+        "assets/player/source/tripo/pops_blossom_concept/tripo-out/player-skip-blossom-concept-2-7a50c958/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/tad_thorn_rig/tripo-out/player-tad-thorn-rig-e7f88fb9/model.fbx"
+      "source": "assets/player/source/tripo/prickly_pete_rig/tripo-out/player-tad-thorn-rig-e7f88fb9/model.fbx"
     },
-    "sol_briar": {
-      "name": "Sol Briar",
+    "mellow_briar": {
+      "name": "Mellow Briar",
       "character": {
         "team": "berries",
         "position": "LINE",
@@ -852,12 +852,12 @@
       "who": "an African American man in his early thirties, a dreamy, easygoing lineman with no strength at all: tall and lanky with thin arms, a small soft pot belly and long thin legs, medium brown skin, shoulder-length black dreadlocks, a long face with a wispy chin beard, sleepy half-closed eyes, raised eyebrows and a sunny, blissful closed-mouth smile, wearing sun yellow sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no combed-back hair, no frown, no bags under the eyes and no light skin: long dreadlocks and a sunny young face.",
       "images": [
-        "assets/player/source/tripo/hal_freestone_concept/tripo-out/player-hal-freestone-concept-3ebf2828/generated_image.png"
+        "assets/player/source/tripo/audit_freestone_concept/tripo-out/player-hal-freestone-concept-3ebf2828/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/sol_briar_rig/tripo-out/player-sol-briar-rig-2b9c192f/model.fbx"
+      "source": "assets/player/source/tripo/mellow_briar_rig/tripo-out/player-sol-briar-rig-2b9c192f/model.fbx"
     },
-    "ray_acai": {
-      "name": "Ray Acai",
+    "barbecue_silva": {
+      "name": "Barbecue Silva",
       "character": {
         "team": "berries",
         "position": "WR",
@@ -876,7 +876,7 @@
       "images": [
         "assets/player/source/tripo/rusty_cobbler_concept/tripo-out/player-rusty-cobbler-concept2-f41f1a2c/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/ray_acai_rig/tripo-out/player-ray-acai-rig-72020dcd/model.fbx",
+      "source": "assets/player/source/tripo/barbecue_silva_rig/tripo-out/player-ray-acai-rig-72020dcd/model.fbx",
       "options": {
         "chroma": 0.8,
         "luma": [
@@ -892,8 +892,8 @@
         ]
       }
     },
-    "cole_currant": {
-      "name": "Cole Currant",
+    "whatever_currant": {
+      "name": "Whatever Currant",
       "character": {
         "team": "berries",
         "position": "WR",
@@ -910,12 +910,12 @@
       "who": "a white teenage boy of seventeen, a sulky goth receiver: medium height and chubby with soft round shoulders, a soft belly and thick legs, very pale skin, straight dyed-black hair with a long fringe that hangs over one eye, a round face with chubby cheeks, one visible dark-ringed eye, a small nose and a bored, sulky closed-mouth pout, wearing purple sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no buzz cut, no goatee, no smile and no closed eyes: long black fringe, one open eye and a sulky face.",
       "images": [
-        "assets/player/source/tripo/donut_clingstone_concept/tripo-out/player-donut-clingstone-concept-2ed6f766/generated_image.png"
+        "assets/player/source/tripo/dessert_first_delgado_concept/tripo-out/player-donut-clingstone-concept-2ed6f766/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/cole_currant_rig/tripo-out/player-cole-currant-rig-f95fc473/model.fbx"
+      "source": "assets/player/source/tripo/whatever_currant_rig/tripo-out/player-cole-currant-rig-f95fc473/model.fbx"
     },
-    "flash_elder": {
-      "name": "Flash Elder",
+    "abuela_lightning": {
+      "name": "Abuela Lightning",
       "character": {
         "team": "berries",
         "position": "RB",
@@ -932,12 +932,12 @@
       "who": "a Mexican American grandmother of seventy-two who runs faster than anyone: small, very thin and wiry, thin strong arms and thin sinewy legs, deeply tanned brown wrinkled skin, short cropped silver hair, a small lined woman's face with sharp cheekbones, bright lively dark eyes, a small hooked nose and a wide, gleeful closed-mouth grin, wearing hot pink running shoes",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no beard, no bald head, no dark skin and no man's face: an old woman with short silver hair and tanned skin, as thin as he is.",
       "images": [
-        "assets/player/source/tripo/skip_blossom_concept/tripo-out/player-skip-blossom-concept-2-7a50c958/generated_image.png"
+        "assets/player/source/tripo/pops_blossom_concept/tripo-out/player-skip-blossom-concept-2-7a50c958/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/flash_elder_rig/tripo-out/player-flash-elder-rig-f4b4a4e9/model.fbx"
+      "source": "assets/player/source/tripo/abuela_lightning_rig/tripo-out/player-flash-elder-rig-f4b4a4e9/model.fbx"
     },
-    "boyd_mulberry": {
-      "name": "Boyd Mulberry",
+    "whistle_okafor": {
+      "name": "Whistle Okafor",
       "character": {
         "team": "berries",
         "position": "TE",
@@ -954,12 +954,12 @@
       "who": "a Nigerian American woman in her mid thirties, a gym teacher who is the best all-round player on the team: tall and strongly built with square shoulders, strong arms and long strong legs, dark brown skin, long black box braids tied back in a thick ponytail, a high forehead, full cheeks, arched eyebrows, bright eyes and a confident, encouraging closed-mouth smile, wearing magenta pink sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no glasses, no black bob and no light skin: long braids, dark skin and a taller body.",
       "images": [
-        "assets/player/source/tripo/bo_split_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
+        "assets/player/source/tripo/clockwork_kim_concept/tripo-out/player-bo-split-concept2-feee084c/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/boyd_mulberry_rig/tripo-out/player-boyd-mulberry-rig-31396f8d/model.fbx"
+      "source": "assets/player/source/tripo/whistle_okafor_rig/tripo-out/player-boyd-mulberry-rig-31396f8d/model.fbx"
     },
-    "clyde_concord": {
-      "name": "Clyde Concord",
+    "colonel_concord": {
+      "name": "Colonel Concord",
       "character": {
         "team": "grapes",
         "position": "QB",
@@ -976,12 +976,12 @@
       "who": "a white man in his mid sixties, a stodgy, old-fashioned quarterback who cannot throw but stops everything: medium height, stout and slow with a barrel chest, a firm pot belly and thick legs, pink skin, neatly side-parted grey hair, big bushy grey mutton-chop side whiskers with a shaved chin, heavy jowls, bushy grey eyebrows and a stern, disapproving closed mouth, wearing bright red sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no beard on the chin, no red nose, no thin sandy hair and no hairy arms: neat grey hair and big side whiskers.",
       "images": [
-        "assets/player/source/tripo/moe_peel_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
+        "assets/player/source/tripo/sourpuss_malone_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/clyde_concord_rig/tripo-out/player-clyde-concord-rig-5c7ddbd7/model.fbx"
+      "source": "assets/player/source/tripo/colonel_concord_rig/tripo-out/player-clyde-concord-rig-5c7ddbd7/model.fbx"
     },
-    "mack_vine": {
-      "name": "Mack Vine",
+    "mullet_mack": {
+      "name": "Mullet Mack",
       "character": {
         "team": "grapes",
         "position": "LINE",
@@ -998,15 +998,15 @@
       "who": "a white man in his mid forties, a huge truck driver who tackles like a truck: very tall and very broad with massive shoulders, thick sunburnt arms, a big hard belly and thick legs, ruddy sunburnt skin, a brown mullet short on top and long at the back of the neck, a big brown horseshoe moustache, small squinting eyes, a thick neck and a tough, flat closed mouth, wearing orange sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no bald head, no black beard, no dark skin and no sleepy smile: a white man with a brown mullet and a horseshoe moustache.",
       "images": [
-        "assets/player/source/tripo/big_bunch_concept/tripo-out/player-big-bunch-concept-c3c28dda/generated_image.png"
+        "assets/player/source/tripo/tiny_bunch_concept/tripo-out/player-big-bunch-concept-c3c28dda/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/mack_vine_rig/tripo-out/player-mack-vine-rig-424469a7/model.fbx",
+      "source": "assets/player/source/tripo/mullet_mack_rig/tripo-out/player-mack-vine-rig-424469a7/model.fbx",
       "options": {
         "chroma": 0.8
       }
     },
-    "otis_raisin": {
-      "name": "Otis Raisin",
+    "wrinkles_papadakis": {
+      "name": "Wrinkles Papadakis",
       "character": {
         "team": "grapes",
         "position": "LINE",
@@ -1023,9 +1023,9 @@
       "who": "a Greek American man in his mid seventies, an old dock worker as wrinkled as a raisin and still as strong as an ox: big and broad with a deep chest, thick forearms, big hands and sturdy legs, deeply tanned leathery olive skin covered in deep wrinkles, a completely bald head, huge bushy white eyebrows, small squinting dark eyes, a big nose and a tough closed-mouth half smile, wearing sky blue sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no hair on the head, no beard and no hairy arms: a completely bald, clean-shaven, much more wrinkled old man.",
       "images": [
-        "assets/player/source/tripo/bruno_drupe_concept/tripo-out/player-bruno-drupe-concept3-1652799d/generated_image.png"
+        "assets/player/source/tripo/nonno_thunder_concept/tripo-out/player-bruno-drupe-concept3-1652799d/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/otis_raisin_rig/tripo-out/player-otis-raisin-rig-3d98dfbe/model.fbx",
+      "source": "assets/player/source/tripo/wrinkles_papadakis_rig/tripo-out/player-otis-raisin-rig-3d98dfbe/model.fbx",
       "keys": {
         "pants": [
           0.36,
@@ -1034,8 +1034,8 @@
         ]
       }
     },
-    "brick_tannin": {
-      "name": "Brick Tannin",
+    "mortar_fifita": {
+      "name": "Mortar Fifita",
       "character": {
         "team": "grapes",
         "position": "LINE",
@@ -1052,9 +1052,9 @@
       "who": "a Tongan American woman in her mid thirties, a bricklayer built like a brick: tall and square with wide square shoulders, thick muscular arms, a flat stomach and thick powerful legs, golden brown skin, short black hair combed straight back, a woman's face with heavy straight black eyebrows, a broad nose, a square jaw and a hard closed-mouth stare, wearing brick red sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no ginger curls, no freckles, no pale skin and no shy smile: golden brown skin, short slicked-back black hair and a hard stare.",
       "images": [
-        "assets/player/source/tripo/moose_macaroon_concept/tripo-out/player-moose-macaroon-concept-ec036695/generated_image.png"
+        "assets/player/source/tripo/oopsie_daisy_concept/tripo-out/player-moose-macaroon-concept-ec036695/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/brick_tannin_rig/tripo-out/player-brick-tannin-rig-9f9b9bca/model.fbx",
+      "source": "assets/player/source/tripo/mortar_fifita_rig/tripo-out/player-brick-tannin-rig-9f9b9bca/model.fbx",
       "options": {
         "chroma": 0.8
       },
@@ -1066,8 +1066,8 @@
         ]
       }
     },
-    "gus_trellis": {
-      "name": "Gus Trellis",
+    "stretch_trellis": {
+      "name": "Stretch Trellis",
       "character": {
         "team": "grapes",
         "position": "WR",
@@ -1084,9 +1084,9 @@
       "who": "a South Sudanese American man in his early forties, a very slow receiver whose arms cover the whole field: extremely tall and long-limbed with wide bony shoulders, very long arms, big hands and very long legs, very dark brown skin, a shaved head, a long narrow face with high cheekbones, a short black goatee, heavy-lidded eyes and a solemn, watchful closed mouth, wearing bright white sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no moustache, no hair at the sides of the head and no pale skin: a shaved head, very dark skin and a short goatee.",
       "images": [
-        "assets/player/source/tripo/dash_plantain_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
+        "assets/player/source/tripo/handlebar_jones_concept/tripo-out/player-dash-plantain-concept3-97012b4a/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/gus_trellis_rig/tripo-out/player-gus-trellis-rig-a98cd7e1/model.fbx",
+      "source": "assets/player/source/tripo/stretch_trellis_rig/tripo-out/player-gus-trellis-rig-a98cd7e1/model.fbx",
       "options": {
         "chroma": 0.8
       },
@@ -1098,8 +1098,8 @@
         ]
       }
     },
-    "hank_cluster": {
-      "name": "Hank Cluster",
+    "hairnet_hernandez": {
+      "name": "Hairnet Hernandez",
       "character": {
         "team": "grapes",
         "position": "WR",
@@ -1116,9 +1116,9 @@
       "who": "a Mexican American woman in her mid fifties, a school lunch lady nobody gets past: medium height, burly and wide with heavy round shoulders, very thick arms, a big bosom, a wide middle and thick legs, light brown skin, a short tightly curled perm dyed dark wine red, thin pencilled eyebrows, stern dark eyes, full cheeks, a double chin and a firm, pursed closed mouth, wearing turquoise sneakers",
       "refs": "She wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no braid, no grey hair and no half-closed eyes: a short curly dark red perm and wide-open stern eyes, and a taller body.",
       "images": [
-        "assets/player/source/tripo/stone_palm_concept/tripo-out/player-stone-palm-concept-529de71b/generated_image.png"
+        "assets/player/source/tripo/coco_stands_her_ground_concept/tripo-out/player-stone-palm-concept-529de71b/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/hank_cluster_rig/tripo-out/player-hank-cluster-rig-2fcac2fd/model.fbx",
+      "source": "assets/player/source/tripo/hairnet_hernandez_rig/tripo-out/player-hank-cluster-rig-2fcac2fd/model.fbx",
       "options": {
         "chroma": 0.8
       },
@@ -1130,8 +1130,8 @@
         ]
       }
     },
-    "crush_merlot": {
-      "name": "Crush Merlot",
+    "avalanche_merlot": {
+      "name": "Avalanche Merlot",
       "character": {
         "team": "grapes",
         "position": "RB",
@@ -1148,9 +1148,9 @@
       "who": "a Mongolian American man of thirty, a giant and the strongest player in the league: enormous, tall and thick, with a huge neck, huge shoulders, giant arms, a big belly and thick legs, light tan skin, a short bristly black crew cut, a round East Asian face with huge red cheeks, narrow eyes, a thin wispy moustache and a calm closed mouth, wearing violet purple high-top sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no grey curls, no grey beard, no big nose, no hairy arms and no old face: a young East Asian face, a black crew cut and smooth arms.",
       "images": [
-        "assets/player/source/tripo/bruno_drupe_concept/tripo-out/player-bruno-drupe-concept3-1652799d/generated_image.png"
+        "assets/player/source/tripo/nonno_thunder_concept/tripo-out/player-bruno-drupe-concept3-1652799d/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/crush_merlot_rig/tripo-out/player-crush-merlot-rig-c0e0c88a/model.fbx",
+      "source": "assets/player/source/tripo/avalanche_merlot_rig/tripo-out/player-crush-merlot-rig-c0e0c88a/model.fbx",
       "options": {
         "chroma": 0.8
       },
@@ -1162,8 +1162,8 @@
         ]
       }
     },
-    "bull_malbec": {
-      "name": "Bull Malbec",
+    "el_toro_malbec": {
+      "name": "El Toro Malbec",
       "character": {
         "team": "grapes",
         "position": "TE",
@@ -1180,9 +1180,9 @@
       "who": "an Argentinian American man in his early fifties, a stubborn, bull-necked grill master: short and stocky with a very thick neck, a hard round belly and short thick legs, tanned olive skin, short curly black hair, one thick black eyebrow right across his brow, a big wide nose, dark stubble, no moustache, and a stubborn, glowering closed mouth, wearing bright green sneakers",
       "refs": "He wears exactly the same kit as the character in image[1] (plain white short-sleeved jersey, plain mid grey shorts, dark charcoal grey socks) and is made in exactly the same hand-sculpted clay art style, surface texture, level of detail, lighting and background as image[1], but is a completely different person: a different face, skin colour, hair, age and body, with no sandy hair, no red nose, no beard, no hairy arms and no pale skin: tanned olive skin, curly black hair, shorter and stockier.",
       "images": [
-        "assets/player/source/tripo/moe_peel_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
+        "assets/player/source/tripo/sourpuss_malone_concept/tripo-out/player-moe-peel-concept2-c15c0bac/generated_image.png"
       ],
-      "source": "assets/player/source/tripo/bull_malbec_rig/tripo-out/player-bull-malbec-rig-911d5abc/model.fbx"
+      "source": "assets/player/source/tripo/el_toro_malbec_rig/tripo-out/player-bull-malbec-rig-911d5abc/model.fbx"
     }
   }
 }

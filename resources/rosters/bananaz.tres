@@ -4,17 +4,17 @@
 [ext_resource type="Script" uid="uid://dn4mrnpldg6x6" path="res://scripts/data/roster.gd" id="2_roster"]
 [ext_resource type="Script" uid="uid://ntulcvmygfjd" path="res://scripts/data/player_look.gd" id="3_look"]
 
-[sub_resource type="Resource" id="look_dash"]
+[sub_resource type="Resource" id="look_handlebar_jones"]
 script = ExtResource("3_look")
-person = "dash_plantain"
+person = "handlebar_jones"
 height_in = 74
 
 [sub_resource type="Resource" id="player_0"]
 script = ExtResource("1_ratings")
-display_name = "Dash Plantain"
+display_name = "Handlebar Jones"
 position = "QB"
 number = 7
-look = SubResource("look_dash")
+look = SubResource("look_handlebar_jones")
 speed = 62
 endurance = 65
 strength = 40
@@ -28,33 +28,33 @@ security = 40
 power = 47
 accuracy = 58
 
-[sub_resource type="Resource" id="look_moe"]
+[sub_resource type="Resource" id="look_sourpuss_malone"]
 script = ExtResource("3_look")
 build = 2
-person = "moe_peel"
+person = "sourpuss_malone"
 height_in = 70
 
 [sub_resource type="Resource" id="player_1"]
 script = ExtResource("1_ratings")
-display_name = "Moe Peel"
+display_name = "Sourpuss Malone"
 number = 61
-look = SubResource("look_moe")
+look = SubResource("look_sourpuss_malone")
 blocking = 62
 tackling = 55
 coverage = 35
 get_open = 25
 
-[sub_resource type="Resource" id="look_big_bunch"]
+[sub_resource type="Resource" id="look_tiny_bunch"]
 script = ExtResource("3_look")
 build = 2
-person = "big_bunch"
+person = "tiny_bunch"
 height_in = 78
 
 [sub_resource type="Resource" id="player_2"]
 script = ExtResource("1_ratings")
-display_name = "Big Bunch"
+display_name = "Tiny Bunch"
 number = 74
-look = SubResource("look_big_bunch")
+look = SubResource("look_tiny_bunch")
 speed = 45
 strength = 65
 blocking = 72
@@ -62,34 +62,34 @@ tackling = 62
 coverage = 30
 get_open = 20
 
-[sub_resource type="Resource" id="look_lou_ripe"]
+[sub_resource type="Resource" id="look_overripe_tanaka"]
 script = ExtResource("3_look")
 build = 2
-person = "lou_ripe"
+person = "overripe_tanaka"
 height_in = 66
 
 [sub_resource type="Resource" id="player_3"]
 script = ExtResource("1_ratings")
-display_name = "Lou Ripe"
+display_name = "Overripe Tanaka"
 number = 55
-look = SubResource("look_lou_ripe")
+look = SubResource("look_overripe_tanaka")
 blocking = 55
 tackling = 68
 coverage = 40
 get_open = 25
 
-[sub_resource type="Resource" id="look_zip_cavendish"]
+[sub_resource type="Resource" id="look_turbo_jenkins"]
 script = ExtResource("3_look")
 build = 0
-person = "zip_cavendish"
+person = "turbo_jenkins"
 height_in = 71
 
 [sub_resource type="Resource" id="player_4"]
 script = ExtResource("1_ratings")
-display_name = "Zip Cavendish"
+display_name = "Turbo Jenkins"
 position = "WR"
 number = 81
-look = SubResource("look_zip_cavendish")
+look = SubResource("look_turbo_jenkins")
 speed = 88
 endurance = 70
 strength = 30
@@ -124,19 +124,19 @@ catching = 90
 juke = 45
 security = 70
 
-[sub_resource type="Resource" id="look_slip_chiquita"]
+[sub_resource type="Resource" id="look_slippery_rosa"]
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "slip_chiquita"
+person = "slippery_rosa"
 height_in = 63
 
 [sub_resource type="Resource" id="player_6"]
 script = ExtResource("1_ratings")
-display_name = "Slip Chiquita"
+display_name = "Slippery Rosa"
 position = "RB"
 number = 22
-look = SubResource("look_slip_chiquita")
+look = SubResource("look_slippery_rosa")
 speed = 70
 endurance = 60
 strength = 55
@@ -147,18 +147,18 @@ catching = 40
 juke = 88
 security = 42
 
-[sub_resource type="Resource" id="look_bo_split"]
+[sub_resource type="Resource" id="look_clockwork_kim"]
 script = ExtResource("3_look")
 gender = 1
-person = "bo_split"
+person = "clockwork_kim"
 height_in = 70
 
 [sub_resource type="Resource" id="player_7"]
 script = ExtResource("1_ratings")
-display_name = "Bo Split"
+display_name = "Clockwork Kim"
 position = "TE"
 number = 40
-look = SubResource("look_bo_split")
+look = SubResource("look_clockwork_kim")
 speed = 58
 endurance = 58
 strength = 58

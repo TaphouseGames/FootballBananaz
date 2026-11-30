@@ -118,7 +118,7 @@ anything is written to `player_parts.gd`. This is always the first step of addin
 1. Work out the new name from the arguments:
    - body: `player_body_<gender>_<build>`, e.g. `player_body_male_big`
    - head: `player_head_<id>`, with the id from step 2 of [Adding a head](#adding-a-head)
-     (the player's name in lower case with underscores, e.g. `player_head_moe_peel`). If the
+     (the player's name in lower case with underscores, e.g. `player_head_sourpuss_malone`). If the
      user named no player, look at the colour texture in the `.fbm` folder and name the head
      after what it looks like (`player_head_red_beard`); do not stop to ask.
 2. If the folder and the `.fbx` already have that name, there is nothing to do. If another
@@ -226,8 +226,8 @@ loads them at 1024; the 2048 sources stay as they are.
    rename one that is in use.
 
    ```gdscript
-   "dash_plantain": {
-   	"name": "Dash Plantain", "gender": "male",
+   "handlebar_jones": {
+   	"name": "Handlebar Jones", "gender": "male",
    	"path": "res://TripoModels/<folder>/<file>.fbx",
    	"size": 0.272, "neck": 0.205, "sink": 0.035, "forward": 0.027,
    },
@@ -250,11 +250,11 @@ loads them at 1024; the 2048 sources stay as they are.
    | Chin or beard sinks into the collar | lower `neck`, or lower `sink` |
    | Neck or its cut bottom shows behind the collar (side view) | raise `forward` by 0.01-0.03 |
    | Neck shows in front of the collar | lower `forward` (it may be negative) |
-   | The head looks up, or should look down at the field | `"tilt"`: degrees it nods forward about the neck line (0 if not given; Moe Peel has 8) |
+   | The head looks up, or should look down at the field | `"tilt"`: degrees it nods forward about the neck line (0 if not given; Sourpuss Malone has 8) |
    | A thick neck is back to its full width too soon above the collar | `"flare"` (0.12 if not given): how far above the collar's rim the neck stays narrowed |
    | The model faces backwards or sideways | it has to be regenerated or turned in Blender: there is no yaw setting |
 
-   Dash Plantain needed `size` 0.272 (his neck was too wide for the collar at 0.3), `neck`
+   Handlebar Jones needed `size` 0.272 (his neck was too wide for the collar at 0.3), `neck`
    0.205 and `forward` 0.027. The side view is the one that shows a bad fit.
 
    **Always check that the neck does not poke out of the uniform.** Look at the side view,
@@ -262,8 +262,8 @@ loads them at 1024; the 2048 sources stay as they are.
    outside the collar, behind it or through its front. The fit holds the back of the neck
    inside the collar by itself (`NECK_HOLD` in `kit_base.gd`), so what is left is the front:
    a spot of skin on the front of the collar means `forward` is too high. For a heavy head
-   whose chin is pushed forward (Moe Peel), nod it with `tilt` rather than moving it
-   forward. Moe Peel: `size` 0.24, `neck` 0.235, `forward` 0.008, `tilt` 8. Look at a head on the body its
+   whose chin is pushed forward (Sourpuss Malone), nod it with `tilt` rather than moving it
+   forward. Sourpuss Malone: `size` 0.24, `neck` 0.235, `forward` 0.008, `tilt` 8. Look at a head on the body its
    player has (`build=big` for a lineman), not only on the athletic one.
 4. If the head was made for a player, offer to give it to that player: in the team editor
    (Player models > Head), or by setting `head` on his look in `resources/rosters/<team>.tres`.

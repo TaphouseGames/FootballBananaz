@@ -4,18 +4,18 @@
 [ext_resource type="Script" uid="uid://dn4mrnpldg6x6" path="res://scripts/data/roster.gd" id="2_roster"]
 [ext_resource type="Script" uid="uid://ntulcvmygfjd" path="res://scripts/data/player_look.gd" id="3_look"]
 
-[sub_resource type="Resource" id="look_clyde_concord"]
+[sub_resource type="Resource" id="look_colonel_concord"]
 script = ExtResource("3_look")
 build = 2
-person = "clyde_concord"
+person = "colonel_concord"
 height_in = 68
 
 [sub_resource type="Resource" id="player_0"]
 script = ExtResource("1_ratings")
-display_name = "Clyde Concord"
+display_name = "Colonel Concord"
 position = "QB"
 number = 14
-look = SubResource("look_clyde_concord")
+look = SubResource("look_colonel_concord")
 speed = 38
 endurance = 65
 strength = 60
@@ -29,17 +29,17 @@ security = 60
 power = 58
 accuracy = 55
 
-[sub_resource type="Resource" id="look_mack_vine"]
+[sub_resource type="Resource" id="look_mullet_mack"]
 script = ExtResource("3_look")
 build = 2
-person = "mack_vine"
+person = "mullet_mack"
 height_in = 78
 
 [sub_resource type="Resource" id="player_1"]
 script = ExtResource("1_ratings")
-display_name = "Mack Vine"
+display_name = "Mullet Mack"
 number = 70
-look = SubResource("look_mack_vine")
+look = SubResource("look_mullet_mack")
 speed = 70
 endurance = 80
 strength = 88
@@ -48,17 +48,17 @@ tackling = 94
 coverage = 75
 get_open = 25
 
-[sub_resource type="Resource" id="look_otis_raisin"]
+[sub_resource type="Resource" id="look_wrinkles_papadakis"]
 script = ExtResource("3_look")
 build = 2
-person = "otis_raisin"
+person = "wrinkles_papadakis"
 height_in = 73
 
 [sub_resource type="Resource" id="player_2"]
 script = ExtResource("1_ratings")
-display_name = "Otis Raisin"
+display_name = "Wrinkles Papadakis"
 number = 63
-look = SubResource("look_otis_raisin")
+look = SubResource("look_wrinkles_papadakis")
 speed = 68
 endurance = 80
 strength = 86
@@ -67,17 +67,17 @@ tackling = 92
 coverage = 72
 get_open = 20
 
-[sub_resource type="Resource" id="look_brick_tannin"]
+[sub_resource type="Resource" id="look_mortar_fifita"]
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "brick_tannin"
+person = "mortar_fifita"
 
 [sub_resource type="Resource" id="player_3"]
 script = ExtResource("1_ratings")
-display_name = "Brick Tannin"
+display_name = "Mortar Fifita"
 number = 77
-look = SubResource("look_brick_tannin")
+look = SubResource("look_mortar_fifita")
 speed = 72
 endurance = 80
 strength = 85
@@ -86,18 +86,18 @@ tackling = 95
 coverage = 78
 get_open = 25
 
-[sub_resource type="Resource" id="look_gus_trellis"]
+[sub_resource type="Resource" id="look_stretch_trellis"]
 script = ExtResource("3_look")
 build = 0
-person = "gus_trellis"
+person = "stretch_trellis"
 height_in = 80
 
 [sub_resource type="Resource" id="player_4"]
 script = ExtResource("1_ratings")
-display_name = "Gus Trellis"
+display_name = "Stretch Trellis"
 position = "WR"
 number = 85
-look = SubResource("look_gus_trellis")
+look = SubResource("look_stretch_trellis")
 speed = 48
 endurance = 75
 strength = 65
@@ -109,11 +109,11 @@ catching = 52
 juke = 35
 security = 60
 
-[sub_resource type="Resource" id="look_hank_cluster"]
+[sub_resource type="Resource" id="look_hairnet_hernandez"]
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "hank_cluster"
+person = "hairnet_hernandez"
 height_in = 66
 
 [sub_resource type="Resource" id="player_5"]
@@ -121,7 +121,7 @@ script = ExtResource("1_ratings")
 display_name = "Hankley Cluster"
 position = "WR"
 number = 83
-look = SubResource("look_hank_cluster")
+look = SubResource("look_hairnet_hernandez")
 speed = 46
 endurance = 75
 strength = 68
@@ -133,18 +133,18 @@ catching = 55
 juke = 35
 security = 60
 
-[sub_resource type="Resource" id="look_crush_merlot"]
+[sub_resource type="Resource" id="look_avalanche_merlot"]
 script = ExtResource("3_look")
 build = 2
-person = "crush_merlot"
+person = "avalanche_merlot"
 height_in = 79
 
 [sub_resource type="Resource" id="player_6"]
 script = ExtResource("1_ratings")
-display_name = "Crush Merlot"
+display_name = "Avalanche Merlot"
 position = "RB"
 number = 44
-look = SubResource("look_crush_merlot")
+look = SubResource("look_avalanche_merlot")
 speed = 60
 endurance = 80
 strength = 99
@@ -156,18 +156,18 @@ catching = 42
 juke = 62
 security = 86
 
-[sub_resource type="Resource" id="look_bull_malbec"]
+[sub_resource type="Resource" id="look_el_toro_malbec"]
 script = ExtResource("3_look")
 build = 2
-person = "bull_malbec"
+person = "el_toro_malbec"
 height_in = 66
 
 [sub_resource type="Resource" id="player_7"]
 script = ExtResource("1_ratings")
-display_name = "Bull Malbec"
+display_name = "El Toro Malbec"
 position = "TE"
 number = 40
-look = SubResource("look_bull_malbec")
+look = SubResource("look_el_toro_malbec")
 endurance = 60
 strength = 74
 blocking = 72

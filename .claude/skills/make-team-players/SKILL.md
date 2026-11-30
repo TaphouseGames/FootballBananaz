@@ -6,7 +6,7 @@ description: Make the players of a team as whole characters of their own - every
 # Make a team's players
 
 Every player made this way is one rigged character: face, body, shoes and all. The Bananaz
-were the first team (`dash_plantain`, `moe_peel`, ...). The game dresses them through a mask
+were the first team (`handlebar_jones`, `sourpuss_malone`, ...). The game dresses them through a mask
 (`assets/player/kit_person.gdshader`: jersey, pants, socks in the team's colours, number and
 name printed on), so a model is made once and works for any kit.
 
@@ -71,9 +71,9 @@ Id: the name in lower case with underscores. Per player `name`, `who`, `refs`, `
 reference. **Pick one whose body is like the new player's**: the body in the picture pulls
 the new one toward it.
 
-- heavy people: Moe Peel's or Big Bunch's concept
-- thin people: Dash Plantain's or Zip Cavendish's
-- sturdy women: Bo Split's; small old people: Sticky Fingers'
+- heavy people: Sourpuss Malone's or Tiny Bunch's concept
+- thin people: Handlebar Jones's or Turbo Jenkins's
+- sturdy women: Clockwork Kim's; small old people: Sticky Fingers'
 
 (The newest `generated_image.png` under `assets/player/source/tripo/<id>_concept/`.) `refs`
 then reads like the others in the file: same kit and clay style as image[1], "but is a
@@ -135,12 +135,12 @@ at 0 % or far off means the mask went wrong: look at `<id>_kit_front.png` and
 (0.03: lower, down to 0, if the shadow under a belly is painted as pants on the jersey's hem).
 
 After changing how the script finds the kit, run it with `only=<id> compare=<dir>` over the
-players whose masks were painted by hand (the Applez, Dash Plantain): it writes nothing to the
+players whose masks were painted by hand (the Applez, Handlebar Jones): it writes nothing to the
 project, prints how much of the model differs from the hand-painted mask garment by garment,
 and saves pictures of where. A change is good when those numbers go down.
 
 A `JOINED` line means the model came as separate torso and legs with a see-through gap at
-the waist (Fuji Stem did), which the script closed: look at the waist in the preview pictures.
+the waist (Cool Hand Fuji did), which the script closed: look at the waist in the preview pictures.
 
 Small flaws at collars, cuffs and where socks meet shoes are expected and are fixed by
 painting the mask by hand in the kit painter (`tools\kit_painter.bat player=<id>`, or

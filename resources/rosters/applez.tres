@@ -4,18 +4,18 @@
 [ext_resource type="Script" path="res://scripts/data/roster.gd" id="2_roster"]
 [ext_resource type="Script" path="res://scripts/data/player_look.gd" id="3_look"]
 
-[sub_resource type="Resource" id="look_cannon_cortland"]
+[sub_resource type="Resource" id="look_howitzer_haddad"]
 script = ExtResource("3_look")
 build = 2
-person = "cannon_cortland"
+person = "howitzer_haddad"
 height_in = 75
 
 [sub_resource type="Resource" id="player_0"]
 script = ExtResource("1_ratings")
-display_name = "Cannon Cortland"
+display_name = "Howitzer Haddad"
 position = "QB"
 number = 9
-look = SubResource("look_cannon_cortland")
+look = SubResource("look_howitzer_haddad")
 speed = 5
 endurance = 45
 strength = 60
@@ -67,18 +67,18 @@ coverage = 35
 get_open = 25
 security = 48
 
-[sub_resource type="Resource" id="look_gala_core"]
+[sub_resource type="Resource" id="look_diva_delicious"]
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "gala_core"
+person = "diva_delicious"
 height_in = 70
 
 [sub_resource type="Resource" id="player_3"]
 script = ExtResource("1_ratings")
-display_name = "Gala Core"
+display_name = "Diva Delicious"
 number = 77
-look = SubResource("look_gala_core")
+look = SubResource("look_diva_delicious")
 strength = 54
 blocking = 80
 tackling = 52
@@ -87,19 +87,19 @@ get_open = 20
 juke = 52
 security = 47
 
-[sub_resource type="Resource" id="look_jet_pippin"]
+[sub_resource type="Resource" id="look_blink_warsame"]
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "jet_pippin"
+person = "blink_warsame"
 height_in = 70
 
 [sub_resource type="Resource" id="player_4"]
 script = ExtResource("1_ratings")
-display_name = "Jet Pippin"
+display_name = "Blink Warsame"
 position = "WR"
 number = 11
-look = SubResource("look_jet_pippin")
+look = SubResource("look_blink_warsame")
 speed = 90
 endurance = 65
 strength = 35
@@ -109,18 +109,18 @@ get_open = 78
 catching = 70
 juke = 55
 
-[sub_resource type="Resource" id="look_fuji_stem"]
+[sub_resource type="Resource" id="look_cool_hand_fuji"]
 script = ExtResource("3_look")
 build = 0
-person = "fuji_stem"
+person = "cool_hand_fuji"
 height_in = 69
 
 [sub_resource type="Resource" id="player_5"]
 script = ExtResource("1_ratings")
-display_name = "Fuji Stem"
+display_name = "Cool Hand Fuji"
 position = "WR"
 number = 85
-look = SubResource("look_fuji_stem")
+look = SubResource("look_cool_hand_fuji")
 speed = 80
 endurance = 60
 strength = 45
@@ -153,17 +153,17 @@ get_open = 75
 catching = 80
 security = 40
 
-[sub_resource type="Resource" id="look_bram_russet"]
+[sub_resource type="Resource" id="look_easy_does_it_begay"]
 script = ExtResource("3_look")
-person = "bram_russet"
+person = "easy_does_it_begay"
 height_in = 69
 
 [sub_resource type="Resource" id="player_7"]
 script = ExtResource("1_ratings")
-display_name = "Bram Russet"
+display_name = "Easy Does It Begay"
 position = "TE"
 number = 44
-look = SubResource("look_bram_russet")
+look = SubResource("look_easy_does_it_begay")
 speed = 55
 endurance = 55
 strength = 62

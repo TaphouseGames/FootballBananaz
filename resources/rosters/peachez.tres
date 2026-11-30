@@ -4,18 +4,18 @@
 [ext_resource type="Script" path="res://scripts/data/roster.gd" id="2_roster"]
 [ext_resource type="Script" path="res://scripts/data/player_look.gd" id="3_look"]
 
-[sub_resource type="Resource" id="look_georgia_pitt"]
+[sub_resource type="Resource" id="look_peaches_beauregard"]
 script = ExtResource("3_look")
 gender = 1
-person = "georgia_pitt"
+person = "peaches_beauregard"
 height_in = 65
 
 [sub_resource type="Resource" id="player_0"]
 script = ExtResource("1_ratings")
-display_name = "Georgia Pitt"
+display_name = "Peaches Beauregard"
 position = "QB"
 number = 10
-look = SubResource("look_georgia_pitt")
+look = SubResource("look_peaches_beauregard")
 speed = 60
 endurance = 60
 strength = 55
@@ -29,71 +29,71 @@ security = 60
 power = 62
 accuracy = 64
 
-[sub_resource type="Resource" id="look_fuzz_melba"]
+[sub_resource type="Resource" id="look_big_fuzz_melba"]
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "fuzz_melba"
+person = "big_fuzz_melba"
 height_in = 70
 
 [sub_resource type="Resource" id="player_1"]
 script = ExtResource("1_ratings")
-display_name = "Fuzz Melba"
+display_name = "Big Fuzz Melba"
 number = 63
-look = SubResource("look_fuzz_melba")
+look = SubResource("look_big_fuzz_melba")
 strength = 64
 blocking = 66
 tackling = 64
 coverage = 35
 get_open = 25
 
-[sub_resource type="Resource" id="look_donut_clingstone"]
+[sub_resource type="Resource" id="look_dessert_first_delgado"]
 script = ExtResource("3_look")
 build = 2
-person = "donut_clingstone"
+person = "dessert_first_delgado"
 height_in = 66
 
 [sub_resource type="Resource" id="player_2"]
 script = ExtResource("1_ratings")
-display_name = "Donut Clingstone"
+display_name = "Dessert First Delgado"
 number = 70
-look = SubResource("look_donut_clingstone")
+look = SubResource("look_dessert_first_delgado")
 strength = 62
 blocking = 64
 tackling = 60
 coverage = 35
 get_open = 25
 
-[sub_resource type="Resource" id="look_hal_freestone"]
+[sub_resource type="Resource" id="look_audit_freestone"]
 script = ExtResource("3_look")
 build = 0
-person = "hal_freestone"
+person = "audit_freestone"
 height_in = 74
 
 [sub_resource type="Resource" id="player_3"]
 script = ExtResource("1_ratings")
-display_name = "Hal Freestone"
+display_name = "Audit Freestone"
 number = 58
-look = SubResource("look_hal_freestone")
+look = SubResource("look_audit_freestone")
 strength = 60
 blocking = 62
 tackling = 62
 coverage = 35
 get_open = 25
 
-[sub_resource type="Resource" id="look_belle_nectar"]
+[sub_resource type="Resource" id="look_motormouth_mehta"]
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "belle_nectar"
+person = "motormouth_mehta"
 height_in = 68
 
 [sub_resource type="Resource" id="player_4"]
 script = ExtResource("1_ratings")
-display_name = "Belle Nectar"
+display_name = "Motormouth Mehta"
 position = "WR"
 number = 83
-look = SubResource("look_belle_nectar")
+look = SubResource("look_motormouth_mehta")
 speed = 74
 endurance = 60
 tackling = 55
@@ -103,18 +103,18 @@ catching = 68
 juke = 60
 security = 60
 
-[sub_resource type="Resource" id="look_skip_blossom"]
+[sub_resource type="Resource" id="look_pops_blossom"]
 script = ExtResource("3_look")
 build = 0
-person = "skip_blossom"
+person = "pops_blossom"
 height_in = 64
 
 [sub_resource type="Resource" id="player_5"]
 script = ExtResource("1_ratings")
-display_name = "Skip Blossom"
+display_name = "Pops Blossom"
 position = "WR"
 number = 86
-look = SubResource("look_skip_blossom")
+look = SubResource("look_pops_blossom")
 speed = 68
 endurance = 60
 blocking = 52
@@ -147,19 +147,19 @@ catching = 58
 juke = 68
 security = 66
 
-[sub_resource type="Resource" id="look_dixie_crumble"]
+[sub_resource type="Resource" id="look_mama_crumble"]
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "dixie_crumble"
+person = "mama_crumble"
 height_in = 61
 
 [sub_resource type="Resource" id="player_7"]
 script = ExtResource("1_ratings")
-display_name = "Dixie Crumble"
+display_name = "Mama Crumble"
 position = "TE"
 number = 48
-look = SubResource("look_dixie_crumble")
+look = SubResource("look_mama_crumble")
 speed = 56
 endurance = 56
 strength = 60

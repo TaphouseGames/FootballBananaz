@@ -414,7 +414,7 @@ static func summary_of(p: PlayerLine) -> PackedStringArray:
 	return lines
 
 
-## "#12 Dash Plantain", or his position and place on the team if he has no name.
+## "#12 Handlebar Jones", or his position and place on the team if he has no name.
 static func label_of(player: Player) -> String:
 	return label_of_ratings(player.ratings, player.index)
 
