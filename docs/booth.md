@@ -413,8 +413,7 @@ prompt `[shouting] ...`, one take, levelled to the `qb_cadence` files (RMS
 0.134). Both teams' quarterbacks share the lines.
 
 Since 2026-11-30 every quarterback has lines of their own, in their own voice
-(`docs/player_lines.md`), and these shared files are only heard from a
-quarterback who has not been recorded yet. They go once all six are.
+(`docs/player_lines.md`), and the shared files described here were deleted.
 
 - `qb_cadence_<n>`: the cadence as the teams line up. `qb_hut_<n>`: the snap.
 - `qb_call_<n>`: one more shout each time the person presses (B) before the

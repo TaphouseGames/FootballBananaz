@@ -44,8 +44,8 @@ one more line for that moment.
 | `cadence`, `hut`, `call`, `silly`, `motion` | the quarterback | lining up, the snap, the (B) shout, in place of either now and then, sending a man in motion | as before |
 
 A player with no line for a moment says one for a near moment
-(`AudioDirector.LINE_FALLBACK`) or nothing. A quarterback with no recordings
-of their own uses the old shared `qb_*` files while those are still there.
+(`AudioDirector.LINE_FALLBACK`) or nothing. All 48 players are recorded; the
+old shared `qb_*` clips are gone.
 
 One player talks at a time, and nobody talks over the quarterback: whoever
 asks while a line is being said, or within `Tuning.player_line_gap` of its
@@ -126,7 +126,11 @@ the prompt, tags included (the Bananaz: 114 lines, about 4,600 credits).
    transcribes them and lists the takes to listen to.
 4. Godot `--headless --path . --import`, then `tests/player_lines_check.gd`.
 
-Flows: Bananaz `GB8mx2VpWZvF0cg6LUC7`.
+Flows: Bananaz `GB8mx2VpWZvF0cg6LUC7`, Coconutz `lRC4NpqkBpxCVEtfRowv`, Peachez
+`i93XPCSuslcq1e6sDIpI`, Applez `Ju8sPHQ7p3vqsn4cV0Zi`, Berriez
+`sn8d1jlOsWhdRIxMe02S`, Grapez `9oECOrayA76U1cn4ECJ7`; the stadium announcer
+`Gc504lJo5gtkgDGOqZk1`. A line must have something to say: tags alone
+(`[long sigh]`) are refused.
 
 To change one player's voice: set the new `voice` in the table, record their
 lines again, and run step 2 with `only=<player id>`.

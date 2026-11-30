@@ -457,7 +457,7 @@
         "ouch_1": {"en": "[sighs] Of course."},
         "ouch_2": {"en": "I'd like that reviewed."},
         "taunt_1": {"en": "I'm not impressed. I'm never impressed."},
-        "chatter_1": {"en": "[long sigh]"},
+        "chatter_1": {"en": "[sighs] Haaah.", "note": "A long, weary sigh."},
         "chatter_2": {"en": "I had a hobby once."},
         "chatter_3": {"en": "Does this count as exercise? I'm logging it."},
         "oof_1": {"en": "Oof. [sighs]"},
