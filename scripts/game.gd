@@ -396,6 +396,7 @@ func resolve_play(result: PlayController.Result, spot_x: float, final_team: Team
 				_set_first_down_target()
 				add_stat(&"first_downs")
 				audio.crowd_react(offense, 0.5)
+				audio.pa_first_down(offense)
 			else:
 				down += 1
 

@@ -938,6 +938,26 @@ extends Resource
 @export_range(0.0, 1.0) var qb_silly_chance: float = 0.2
 @export_range(0.0, 1.0) var qb_silly_open_chance: float = 0.15
 
+## The stadium's loudspeaker announcer (AudioDirector.pa, resources/pa_lines.json):
+## off, Jim calls the downs and the thirty seconds as he used to.
+@export var pa_enabled: bool = true
+## How loud his bus is, and his lines on it.
+@export var pa_db: float = -3.0
+@export var pa_level: float = 1.0
+## He calls the down as the teams go to the huddle, and Jim only what is to go.
+@export var pa_calls_downs: bool = true
+## How often he names the tackler, the catcher and the carrier of a long run.
+## A sack, an interception and a touchdown he always calls.
+@export_range(0.0, 1.0) var pa_tackle_chance: float = 0.3
+@export_range(0.0, 1.0) var pa_catch_chance: float = 0.25
+@export_range(0.0, 1.0) var pa_carry_chance: float = 0.5
+## How often a silly notice follows the down.
+@export_range(0.0, 1.0) var pa_silly_chance: float = 0.05
+## Seconds between the pieces of one message (a lead-in and a name), and
+## between one message and the next.
+@export var pa_join_gap: float = 0.03
+@export var pa_message_gap: float = 0.35
+
 ## The players' own lines (AudioDirector.player_say, resources/player_lines.json).
 @export var player_lines_enabled: bool = true
 ## The language the lines are said in: a folder of assets/audio/players. A line

@@ -1504,6 +1504,7 @@ func _start_celebration() -> void:
 		return
 	celebrant = scorer
 	game.audio.player_say(scorer, &"score", 0.85)
+	game.audio.pa_touchdown(scorer)
 	celebration_pick_open = scorer.human != null
 	_invite_mascot()
 	# Each teammate comes in on the side he is already on: places go round the
@@ -2240,6 +2241,9 @@ func end_play(p_result: Result, spot_x: float) -> void:
 	elif _gain_to_show_off(spot_x):
 		# A CPU carrier lets whoever brought him down know about it.
 		_offer_taunt(ball.carrier, tackled_by)
+	# A run for a first down or a long gain: the stadium hears who carried it.
+	if result != Result.TOUCHDOWN and not _completed and _gain_to_show_off(spot_x):
+		game.audio.pa_name(&"by_carry", ball.carrier, tuning.pa_carry_chance)
 	_update_markers()
 
 
@@ -2905,6 +2909,7 @@ func _complete_pass(receiver: Player) -> void:
 	game.add_stat(&"completions")
 	if game.audio.player_say(receiver, &"got_it", 0.35) <= 0.0:
 		game.audio.player_say(ball.thrower, &"throw", 0.3)
+	game.audio.pa_name(&"by_catch", receiver, tuning.pa_catch_chance)
 	if receiver.is_airborne() or receiver.dive_reach_timer > 0.0:
 		game.audio.remark(&"announcer_catch", AudioDirector.REMARK_CATCH)
 		game.audio.quip(&"color_catch", AudioDirector.QUIP_CATCH)
@@ -3157,6 +3162,7 @@ func _intercept(defender: Player) -> void:
 	if game.audio.player_say(defender, &"takeaway", 0.8) <= 0.0:
 		game.audio.player_say(passer, &"ouch", 0.5)
 	_offer_taunt(defender, passer)
+	game.audio.pa_name(&"by_pick", defender, 1.0, true)
 	game.audio.shout(&"announcer_interception")
 	game.audio.quip(&"color_interception", AudioDirector.QUIP_INTERCEPTION)
 	game.audio.crowd_react(defender.team, 0.9)
@@ -3651,6 +3657,11 @@ func _finish_tackle(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, tackle
 			game.audio.player_say(carrier, &"ouch", 0.45 if hard else 0.2)
 		if hard:
 			_offer_taunt(tackled_by, carrier)
+		# The stadium announcer: a sack always, a tackle now and then.
+		if sacked:
+			game.audio.pa_name(&"by_sack", tackled_by, 1.0, true)
+		else:
+			game.audio.pa_name(&"by_tackle", tackled_by, tuning.pa_tackle_chance)
 	game.field.fx.blood_burst(carrier.position, dir, tuning.blood_drops_tackle, true)
 	if carrier == _catching:
 		# Hit before the pass was his: it cannot be a fumble. It is a pass broken

@@ -11,7 +11,7 @@ const SCRIPT_DIRS: Array[String] = ["res://scripts", "res://scripts/state"]
 ## Sounds a whole game cannot go without.
 const EXPECTED: Array[StringName] = [
 	&"kick", &"catch", &"whistle", &"qb_cadence", &"qb_hut", &"snap", &"throw",
-	&"tackle", &"body_fall", &"pads_clash", &"buzzer", &"announcer_down1",
+	&"tackle", &"body_fall", &"pads_clash", &"buzzer", &"pa_down1",
 	&"music_final",
 ]
 

@@ -15,6 +15,7 @@ the cadence and the shouts before the snap. The booth (Jim and Tony) is in
 | A quarterback's lines | `AudioDirector.say / qb_open / qb_call / qb_motion` (the same calls as before) |
 | Taunts | `PlayController._offer_taunt / can_taunt / do_taunt`, `PlayerAnimator.taunt` |
 | Reading the table in the game | `PlayerLines` (`scripts/data/player_lines.gd`) |
+| The stadium announcer: words, recordings, saying a message | `resources/pa_lines.json`, `assets/audio/pa/<language>/`, `AudioDirector.pa / pa_name` |
 | Raw takes into game files | `tools/prep_lines.py` |
 | Takes against the script | `tools/check_lines.py` |
 | Check | `tests/player_lines_check.gd`, pictures of the taunts `tests/taunt_gallery.gd` |
@@ -142,6 +143,46 @@ Nothing in the game names a language except `Tuning.voice_language` (`en`).
    English, file by file, so a language can go in a player at a time.
 
 Line ids, moments, taunts and every call in the game stay as they are.
+
+## The stadium announcer
+
+A third voice, on the stadium's loudspeakers: band-limited and echoing off
+the stands (the `PA` bus, `AudioDirector.make_buses`). He says plain things.
+
+| He says | When | How often |
+|---|---|---|
+| "Second down." (`down1`..`down4`) | as the teams go to the huddle (`announce_down`); Jim then adds what is to go | always (`Tuning.pa_calls_downs`) |
+| "First down, Bananaz!" (`first_down_<team>`) | `Game.resolve_play`; no "First down." again at the huddle | always |
+| "Touchdown, Bananaz!" "Scored by..." and the name | `_start_celebration` | always |
+| "Quarterback sacked by..." and the name | `_finish_tackle` | always |
+| "Intercepted by..." and the name | `_intercept` | always |
+| "Tackle made by..." and the name | `_finish_tackle` | `pa_tackle_chance` |
+| "Pass complete to..." and the name | `_complete_pass` | `pa_catch_chance` |
+| "Ball carried by..." and the name | a run for a first down or a long gain (`end_play`) | `pa_carry_chance` |
+| "Thirty seconds remaining." (`warning`) | the 30-second warning, in place of Jim's | always |
+| a silly notice (`silly`) | after the down | `pa_silly_chance` |
+
+His words are in `resources/pa_lines.json`, his recordings in
+`assets/audio/pa/<language>/<line id>.ogg`. A message is pieces said one after
+another (`AudioDirector.pa(keys)`): a name is one recording per player
+(`name_<player id>`), said after a lead-in (`by_tackle`...) that was recorded
+trailing off, `pa_join_gap` apart, and the echo runs over the join. A message
+with a piece that has no recording is not said at all, so a player nobody
+has recorded a name for is simply not named. While he is talking, ordinary
+messages are dropped and the ones that matter wait their turn, the latest
+only. The booth does not wait for him, except that Jim leaves him the second
+it takes to call the down.
+
+`Tuning.pa_enabled` off, and Jim calls the downs and the thirty seconds
+himself, as before.
+
+Recording: as for the players, with `[announcing]` in front of every line,
+`[announcing] [trailing off, the sentence continues]` in front of a lead-in
+and `[announcing] [deadpan]` in front of a silly notice. One take a line
+straight into a folder, then
+`uv run --no-project --with soundfile --with numpy python tools/prep_lines.py <takes> pa`.
+A new player needs a `name_<player id>_1` line and its recording; a new team
+its `first_down_` and `touchdown_` lines.
 
 ## The check
 

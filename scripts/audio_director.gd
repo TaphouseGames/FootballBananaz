@@ -23,6 +23,8 @@ const BUS_MUSIC: StringName = &"Music"
 ## The players' own lines go through here on their way to the Voice bus: it
 ## takes the studio off them (see make_buses).
 const BUS_FIELD: StringName = &"Field"
+## The stadium's loudspeakers: band-limited, with the echo of the bowl.
+const BUS_PA: StringName = &"PA"
 ## The voices a sound can start on (see _start): any free one of the pool for
 ## the effects, and one each for Jim, Tony, the quarterback, the music and the
 ## crowd's chant.
@@ -30,6 +32,7 @@ const VOICE_POOL: StringName = &"pool"
 const VOICE_ANNOUNCER: StringName = &"announcer"
 const VOICE_COLOR: StringName = &"color"
 const VOICE_QB: StringName = &"qb"
+const VOICE_PA: StringName = &"pa"
 const VOICE_MUSIC: StringName = &"music"
 const VOICE_CHANT: StringName = &"chant"
 const MUSIC_PREFIX: String = "music_"
@@ -123,6 +126,10 @@ const QB_MOTION: StringName = &"qb_motion"
 const PLAYERS_DIR: String = "res://assets/audio/players"
 const LINE_LANGUAGE: String = "en"
 const LINE_PREFIX: String = "pl_"
+## The stadium announcer's lines: assets/audio/pa/<language>/<key>_<n>, their
+## words in resources/pa_lines.json. A sound of his is PA_PREFIX + key.
+const PA_DIR: String = "res://assets/audio/pa"
+const PA_PREFIX: String = "pa_"
 ## Which of a quarterback's own lines stands in for each of the old shared ones.
 const QB_MOMENTS: Dictionary[StringName, StringName] = {
 	QB_CADENCE: &"cadence", QB_HUT: &"hut", QB_CALL: &"call", QB_SILLY: &"silly", QB_MOTION: &"motion",
@@ -220,6 +227,16 @@ var _talk: AudioStreamPlayer3D
 var _talker: Player
 var _talk_level: float = 1.0
 var _talk_at: int = -100000
+## The stadium announcer: his player, what is left to say of the message he is
+## in the middle of, the one message waiting behind it, and when the next
+## piece may start (ticks, msec).
+var _pa: AudioStreamPlayer
+var _pa_queue: Array[AudioStream] = []
+var _pa_waiting: Array[AudioStream] = []
+var _pa_next_at: int = 0
+## He has just called a first down for the team: no "first down" again as
+## they go to the huddle.
+var _pa_called_first: bool = false
 ## The ids of the players there are recorded lines for, in order.
 var _line_ids: Array[String] = []
 ## How often a line was said for each moment (tests).
@@ -297,6 +314,7 @@ func setup(p_game: Game) -> void:
 	make_buses(tuning)
 	_load_streams()
 	_load_player_lines()
+	_load_pa()
 	story_on = tuning.story_enabled and game.season() != null
 	if story_on:
 		_retire_stories()
@@ -307,6 +325,7 @@ func setup(p_game: Game) -> void:
 	_huddle = _make_loop(&"huddle_murmur", BUS_VOICE)
 	_chant = _make_player(BUS_CROWD)
 	_voice = _make_player(BUS_VOICE)
+	_pa = _make_player(BUS_PA)
 	_talk = AudioStreamPlayer3D.new()
 	_talk.bus = BUS_FIELD
 	# How loud it is for the distance is worked out here (_place_talk): a real
@@ -358,6 +377,8 @@ func _voice_player(voice: StringName) -> AudioStreamPlayer:
 			return _color
 		VOICE_QB:
 			return _voice
+		VOICE_PA:
+			return _pa
 		VOICE_MUSIC:
 			return _music
 		VOICE_CHANT:
@@ -935,7 +956,20 @@ func announce_down() -> void:
 		var yards: int = game.yards_to_go()
 		distance = StringName("announcer_togo%d" % yards) if yards <= 40 else &"announcer_long"
 	_announcer_queue.clear()
-	announce([StringName("announcer_down%d" % clampi(game.down, 1, 4)), distance])
+	# The down is the stadium announcer's to call; Jim adds what is to go, once
+	# the loudspeakers have said it. With no stadium announcer Jim says both.
+	var down: StringName = StringName("down%d" % clampi(game.down, 1, 4))
+	var called_first: bool = _pa_called_first and game.down == 1
+	_pa_called_first = false
+	if tuning.pa_calls_downs and has_sound(pa_sound(down)):
+		if not called_first:
+			pa([down], true)
+		_booth_quiet = -PA_DOWN_TIME
+		announce([distance])
+	else:
+		announce([StringName("announcer_down%d" % clampi(game.down, 1, 4)), distance])
+	if randf() < tuning.pa_silly_chance:
+		pa([&"silly"], true)
 
 
 ## The play being lined up is fourth and twenty, and there is a joke on file.
@@ -1010,6 +1044,123 @@ func qb_motion() -> void:
 		say(QB_MOTION, true)
 	else:
 		qb_call()
+
+
+# --- The stadium announcer -----------------------------------------------------------
+
+## How long Jim leaves the loudspeakers to call the down before he says what
+## is to go.
+const PA_DOWN_TIME: float = 1.1
+
+
+## The sound the takes of the stadium announcer's `key` go by.
+static func pa_sound(key: StringName) -> StringName:
+	return StringName(PA_PREFIX + String(key))
+
+
+## The stadium announcer says the pieces `keys` one after another as one
+## message ("Tackle made by..." "Sourpuss Malone!"). Nothing is said unless
+## every piece has a recording. While he is talking a message that is not
+## `urgent` is dropped; an urgent one waits its turn, the latest only.
+## Returns whether it will be heard.
+func pa(keys: Array[StringName], urgent: bool = false) -> bool:
+	if not tuning.audio_enabled or not tuning.pa_enabled:
+		return false
+	for key: StringName in keys:
+		if not has_sound(pa_sound(key)):
+			return false
+	if pa_busy() and not urgent:
+		return false
+	var pieces: Array[AudioStream] = []
+	for key: StringName in keys:
+		var sound: StringName = pa_sound(key)
+		play_counts[sound] = play_counts.get(sound, 0) + 1
+		pieces.append(_pick_fresh(sound, true) as AudioStream)
+	if pa_busy():
+		_pa_waiting = pieces
+	else:
+		_pa_queue = pieces
+	return true
+
+
+## A message with a player's name at the end of it: `stem` is the piece before
+## the name (&"by_tackle"...). `chance` of the time, and only for a player
+## whose name is recorded.
+func pa_name(stem: StringName, player: Player, chance: float = 1.0, urgent: bool = false) -> bool:
+	if player == null or randf() >= chance:
+		return false
+	var id: String = PlayerLines.id_of(player)
+	return id != "" and pa([stem, StringName("name_" + id)], urgent)
+
+
+## A first down for `team`.
+func pa_first_down(team: Team) -> void:
+	if pa([_pa_team_key(&"first_down", team)], true):
+		_pa_called_first = true
+
+
+## A touchdown for `scorer`'s team, and by whom where the name is recorded.
+func pa_touchdown(scorer: Player) -> void:
+	if scorer == null:
+		return
+	var call: StringName = _pa_team_key(&"touchdown", scorer.team)
+	var id: String = PlayerLines.id_of(scorer)
+	if id == "" or not pa([call, &"by_score", StringName("name_" + id)], true):
+		pa([call], true)
+
+
+func _pa_team_key(key: StringName, team: Team) -> StringName:
+	return StringName("%s_%s" % [key, team.team_name.to_lower()])
+
+
+## The stadium announcer is talking or has something waiting.
+func pa_busy() -> bool:
+	return _pa.playing or not _pa_queue.is_empty() or not _pa_waiting.is_empty()
+
+
+## Starts the next piece of his message when the last one is over, the pieces
+## of one message a breath apart so that a name follows on from what led up
+## to it.
+func _update_pa() -> void:
+	if _pa.playing:
+		_pa_next_at = Time.get_ticks_msec() + int(tuning.pa_join_gap * 1000.0)
+		return
+	if _pa_queue.is_empty():
+		if _pa_waiting.is_empty():
+			return
+		_pa_queue = _pa_waiting
+		_pa_waiting = []
+		_pa_next_at = Time.get_ticks_msec() + int(tuning.pa_message_gap * 1000.0)
+	if Time.get_ticks_msec() < _pa_next_at:
+		return
+	var piece: AudioStream = _pa_queue.pop_front()
+	if piece != null:
+		_start(VOICE_PA, piece, tuning.pa_level, 1.0, BUS_PA)
+
+
+## Finds his recordings: every `<key>_<n>` file is one more take of `key`. The
+## language asked for is laid over LINE_LANGUAGE file by file.
+func _load_pa() -> void:
+	var paths: Dictionary[String, String] = {}
+	for language: String in [LINE_LANGUAGE, tuning.voice_language]:
+		var root: String = PA_DIR.path_join(language)
+		if not DirAccess.dir_exists_absolute(root):
+			continue
+		for file: String in DirAccess.get_files_at(root):
+			var path: String = file.trim_suffix(".import")
+			if EXTENSIONS.has(path.get_extension()):
+				paths[path.get_basename()] = root.path_join(path)
+	for line: String in paths:
+		var cut: int = line.rfind("_")
+		if cut < 0 or not line.substr(cut + 1).is_valid_int():
+			continue
+		var stream: AudioStream = load(paths[line]) as AudioStream
+		if stream == null:
+			continue
+		var sound: StringName = pa_sound(StringName(line.substr(0, cut)))
+		if not _streams.has(sound):
+			_streams[sound] = []
+		_streams[sound].append(stream)
 
 
 # --- The players' own lines ----------------------------------------------------------
@@ -1250,6 +1401,9 @@ func _process(_delta: float) -> void:
 	_last_tick = now
 	if _talk.playing:
 		_place_talk()
+	# On a person's machine in an online match the server starts his pieces.
+	if Game.net_mode != Game.NetMode.CLIENT:
+		_update_pa()
 	# On a person's machine in an online match the server says what starts
 	# (net_start) and how excited the crowd is (NetState): only the levels of
 	# what is playing are worked out here.
@@ -1371,7 +1525,9 @@ func _on_state_changed(from: StringName, to: StringName) -> void:
 					crowd_react(game.offense, 0.5)
 		&"Warning":
 			play(&"whistle")
-			shout(CALL_WARNING)
+			# The stadium announcer's, if there is one; Jim's otherwise.
+			if not pa([&"warning"], true):
+				shout(CALL_WARNING)
 			excite(0.3)
 		&"Halftime":
 			play(&"buzzer")
@@ -1456,6 +1612,8 @@ func _bus_of(sound: StringName) -> StringName:
 		return BUS_CROWD
 	if text.begins_with(LINE_PREFIX):
 		return BUS_FIELD
+	if text.begins_with(PA_PREFIX):
+		return BUS_PA
 	if text.begins_with("qb_") or text.begins_with("huddle_"):
 		return BUS_VOICE
 	if text.begins_with("ui_"):
@@ -1535,6 +1693,41 @@ static func make_buses(tuning: Tuning) -> void:
 		ring.wet = 0.04
 		AudioServer.add_bus_effect(field, ring)
 	AudioServer.set_bus_send(field, BUS_VOICE)
+	# The stadium's loudspeakers: horns that carry no lows and no top, heard
+	# twice more off the far stands, in the ring of the bowl.
+	var speakers: int = AudioServer.get_bus_index(BUS_PA)
+	if speakers < 0:
+		speakers = AudioServer.bus_count
+		AudioServer.add_bus(speakers)
+		AudioServer.set_bus_name(speakers, BUS_PA)
+		var horn_low: AudioEffectHighPassFilter = AudioEffectHighPassFilter.new()
+		horn_low.cutoff_hz = 380.0
+		AudioServer.add_bus_effect(speakers, horn_low)
+		var horn_top: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+		horn_top.cutoff_hz = 4200.0
+		AudioServer.add_bus_effect(speakers, horn_top)
+		var echo: AudioEffectDelay = AudioEffectDelay.new()
+		echo.dry = 1.0
+		echo.tap1_active = true
+		echo.tap1_delay_ms = 170.0
+		echo.tap1_level_db = -8.0
+		echo.tap1_pan = -0.4
+		echo.tap2_active = true
+		echo.tap2_delay_ms = 350.0
+		echo.tap2_level_db = -13.0
+		echo.tap2_pan = 0.4
+		echo.feedback_active = false
+		AudioServer.add_bus_effect(speakers, echo)
+		var bowl: AudioEffectReverb = AudioEffectReverb.new()
+		bowl.room_size = 0.85
+		bowl.damping = 0.4
+		bowl.spread = 1.0
+		bowl.hipass = 0.3
+		bowl.dry = 0.8
+		bowl.wet = 0.3
+		AudioServer.add_bus_effect(speakers, bowl)
+	AudioServer.set_bus_send(speakers, &"Master")
+	AudioServer.set_bus_volume_db(speakers, tuning.pa_db)
 	AudioServer.set_bus_volume_db(field, tuning.player_line_field_db)
 	AudioServer.set_bus_bypass_effects(field, not tuning.player_line_field)
 

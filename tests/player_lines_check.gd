@@ -7,6 +7,9 @@ extends SceneTree
 ##    recordings has all of theirs. Says how many players are recorded.
 ##  - A CPU-vs-CPU game: players say lines, somebody taunts, and no line is
 ##    asked for that has no file.
+##  - The stadium announcer (resources/pa_lines.json, assets/audio/pa): he has
+##    every character's name and every team's calls, his recordings are lines
+##    of his table, all of them or none, and in the game he calls downs.
 ## (Headless runs on the dummy audio driver: this checks the wiring, not the mix.)
 ##
 ## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/player_lines_check.gd
@@ -23,10 +26,12 @@ var _state: StringName = &""
 var _state_frames: int = 0
 var _failures: PackedStringArray = PackedStringArray()
 var _recorded: int = 0
+var _pa_recorded: int = 0
 
 
 func _initialize() -> void:
 	_check_table()
+	_check_pa()
 	if OS.get_cmdline_user_args().has("table"):
 		_verdict()
 		return
@@ -124,6 +129,51 @@ func _check_table() -> void:
 	print("Players in the table: %d.  Recorded in '%s': %d." % [players.size(), LANGUAGE, _recorded])
 
 
+func _check_pa() -> void:
+	var path: String = "res://resources/pa_lines.json"
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary) or not ((parsed as Dictionary).get("lines") is Dictionary):
+		_failures.append("the stadium announcer's table could not be read")
+		return
+	var lines: Dictionary = parsed["lines"]
+	if str((parsed.get("voice", {}) as Dictionary).get("id", "")) == "":
+		_failures.append("the stadium announcer has no voice")
+	var keys: Dictionary[String, bool] = {}
+	for line: String in lines:
+		keys[_moment(line)] = true
+		if str((lines[line] as Dictionary).get(LANGUAGE, "")) == "":
+			_failures.append("stadium announcer: line '%s' has no words" % line)
+	for id: String in PlayerParts.PEOPLE:
+		if not keys.has("name_" + id):
+			_failures.append("the stadium announcer cannot say %s's name" % id)
+	for key: String in ["down1", "down2", "down3", "down4", "warning", "silly", "by_tackle", "by_sack", "by_catch", "by_pick", "by_score", "by_carry"]:
+		if not keys.has(key):
+			_failures.append("the stadium announcer has no '%s' line" % key)
+	for file: String in DirAccess.get_files_at("res://resources/teams"):
+		if file.get_extension() == "tres":
+			var team: Resource = load("res://resources/teams".path_join(file))
+			var team_name: String = str(team.get("team_name")).to_lower()
+			for key: String in ["first_down_", "touchdown_"]:
+				if not keys.has(key + team_name):
+					_failures.append("the stadium announcer has no '%s%s' line" % [key, team_name])
+	var folder: String = AudioDirector.PA_DIR.path_join(LANGUAGE)
+	var found: Dictionary[String, bool] = {}
+	if DirAccess.dir_exists_absolute(folder):
+		for file: String in DirAccess.get_files_at(folder):
+			var take: String = file.trim_suffix(".import")
+			if take.get_extension() in ["ogg", "wav", "mp3"]:
+				found[take.get_basename()] = true
+	for line: String in found:
+		if not lines.has(line):
+			_failures.append("stadium announcer: recording '%s' is no line of the table" % line)
+	if not found.is_empty():
+		for line: String in lines:
+			if not found.has(line):
+				_failures.append("stadium announcer: line '%s' is not recorded" % line)
+	_pa_recorded = found.size()
+	print("Stadium announcer: %d lines, %d recorded." % [lines.size(), _pa_recorded])
+
+
 func _report() -> bool:
 	var audio: AudioDirector = _game.audio
 	var said: int = 0
@@ -139,6 +189,20 @@ func _report() -> bool:
 			_failures.append("nobody said a line all game")
 		if _game.get_stat(&"taunts") == 0:
 			_failures.append("nobody taunted all game")
+	var calls: Dictionary[String, int] = {}
+	var names: int = 0
+	for sound: StringName in audio.play_counts:
+		var text: String = String(sound)
+		if text.begins_with(AudioDirector.PA_PREFIX + "name_"):
+			names += audio.play_counts[sound]
+		elif text.begins_with(AudioDirector.PA_PREFIX):
+			calls[text.trim_prefix(AudioDirector.PA_PREFIX)] = audio.play_counts[sound]
+	print("Stadium announcer said: %s, and %d names" % [str(calls), names])
+	if _pa_recorded > 0:
+		if calls.get("down2", 0) == 0:
+			_failures.append("the stadium announcer never called second down")
+		if names == 0:
+			_failures.append("the stadium announcer never said a name")
 	for sound: StringName in audio.missing:
 		_failures.append("asked for '%s', which has no file" % sound)
 	_game.free()

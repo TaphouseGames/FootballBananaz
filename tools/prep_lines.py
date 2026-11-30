@@ -9,6 +9,10 @@ levelled to the loudness of the old quarterback lines and written to
 assets/audio/players/<language>/<player id>/<line id>.ogg, `en` if no language
 is given. A take whose name is no line of that player is refused; lines with no
 take are listed at the end. See docs/player_lines.md.
+
+With `pa` among the arguments the takes are the stadium announcer's: one take
+a line straight in <takes>, named after the line's id in
+resources/pa_lines.json, written to assets/audio/pa/<language>/<line id>.ogg.
 """
 import json
 import os
@@ -94,15 +98,45 @@ def write(path, mono):
             out.write(mono[at:at + 4096])
 
 
+def stadium(takes, language):
+    """The stadium announcer's takes: one voice, no folders."""
+    lines = json.load(open(os.path.join(ROOT, "resources", "pa_lines.json"), encoding="utf-8"))["lines"]
+    out = os.path.join(ROOT, "assets", "audio", "pa", language)
+    done = 0
+    refused = []
+    for name in sorted(os.listdir(takes)):
+        line, ext = os.path.splitext(name)
+        if ext.lower() not in (".mp3", ".wav", ".ogg"):
+            continue
+        if line not in lines:
+            refused.append(name)
+            continue
+        mono = fade(level(trim(load(os.path.join(takes, name)))))
+        write(os.path.join(out, line + ".ogg"), mono)
+        done += 1
+        print("%-34s %5.2f s" % (line, len(mono) / RATE))
+    missing = [line for line in lines if not os.path.exists(os.path.join(out, line + ".ogg"))]
+    print("written: %d" % done)
+    if refused:
+        print("refused (no such line):", ", ".join(refused))
+    print("lines with no recording in '%s': %d %s" % (language, len(missing), ", ".join(missing[:12])))
+
+
 def main():
     takes = os.path.abspath(sys.argv[1])
     language = "en"
     only = ""
+    announcer = False
     for arg in sys.argv[2:]:
         if arg.startswith("only="):
             only = arg[5:]
+        elif arg == "pa":
+            announcer = True
         else:
             language = arg
+    if announcer:
+        stadium(takes, language)
+        return
     players = json.load(open(TABLE, encoding="utf-8"))["players"]
     done = 0
     refused = []
