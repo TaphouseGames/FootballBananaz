@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="Roster" format=3 uid="uid://b5801oqpl640e"]
+[gd_resource type="Resource" script_class="Roster" format=3]
 
-[ext_resource type="Script" uid="uid://dc2085a6u108o" path="res://scripts/data/player_ratings.gd" id="1_ratings"]
-[ext_resource type="Script" uid="uid://dn4mrnpldg6x6" path="res://scripts/data/roster.gd" id="2_roster"]
-[ext_resource type="Script" uid="uid://ntulcvmygfjd" path="res://scripts/data/player_look.gd" id="3_look"]
+[ext_resource type="Script" path="res://scripts/data/player_ratings.gd" id="1_ratings"]
+[ext_resource type="Script" path="res://scripts/data/roster.gd" id="2_roster"]
+[ext_resource type="Script" path="res://scripts/data/player_look.gd" id="3_look"]
 
 [sub_resource type="Resource" id="look_rocket_husk"]
 script = ExtResource("3_look")
@@ -16,7 +16,7 @@ display_name = "Rocket Husk"
 position = "QB"
 number = 12
 look = SubResource("look_rocket_husk")
-speed = 38
+speed = 15
 endurance = 40
 strength = 70
 blocking = 45

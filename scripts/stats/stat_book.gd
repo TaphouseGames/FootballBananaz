@@ -5,7 +5,9 @@ extends RefCounted
 ## (Game.stats is something else: event counters for the tests.)
 
 const PASSING_HEAD: PackedStringArray = ["", "C/ATT", "YDS", "AVG", "TD", "INT", "SACKS"]
-const RUSHING_HEAD: PackedStringArray = ["", "CAR", "YDS", "AVG", "TD", "LONG"]
+## Goes under the passing table: why the team's yards are fewer than its passers'.
+const PASSING_NOTE: String = "TEAM (NET) YDS = QB PASSING YARDS - YARDS LOST ON SACKS"
+const RUSHING_HEAD:PackedStringArray = ["", "CAR", "YDS", "AVG", "TD", "LONG"]
 const RECEIVING_HEAD: PackedStringArray = ["", "REC", "YDS", "AVG", "TD", "LONG", "TGTS"]
 const DEFENSE_HEAD: PackedStringArray = ["", "TKL", "SACK", "INT", "FF", "FR", "TD"]
 ## The red zone is the last this many yards before the goal line.
@@ -295,7 +297,7 @@ func passing_rows(team: Team) -> Array[PackedStringArray]:
 		if p.has_passing():
 			rows.append(PackedStringArray([label_of(player), "%d/%d" % [p.pass_comp, p.pass_att], str(p.pass_yds), _average(p.pass_yds, p.pass_att), str(p.pass_td), str(p.pass_int), "%d-%d" % [p.sacked, p.sacked_yds]]))
 	var t: TeamLine = teams[team]
-	rows.append(PackedStringArray(["TEAM", "%d/%d" % [t.pass_comp, t.pass_att], str(t.net_pass_yds()), _average(t.net_pass_yds(), t.pass_att), str(t.pass_td), str(t.pass_int), "%d-%d" % [t.sacked, t.sacked_yds]]))
+	rows.append(PackedStringArray(["TEAM (NET)", "%d/%d" % [t.pass_comp, t.pass_att], str(t.net_pass_yds()), _average(t.net_pass_yds(), t.pass_att), str(t.pass_td), str(t.pass_int), "%d-%d" % [t.sacked, t.sacked_yds]]))
 	return rows
 
 

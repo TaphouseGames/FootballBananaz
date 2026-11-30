@@ -450,6 +450,7 @@ func _box_score_view() -> Control:
 		column.add_theme_constant_override(&"separation", 3)
 		if _box_page == 0:
 			_add_table(column, team, "PASSING", StatBook.PASSING_HEAD, book.passing_rows(team))
+			column.add_child(_label(StatBook.PASSING_NOTE, 12, DIM_TEXT))
 			_add_table(column, team, "RUSHING", StatBook.RUSHING_HEAD, book.rushing_rows(team))
 			_add_table(column, team, "RECEIVING", StatBook.RECEIVING_HEAD, book.receiving_rows(team))
 		else:

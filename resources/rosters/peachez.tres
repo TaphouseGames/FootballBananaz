@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="Roster" format=3 uid="uid://coga7nkx30fem"]
+[gd_resource type="Resource" script_class="Roster" format=3]
 
-[ext_resource type="Script" uid="uid://dc2085a6u108o" path="res://scripts/data/player_ratings.gd" id="1_ratings"]
-[ext_resource type="Script" uid="uid://dn4mrnpldg6x6" path="res://scripts/data/roster.gd" id="2_roster"]
-[ext_resource type="Script" uid="uid://ntulcvmygfjd" path="res://scripts/data/player_look.gd" id="3_look"]
+[ext_resource type="Script" path="res://scripts/data/player_ratings.gd" id="1_ratings"]
+[ext_resource type="Script" path="res://scripts/data/roster.gd" id="2_roster"]
+[ext_resource type="Script" path="res://scripts/data/player_look.gd" id="3_look"]
 
 [sub_resource type="Resource" id="look_georgia_pitt"]
 script = ExtResource("3_look")
@@ -26,8 +26,8 @@ get_open = 35
 catching = 35
 juke = 55
 security = 60
-power = 66
-accuracy = 68
+power = 62
+accuracy = 64
 
 [sub_resource type="Resource" id="look_fuzz_melba"]
 script = ExtResource("3_look")

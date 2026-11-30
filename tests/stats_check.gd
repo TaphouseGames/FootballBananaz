@@ -163,7 +163,7 @@ func _check_book() -> void:
 		]:
 			var head: PackedStringArray = table[0]
 			var rows: Array[PackedStringArray] = table[1]
-			_expect(not rows.is_empty() and rows[rows.size() - 1][0] == "TEAM", "%s: a table has no team row" % who)
+			_expect(not rows.is_empty() and rows[rows.size() - 1][0].begins_with("TEAM"),"%s: a table has no team row" % who)
 			for row: PackedStringArray in rows:
 				_expect(row.size() == head.size(), "%s: a row of %d cells under %d headings" % [who, row.size(), head.size()])
 			if _print:

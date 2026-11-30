@@ -464,7 +464,7 @@ extends Resource
 ## Each pair is the value for a player rated 0 and one rated 100; ratings in
 ## between blend linearly, so 50 sits halfway.
 ## Run speed multiplier.
-@export var speed_scale_low: float = 0.70
+@export var speed_scale_low: float = 0.60
 @export var speed_scale_high: float = 1.14
 ## Stamina multiplier: how fast sprinting drains the meter and what every move
 ## costs (see Player.stamina_cost).

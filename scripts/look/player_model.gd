@@ -129,9 +129,14 @@ func refresh() -> void:
 		# What a metre is in the body's own units, at the height this player has.
 		var metre: float = _info.top_z(_head_id) / (look.height_m() * _info.body_scale)
 		var back_z: float = _info.back_number.x
-		_material.set_shader_parameter(&"front_number", Vector3(_info.front_number.x, PRINT_FRONT.x * metre, PRINT_FRONT.y * metre))
-		_material.set_shader_parameter(&"back_number", Vector3(back_z, PRINT_BACK.x * metre, PRINT_BACK.y * metre))
-		_material.set_shader_parameter(&"back_name", Vector3(back_z + (PRINT_BACK.y + PRINT_NAME.y * 0.75) * metre, PRINT_NAME.x * metre, PRINT_NAME.y * metre))
+		# A number or name wider than a small player's chest or back is made
+		# smaller until all of it is on the jersey.
+		var front: float = _print_fit(_info.front_room, PRINT_FRONT.x * metre)
+		var back: float = _print_fit(_info.back_room, PRINT_BACK.x * metre)
+		var named: float = _print_fit(_info.name_room, PRINT_NAME.x * metre)
+		_material.set_shader_parameter(&"front_number", Vector3(_info.front_number.x, PRINT_FRONT.x * metre * front, PRINT_FRONT.y * metre * front))
+		_material.set_shader_parameter(&"back_number", Vector3(back_z, PRINT_BACK.x * metre * back, PRINT_BACK.y * metre * back))
+		_material.set_shader_parameter(&"back_name", Vector3(back_z + (PRINT_BACK.y * back + PRINT_NAME.y * named * 0.75) * metre, PRINT_NAME.x * metre * named, PRINT_NAME.y * metre * named))
 
 	_material.set_shader_parameter(&"team_color", team_color)
 	_material.set_shader_parameter(&"white_kit", white_kit)
@@ -159,6 +164,12 @@ func refresh() -> void:
 ## them breaks up on a player far from the camera: the thin lines of a number's
 ## outline most of all. Until the copy is there (and where nothing is drawn at
 ## all, as when run headless) the material reads the viewport itself.
+## How much smaller a print half as wide as `wide` is printed to fit in
+## `room`, both in the body's units: 1 where it fits as it is.
+func _print_fit(room: float, wide: float) -> float:
+	return 1.0 if room <= 0.0 else minf(1.0, room / wide)
+
+
 func _bake_kit_map() -> void:
 	_kit_bakes += 1
 	var bake: int = _kit_bakes

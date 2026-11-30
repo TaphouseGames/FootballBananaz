@@ -1,0 +1,19 @@
+{
+  "task_id": "b3ec114e-5941-4994-8c29-3e6e48686af7",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Exactly the same character, same face, same scowl, same red nose, same beard, same body, same pose, same white jersey, grey pants, dark grey socks and brown work boots, same hand-sculpted matte clay art style, same lighting and same plain background. Change only the hair on his head: instead of thin loose strands and wispy tufts, the sandy blond hair is sculpted from thick, solid, chunky clay clumps that lie flat and close against the scalp, a short solid band of hair round the sides and back of the head above the ears and a small solid flat patch on top, still balding with a receding hairline. No single strands, no thin wisps, no spikes sticking out, no gaps between the hair and the head. The hair on his forearms is flat against the skin with no strands sticking out past the outline of the arm.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-11-29T18:48:06.204006Z",
+  "completed_at": "2026-11-29T18:48:22.184779Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

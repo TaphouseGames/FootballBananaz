@@ -1,0 +1,19 @@
+{
+  "task_id": "f14ed3aa-a8e3-4f70-82e9-c28ebd916f28",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Exactly the same character, same face, same scowl, same red nose and red cheeks, same solid sandy blond hair, same body, same pose, same white jersey, grey pants, dark grey socks and brown work boots, same hand-sculpted matte clay art style, same lighting and same plain background. Change only this: he has a short, full, grey-blond beard covering his jaw, chin, cheeks below the cheekbones and upper lip, sculpted as one solid, close-cropped layer of clay lying flat on the face with a fine stubbly surface, no loose strands and nothing sticking out. His down-turned closed mouth stays visible.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-11-29T18:48:39.679732Z",
+  "completed_at": "2026-11-29T18:49:00.114972Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -24,6 +24,9 @@ const COLLAR_RIM: float = 0.035
 const TUCK_FADE: float = 0.05
 ## How tall, to the top of its collar, the body is that the heads' fit
 ## (PlayerParts.HEADS) is given for.
+## How squarely a place on a whole character must face front or back to count
+## as room for a number (kit_person.gdshader prints down to 0.4).
+const PRINT_FACING: float = 0.5
 const HEAD_UNIT: float = 0.8
 ## The trunk of a whole character is measured in this many rings, from this
 ## share of hip-to-neck below the hip joint (the crotch) up to the neck.
@@ -64,6 +67,14 @@ var boot_z: float
 var front_number: Vector3
 var back_number: Vector3
 var back_name: Vector3
+## On a whole character: half the width the chest and the back have for a
+## number at the height it is printed, past which the body turns away.
+var front_room: float = 0.0
+var back_room: float = 0.0
+## The same for the name, which is higher up: no wider than the shoulders.
+var name_room: float = 0.0
+## How far out from the middle the shoulder joints are.
+var _shoulder: float = 0.0
 ## The shape of a whole character's trunk as it stands at rest, from the crotch
 ## up to the neck: per ring its height, half its width, and how far the body
 ## reaches in front of and behind the middle of the model. Arms, legs and head
@@ -412,6 +423,17 @@ func _bake_person(entry: Dictionary) -> void:
 		custom[i * 4 + 2] = point.z
 		custom[i * 4 + 3] = -normals[i].z
 		_top = maxf(_top, point.z)
+		# The arms hang beside the body at this height: only what is within
+		# the shoulders is chest or back.
+		var out: float = absf(point.x)
+		if out < _shoulder * 1.3:
+			if normals[i].z > PRINT_FACING and absf(point.z - front_number.x) < front_number.z * 0.5:
+				front_room = maxf(front_room, out)
+			elif -normals[i].z > PRINT_FACING:
+				if absf(point.z - back_number.x) < back_number.z * 0.5:
+					back_room = maxf(back_room, out)
+				if out < _shoulder and absf(point.z - back_name.x) < back_name.z:
+					name_room = maxf(name_room, out)
 	collar_top = _top
 	_head_middle = (_head_middle + _top) / 2.0
 	arrays[Mesh.ARRAY_COLOR] = colors
@@ -568,6 +590,7 @@ func _measure_print(skeleton: Skeleton3D, entry: Dictionary) -> void:
 	var hip: float = _joint(skeleton, "Hip").z
 	var chest: float = _joint(skeleton, "NeckTwist01").z - hip
 	var shoulder: float = absf(_joint(skeleton, "L_Upperarm").x)
+	_shoulder = shoulder
 	const NUMBER_SHAPE: float = 512.0 / 384.0
 	const NAME_SHAPE: float = 512.0 / 128.0
 	var front: float = minf(chest * 0.38, shoulder * 1.1 / NUMBER_SHAPE)
