@@ -63,6 +63,8 @@ const IDLES: int = 4
 ## A trunk this far out in front, in thigh lengths, is in the way of bending
 ## over with the hands on the knees.
 const BELLY_IN_THE_WAY: float = 0.9
+## How long he sinks into the landing of a jump.
+const LAND_TIME: float = 0.22
 const REST_NONE: int = 0
 const REST_HIPS: int = 1
 const REST_KNEES: int = 2
@@ -340,6 +342,20 @@ var _idle_now: float = 0.0
 var _idle_used: bool = false
 ## For tests: the way of standing about he is made to use, or -1.
 var idle_pick: int = -1
+## For the galleries: the stance he lines up in whatever his job is, 0 for an
+## offensive lineman's and 1 for a defensive lineman's. Below 0: his own.
+var stance_pick: int = -1
+## How much his right hand is put down on the turf (a lineman's stance), and
+## how far in front of his shoulder, in leg lengths.
+var _down_hand: float = 0.0
+var _down_hand_ahead: float = 0.0
+## How far below a lineman's usual stance his hips are, so that his hand
+## reaches the turf. Skeleton units.
+var _stance_sink: float = 0.0
+## Seconds left of taking the landing of a jump in his knees, and whether he
+## was in the air last tick.
+var _land_timer: float = 0.0
+var _was_jumping: bool = false
 ## Where his hands rest while he stands about (a REST_ value), and how far
 ## they are there (0..1).
 var _rest: int = REST_NONE
@@ -1019,6 +1035,7 @@ func update(delta: float, instant: bool) -> void:
 	_hip_r = 0.0
 	_rest = REST_NONE
 	_rest_weight = 0.0
+	_down_hand = 0.0
 	_idle_used = false
 	_grab_l = 0.0
 	_grab_r = 0.0
@@ -1034,6 +1051,16 @@ func update(delta: float, instant: bool) -> void:
 	# Over his stance, or over his walk to a new spot.
 	if _call_timer > 0.0:
 		_audible_call()
+	var jumping: bool = player.state == Player.State.JUMPING
+	if _was_jumping and not jumping and not instant:
+		_land_timer = LAND_TIME
+	_was_jumping = jumping
+	if _land_timer > 0.0:
+		_land_timer = maxf(_land_timer - delta, 0.0)
+		if player.state == Player.State.DOWN or player.state == Player.State.DIVING or jumping or instant:
+			_land_timer = 0.0
+		else:
+			_landing()
 	if not _turned:
 		_twist_side = 0.0
 	_update_flop(delta)
@@ -1102,6 +1129,8 @@ func update(delta: float, instant: bool) -> void:
 		_hands_to_hips()
 	if _rest != REST_NONE and _rest_weight > 0.0:
 		_rest_hands()
+	if _down_hand > 0.0:
+		_hand_to_turf()
 	# The off hand comes off the ball quicker than a pose eases, as he throws.
 	_support_now = 1.0 if instant and _support else move_toward(_support_now, 1.0 if _support else 0.0, delta / 0.1)
 	if _support_now > 0.0 and _hands_weight <= 0.0:
@@ -1229,6 +1258,26 @@ func _rest_hands() -> void:
 		_reach_arm(upper, fore, hand, palm, to, _rest_weight)
 		_face_palm(hand, out, onto, _rest_weight)
 		_reach_arm(upper, fore, hand, palm, to, _rest_weight)
+
+
+## A lineman's hand on the turf: his right hand goes down in front of that
+## shoulder, a little in toward the middle of him, fingers to the grass.
+func _hand_to_turf() -> void:
+	if _bone[B.ARM_R] < 0 or _bone[B.HAND_R] < 0:
+		return
+	var shoulder: Vector3 = skeleton.get_bone_global_pose(_bone[B.ARM_R]).origin
+	var elbow: Vector3 = skeleton.get_bone_global_pose(_bone[B.FORE_R]).origin
+	var palm: Vector3 = skeleton.get_bone_global_pose(_bone[B.HAND_R]) * _palm_r
+	# The turf is where the skeleton stands; his fingers are on it, so his
+	# palm is a little above.
+	var to: Vector3 = Vector3(shoulder.x * 0.6, 0.15 * _leg_length, shoulder.z + _down_hand_ahead * _leg_length)
+	# Too far for his arm: he sits lower next tick, until it reaches with
+	# the elbow a little bent.
+	var arm: float = (elbow - shoulder).length() + (palm - elbow).length()
+	_stance_sink = clampf(_stance_sink + ((to - shoulder).length() - arm * 0.97) * 0.3, 0.0, 0.3 * _leg_length)
+	_reach_arm(B.ARM_R, B.FORE_R, B.HAND_R, _palm_r, to, _down_hand)
+	_face_palm(B.HAND_R, _palm_out_r, Vector3.DOWN, _down_hand * 0.6)
+	_reach_arm(B.ARM_R, B.FORE_R, B.HAND_R, _palm_r, to, _down_hand)
 
 
 ## Turns a hand at the wrist so that its palm faces along `onto`, as far as a
@@ -2100,11 +2149,17 @@ func _stance() -> void:
 	var lineman: bool = false
 	var quarterback: bool = false
 	var defender: bool = false
-	if brain != null and brain.off_assign != null:
+	# A lineman of the defence, who lines up to come forward.
+	var rusher: bool = false
+	if stance_pick >= 0:
+		lineman = true
+		rusher = stance_pick == 1
+	elif brain != null and brain.off_assign != null:
 		lineman = brain.off_assign.job == OffenseAssignment.Job.BLOCK or brain.off_assign.block_time > 0.0
 		quarterback = brain.off_assign.job == OffenseAssignment.Job.QB
 	elif brain != null and brain.def_assign != null:
 		lineman = brain.def_assign.job == DefenseAssignment.Job.RUSH
+		rusher = lineman
 		defender = not lineman
 	else:
 		# No play called yet: just stand there.
@@ -2112,16 +2167,46 @@ func _stance() -> void:
 		return
 
 	if lineman:
-		# Three-point stance: one hand on the turf, eyes up.
-		_set_legs(-78.0, 100.0)
-		_pose[B.SPINE] = Vector3(38.0, 0.0, 0.0)
-		_pose[B.CHEST] = Vector3(24.0 + sway, 0.0, 0.0)
-		_pose[B.NECK] = Vector3(-25.0, 0.0, 0.0)
-		_pose[B.HEAD] = Vector3(-30.0, 0.0, 0.0)
-		_pose[B.ARM_R] = Vector3(-62.0, 0.0, -84.0)
-		_pose[B.FORE_R] = Vector3(0.0, -4.0, 0.0)
-		_pose[B.ARM_L] = Vector3(-25.0, 0.0, -70.0)
-		_pose[B.FORE_L] = Vector3(0.0, -95.0, 0.0)
+		# Three-point stance: feet wide, back flat, one hand on the turf, eyes
+		# up. The pelvis tips forward with the back, so the thighs and shins
+		# are given from it and the soles stay flat.
+		var tip: float = 60.0 if rusher else 58.0
+		_pose[B.HIPS] = Vector3(tip, 0.0, 0.0)
+		# His hips are as low as it takes for his hand to reach the turf (see
+		# _hand_to_turf): a man with short arms sits lower.
+		var below: float = 0.82 * _leg_length - _stance_sink
+		var leg_l: Vector2 = _leg_angles(0.0, below)
+		var leg_r: Vector2 = leg_l
+		var apart: float = 21.0
+		if rusher:
+			# Weight forward on the hand, the foot on the hand's side back:
+			# set to come off the ball.
+			leg_l = _leg_angles(0.08 * _leg_length, below)
+			leg_r = _leg_angles(-0.3 * _leg_length, below)
+			apart = 18.0
+			_pose[B.ARM_L] = Vector3(24.0, 0.0, -72.0)
+			_pose[B.FORE_L] = Vector3(0.0, -92.0, 0.0)
+			_down_hand_ahead = 0.3
+		else:
+			# Square, the free hand on his thigh.
+			_pose[B.ARM_L] = Vector3(-42.0, 0.0, -70.0)
+			_pose[B.FORE_L] = Vector3(0.0, -78.0, 0.0)
+			_rest = REST_KNEES
+			_rest_weight = 1.0
+			_down_hand_ahead = 0.14
+		_pose[B.THIGH_L] = Vector3(leg_l.x - tip, 0.0, apart)
+		_pose[B.SHIN_L] = Vector3(leg_l.y, 0.0, 0.0)
+		_pose[B.THIGH_R] = Vector3(leg_r.x - tip, 0.0, apart)
+		_pose[B.SHIN_R] = Vector3(leg_r.y, 0.0, 0.0)
+		_pose[B.FOOT_L] = Vector3(-(leg_l.x + leg_l.y), 0.0, 0.0)
+		_pose[B.FOOT_R] = Vector3(-(leg_r.x + leg_r.y), 0.0, 0.0)
+		_pose[B.SPINE] = Vector3(24.0, 0.0, 0.0)
+		_pose[B.CHEST] = Vector3(18.0 + sway, 0.0, 0.0)
+		_pose[B.NECK] = Vector3(-42.0, 0.0, 0.0)
+		_pose[B.HEAD] = Vector3(-52.0, 0.0, 0.0)
+		_pose[B.ARM_R] = Vector3(-80.0, 0.0, -84.0)
+		_pose[B.FORE_R] = Vector3(0.0, -10.0, 0.0)
+		_down_hand = 1.0
 	elif quarterback:
 		# Under centre, hands out for the snap.
 		_set_legs(-42.0, 62.0)
@@ -2839,17 +2924,35 @@ func _shove() -> void:
 
 
 func _jump() -> void:
-	_rate = 22.0
+	_rate = 26.0
 	_ground = 0.0
-	_pose[B.SPINE] = Vector3(-6.0, 0.0, 0.0)
-	_pose[B.HEAD] = Vector3(-24.0, 0.0, 0.0)
-	_pose[B.THIGH_L] = Vector3(-48.0, 0.0, 0.0)
-	_pose[B.SHIN_L] = Vector3(82.0, 0.0, 0.0)
-	_pose[B.THIGH_R] = Vector3(-12.0, 0.0, 0.0)
-	_pose[B.SHIN_R] = Vector3(48.0, 0.0, 0.0)
-	_pose[B.FOOT_L] = Vector3(30.0, 0.0, 0.0)
-	_pose[B.FOOT_R] = Vector3(30.0, 0.0, 0.0)
-	_set_arms(Vector3(-168.0, 0.0, -82.0), Vector3(0.0, -12.0, 0.0))
+	# 0 as he leaves the turf, 1 as he comes back to it.
+	var t: float = clampf(1.0 - player.state_timer / maxf(player.tuning.jump_time, 0.01), 0.0, 1.0)
+	# Off one foot: the knee drives up and the other leg pushes away straight
+	# behind it, toes last. At the top both hang, gathered under him, and on
+	# the way down they open and reach for the turf.
+	var rise: float = smoothstep(0.0, 0.35, t)
+	var fall: float = smoothstep(0.55, 1.0, t)
+	var thigh_l: float = lerpf(lerpf(-62.0, -40.0, rise), -14.0, fall)
+	var shin_l: float = lerpf(lerpf(88.0, 74.0, rise), 20.0, fall)
+	var thigh_r: float = lerpf(lerpf(16.0, -12.0, rise), -6.0, fall)
+	var shin_r: float = lerpf(lerpf(6.0, 52.0, rise), 14.0, fall)
+	var toes: float = lerpf(48.0, 8.0, fall)
+	_pose[B.THIGH_L] = Vector3(thigh_l, 0.0, 0.0)
+	_pose[B.SHIN_L] = Vector3(shin_l, 0.0, 0.0)
+	_pose[B.THIGH_R] = Vector3(thigh_r, 0.0, 0.0)
+	_pose[B.SHIN_R] = Vector3(shin_r, 0.0, 0.0)
+	_pose[B.FOOT_L] = Vector3(-(thigh_l + shin_l) + toes, 0.0, 0.0)
+	_pose[B.FOOT_R] = Vector3(-(thigh_r + shin_r) + toes, 0.0, 0.0)
+	# He goes up stretched out and a little arched, and folds a little to land.
+	_pose[B.SPINE] = Vector3(lerpf(lerpf(8.0, -9.0, rise), 6.0, fall), 0.0, 0.0)
+	_pose[B.CHEST] = Vector3(lerpf(lerpf(4.0, -6.0, rise), 2.0, fall), 0.0, 0.0)
+	_pose[B.HEAD] = Vector3(lerpf(-24.0, -8.0, fall), 0.0, 0.0)
+	# The arms are thrown up with him and start down again as he drops (when
+	# he is going for a ball his hands are on it instead: see _reach_hands).
+	var up: float = lerpf(lerpf(-95.0, -168.0, rise), -128.0, fall)
+	var elbow: float = lerpf(lerpf(-55.0, -12.0, rise), -40.0, fall)
+	_set_arms(Vector3(up, 0.0, -82.0), Vector3(0.0, elbow, 0.0))
 	_turn_to_ball(1.0)
 	if player.has_ball:
 		var pc: PlayController = player.play
@@ -2857,10 +2960,28 @@ func _jump() -> void:
 			# Jump pass: ball up in the throwing hand.
 			_ball_hand = B.HAND_R
 			_grip = true
+			_pose[B.ARM_R] = Vector3(-168.0, 0.0, -82.0)
+			_pose[B.FORE_R] = Vector3(0.0, -12.0, 0.0)
 			_pose[B.ARM_L] = Vector3(-60.0, 0.0, -60.0)
 			_pose[B.FORE_L] = Vector3(0.0, -60.0, 0.0)
 		else:
 			_tuck_ball()
+
+
+## Back on the turf after a jump: his knees and hips give under him and come
+## up again, over whatever he does next.
+func _landing() -> void:
+	var done: float = 1.0 - _land_timer / LAND_TIME
+	# Down quickly, up slowly.
+	var give: float = sin(PI * pow(done, 0.6))
+	for thigh: int in [B.THIGH_L, B.THIGH_R]:
+		_pose[thigh].x -= 26.0 * give
+	for shin: int in [B.SHIN_L, B.SHIN_R]:
+		_pose[shin].x += 46.0 * give
+	for foot: int in [B.FOOT_L, B.FOOT_R]:
+		_pose[foot].x -= 20.0 * give
+	_pose[B.SPINE].x += 12.0 * give
+	_pose[B.HEAD].x -= 6.0 * give
 
 
 func _dive() -> void:

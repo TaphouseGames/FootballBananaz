@@ -133,6 +133,12 @@ func _sequences(falls: bool) -> void:
 		await _backpedal()
 	if _wanted("shuffle"):
 		await _shuffle()
+	if _wanted("stance_offense"):
+		await _stance("stance_offense", 0)
+	if _wanted("stance_defense"):
+		await _stance("stance_defense", 1)
+	if _wanted("jump"):
+		await _jump()
 	for kind: int in PlayerAnimator.IDLES:
 		if _wanted("idle_%d" % kind):
 			await _idle(kind)
@@ -229,6 +235,34 @@ func _idle(kind: int) -> void:
 		await _shot(5.0, Vector3(1.0, 0.3, 0.6) if i % 2 == 0 else Vector3(0.2, 0.3, 1.0))
 	_subject.animator.idle_pick = -1
 	_save_sheet("idle_%d" % kind)
+
+
+## Lined up before the snap as a lineman: of the offence (0) or the defence (1).
+## Seen from the side, from in front and to one side, and from behind.
+func _stance(label: String, kind: int) -> void:
+	_place(Vector3.ZERO)
+	_subject.frozen = true
+	_subject.animator.stance_pick = kind
+	_step(60)
+	for from: Vector3 in [Vector3(0.0, 0.15, 1.0), Vector3(1.0, 0.25, 0.6), Vector3(-0.8, 0.4, -1.0)]:
+		await _shot(4.4, from)
+	_subject.animator.stance_pick = -1
+	_subject.frozen = false
+	_save_sheet(label)
+
+
+## A jump off a run, from leaving the turf to standing on it again.
+func _jump() -> void:
+	_place(Vector3.RIGHT * 6.0)
+	_step(20)
+	_subject.start_jump()
+	var at: Array[int] = [2, 6, 11, 16, 21, 26, 30, 34, 42]
+	var done: int = 0
+	for i: int in at.size():
+		_step(at[i] - done)
+		done = at[i]
+		await _shot(7.0)
+	_save_sheet("jump")
 
 
 ## Moving across the way he faces, seen from in front: a sideways shuffle.
