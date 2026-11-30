@@ -131,6 +131,11 @@ func _sequences(falls: bool) -> void:
 		await _stride("sprint", 1.0, true, 3)
 	if _wanted("backpedal"):
 		await _backpedal()
+	if _wanted("shuffle"):
+		await _shuffle()
+	for kind: int in PlayerAnimator.IDLES:
+		if _wanted("idle_%d" % kind):
+			await _idle(kind)
 	for state: String in HoldStates.STATES:
 		if _wanted("hold_" + state):
 			await _hold(state)
@@ -212,6 +217,31 @@ func _backpedal() -> void:
 		await _shot(5.5)
 	_subject.look_dir = Vector3.ZERO
 	_save_sheet("backpedal")
+
+
+## Standing about with nothing to do, in way `kind` of the animator's.
+func _idle(kind: int) -> void:
+	_place(Vector3.ZERO)
+	_subject.animator.idle_pick = kind
+	_step(70)
+	for i: int in 6:
+		_step(14)
+		await _shot(5.0, Vector3(1.0, 0.3, 0.6) if i % 2 == 0 else Vector3(0.2, 0.3, 1.0))
+	_subject.animator.idle_pick = -1
+	_save_sheet("idle_%d" % kind)
+
+
+## Moving across the way he faces, seen from in front: a sideways shuffle.
+func _shuffle() -> void:
+	_place(Vector3.ZERO)
+	_subject.look_dir = Vector3.BACK
+	for i: int in 8:
+		for tick: int in 4 if i > 0 else 40:
+			_subject.move_input = Vector3.RIGHT * 0.8
+			_subject.integrate(TICK)
+		await _shot(5.5, Vector3(0.0, 0.25, 1.0))
+	_subject.look_dir = Vector3.ZERO
+	_save_sheet("shuffle")
 
 
 func _knockdown(label: String, velocity: Vector3, impulse: Vector3, kind: PlayerFall.Kind, jump: bool, want_flip: bool, duration: float = 1.1) -> void:

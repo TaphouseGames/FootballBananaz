@@ -57,6 +57,15 @@ const TORSO_RADIUS: float = 0.14
 const ARM_RADIUS: float = 0.055
 ## The first pose branch that is a celebration.
 const MODE_CELEBRATE: int = 30
+## The ways there are of standing about: easy on one leg, hands on hips,
+## hands on knees getting his breath, and staying loose on his toes.
+const IDLES: int = 4
+## A trunk this far out in front, in thigh lengths, is in the way of bending
+## over with the hands on the knees.
+const BELLY_IN_THE_WAY: float = 0.9
+const REST_NONE: int = 0
+const REST_HIPS: int = 1
+const REST_KNEES: int = 2
 ## The furthest over the turf a foot carries him while it is planted, in leg
 ## lengths: what a leg can reach in front of and behind a hip.
 const STRIDE_REACH: float = 0.9
@@ -320,6 +329,23 @@ var _hips_now: Vector3 = Vector3.ZERO
 var _hips_was: Vector3 = Vector3.ZERO
 ## Whether the skeleton holds a blend at the moment, and not the last tick's pose.
 var _presented: bool = false
+## Standing about with nothing to do. Which of the IDLES ways he is standing,
+## how long until he changes to another, which side he favours in it (1 or
+## -1), how long he has stood still, and how far into it he is (0..1).
+var _idle_kind: int = 0
+var _idle_left: float = 0.0
+var _idle_side: float = 1.0
+var _still: float = 0.0
+var _idle_now: float = 0.0
+var _idle_used: bool = false
+## For tests: the way of standing about he is made to use, or -1.
+var idle_pick: int = -1
+## Where his hands rest while he stands about (a REST_ value), and how far
+## they are there (0..1).
+var _rest: int = REST_NONE
+## How far the front of his trunk is from the middle of it at its biggest.
+var _belly: float = 0.0
+var _rest_weight: float = 0.0
 ## Hip joint to knee and knee to ankle, in skeleton units.
 var _thigh_len: float = 0.42
 var _shin_len: float = 0.42
@@ -445,6 +471,9 @@ func _init(p_player: Player, p_skeleton: Skeleton3D) -> void:
 	# Start each player at a different point of the idle sway.
 	_clock = float(player.index) * 1.7 + (0.0 if player.team == null else float(player.team.attack_dir))
 	_wave_offset = _rng.randf_range(0.0, TAU)
+	_idle_kind = _rng.randi() % IDLES
+	_idle_left = _rng.randf_range(2.0, 8.0)
+	_idle_side = 1.0 if _rng.randf() < 0.5 else -1.0
 	_fight_side = 1.0 if _rng.randf() < 0.5 else -1.0
 
 
@@ -528,6 +557,7 @@ func set_body(rings: PackedVector4Array, forearm_radius: float, thigh_inner: flo
 	_ring_left.clear()
 	_ring_fwd.clear()
 	_ring_size.clear()
+	_belly = 0.0
 	var spine: Array[int] = []
 	for i: int in [B.HIPS, B.SPINE, B.CHEST, B.NECK]:
 		if _bone[i] >= 0:
@@ -559,6 +589,7 @@ func set_body(rings: PackedVector4Array, forearm_radius: float, thigh_inner: flo
 		_ring_left.append(to_bone * Vector3.RIGHT)
 		_ring_fwd.append(to_bone * Vector3.BACK)
 		_ring_size.append(Vector3(ring.y, maxf(ring.z - middle.z, 0.02), maxf(ring.w + middle.z, 0.02)))
+		_belly = maxf(_belly, maxf(ring.z - middle.z, 0.02))
 	_ring_at.resize(_ring_bone.size())
 	_ring_left_now.resize(_ring_bone.size())
 	_ring_fwd_now.resize(_ring_bone.size())
@@ -986,6 +1017,9 @@ func update(delta: float, instant: bool) -> void:
 	_tuck = false
 	_hip_l = 0.0
 	_hip_r = 0.0
+	_rest = REST_NONE
+	_rest_weight = 0.0
+	_idle_used = false
 	_grab_l = 0.0
 	_grab_r = 0.0
 	if instant:
@@ -994,6 +1028,9 @@ func update(delta: float, instant: bool) -> void:
 	_watch_ball(delta)
 	_turned = false
 	_build_pose(delta)
+	if not _idle_used:
+		_idle_now = 0.0
+		_still = 0.0
 	# Over his stance, or over his walk to a new spot.
 	if _call_timer > 0.0:
 		_audible_call()
@@ -1063,6 +1100,8 @@ func update(delta: float, instant: bool) -> void:
 		_reach_hands()
 	if _hip_l > 0.0 or _hip_r > 0.0:
 		_hands_to_hips()
+	if _rest != REST_NONE and _rest_weight > 0.0:
+		_rest_hands()
 	# The off hand comes off the ball quicker than a pose eases, as he throws.
 	_support_now = 1.0 if instant and _support else move_toward(_support_now, 1.0 if _support else 0.0, delta / 0.1)
 	if _support_now > 0.0 and _hands_weight <= 0.0:
@@ -1157,6 +1196,60 @@ func grab_gaps() -> Vector2:
 
 
 # --- Arms out of the body --------------------------------------------------------
+
+## Where his hands rest while he stands about (see _rest): on his hips, on his
+## knees. Each palm is put there and turned to
+## lie on what it rests on.
+func _rest_hands() -> void:
+	if _bone[B.HIPS] < 0 or _bone[B.CHEST] < 0 or _bone[B.SHIN_L] < 0 or _bone[B.SHIN_R] < 0:
+		return
+	_pose_body()
+	for right: bool in [false, true]:
+		var side: float = -1.0 if right else 1.0
+		var upper: int = B.ARM_R if right else B.ARM_L
+		var fore: int = B.FORE_R if right else B.FORE_L
+		var hand: int = B.HAND_R if right else B.HAND_L
+		var palm: Vector3 = _palm_r if right else _palm_l
+		var out: Vector3 = _palm_out_r if right else _palm_out_l
+		var to: Vector3 = Vector3.ZERO
+		var onto: Vector3 = Vector3.ZERO
+		match _rest:
+			REST_HIPS:
+				# On the side of his waist, as wide as he is there.
+				var middle: Vector3 = _trunk_middle(0.2)
+				to = _outside_trunk(middle + Vector3(0.03 * side, 0.0, 0.006), _forearm_radius + 0.005)
+				onto = middle - to
+			_:
+				# On top of the thigh, above the knee.
+				var knee: Vector3 = skeleton.get_bone_global_pose(_bone[B.SHIN_R if right else B.SHIN_L]).origin
+				var hip: Vector3 = skeleton.get_bone_global_pose(_bone[B.THIGH_R if right else B.THIGH_L]).origin
+				var on_bone: Vector3 = knee.lerp(hip, 0.42)
+				to = on_bone + Vector3(0.0, 0.05, 0.03)
+				onto = on_bone - to
+		_reach_arm(upper, fore, hand, palm, to, _rest_weight)
+		_face_palm(hand, out, onto, _rest_weight)
+		_reach_arm(upper, fore, hand, palm, to, _rest_weight)
+
+
+## Turns a hand at the wrist so that its palm faces along `onto`, as far as a
+## wrist goes. Skeleton space.
+func _face_palm(hand: int, out_local: Vector3, onto: Vector3, weight: float) -> void:
+	var idx: int = _bone[hand]
+	if idx < 0 or onto.length_squared() < 0.000001 or out_local.length_squared() < 0.000001:
+		return
+	var pose: Transform3D = skeleton.get_bone_global_pose(idx)
+	var now: Vector3 = (pose.basis.orthonormalized() * out_local).normalized()
+	var turn: Quaternion = Quaternion(now, onto.normalized())
+	if turn.get_angle() > deg_to_rad(75.0):
+		turn = Quaternion(turn.get_axis(), deg_to_rad(75.0))
+	var turned: Basis = (Basis(turn) * pose.basis).orthonormalized()
+	var parent_idx: int = skeleton.get_bone_parent(idx)
+	var parent_basis: Basis = Basis.IDENTITY
+	if parent_idx >= 0:
+		parent_basis = skeleton.get_bone_global_pose(parent_idx).basis.orthonormalized()
+	var local: Quaternion = (parent_basis.inverse() * turned).get_rotation_quaternion()
+	skeleton.set_bone_pose_rotation(idx, skeleton.get_bone_pose_rotation(idx).slerp(local, weight))
+
 
 ## Rests the palms on the hips, wherever the dance has put the hips.
 func _hands_to_hips() -> void:
@@ -1610,6 +1703,7 @@ func _build_pose(delta: float) -> void:
 	_mode = 0
 	_locomotion(delta)
 	if pc == null:
+		_idle(delta, false)
 		return
 	var waving: bool = false
 	# Nothing else for his arms to do: a juke or a fake-out can show.
@@ -1668,7 +1762,7 @@ func _build_pose(delta: float) -> void:
 		_mode = 5
 		_fake_carry()
 	elif pc.ball_dead:
-		pass
+		plain = true
 	elif _awaits_handoff(pc, ball):
 		_mode = 7
 		_ready_for_handoff(pc, ball)
@@ -1696,13 +1790,122 @@ func _build_pose(delta: float) -> void:
 	_wave = move_toward(_wave, 1.0, delta * 5.0) if waving else (move_toward(_wave, 0.0, delta * 5.0) if _mode == 0 else 0.0)
 	if _wave > 0.0 and _mode == 0:
 		_call_for_ball(pc)
-	if plain and _mode == 0 and _wave <= 0.0 and not pc.ball_dead:
-		if _faked_timer > 0.0:
+	if plain and _mode == 0 and _wave <= 0.0:
+		if pc.ball_dead:
+			_idle(delta, false)
+		elif _faked_timer > 0.0:
 			_faked_out()
 		elif _juke_timer > 0.0:
 			_route_juke()
+		else:
+			_idle(delta, true)
 	if not _turned:
 		_turn_to_ball(1.0)
+
+
+func _ease_to(bone: int, to: Vector3, weight: float) -> void:
+	_pose[bone] = _pose[bone].lerp(to, weight)
+
+
+## Standing with nothing to do: after a moment he settles into one of a few
+## ways of standing about, and every so often changes to another. Over the
+## pose _locomotion has made; gone as soon as he moves. `live`: the play is
+## on, and he only stands easy, ready to go.
+func _idle(delta: float, live: bool) -> void:
+	_idle_used = true
+	var speed: float = Vector2(player.velocity.x, player.velocity.z).length()
+	_still = _still + delta if speed < 0.4 else 0.0
+	var wanted: bool = _still > 0.3
+	_idle_now = move_toward(_idle_now, 1.0 if wanted else 0.0, delta / (0.5 if wanted else 0.15))
+	if _idle_now <= 0.0:
+		return
+	_idle_left -= delta
+	if _idle_left <= 0.0:
+		_idle_kind = (_idle_kind + 1 + _rng.randi() % (IDLES - 1)) % IDLES
+		_idle_left = _rng.randf_range(4.0, 9.0)
+		_idle_side = 1.0 if _rng.randf() < 0.5 else -1.0
+	var kind: int = _idle_kind if idle_pick < 0 else idle_pick
+	if live and idle_pick < 0:
+		kind = 0
+	# A man with a belly cannot get his hands to his knees round it: his go on his hips.
+	if kind == 2 and _belly > _thigh_len * BELLY_IN_THE_WAY:
+		kind = 1
+	var w: float = smoothstep(0.0, 1.0, _idle_now)
+	var t: float = _clock + _wave_offset
+	var breath: float = sin(t * 2.1)
+	# One way of standing gives way to the next slowly.
+	_rate = lerpf(_rate, 6.0, w)
+	# He looks about him, whatever else he does.
+	var look: float = 16.0 * sin(t * 0.45) + 7.0 * sin(t * 1.13)
+	match kind:
+		0:
+			# Easy, his weight on one leg and the other knee loose, arms hanging.
+			var side: float = _idle_side
+			_ease_to(B.HIPS, Vector3(0.0, 0.0, 5.0 * side), w)
+			_ease_to(B.SPINE, Vector3(3.0, 0.0, -4.0 * side), w)
+			_ease_to(B.CHEST, Vector3(2.0 + 1.5 * breath, 0.0, -2.0 * side), w)
+			_ease_to(B.HEAD, Vector3(-4.0, look, 0.0), w)
+			var free_thigh: int = B.THIGH_R if side > 0.0 else B.THIGH_L
+			var free_shin: int = B.SHIN_R if side > 0.0 else B.SHIN_L
+			var free_foot: int = B.FOOT_R if side > 0.0 else B.FOOT_L
+			_ease_to(free_thigh, Vector3(-12.0, 0.0, 3.0), w)
+			_ease_to(free_shin, Vector3(22.0, 0.0, 0.0), w)
+			_ease_to(free_foot, Vector3(-4.0, 0.0, 0.0), w)
+			_ease_to(B.ARM_L, Vector3(3.0 + breath, 0.0, -86.0), w)
+			_ease_to(B.ARM_R, Vector3(3.0 - breath, 0.0, -86.0), w)
+			_ease_to(B.FORE_L, Vector3(0.0, -18.0, 0.0), w)
+			_ease_to(B.FORE_R, Vector3(0.0, -18.0, 0.0), w)
+		1:
+			# Hands on his hips.
+			_ease_to(B.HIPS, Vector3(0.0, 0.0, 2.5 * _idle_side), w)
+			_ease_to(B.SPINE, Vector3(5.0, 0.0, -2.0 * _idle_side), w)
+			_ease_to(B.CHEST, Vector3(3.0 + 2.0 * breath, 0.0, 0.0), w)
+			_ease_to(B.HEAD, Vector3(-3.0, look, 0.0), w)
+			# Elbows out to the side, forearms coming in to his waist.
+			_ease_to(B.ARM_L, Vector3(90.0, -45.0, 0.0), w)
+			_ease_to(B.ARM_R, Vector3(90.0, -45.0, 0.0), w)
+			_ease_to(B.FORE_L, Vector3(0.0, -85.0, 0.0), w)
+			_ease_to(B.FORE_R, Vector3(0.0, -85.0, 0.0), w)
+			_rest = REST_HIPS
+			_rest_weight = w
+		2:
+			# Bent over with his hands on his knees, getting his breath.
+			var heave: float = sin(t * 3.4)
+			_ease_to(B.THIGH_L, Vector3(-52.0, 0.0, 9.0), w)
+			_ease_to(B.THIGH_R, Vector3(-52.0, 0.0, 9.0), w)
+			_ease_to(B.SHIN_L, Vector3(60.0, 0.0, 0.0), w)
+			_ease_to(B.SHIN_R, Vector3(60.0, 0.0, 0.0), w)
+			_ease_to(B.FOOT_L, Vector3(-8.0, 0.0, 0.0), w)
+			_ease_to(B.FOOT_R, Vector3(-8.0, 0.0, 0.0), w)
+			_ease_to(B.SPINE, Vector3(44.0 + 1.5 * heave, 0.0, 0.0), w)
+			_ease_to(B.CHEST, Vector3(26.0 + 3.0 * heave, 0.0, 0.0), w)
+			_ease_to(B.HEAD, Vector3(-34.0, look * 0.6, 0.0), w)
+			_ease_to(B.ARM_L, Vector3(-38.0, 0.0, -80.0), w)
+			_ease_to(B.ARM_R, Vector3(-38.0, 0.0, -80.0), w)
+			_ease_to(B.FORE_L, Vector3(0.0, -14.0, 0.0), w)
+			_ease_to(B.FORE_R, Vector3(0.0, -14.0, 0.0), w)
+			_rest = REST_KNEES
+			_rest_weight = w
+		_:
+			# Staying loose: up and down on his toes, shaking his arms out.
+			var bounce: float = sin(t * 7.0)
+			var up: float = maxf(bounce, 0.0)
+			var knee: float = 14.0 - 8.0 * bounce
+			_ease_to(B.THIGH_L, Vector3(-knee * 0.5, 0.0, 3.0), w)
+			_ease_to(B.THIGH_R, Vector3(-knee * 0.5, 0.0, 3.0), w)
+			_ease_to(B.SHIN_L, Vector3(knee, 0.0, 0.0), w)
+			_ease_to(B.SHIN_R, Vector3(knee, 0.0, 0.0), w)
+			_ease_to(B.FOOT_L, Vector3(-knee * 0.5 + 16.0 * up, 0.0, 0.0), w)
+			_ease_to(B.FOOT_R, Vector3(-knee * 0.5 + 16.0 * up, 0.0, 0.0), w)
+			_hop += 0.035 * up * w
+			_ease_to(B.SPINE, Vector3(6.0, 0.0, 0.0), w)
+			_ease_to(B.CHEST, Vector3(4.0, 5.0 * sin(t * 3.5), 0.0), w)
+			_ease_to(B.HEAD, Vector3(-5.0, look, 4.0 * sin(t * 1.7)), w)
+			_ease_to(B.ARM_L, Vector3(-6.0 + 5.0 * sin(t * 12.0), 0.0, -80.0), w)
+			_ease_to(B.ARM_R, Vector3(-6.0 - 5.0 * sin(t * 12.0), 0.0, -80.0), w)
+			_ease_to(B.FORE_L, Vector3(0.0, -34.0 + 14.0 * sin(t * 12.0), 0.0), w)
+			_ease_to(B.FORE_R, Vector3(0.0, -34.0 - 14.0 * sin(t * 12.0), 0.0), w)
+			_rate = lerpf(_rate, 16.0, w)
 
 
 func _set_arms(arm: Vector3, fore: Vector3) -> void:
@@ -1802,7 +2005,9 @@ func _locomotion(delta: float) -> void:
 	var duty: float = clampf(STRIDE_REACH * leg / (2.0 * step), 0.18, 0.62)
 	var travel: float = 2.0 * step * duty * move
 	var travel_fwd: float = travel * _go_fwd
-	var travel_side: float = clampf(travel * _go_side, -0.3 * leg, 0.3 * leg)
+	var travel_side: float = clampf(travel * _go_side, -0.55 * leg, 0.55 * leg)
+	# How much of a shuffle it is: going across the way he faces.
+	var shuffle: float = sideways * move
 	# +1 with the left leg furthest in front, -1 with the right.
 	var s: float = cos(TAU * (u_l - (duty + 0.75 * (1.0 - duty))))
 	var breath: float = sin(_clock * 2.1)
@@ -1819,13 +2024,14 @@ func _locomotion(delta: float) -> void:
 	# little, and his spine takes it back out.
 	var drop: float = _gait(2.5, 4.0, 3.0) * move * cos(TAU * (u_l - duty * 0.5))
 	_pose[B.HIPS] = Vector3(0.0, -_gait(4.0, 8.0, 11.0) * move * s * _go_fwd, bank * 0.5 + drop)
-	_pose[B.SPINE] = Vector3(3.0 + lean * 0.6, 0.0, bank * 0.5 - drop * 0.6)
+	# Shuffling he sits down into it, chest over his knees, tipped the way he goes.
+	_pose[B.SPINE] = Vector3(3.0 + lean * 0.6 + 14.0 * shuffle, 0.0, bank * 0.5 - drop * 0.6 - 5.0 * _go_side * move)
 	_pose[B.CHEST] = Vector3(2.0 + lean * 0.4 + 1.5 * breath * (1.0 - move), _gait(6.0, 12.0, 16.0) * move * s * _go_fwd, 0.0)
 	_pose[B.HEAD] = Vector3(-(4.0 + lean * _gait(0.8, 0.7, 0.5)), -_gait(3.0, 5.0, 6.0) * move * s * _go_fwd, -bank * 0.6)
 
 	# How high his hips ride. Walking he vaults over the leg he stands on;
 	# running he sinks onto it and comes off it into the air.
-	var base: float = leg * (lerpf(0.992, _gait(0.965, 0.93, 0.915), move) - 0.05 * brake)
+	var base: float = leg * (lerpf(0.992, _gait(0.965, 0.93, 0.915), move) - 0.05 * brake - 0.09 * shuffle)
 	var vault: float = leg * _gait(0.012, -0.035, -0.03) * move
 	var hip: float = base
 	if u_l < duty or u_r < duty:
@@ -1849,7 +2055,7 @@ func _locomotion(delta: float) -> void:
 	# Stopping, his feet get out in front of him.
 	var set_ahead: float = 0.1 * leg * brake
 	# Going sideways his feet are apart, and come together and go apart again.
-	var apart: float = -2.0 + 8.0 * sideways * move
+	var apart: float = -2.0 + 17.0 * shuffle
 	var below_l: float = hip - foot_l.y
 	var below_r: float = hip - foot_r.y
 	var out_l: float = foot_l.x * travel_side
@@ -1876,6 +2082,14 @@ func _locomotion(delta: float) -> void:
 	_pose[B.ARM_R] = Vector3(reach - pump * swing, 0.0, ARM_DOWN + 2.0 * breath * (1.0 - move))
 	_pose[B.FORE_L] = Vector3(0.0, elbow + open * swing, 0.0)
 	_pose[B.FORE_R] = Vector3(0.0, elbow - open * swing, 0.0)
+	if shuffle > 0.0:
+		# Hands up in front of him and ready, giving a little with each step.
+		var give: float = 5.0 * sin(_phase * 2.0)
+		_ease_to(B.ARM_L, Vector3(-24.0 + give, 0.0, -60.0), shuffle)
+		_ease_to(B.ARM_R, Vector3(-24.0 + give, 0.0, -60.0), shuffle)
+		_ease_to(B.FORE_L, Vector3(0.0, -78.0, 0.0), shuffle)
+		_ease_to(B.FORE_R, Vector3(0.0, -78.0, 0.0), shuffle)
+		_pose[B.HEAD].x -= 12.0 * shuffle
 
 
 ## Lined up before the snap.
