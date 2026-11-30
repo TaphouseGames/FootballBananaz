@@ -521,7 +521,7 @@ func _roster_view() -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 24)
 	var list: VBoxContainer = VBoxContainer.new()
-	list.custom_minimum_size.x = 340.0
+	list.custom_minimum_size.x = 400.0
 	list.add_theme_constant_override(&"separation", 6)
 	row.add_child(list)
 	for i: int in team.squad.size():
@@ -542,6 +542,14 @@ func _roster_view() -> Control:
 		var overall: Label = _label(str(player.ratings.overall()), 19, color, HORIZONTAL_ALIGNMENT_RIGHT)
 		overall.custom_minimum_size.x = 44.0
 		line.add_child(overall)
+		# A long name is set smaller so it still fits beside the position and rating.
+		var room: float = list.custom_minimum_size.x - role.custom_minimum_size.x - overall.custom_minimum_size.x \
+				- _item_style.get_minimum_size().x - 2.0 * line.get_theme_constant(&"separation")
+		var font: Font = who.get_theme_font(&"font")
+		var fitted: int = 19
+		while fitted > 12 and font.get_string_size(who.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+			fitted -= 1
+		who.add_theme_font_size_override(&"font_size", fitted)
 		list.add_child(item)
 	row.add_child(_player_card(team.squad[_roster_cursor]))
 	return row
