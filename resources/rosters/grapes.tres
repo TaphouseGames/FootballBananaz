@@ -118,7 +118,7 @@ height_in = 66
 
 [sub_resource type="Resource" id="player_5"]
 script = ExtResource("1_ratings")
-display_name = "Hankley Cluster"
+display_name = "Hairnet Hernandez"
 position = "WR"
 number = 83
 look = SubResource("look_hairnet_hernandez")

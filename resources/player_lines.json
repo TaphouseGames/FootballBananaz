@@ -1,0 +1,977 @@
+{
+  "_about": "What each player says, and in whose voice. The only place a line's words live. `voice`: the ElevenLabs voice (`id`, `name`), the `accent` it should have and the `delivery` tags put in front of every line when it is recorded. `taunts`: the gestures that are this player's (PlayerAnimator). `lines`: by line id, `<moment>_<n>`; the moment is the id without its number. Each line has its words by language (`en`), and a `note` for the translator where it leans on wordplay. The recording of a line is assets/audio/players/<language>/<player id>/<line id>.ogg. Moments: tackle (made one), big (big hit, sack, pancake, ran somebody over), beat (broke a tackle, made a man miss, hurdled), got_it (catch, recovery), takeaway (interception, forced fumble), throw (completed a pass), score (own touchdown), ouch (flattened, sacked, dropped it, fumbled), taunt (with the gesture), chatter (standing about after a play); quarterbacks also have cadence (lining up), hut (the snap), call (the (B) shout), silly (now and then in place of a cadence or shout), motion (sending a man in motion). See docs/player_lines.md.",
+  "players": {
+    "handlebar_jones": {
+      "voice": {"id": "dHd5gvgSOzSfduK4CvEg", "name": "Ed - Late Night Announcer", "accent": "American", "delivery": "[shouting] [theatrical]"},
+      "taunts": ["bow"],
+      "lines": {
+        "cadence_1": {"en": "Places, everyone! Places!"},
+        "cadence_2": {"en": "Quiet on the set!"},
+        "cadence_3": {"en": "Ladies and gentlemen... ME!"},
+        "cadence_4": {"en": "On my moustache! Ready!"},
+        "hut_1": {"en": "Hut!"},
+        "hut_2": {"en": "And... ACTION!"},
+        "call_1": {"en": "Blue forty-two!"},
+        "call_2": {"en": "Omaha! Omaha!"},
+        "call_3": {"en": "Spotlight! Spotlight!"},
+        "call_4": {"en": "Encore! Encore!"},
+        "call_5": {"en": "En garde! En garde!"},
+        "silly_1": {"en": "Is this my good side?!"},
+        "silly_2": {"en": "Mom! I'm on TV!"},
+        "silly_3": {"en": "Nobody touch the moustache!"},
+        "silly_4": {"en": "Curl the tips! CURL THE TIPS!"},
+        "motion_1": {"en": "Stage left! Stage left!"},
+        "motion_2": {"en": "You! Hit your mark!"},
+        "motion_3": {"en": "Exit, pursued by a linebacker!", "note": "After the stage direction 'Exit, pursued by a bear'."},
+        "throw_1": {"en": "Bravo! Bravo, ME!"},
+        "throw_2": {"en": "A work of art, if I say so myself!"},
+        "beat_1": {"en": "Too slow, darling!"},
+        "score_1": {"en": "The moustache never misses!"},
+        "tackle_1": {"en": "I tackle too! Write that down!"},
+        "ouch_1": {"en": "Not the face! NOT THE FACE!"},
+        "ouch_2": {"en": "Mind the moustache!"},
+        "ouch_3": {"en": "Who WROTE this scene?!"},
+        "taunt_1": {"en": "No autographs, please."},
+        "chatter_1": {"en": "I was BORN for this."},
+        "chatter_2": {"en": "It takes an hour to look this good."},
+        "chatter_3": {"en": "Has anyone seen my comb? ...Oh. Right.", "note": "He is bald."}
+      }
+    },
+    "sourpuss_malone": {
+      "voice": {"id": "LysucvtFmzi1NVAE0rKp", "name": "Marshal - Grumpy Sourpuss", "accent": "American", "delivery": "[grumbling] [annoyed]"},
+      "taunts": ["wave_off"],
+      "lines": {
+        "tackle_1": {"en": "There. Happy now?"},
+        "tackle_2": {"en": "Stay down. My knees hurt."},
+        "tackle_3": {"en": "I did NOT want to run after you."},
+        "big_1": {"en": "THAT one I enjoyed."},
+        "big_2": {"en": "Get off my lawn!"},
+        "takeaway_1": {"en": "Mine. Go away."},
+        "ouch_1": {"en": "Oh, COME ON."},
+        "ouch_2": {"en": "I'm too old for this. I was too old LAST year."},
+        "taunt_1": {"en": "Bah."},
+        "chatter_1": {"en": "Is it over yet?"},
+        "chatter_2": {"en": "My back. My knees. My everything."},
+        "chatter_3": {"en": "In my day the ball was a rock."}
+      }
+    },
+    "tiny_bunch": {
+      "voice": {"id": "dbABjyOGWVViRzFiwl1U", "name": "Anthony Griffin (A.G. da Gre8t)", "accent": "American", "delivery": "[slow] [warm]"},
+      "taunts": ["flex"],
+      "lines": {
+        "tackle_1": {"en": "Tiny got you."},
+        "tackle_2": {"en": "Down you go, little buddy."},
+        "tackle_3": {"en": "Careful. I'm heavy."},
+        "big_1": {"en": "TIMBER!"},
+        "big_2": {"en": "Tiny says sit."},
+        "takeaway_1": {"en": "Tiny hands. Big catch."},
+        "ouch_1": {"en": "Who pushed Tiny?"},
+        "ouch_2": {"en": "The ground came up fast."},
+        "taunt_1": {"en": "Pick on somebody my size. Good luck."},
+        "chatter_1": {"en": "Why does everybody call me Tiny?"},
+        "chatter_2": {"en": "I'm not big. I'm ripe.", "note": "Banana joke: the team is the Bananaz."},
+        "chatter_3": {"en": "Did we win yet?"}
+      }
+    },
+    "overripe_tanaka": {
+      "voice": {"id": "Av4Fi2idMFuA8kTbVZgv", "name": "Russel - Old Man Hoarse Voice", "accent": "American", "delivery": "[gruff] [dry]"},
+      "taunts": ["finger_wag"],
+      "lines": {
+        "tackle_1": {"en": "Seen it."},
+        "tackle_2": {"en": "Too slow, kid."},
+        "tackle_3": {"en": "Every time."},
+        "big_1": {"en": "That's how we did it in '74."},
+        "big_2": {"en": "Sit down, kid."},
+        "takeaway_1": {"en": "Thank you. I'll keep it."},
+        "ouch_1": {"en": "I've had worse."},
+        "ouch_2": {"en": "Lucky."},
+        "taunt_1": {"en": "Come back when you're older."},
+        "chatter_1": {"en": "Hmph."},
+        "chatter_2": {"en": "Kids."},
+        "chatter_3": {"en": "I have shoes older than you."}
+      }
+    },
+    "turbo_jenkins": {
+      "voice": {"id": "nNXPmxHfg9PtGzFxr9Zd", "name": "VALF - Young & Energetic", "accent": "American", "delivery": "[excited] [fast]"},
+      "taunts": ["point_laugh"],
+      "lines": {
+        "got_it_1": {"en": "Mom! MOM! I caught it!"},
+        "got_it_2": {"en": "They threw it to ME!"},
+        "beat_1": {"en": "Whoa, I'm good at this!"},
+        "beat_2": {"en": "Excuse me! Coming through!"},
+        "score_1": {"en": "Best day of my LIFE!"},
+        "tackle_1": {"en": "Sorry! Wait, no, not sorry!"},
+        "takeaway_1": {"en": "Is this allowed?! It's allowed!"},
+        "ouch_1": {"en": "That was awesome. Ow."},
+        "ouch_2": {"en": "My shoes! Not my shoes!"},
+        "taunt_1": {"en": "You got beat by a sophomore!", "note": "Sophomore: a second-year high school pupil; he is sixteen."},
+        "chatter_1": {"en": "I have homework after this."},
+        "chatter_2": {"en": "Will they put me on a poster?"}
+      }
+    },
+    "sticky_fingers": {
+      "voice": {"id": "vFLqXa8bgbofGarf6fZh", "name": "Grandma Muffins Oxley", "accent": "American", "delivery": "[cheerful] [calling out]"},
+      "taunts": ["finger_wag"],
+      "lines": {
+        "got_it_1": {"en": "Got it, dear."},
+        "got_it_2": {"en": "Never dropped a thing in my life."},
+        "beat_1": {"en": "Excuse me, sweetie."},
+        "beat_2": {"en": "Mind your manners!"},
+        "score_1": {"en": "Cookies for everyone!"},
+        "tackle_1": {"en": "Sit down, dear."},
+        "takeaway_1": {"en": "I'll take that, thank you."},
+        "ouch_1": {"en": "Oh my stars!"},
+        "ouch_2": {"en": "Well, I never!"},
+        "taunt_1": {"en": "Bless your heart.", "note": "A polite Southern put-down."},
+        "chatter_1": {"en": "Has everyone eaten?"},
+        "chatter_2": {"en": "Put a sweater on, it's chilly."}
+      }
+    },
+    "slippery_rosa": {
+      "voice": {"id": "0aLkhNYQFqOzWIqVTl94", "name": "Monica - Sultry Latina Storyteller", "accent": "light Spanish", "delivery": "[playful] [teasing]"},
+      "taunts": ["point_laugh"],
+      "lines": {
+        "beat_1": {"en": "Ole!"},
+        "beat_2": {"en": "Missed me!"},
+        "beat_3": {"en": "Ooh, so close! Not really."},
+        "score_1": {"en": "Too easy!"},
+        "got_it_1": {"en": "Thank you very much!"},
+        "tackle_1": {"en": "Surprise!"},
+        "takeaway_1": {"en": "I'll take that. Gracias!"},
+        "ouch_1": {"en": "Okay, okay. You got ONE."},
+        "ouch_2": {"en": "Lucky grab!"},
+        "taunt_1": {"en": "Aww. Need a map?"},
+        "chatter_1": {"en": "Catch me if you can. You can't."},
+        "chatter_2": {"en": "Did somebody lose their ankles?", "note": "'Breaking ankles': making a defender stumble with a fake."}
+      }
+    },
+    "clockwork_kim": {
+      "voice": {"id": "47ztMLq1EmhhslNSINCu", "name": "Simone - warm & direct", "accent": "American", "delivery": "[brisk] [firm]"},
+      "taunts": ["tap_wrist"],
+      "lines": {
+        "got_it_1": {"en": "Caught. Next."},
+        "got_it_2": {"en": "As planned."},
+        "big_1": {"en": "Right on schedule."},
+        "tackle_1": {"en": "Down. On time."},
+        "tackle_2": {"en": "That's enough of that."},
+        "beat_1": {"en": "Not today."},
+        "takeaway_1": {"en": "I'll file that under MINE."},
+        "score_1": {"en": "Touchdown. Ahead of schedule."},
+        "ouch_1": {"en": "That was NOT on the schedule."},
+        "taunt_1": {"en": "You're late."},
+        "chatter_1": {"en": "Focus, people."},
+        "chatter_2": {"en": "Who moved the huddle? Put it back."}
+      }
+    },
+    "rocket_leota": {
+      "voice": {"id": "", "name": "", "accent": "American, light Pacific Islander lilt", "delivery": "[calm] [deep]"},
+      "taunts": ["yawn"],
+      "lines": {
+        "cadence_1": {"en": "T-minus ten. No rush."},
+        "cadence_2": {"en": "Launch pad is clear."},
+        "cadence_3": {"en": "Easy... easy... easy."},
+        "cadence_4": {"en": "All systems go. Probably."},
+        "hut_1": {"en": "Hut."},
+        "hut_2": {"en": "LIFTOFF!"},
+        "call_1": {"en": "Houston! Houston!"},
+        "call_2": {"en": "Red nineteen! Red nineteen!"},
+        "call_3": {"en": "Countdown! Countdown!"},
+        "call_4": {"en": "Ignition! Ignition!"},
+        "call_5": {"en": "Easy! Easy!"},
+        "silly_1": {"en": "I'm not moving. Don't ask."},
+        "silly_2": {"en": "Nobody tackle me, okay?!"},
+        "silly_3": {"en": "Hold on. My hair."},
+        "silly_4": {"en": "Is it lunch yet?"},
+        "motion_1": {"en": "You go. I'll stay."},
+        "motion_2": {"en": "Slide over!"},
+        "motion_3": {"en": "Somebody move. Not me."},
+        "throw_1": {"en": "Splashdown!"},
+        "throw_2": {"en": "Told you. Cannon."},
+        "beat_1": {"en": "I moved! Did you see? I MOVED!"},
+        "score_1": {"en": "I ran?! I RAN!"},
+        "tackle_1": {"en": "You ran into me. That's on you."},
+        "ouch_1": {"en": "Okay. That's fair."},
+        "ouch_2": {"en": "I'll just lie here a while."},
+        "ouch_3": {"en": "My bad. Wrong team."},
+        "taunt_1": {"en": "Sit down. I do it all day."},
+        "chatter_1": {"en": "Running is for other people."},
+        "chatter_2": {"en": "My arm is tired of being this good."},
+        "chatter_3": {"en": "Nice breeze today."}
+      }
+    },
+    "coco_stands_her_ground": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[deadpan] [flat]"},
+      "taunts": ["arms_crossed"],
+      "lines": {
+        "tackle_1": {"en": "No."},
+        "tackle_2": {"en": "Stop."},
+        "tackle_3": {"en": "Far enough."},
+        "big_1": {"en": "Hm."},
+        "big_2": {"en": "Sit."},
+        "takeaway_1": {"en": "Mine."},
+        "ouch_1": {"en": "...Fine."},
+        "ouch_2": {"en": "I let you."},
+        "taunt_1": {"en": "Still here."},
+        "chatter_1": {"en": "Mm."},
+        "chatter_2": {"en": "I'm not moving."},
+        "chatter_3": {"en": "Wind's changing."}
+      }
+    },
+    "pardon_me_patel": {
+      "voice": {"id": "", "name": "", "accent": "soft Indian", "delivery": "[polite] [flustered]"},
+      "taunts": ["bow"],
+      "lines": {
+        "tackle_1": {"en": "Pardon me!"},
+        "tackle_2": {"en": "So sorry about that!"},
+        "tackle_3": {"en": "Excuse me, coming through!"},
+        "big_1": {"en": "Oh dear! Are you alright?!"},
+        "big_2": {"en": "I'll pay for that!"},
+        "takeaway_1": {"en": "Sorry, is this yours? I'll keep it."},
+        "ouch_1": {"en": "No no, my fault entirely!"},
+        "ouch_2": {"en": "Quite alright! Ow."},
+        "taunt_1": {"en": "Sorry. Not sorry. ...Sorry."},
+        "chatter_1": {"en": "Lovely weather for it!"},
+        "chatter_2": {"en": "Does anyone validate parking?"},
+        "chatter_3": {"en": "I told my wife I'd be home by six."}
+      }
+    },
+    "baby_face_tank": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[intense] [growling]"},
+      "taunts": ["flex"],
+      "lines": {
+        "tackle_1": {"en": "Personal. That was personal."},
+        "tackle_2": {"en": "Every. Single. Snap."},
+        "tackle_3": {"en": "Remember this face."},
+        "big_1": {"en": "Flattened. As promised."},
+        "big_2": {"en": "Tank does not brake."},
+        "takeaway_1": {"en": "I TOLD you I was serious."},
+        "ouch_1": {"en": "Noted. You're on my list."},
+        "ouch_2": {"en": "I will remember this forever."},
+        "taunt_1": {"en": "I'm glaring. This is glaring."},
+        "chatter_1": {"en": "I don't smile on game day."},
+        "chatter_2": {"en": "No juice box. I'm FINE."},
+        "chatter_3": {"en": "They carded me at the gate again.", "note": "Carded: asked for proof of age."}
+      }
+    },
+    "marathon_morales": {
+      "voice": {"id": "", "name": "", "accent": "light Spanish", "delivery": "[cheerful] [energetic]"},
+      "taunts": ["tap_wrist"],
+      "lines": {
+        "got_it_1": {"en": "Got it! Still on pace!"},
+        "got_it_2": {"en": "Catch AND cardio!"},
+        "beat_1": {"en": "On your left!"},
+        "beat_2": {"en": "Personal best!"},
+        "score_1": {"en": "Finish line! Where's my medal?"},
+        "tackle_1": {"en": "Caught you! Negative split!", "note": "Negative split: running the second half faster than the first."},
+        "takeaway_1": {"en": "I'll run that back. ALL the way back."},
+        "ouch_1": {"en": "Cramp! No, wait. Tackle."},
+        "ouch_2": {"en": "That ruins my split time."},
+        "taunt_1": {"en": "I could do this for twenty-six miles!"},
+        "chatter_1": {"en": "I ran here this morning. From home."},
+        "chatter_2": {"en": "Hydrate, everybody! Hydrate!"}
+      }
+    },
+    "little_mittens": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[quiet] [confident]"},
+      "taunts": ["dust_off"],
+      "lines": {
+        "got_it_1": {"en": "Yep."},
+        "got_it_2": {"en": "That's what the hands are for."},
+        "beat_1": {"en": "Nope."},
+        "beat_2": {"en": "Bye."},
+        "score_1": {"en": "Told you."},
+        "tackle_1": {"en": "I'm small. Not weak."},
+        "takeaway_1": {"en": "Thanks. Mine now."},
+        "ouch_1": {"en": "...Ow. Don't tell anyone."},
+        "ouch_2": {"en": "I'm fine. I'm FINE."},
+        "taunt_1": {"en": "Mittens. Remember the name."},
+        "chatter_1": {"en": "Don't call me little."},
+        "chatter_2": {"en": "I have a math test tomorrow."}
+      }
+    },
+    "nonno_thunder": {
+      "voice": {"id": "s2wvuS7SwITYg8dqsJdn", "name": "Old Italian Man angry and nostalgic", "accent": "Italian", "delivery": "[shouting] [proud]"},
+      "taunts": ["wave_off"],
+      "lines": {
+        "beat_1": {"en": "Move! Nonno coming through!"},
+        "beat_2": {"en": "Like a meatball through sauce!"},
+        "beat_3": {"en": "My nonna hits harder!"},
+        "score_1": {"en": "Mamma mia, what a run!"},
+        "got_it_1": {"en": "I got it! Sit down, I got it!"},
+        "tackle_1": {"en": "You stay! Eat something!"},
+        "takeaway_1": {"en": "Thank you! Very generous!"},
+        "ouch_1": {"en": "I'm not tired! I'm RESTING!"},
+        "ouch_2": {"en": "Ay! Watch the knees!"},
+        "taunt_1": {"en": "You call that a tackle? Bah!"},
+        "chatter_1": {"en": "Tired? Me? ...Somebody bring a chair."},
+        "chatter_2": {"en": "After the game, everybody eats!"}
+      }
+    },
+    "oopsie_daisy": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[giggly] [flustered]"},
+      "taunts": ["bow"],
+      "lines": {
+        "big_1": {"en": "Oh gosh, I broke one!"},
+        "tackle_1": {"en": "I barely touched you!"},
+        "tackle_2": {"en": "You're so light! Sorry!"},
+        "got_it_1": {"en": "Whoa! It stuck!"},
+        "got_it_2": {"en": "Don't look at me, I'll drop it!"},
+        "beat_1": {"en": "Oh! You fell off!"},
+        "takeaway_1": {"en": "Finders... sorry-ers.", "note": "After 'finders keepers'."},
+        "score_1": {"en": "I didn't trip! I didn't trip!"},
+        "ouch_1": {"en": "Oopsie. My turn."},
+        "taunt_1": {"en": "Want a hand up? Careful, I squeeze."},
+        "chatter_1": {"en": "I'm a hugger. It's a problem."},
+        "chatter_2": {"en": "I tripped over the fifty-yard line."}
+      }
+    },
+    "peaches_beauregard": {
+      "voice": {"id": "", "name": "", "accent": "American Southern", "delivery": "[commanding] [gracious]"},
+      "taunts": ["bow"],
+      "lines": {
+        "cadence_1": {"en": "Listen closely, I'll say it once."},
+        "cadence_2": {"en": "Eyes on me, darlings."},
+        "cadence_3": {"en": "Positions. Properly, please."},
+        "cadence_4": {"en": "We'll do this graciously."},
+        "hut_1": {"en": "Hut."},
+        "hut_2": {"en": "Now, please!"},
+        "call_1": {"en": "Set! Set!"},
+        "call_2": {"en": "Georgia! Georgia!"},
+        "call_3": {"en": "Posture! Posture!"},
+        "call_4": {"en": "Charm! Charm!"},
+        "call_5": {"en": "Do keep up! Do keep up!"},
+        "silly_1": {"en": "I left the oven on!"},
+        "silly_2": {"en": "Who chose these colours?"},
+        "silly_3": {"en": "No elbows on the field!"},
+        "silly_4": {"en": "I am not perspiring. Stop looking."},
+        "motion_1": {"en": "You. Over there. Thank you."},
+        "motion_2": {"en": "Shoo! Shoo!"},
+        "motion_3": {"en": "Tidy up that line!"},
+        "throw_1": {"en": "As I intended."},
+        "throw_2": {"en": "You're welcome, dear."},
+        "beat_1": {"en": "Not without an invitation."},
+        "score_1": {"en": "Naturally."},
+        "tackle_1": {"en": "That is quite enough."},
+        "ouch_1": {"en": "Unhand me this instant!"},
+        "ouch_2": {"en": "I shall speak to your mother."},
+        "ouch_3": {"en": "That was... unladylike of me."},
+        "taunt_1": {"en": "Do try harder, dear."},
+        "chatter_1": {"en": "Standards, people. Standards."},
+        "chatter_2": {"en": "I've hosted tougher luncheons."},
+        "chatter_3": {"en": "Somebody fix that hem."}
+      }
+    },
+    "big_fuzz_melba": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[laughing] [booming]"},
+      "taunts": ["point_laugh"],
+      "lines": {
+        "tackle_1": {"en": "Freeze! It's the Fuzz!", "note": "'The fuzz' is slang for the police; her name and her hair."},
+        "tackle_2": {"en": "You're under arrest, baby!"},
+        "tackle_3": {"en": "Pull over!"},
+        "big_1": {"en": "Book 'em!"},
+        "big_2": {"en": "Big Fuzz, big BOOM!"},
+        "takeaway_1": {"en": "Evidence! I'm keeping it!"},
+        "ouch_1": {"en": "Who touched the fuzz?!"},
+        "ouch_2": {"en": "Officer down! Ha!"},
+        "taunt_1": {"en": "Can't fuzz with THIS!"},
+        "chatter_1": {"en": "The hair adds six inches. I earned 'em."},
+        "chatter_2": {"en": "I lost a football in here once."},
+        "chatter_3": {"en": "Peachy! Just peachy!"}
+      }
+    },
+    "dessert_first_delgado": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[dreamy] [happy]"},
+      "taunts": ["pat_belly"],
+      "lines": {
+        "tackle_1": {"en": "You're toast. Mmm. Toast."},
+        "tackle_2": {"en": "Sorry, I thought you were a churro."},
+        "tackle_3": {"en": "Stay. Like pudding."},
+        "big_1": {"en": "Splat! Like flan!"},
+        "big_2": {"en": "Whipped! ...Cream."},
+        "takeaway_1": {"en": "Ooh! Leftovers!"},
+        "ouch_1": {"en": "Ow. My cake hole."},
+        "ouch_2": {"en": "I dropped my snack!"},
+        "taunt_1": {"en": "Life is short. Eat dessert first."},
+        "chatter_1": {"en": "Is there pie at halftime?"},
+        "chatter_2": {"en": "I smell churros. Anyone smell churros?"},
+        "chatter_3": {"en": "Mmm... donuts..."}
+      }
+    },
+    "audit_freestone": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[weary] [dry]"},
+      "taunts": ["finger_wag"],
+      "lines": {
+        "tackle_1": {"en": "By the book."},
+        "tackle_2": {"en": "[sighs] Again?"},
+        "tackle_3": {"en": "Rule four. No running past me."},
+        "big_1": {"en": "That was regulation."},
+        "big_2": {"en": "Filed. Under 'flattened'."},
+        "takeaway_1": {"en": "Technically, this is mine now."},
+        "ouch_1": {"en": "[sighs] Of course."},
+        "ouch_2": {"en": "I'd like that reviewed."},
+        "taunt_1": {"en": "I'm not impressed. I'm never impressed."},
+        "chatter_1": {"en": "[long sigh]"},
+        "chatter_2": {"en": "I had a hobby once."},
+        "chatter_3": {"en": "Does this count as exercise? I'm logging it."}
+      }
+    },
+    "motormouth_mehta": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[excited] [fast]"},
+      "taunts": ["finger_wag"],
+      "lines": {
+        "got_it_1": {"en": "That's going in the group chat!"},
+        "got_it_2": {"en": "Extra credit!"},
+        "beat_1": {"en": "Late for class! Move!"},
+        "beat_2": {"en": "Can't talk, running! Still talking!"},
+        "score_1": {"en": "A plus! A PLUS!"},
+        "tackle_1": {"en": "Pop quiz! You failed!"},
+        "takeaway_1": {"en": "Thanks! Borrowing this. Forever."},
+        "ouch_1": {"en": "I have a midterm tomorrow!"},
+        "ouch_2": {"en": "That's going in my journal."},
+        "taunt_1": {"en": "Should have studied!"},
+        "chatter_1": {"en": "I've had four coffees. FOUR."},
+        "chatter_2": {"en": "Quick question. Actually nine questions."}
+      }
+    },
+    "pops_blossom": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[chuckling] [warm]"},
+      "taunts": ["dust_off"],
+      "lines": {
+        "got_it_1": {"en": "Pops still got hands!"},
+        "got_it_2": {"en": "Like pickin' peaches."},
+        "beat_1": {"en": "Heh heh! Missed!"},
+        "beat_2": {"en": "Old dog, new tricks!"},
+        "score_1": {"en": "Heh heh heh! Pops dances tonight!"},
+        "tackle_1": {"en": "Gotcha, young'un!"},
+        "takeaway_1": {"en": "Finders keepers, heh heh!"},
+        "ouch_1": {"en": "Whoo! Felt that in my dentures."},
+        "ouch_2": {"en": "Help an old man up, would you?"},
+        "taunt_1": {"en": "Beat by a grandpa! Heh heh!"},
+        "chatter_1": {"en": "My grandkids think I'm at bingo."},
+        "chatter_2": {"en": "Nap time's at four. Let's hurry."}
+      }
+    },
+    "rusty_cobbler": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[relaxed] [casual]"},
+      "taunts": ["wave_off"],
+      "lines": {
+        "beat_1": {"en": "Eh. No big deal."},
+        "beat_2": {"en": "Whoops. 'Scuse me."},
+        "beat_3": {"en": "Yeah, that happens."},
+        "score_1": {"en": "Huh. Neat."},
+        "got_it_1": {"en": "Sure. Why not."},
+        "tackle_1": {"en": "There you go, buddy."},
+        "takeaway_1": {"en": "Oh. Cool. Free ball."},
+        "ouch_1": {"en": "Eh."},
+        "ouch_2": {"en": "Fair enough."},
+        "taunt_1": {"en": "No hard feelings. Some, maybe."},
+        "chatter_1": {"en": "We winning? Eh. Either way."},
+        "chatter_2": {"en": "I left the truck running."}
+      }
+    },
+    "mama_crumble": {
+      "voice": {"id": "", "name": "", "accent": "Filipino", "delivery": "[fussy] [warm]"},
+      "taunts": ["finger_wag"],
+      "lines": {
+        "got_it_1": {"en": "Fresh out of the oven!"},
+        "got_it_2": {"en": "Soft hands. From kneading."},
+        "big_1": {"en": "Flattened like dough!"},
+        "tackle_1": {"en": "That's how the cookie crumbles!"},
+        "tackle_2": {"en": "You crumble!"},
+        "beat_1": {"en": "Out of my kitchen!"},
+        "takeaway_1": {"en": "I'll take that to go!"},
+        "score_1": {"en": "Baked to perfection!"},
+        "ouch_1": {"en": "Ay! My buns!"},
+        "taunt_1": {"en": "Half-baked, anak. Half-baked.", "note": "Anak: Tagalog for 'child', said fondly."},
+        "chatter_1": {"en": "Who wants a muffin? I have muffins."},
+        "chatter_2": {"en": "Flour on my jersey again."}
+      }
+    },
+    "howitzer_haddad": {
+      "voice": {"id": "", "name": "", "accent": "light Lebanese", "delivery": "[shouting] [proud]"},
+      "taunts": ["flex"],
+      "lines": {
+        "cadence_1": {"en": "LISTEN! Everybody LISTEN!"},
+        "cadence_2": {"en": "I have a plan! It's throwing!"},
+        "cadence_3": {"en": "Watch and learn, my friends!"},
+        "cadence_4": {"en": "Big arm! Big play! Ready!"},
+        "hut_1": {"en": "Hut!"},
+        "hut_2": {"en": "YALLA!", "note": "Arabic: 'let's go'."},
+        "call_1": {"en": "Yalla! Yalla!"},
+        "call_2": {"en": "Kill! Kill! Kill!"},
+        "call_3": {"en": "Big one! Big one!"},
+        "call_4": {"en": "Habibi! Habibi!", "note": "Arabic: 'my dear', said to friends."},
+        "call_5": {"en": "Watch the blitz! Watch the blitz!"},
+        "silly_1": {"en": "My cousin throws harder! No he doesn't!"},
+        "silly_2": {"en": "I forgot the snap count!"},
+        "silly_3": {"en": "Who's hungry? After! AFTER!"},
+        "silly_4": {"en": "I am not shouting! THIS is shouting!"},
+        "motion_1": {"en": "Habibi! Other side!"},
+        "motion_2": {"en": "Move! Move!"},
+        "motion_3": {"en": "You! Yes, you! Over there!"},
+        "throw_1": {"en": "Beautiful! Like my mother's cooking!"},
+        "throw_2": {"en": "Did you SEE that?! I saw it!"},
+        "beat_1": {"en": "Ha! Even I can run!"},
+        "score_1": {"en": "Call my mother! CALL HER!"},
+        "tackle_1": {"en": "Come here, my friend!"},
+        "ouch_1": {"en": "Not the arm! Anything but the arm!"},
+        "ouch_2": {"en": "This is an outrage!"},
+        "ouch_3": {"en": "I meant to do that! No I didn't!"},
+        "taunt_1": {"en": "Sit, habibi. Watch a professional."},
+        "chatter_1": {"en": "I'm the best. Ask me. I'll tell you."},
+        "chatter_2": {"en": "Harder. Always harder."},
+        "chatter_3": {"en": "My arm has its own passport."}
+      }
+    },
+    "granny_smith": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[stern] [low]"},
+      "taunts": ["arms_crossed"],
+      "lines": {
+        "tackle_1": {"en": "Sit your behind down."},
+        "tackle_2": {"en": "I raised six. You're nothing."},
+        "tackle_3": {"en": "Don't make me come back there."},
+        "big_1": {"en": "I TOLD you once."},
+        "big_2": {"en": "That's a whupping."},
+        "takeaway_1": {"en": "Give me that. You can't be trusted."},
+        "ouch_1": {"en": "Oh, you've done it now."},
+        "ouch_2": {"en": "I've had worse from a toddler."},
+        "taunt_1": {"en": "Go on. Try me again."},
+        "chatter_1": {"en": "Mm-hm."},
+        "chatter_2": {"en": "Stand up straight, all of you."},
+        "chatter_3": {"en": "Lord, give me patience."}
+      }
+    },
+    "mac_intosh": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[nerdy] [earnest]"},
+      "taunts": ["push_glasses"],
+      "lines": {
+        "tackle_1": {"en": "Have you tried turning around?", "note": "After the help-desk line 'have you tried turning it off and on again?'."},
+        "tackle_2": {"en": "Error. Runner not found."},
+        "tackle_3": {"en": "Access denied."},
+        "big_1": {"en": "Blue screen!"},
+        "big_2": {"en": "Force quit!"},
+        "takeaway_1": {"en": "File transferred. To me."},
+        "ouch_1": {"en": "I need to reboot."},
+        "ouch_2": {"en": "Ow. That voids my warranty."},
+        "taunt_1": {"en": "Have you tried being better?"},
+        "chatter_1": {"en": "Is there wi-fi out here?"},
+        "chatter_2": {"en": "Technically it's a prolate spheroid."},
+        "chatter_3": {"en": "Actually..."}
+      }
+    },
+    "diva_delicious": {
+      "voice": {"id": "", "name": "", "accent": "Spanish", "delivery": "[dramatic] [grand]"},
+      "taunts": ["blow_kiss"],
+      "lines": {
+        "tackle_1": {"en": "Not on MY stage, mi amor!"},
+        "tackle_2": {"en": "Down, darling. I'm working."},
+        "tackle_3": {"en": "NO ONE upstages me!"},
+        "big_1": {"en": "Fabulous! And devastating!"},
+        "big_2": {"en": "DRAMA!"},
+        "takeaway_1": {"en": "Mine. Like the spotlight."},
+        "ouch_1": {"en": "My NAILS!"},
+        "ouch_2": {"en": "Who touched the diva?! WHO?!"},
+        "taunt_1": {"en": "Kiss the ring, mi amor."},
+        "chatter_1": {"en": "They're ALL my good side."},
+        "chatter_2": {"en": "Where is my close-up?"},
+        "chatter_3": {"en": "Delicious. Simply delicious."}
+      }
+    },
+    "blink_warsame": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[eager] [fast]"},
+      "taunts": ["tap_wrist"],
+      "lines": {
+        "got_it_1": {"en": "Blink! Got it!"},
+        "got_it_2": {"en": "First! I'm first!"},
+        "beat_1": {"en": "Don't blink!"},
+        "beat_2": {"en": "Already gone!"},
+        "score_1": {"en": "First place! Again!"},
+        "tackle_1": {"en": "Caught you! I catch everybody!"},
+        "takeaway_1": {"en": "Blink! Mine!"},
+        "ouch_1": {"en": "False start! That was a false start!"},
+        "ouch_2": {"en": "I'm up! I'm up! Let's go!"},
+        "taunt_1": {"en": "You blinked."},
+        "chatter_1": {"en": "Can we start? Can we start NOW?"},
+        "chatter_2": {"en": "I did my warm-up twice."}
+      }
+    },
+    "cool_hand_fuji": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[cool] [smooth]"},
+      "taunts": ["dust_off"],
+      "lines": {
+        "got_it_1": {"en": "Caught it. Hair's still perfect."},
+        "got_it_2": {"en": "One hand. Other's for the hair."},
+        "beat_1": {"en": "Watch the tips!", "note": "His bleached hair tips."},
+        "beat_2": {"en": "Frosted and gone."},
+        "score_1": {"en": "Touchdown. Mirror, please."},
+        "tackle_1": {"en": "I messed up my hair for THIS?"},
+        "takeaway_1": {"en": "Picked. Clean."},
+        "ouch_1": {"en": "THE HAIR! Check the hair!"},
+        "ouch_2": {"en": "Somebody get my gel."},
+        "taunt_1": {"en": "Jealous of the tips? Understandable."},
+        "chatter_1": {"en": "Forty minutes on this hair. Worth it."},
+        "chatter_2": {"en": "Is it windy? Tell me it's not windy."}
+      }
+    },
+    "honey_crisp": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[giggly] [sweet]"},
+      "taunts": ["blow_kiss"],
+      "lines": {
+        "beat_1": {"en": "Buzz buzz, bye!"},
+        "beat_2": {"en": "Too sweet to catch!"},
+        "beat_3": {"en": "Crisp cut!"},
+        "score_1": {"en": "Sweet as honey!"},
+        "got_it_1": {"en": "Stuck like honey!"},
+        "tackle_1": {"en": "Stung you!"},
+        "takeaway_1": {"en": "That's Honey's now!"},
+        "ouch_1": {"en": "Ow! Apples bruise, you know!"},
+        "ouch_2": {"en": "Crisp! Not crunched!"},
+        "taunt_1": {"en": "Got stung, sugar?"},
+        "chatter_1": {"en": "I'm small. Everything is a hurdle."},
+        "chatter_2": {"en": "Snack time? I brought apple slices."}
+      }
+    },
+    "easy_does_it_begay": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[calm] [slow]"},
+      "taunts": ["wave_off"],
+      "lines": {
+        "got_it_1": {"en": "Good throw. Finally."},
+        "got_it_2": {"en": "Like I've done it before. I have."},
+        "big_1": {"en": "Sorry. You were in a hurry."},
+        "tackle_1": {"en": "Where's the fire?"},
+        "tackle_2": {"en": "Sit a while."},
+        "beat_1": {"en": "You'll learn."},
+        "takeaway_1": {"en": "Thanks. I'll walk it back."},
+        "score_1": {"en": "Took my time. Still got here."},
+        "ouch_1": {"en": "Hm. That's new."},
+        "taunt_1": {"en": "Slow down. You'll live longer."},
+        "chatter_1": {"en": "I'll run when it matters."},
+        "chatter_2": {"en": "Nice sky today."}
+      }
+    },
+    "scooter_huckleberry": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[shouting] [cheeky]"},
+      "taunts": ["point_laugh"],
+      "lines": {
+        "cadence_1": {"en": "Alright, grown-ups, listen up!"},
+        "cadence_2": {"en": "Follow me! I'm fast!"},
+        "cadence_3": {"en": "Plan: I run. You block."},
+        "cadence_4": {"en": "Don't be scared! I'm not!"},
+        "hut_1": {"en": "Hut!"},
+        "hut_2": {"en": "CHARGE!"},
+        "call_1": {"en": "Blue forty-two! ...no wait, forty-three!"},
+        "call_2": {"en": "Scooter! Scooter!"},
+        "call_3": {"en": "Zoom! Zoom!"},
+        "call_4": {"en": "Huckleberry! Huckleberry!"},
+        "call_5": {"en": "Go time! Go time!"},
+        "silly_1": {"en": "Hut! Hut! GOOSE!", "note": "After the children's game Duck, Duck, Goose."},
+        "silly_2": {"en": "My shoe's untied! Never mind!"},
+        "silly_3": {"en": "Who's the boss? Me! I'm twelve!"},
+        "silly_4": {"en": "Is it Tuesday? TUESDAY!"},
+        "motion_1": {"en": "Scoot your boot!"},
+        "motion_2": {"en": "Go go go, other side!"},
+        "motion_3": {"en": "Walkies!"},
+        "throw_1": {"en": "Bullseye! I'm a genius!"},
+        "throw_2": {"en": "Told you I can throw!"},
+        "beat_1": {"en": "Too slow, old-timer!"},
+        "score_1": {"en": "Scooter scores! Obviously!"},
+        "tackle_1": {"en": "I got one! A BIG one!"},
+        "ouch_1": {"en": "That tickled! ...Ow."},
+        "ouch_2": {"en": "I'm okay! Don't call my mom!"},
+        "ouch_3": {"en": "Do-over! I call do-over!"},
+        "taunt_1": {"en": "Beat by a kid! Ha!"},
+        "chatter_1": {"en": "I'm the captain. I decided."},
+        "chatter_2": {"en": "One day I'll be taller than all of you."},
+        "chatter_3": {"en": "Is there a snack bar?"}
+      }
+    },
+    "shush_nguyen": {
+      "voice": {"id": "", "name": "", "accent": "light Vietnamese", "delivery": "[nervous] [hushed]"},
+      "taunts": ["shush"],
+      "lines": {
+        "tackle_1": {"en": "Shhh!"},
+        "tackle_2": {"en": "Quiet, please!"},
+        "tackle_3": {"en": "No running in the library!"},
+        "big_1": {"en": "Oh! Overdue!"},
+        "big_2": {"en": "That's a fine! A BIG fine!"},
+        "takeaway_1": {"en": "This is checked out. To me."},
+        "ouch_1": {"en": "Oh dear, oh dear, oh dear."},
+        "ouch_2": {"en": "Indoor voices! Indoor HITS!"},
+        "taunt_1": {"en": "Shhhhhhh."},
+        "chatter_1": {"en": "It's so loud out here."},
+        "chatter_2": {"en": "I should be shelving."},
+        "chatter_3": {"en": "Is anyone else frightened? Just me?"}
+      }
+    },
+    "prickly_pete": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[cranky] [shouting]"},
+      "taunts": ["shake_fist"],
+      "lines": {
+        "tackle_1": {"en": "Get off my field!"},
+        "tackle_2": {"en": "And STAY down!"},
+        "tackle_3": {"en": "Whippersnapper!"},
+        "big_1": {"en": "Ha! Serves you right!"},
+        "big_2": {"en": "That's for stepping on my grass!"},
+        "takeaway_1": {"en": "Gimme that! You don't deserve it!"},
+        "ouch_1": {"en": "I'll sue!"},
+        "ouch_2": {"en": "My cactus hits harder!"},
+        "taunt_1": {"en": "What are YOU looking at?"},
+        "chatter_1": {"en": "Too loud. Too bright. Too many people."},
+        "chatter_2": {"en": "Who's in charge? I've got complaints."},
+        "chatter_3": {"en": "Bah! Humbug!"}
+      }
+    },
+    "mellow_briar": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[mellow] [slow]"},
+      "taunts": ["peace_sign"],
+      "lines": {
+        "tackle_1": {"en": "Whoa. Sorry, man."},
+        "tackle_2": {"en": "Peace, friend. Lie down."},
+        "tackle_3": {"en": "Easy, man. Easy."},
+        "big_1": {"en": "Whoa. Heavy."},
+        "big_2": {"en": "That was, like, physics."},
+        "takeaway_1": {"en": "Far out. A gift."},
+        "ouch_1": {"en": "It's all good, man."},
+        "ouch_2": {"en": "The grass is nice down here."},
+        "taunt_1": {"en": "No bad vibes. Just you losing."},
+        "chatter_1": {"en": "Duuude. Look at that cloud."},
+        "chatter_2": {"en": "We're all one team, man. Cosmically."},
+        "chatter_3": {"en": "Is anybody else hungry?"}
+      }
+    },
+    "barbecue_silva": {
+      "voice": {"id": "", "name": "", "accent": "Brazilian", "delivery": "[cheerful] [warm]"},
+      "taunts": ["pat_belly"],
+      "lines": {
+        "got_it_1": {"en": "Got it! Like the last sausage!"},
+        "got_it_2": {"en": "Hot off the grill!"},
+        "beat_1": {"en": "Sizzle!"},
+        "beat_2": {"en": "Can't stop! The meat is burning!"},
+        "score_1": {"en": "Touchdown! Fire up the grill!"},
+        "tackle_1": {"en": "You're done! Medium rare!"},
+        "takeaway_1": {"en": "Free meat! I mean, ball!"},
+        "ouch_1": {"en": "Ai! My ribs! The good ones!"},
+        "ouch_2": {"en": "Well done. TOO well done."},
+        "taunt_1": {"en": "You're still invited, my friend!"},
+        "chatter_1": {"en": "Who's bringing the charcoal?"},
+        "chatter_2": {"en": "After this, churrasco at my place!", "note": "Churrasco: Brazilian barbecue."}
+      }
+    },
+    "whatever_currant": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[bored] [deadpan]"},
+      "taunts": ["slow_clap"],
+      "lines": {
+        "got_it_1": {"en": "Whatever. Caught it."},
+        "got_it_2": {"en": "Ugh. Fine."},
+        "beat_1": {"en": "Don't touch me."},
+        "beat_2": {"en": "Ew. Bye."},
+        "score_1": {"en": "Yay. I guess."},
+        "tackle_1": {"en": "Conformist."},
+        "takeaway_1": {"en": "Cool. Whatever."},
+        "ouch_1": {"en": "Pain is all I know."},
+        "ouch_2": {"en": "Ugh. Typical."},
+        "taunt_1": {"en": "That was embarrassing. For you. Conformist."},
+        "chatter_1": {"en": "You're all such conformists."},
+        "chatter_2": {"en": "I didn't ask to be here."}
+      }
+    },
+    "abuela_lightning": {
+      "voice": {"id": "", "name": "", "accent": "Mexican Spanish", "delivery": "[gleeful] [shouting]"},
+      "taunts": ["point_laugh"],
+      "lines": {
+        "beat_1": {"en": "Too slow, corazon!"},
+        "beat_2": {"en": "Ha ha! Abuela's still got it!"},
+        "beat_3": {"en": "Andale! Keep up!"},
+        "score_1": {"en": "Beat you all! Again!"},
+        "got_it_1": {"en": "Gracias, corazon!"},
+        "tackle_1": {"en": "Got you! Now call your mother!"},
+        "takeaway_1": {"en": "Ay, thank you! How thoughtful!"},
+        "ouch_1": {"en": "Ay ay ay! My good hip!"},
+        "ouch_2": {"en": "Careful! I bruise like a berry!"},
+        "taunt_1": {"en": "Outrun by a grandmother! Ha!"},
+        "chatter_1": {"en": "In my day I was FASTER. Imagine."},
+        "chatter_2": {"en": "Who wants to race? Cowards!"}
+      }
+    },
+    "whistle_okafor": {
+      "voice": {"id": "", "name": "", "accent": "Nigerian", "delivery": "[upbeat] [bossy]"},
+      "taunts": ["blow_whistle"],
+      "lines": {
+        "got_it_1": {"en": "Good hands! Mine! Good hands!"},
+        "got_it_2": {"en": "That's how we do it, class!"},
+        "big_1": {"en": "Drop and give me twenty!"},
+        "tackle_1": {"en": "Tweet! Down!"},
+        "tackle_2": {"en": "No running in my gym!"},
+        "beat_1": {"en": "Knees up! Like me!"},
+        "takeaway_1": {"en": "Thank you! Ten laps for you!"},
+        "score_1": {"en": "Gold star for me!"},
+        "ouch_1": {"en": "Walk it off, Okafor! Walk it off!"},
+        "taunt_1": {"en": "Again! With effort this time!"},
+        "chatter_1": {"en": "Hustle! Even standing, hustle!"},
+        "chatter_2": {"en": "Does anyone here stretch? Anyone?"}
+      }
+    },
+    "colonel_concord": {
+      "voice": {"id": "", "name": "", "accent": "American, old-fashioned", "delivery": "[blustering] [shouting]"},
+      "taunts": ["salute"],
+      "lines": {
+        "cadence_1": {"en": "Attention! Fall in!"},
+        "cadence_2": {"en": "Company, at the ready!"},
+        "cadence_3": {"en": "Steady, troops! Steady!"},
+        "cadence_4": {"en": "Hold the line, by thunder!"},
+        "hut_1": {"en": "Hut!"},
+        "hut_2": {"en": "FORWARD, MARCH!"},
+        "call_1": {"en": "Fifty-four is the Mike! Fifty-four!", "note": "Real quarterback talk: naming the middle linebacker."},
+        "call_2": {"en": "Tango twenty-two! Tango twenty-two!"},
+        "call_3": {"en": "Bugle! Bugle!"},
+        "call_4": {"en": "Flank left! Flank left!"},
+        "call_5": {"en": "Hold your fire! Hold your fire!"},
+        "silly_1": {"en": "In MY day we snapped it uphill!"},
+        "silly_2": {"en": "Who ARE you people?!"},
+        "silly_3": {"en": "Where is my horse?!"},
+        "silly_4": {"en": "Purple! Seven... teen... ish!"},
+        "motion_1": {"en": "You there! Fall in!"},
+        "motion_2": {"en": "Double time! Double time!"},
+        "motion_3": {"en": "About face! Other side!"},
+        "throw_1": {"en": "A fine volley!"},
+        "throw_2": {"en": "Hmph. Adequate."},
+        "beat_1": {"en": "Ha! Outflanked!"},
+        "score_1": {"en": "Victory! As expected!"},
+        "tackle_1": {"en": "Halt! By thunder, HALT!"},
+        "ouch_1": {"en": "Insubordination!"},
+        "ouch_2": {"en": "Disgraceful! Simply disgraceful!"},
+        "ouch_3": {"en": "I blame the youth!"},
+        "taunt_1": {"en": "Dismissed!"},
+        "chatter_1": {"en": "Things were better in my day."},
+        "chatter_2": {"en": "Harrumph!"},
+        "chatter_3": {"en": "No discipline. None whatsoever."}
+      }
+    },
+    "mullet_mack": {
+      "voice": {"id": "", "name": "", "accent": "American, rural drawl", "delivery": "[gruff] [low]"},
+      "taunts": ["wave_off"],
+      "lines": {
+        "tackle_1": {"en": "Road closed."},
+        "tackle_2": {"en": "Ten-four. You're down.", "note": "CB radio talk; he is a truck driver."},
+        "tackle_3": {"en": "End of the road, good buddy."},
+        "big_1": {"en": "Honk honk."},
+        "big_2": {"en": "Eighteen wheels. No brakes."},
+        "takeaway_1": {"en": "That's my haul now."},
+        "ouch_1": {"en": "Flat tire."},
+        "ouch_2": {"en": "Who cut me off?!"},
+        "taunt_1": {"en": "Keep on truckin'. Elsewhere."},
+        "chatter_1": {"en": "Breaker one-nine. This is boring."},
+        "chatter_2": {"en": "I got a load due in Tulsa."},
+        "chatter_3": {"en": "Business in front. Party in back.", "note": "The usual description of a mullet haircut."}
+      }
+    },
+    "wrinkles_papadakis": {
+      "voice": {"id": "", "name": "", "accent": "Greek", "delivery": "[gravelly] [proud]"},
+      "taunts": ["flex"],
+      "lines": {
+        "tackle_1": {"en": "Fifty years I do this!"},
+        "tackle_2": {"en": "Opa! Down you go!"},
+        "tackle_3": {"en": "I've lifted crates heavier than you."},
+        "big_1": {"en": "OPA!"},
+        "big_2": {"en": "Like a sack of olives!"},
+        "takeaway_1": {"en": "Efharisto! Thank you!", "note": "Efharisto: Greek for 'thank you'."},
+        "ouch_1": {"en": "Bah. A seagull hit me harder."},
+        "ouch_2": {"en": "One more wrinkle. No problem."},
+        "taunt_1": {"en": "You're soft. Like feta."},
+        "chatter_1": {"en": "On the docks, this is a coffee break."},
+        "chatter_2": {"en": "Every wrinkle, a story. Mostly fish."},
+        "chatter_3": {"en": "My yiayia tackled harder.", "note": "Yiayia: Greek for 'grandmother'."}
+      }
+    },
+    "mortar_fifita": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[blunt] [flat]"},
+      "taunts": ["arms_crossed"],
+      "lines": {
+        "tackle_1": {"en": "Nope."},
+        "tackle_2": {"en": "Weak."},
+        "tackle_3": {"en": "Is that it?"},
+        "big_1": {"en": "Better. Still weak."},
+        "big_2": {"en": "Felt nothing."},
+        "takeaway_1": {"en": "Give."},
+        "ouch_1": {"en": "Fine. One."},
+        "ouch_2": {"en": "Do that again. See what happens."},
+        "taunt_1": {"en": "I've seen harder drywall."},
+        "chatter_1": {"en": "Soft. All of you."},
+        "chatter_2": {"en": "Call that a hit?"},
+        "chatter_3": {"en": "I lay bricks for fun. Think about that."}
+      }
+    },
+    "stretch_trellis": {
+      "voice": {"id": "", "name": "", "accent": "light East African", "delivery": "[grave] [slow]"},
+      "taunts": ["arms_crossed"],
+      "lines": {
+        "tackle_1": {"en": "It is done."},
+        "tackle_2": {"en": "You may rest now."},
+        "big_1": {"en": "So it ends."},
+        "takeaway_1": {"en": "This was always mine."},
+        "takeaway_2": {"en": "I saw it before you threw it."},
+        "got_it_1": {"en": "Received."},
+        "beat_1": {"en": "I think not."},
+        "score_1": {"en": "As foreseen."},
+        "ouch_1": {"en": "A long way down."},
+        "taunt_1": {"en": "I am up here."},
+        "chatter_1": {"en": "I can see the parking lot from here."},
+        "chatter_2": {"en": "Silence is also an answer."}
+      }
+    },
+    "hairnet_hernandez": {
+      "voice": {"id": "", "name": "", "accent": "light Mexican Spanish", "delivery": "[stern] [shouting]"},
+      "taunts": ["finger_wag"],
+      "lines": {
+        "tackle_1": {"en": "No cutting in line!"},
+        "tackle_2": {"en": "Back of the line!"},
+        "big_1": {"en": "Sloppy Joe! That's you!", "note": "Sloppy Joe: a messy minced-beef sandwich served in American school canteens."},
+        "takeaway_1": {"en": "No seconds! Mine!"},
+        "takeaway_2": {"en": "That goes back to the kitchen!"},
+        "got_it_1": {"en": "Tray's full!"},
+        "beat_1": {"en": "One scoop! Move along!"},
+        "score_1": {"en": "Lunch is SERVED!"},
+        "ouch_1": {"en": "Who threw food?!"},
+        "taunt_1": {"en": "You get what you get."},
+        "chatter_1": {"en": "Tuesday is meatloaf. No complaints."},
+        "chatter_2": {"en": "Hairnets save lives."}
+      }
+    },
+    "avalanche_merlot": {
+      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[calm] [deep]"},
+      "taunts": ["yawn"],
+      "lines": {
+        "beat_1": {"en": "Oh. Were you holding on?"},
+        "beat_2": {"en": "Hm? Somebody there?"},
+        "beat_3": {"en": "Excuse me. Walking."},
+        "score_1": {"en": "That was nice."},
+        "got_it_1": {"en": "Thank you."},
+        "tackle_1": {"en": "Sit. Good."},
+        "takeaway_1": {"en": "Oh. Mine now."},
+        "ouch_1": {"en": "Hmm. Ow."},
+        "ouch_2": {"en": "Interesting. Don't do that again."},
+        "taunt_1": {"en": "Did you push me? I didn't notice."},
+        "chatter_1": {"en": "Nice day."},
+        "chatter_2": {"en": "I'll score. Then nap."}
+      }
+    },
+    "el_toro_malbec": {
+      "voice": {"id": "", "name": "", "accent": "Argentinian Spanish", "delivery": "[furious] [shouting]"},
+      "taunts": ["shake_fist"],
+      "lines": {
+        "got_it_1": {"en": "Mine! MINE! Don't argue!"},
+        "got_it_2": {"en": "Finally! A decent pass!"},
+        "big_1": {"en": "TORO!"},
+        "tackle_1": {"en": "And don't get up!"},
+        "tackle_2": {"en": "You want more?! I have more!"},
+        "beat_1": {"en": "Out of my way! OUT!"},
+        "takeaway_1": {"en": "Ha! Give it! Give it here!"},
+        "score_1": {"en": "Where's the referee NOW, eh?!"},
+        "ouch_1": {"en": "REFEREE! Are you BLIND?!"},
+        "taunt_1": {"en": "Come on! Charge me! CHARGE!"},
+        "chatter_1": {"en": "That was a foul! Everything is a foul!"},
+        "chatter_2": {"en": "This wind! Who ordered this wind?!"}
+      }
+    }
+  }
+}
