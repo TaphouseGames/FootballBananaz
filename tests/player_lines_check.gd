@@ -99,6 +99,8 @@ func _check_table() -> void:
 				_failures.append("%s: line '%s' has no words" % [id, line])
 		if not kinds.has("taunt"):
 			_failures.append("%s has no line to taunt with" % id)
+		if not kinds.has("oof"):
+			_failures.append("%s has no oof for being knocked down in the middle of a line" % id)
 		if kinds.has("cadence"):
 			for kind: String in QB_KINDS:
 				if not kinds.has(kind):
@@ -129,6 +131,7 @@ func _report() -> bool:
 		said += audio.line_counts[moment]
 	print("Lines said, by moment: %s" % str(audio.line_counts))
 	print("Asked for (before chance and whoever was talking): %s" % str(audio.line_asks))
+	print("Lines cut off by a knock-down: %d" % audio.interrupted)
 	print("Taunts: %d.  Quarterback: cadence %d, hut %d" % [
 		_game.get_stat(&"taunts"), audio.play_counts.get(AudioDirector.QB_CADENCE, 0), audio.play_counts.get(AudioDirector.QB_HUT, 0)])
 	if _recorded > 0:

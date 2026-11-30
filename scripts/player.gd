@@ -978,6 +978,9 @@ func release_drag() -> void:
 ## `kind` only changes how the fall looks.
 func knock_down(impulse: Vector3, duration: float, kind: PlayerFall.Kind = PlayerFall.Kind.HIGH) -> void:
 	release_drag()
+	# Knocked down in the middle of saying something: the line is cut off.
+	if play != null and play.game != null and play.game.audio != null:
+		play.game.audio.knocked(self)
 	var was_airborne: bool = state == State.JUMPING
 	var before: Vector3 = velocity
 	state = State.DOWN

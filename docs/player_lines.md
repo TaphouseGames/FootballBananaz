@@ -37,6 +37,7 @@ one more line for that moment.
 | `takeaway` | the defender | `_intercept`, `_ball_out` | 0.8, 0.6 |
 | `score` | the scorer | `_start_celebration` | 0.85 |
 | `taunt` | the taunter | `do_taunt`, always, over anybody else | 1 |
+| `oof` | whoever is knocked down while saying something | `Player.knock_down` -> `AudioDirector.knocked`: the line is cut off by it | always |
 | `chatter` | anybody on their feet | once a play, 0.9 s after the whistle (`_chatter`) | `Tuning.chatter_chance` |
 | `cadence`, `hut`, `call`, `silly`, `motion` | the quarterback | lining up, the snap, the (B) shout, in place of either now and then, sending a man in motion | as before |
 

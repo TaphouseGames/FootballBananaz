@@ -1,5 +1,5 @@
 {
-  "_about": "What each player says, and in whose voice. The only place a line's words live. `voice`: the ElevenLabs voice (`id`, `name`), the `accent` it should have and the `delivery` tags put in front of every line when it is recorded. `taunts`: the gestures that are this player's (PlayerAnimator). `lines`: by line id, `<moment>_<n>`; the moment is the id without its number. Each line has its words by language (`en`), and a `note` for the translator where it leans on wordplay. The recording of a line is assets/audio/players/<language>/<player id>/<line id>.ogg. Moments: tackle (made one), big (big hit, sack, pancake, ran somebody over), beat (broke a tackle, made a man miss, hurdled), got_it (catch, recovery), takeaway (interception, forced fumble), throw (completed a pass), score (own touchdown), ouch (flattened, sacked, dropped it, fumbled), taunt (with the gesture), chatter (standing about after a play); quarterbacks also have cadence (lining up), hut (the snap), call (the (B) shout), silly (now and then in place of a cadence or shout), motion (sending a man in motion). See docs/player_lines.md.",
+  "_about": "What each player says, and in whose voice. The only place a line's words live. `voice`: the ElevenLabs voice (`id`, `name`), the `accent` it should have and the `delivery` tags put in front of every line when it is recorded. `taunts`: the gestures that are this player's (PlayerAnimator). `lines`: by line id, `<moment>_<n>`; the moment is the id without its number. Each line has its words by language (`en`), and a `note` for the translator where it leans on wordplay. The recording of a line is assets/audio/players/<language>/<player id>/<line id>.ogg. Moments: tackle (made one), big (big hit, sack, pancake, ran somebody over), beat (broke a tackle, made a man miss, hurdled), got_it (catch, recovery), takeaway (interception, forced fumble), throw (completed a pass), score (own touchdown), ouch (flattened, sacked, dropped it, fumbled), taunt (with the gesture), chatter (standing about after a play), oof (knocked down in the middle of saying something: it cuts the line off); quarterbacks also have cadence (lining up), hut (the snap), call (the (B) shout), silly (now and then in place of a cadence or shout), motion (sending a man in motion). See docs/player_lines.md.",
   "players": {
     "handlebar_jones": {
       "voice": {"id": "dHd5gvgSOzSfduK4CvEg", "name": "Ed - Late Night Announcer", "accent": "American", "delivery": "[shouting] [theatrical]"},
@@ -34,7 +34,8 @@
         "taunt_1": {"en": "No autographs, please."},
         "chatter_1": {"en": "I was BORN for this."},
         "chatter_2": {"en": "It takes an hour to look this good."},
-        "chatter_3": {"en": "Has anyone seen my comb? ...Oh. Right.", "note": "He is bald."}
+        "chatter_3": {"en": "Has anyone seen my comb? ...Oh. Right.", "note": "He is bald."},
+        "oof_1": {"en": "Oof! The indignity!"}
       }
     },
     "sourpuss_malone": {
@@ -52,7 +53,8 @@
         "taunt_1": {"en": "Bah."},
         "chatter_1": {"en": "Is it over yet?"},
         "chatter_2": {"en": "My back. My knees. My everything."},
-        "chatter_3": {"en": "In my day the ball was a rock."}
+        "chatter_3": {"en": "In my day the ball was a rock."},
+        "oof_1": {"en": "Oof! Typical!"}
       }
     },
     "tiny_bunch": {
@@ -70,7 +72,8 @@
         "taunt_1": {"en": "Pick on somebody my size. Good luck."},
         "chatter_1": {"en": "Why does everybody call me Tiny?"},
         "chatter_2": {"en": "I'm not big. I'm ripe.", "note": "Banana joke: the team is the Bananaz."},
-        "chatter_3": {"en": "Did we win yet?"}
+        "chatter_3": {"en": "Did we win yet?"},
+        "oof_1": {"en": "Oof."}
       }
     },
     "overripe_tanaka": {
@@ -88,7 +91,8 @@
         "taunt_1": {"en": "Come back when you're older."},
         "chatter_1": {"en": "Hmph."},
         "chatter_2": {"en": "Kids."},
-        "chatter_3": {"en": "I have shoes older than you."}
+        "chatter_3": {"en": "I have shoes older than you."},
+        "oof_1": {"en": "Hrk!"}
       }
     },
     "turbo_jenkins": {
@@ -106,7 +110,8 @@
         "ouch_2": {"en": "My shoes! Not my shoes!"},
         "taunt_1": {"en": "You got beat by a sophomore!", "note": "Sophomore: a second-year high school pupil; he is sixteen."},
         "chatter_1": {"en": "I have homework after this."},
-        "chatter_2": {"en": "Will they put me on a poster?"}
+        "chatter_2": {"en": "Will they put me on a poster?"},
+        "oof_1": {"en": "Waah!"}
       }
     },
     "sticky_fingers": {
@@ -124,7 +129,8 @@
         "ouch_2": {"en": "Well, I never!"},
         "taunt_1": {"en": "Bless your heart.", "note": "A polite Southern put-down."},
         "chatter_1": {"en": "Has everyone eaten?"},
-        "chatter_2": {"en": "Put a sweater on, it's chilly."}
+        "chatter_2": {"en": "Put a sweater on, it's chilly."},
+        "oof_1": {"en": "Oof! Goodness!"}
       }
     },
     "slippery_rosa": {
@@ -142,7 +148,8 @@
         "ouch_2": {"en": "Lucky grab!"},
         "taunt_1": {"en": "Aww. Need a map?"},
         "chatter_1": {"en": "Catch me if you can. You can't."},
-        "chatter_2": {"en": "Did somebody lose their ankles?", "note": "'Breaking ankles': making a defender stumble with a fake."}
+        "chatter_2": {"en": "Did somebody lose their ankles?", "note": "'Breaking ankles': making a defender stumble with a fake."},
+        "oof_1": {"en": "Ay!"}
       }
     },
     "clockwork_kim": {
@@ -160,7 +167,8 @@
         "ouch_1": {"en": "That was NOT on the schedule."},
         "taunt_1": {"en": "You're late."},
         "chatter_1": {"en": "Focus, people."},
-        "chatter_2": {"en": "Who moved the huddle? Put it back."}
+        "chatter_2": {"en": "Who moved the huddle? Put it back."},
+        "oof_1": {"en": "Oof! Unscheduled!"}
       }
     },
     "rocket_leota": {
@@ -196,7 +204,8 @@
         "taunt_1": {"en": "Sit down. I do it all day."},
         "chatter_1": {"en": "Running is for other people."},
         "chatter_2": {"en": "My arm is tired of being this good."},
-        "chatter_3": {"en": "Nice breeze today."}
+        "chatter_3": {"en": "Nice breeze today."},
+        "oof_1": {"en": "Oof. Okay."}
       }
     },
     "coco_stands_her_ground": {
@@ -214,7 +223,8 @@
         "taunt_1": {"en": "Still here."},
         "chatter_1": {"en": "Mm."},
         "chatter_2": {"en": "I'm not moving."},
-        "chatter_3": {"en": "Wind's changing."}
+        "chatter_3": {"en": "Wind's changing."},
+        "oof_1": {"en": "Hn."}
       }
     },
     "pardon_me_patel": {
@@ -232,7 +242,8 @@
         "taunt_1": {"en": "Sorry. Not sorry. ...Sorry."},
         "chatter_1": {"en": "Lovely weather for it!"},
         "chatter_2": {"en": "Does anyone validate parking?"},
-        "chatter_3": {"en": "I told my wife I'd be home by six."}
+        "chatter_3": {"en": "I told my wife I'd be home by six."},
+        "oof_1": {"en": "Oof! Sorry!"}
       }
     },
     "baby_face_tank": {
@@ -250,7 +261,8 @@
         "taunt_1": {"en": "I'm glaring. This is glaring."},
         "chatter_1": {"en": "I don't smile on game day."},
         "chatter_2": {"en": "No juice box. I'm FINE."},
-        "chatter_3": {"en": "They carded me at the gate again.", "note": "Carded: asked for proof of age."}
+        "chatter_3": {"en": "They carded me at the gate again.", "note": "Carded: asked for proof of age."},
+        "oof_1": {"en": "Gah! Noted!"}
       }
     },
     "marathon_morales": {
@@ -268,7 +280,8 @@
         "ouch_2": {"en": "That ruins my split time."},
         "taunt_1": {"en": "I could do this for twenty-six miles!"},
         "chatter_1": {"en": "I ran here this morning. From home."},
-        "chatter_2": {"en": "Hydrate, everybody! Hydrate!"}
+        "chatter_2": {"en": "Hydrate, everybody! Hydrate!"},
+        "oof_1": {"en": "Oof! Cramp!"}
       }
     },
     "little_mittens": {
@@ -286,7 +299,8 @@
         "ouch_2": {"en": "I'm fine. I'm FINE."},
         "taunt_1": {"en": "Mittens. Remember the name."},
         "chatter_1": {"en": "Don't call me little."},
-        "chatter_2": {"en": "I have a math test tomorrow."}
+        "chatter_2": {"en": "I have a math test tomorrow."},
+        "oof_1": {"en": "Eep!"}
       }
     },
     "nonno_thunder": {
@@ -304,7 +318,8 @@
         "ouch_2": {"en": "Ay! Watch the knees!"},
         "taunt_1": {"en": "You call that a tackle? Bah!"},
         "chatter_1": {"en": "Tired? Me? ...Somebody bring a chair."},
-        "chatter_2": {"en": "After the game, everybody eats!"}
+        "chatter_2": {"en": "After the game, everybody eats!"},
+        "oof_1": {"en": "Oof! Madonna!"}
       }
     },
     "oopsie_daisy": {
@@ -322,7 +337,8 @@
         "ouch_1": {"en": "Oopsie. My turn."},
         "taunt_1": {"en": "Want a hand up? Careful, I squeeze."},
         "chatter_1": {"en": "I'm a hugger. It's a problem."},
-        "chatter_2": {"en": "I tripped over the fifty-yard line."}
+        "chatter_2": {"en": "I tripped over the fifty-yard line."},
+        "oof_1": {"en": "Oof! Oopsie!"}
       }
     },
     "peaches_beauregard": {
@@ -358,7 +374,8 @@
         "taunt_1": {"en": "Do try harder, dear."},
         "chatter_1": {"en": "Standards, people. Standards."},
         "chatter_2": {"en": "I've hosted tougher luncheons."},
-        "chatter_3": {"en": "Somebody fix that hem."}
+        "chatter_3": {"en": "Somebody fix that hem."},
+        "oof_1": {"en": "Oof! I never!"}
       }
     },
     "big_fuzz_melba": {
@@ -376,7 +393,8 @@
         "taunt_1": {"en": "Can't fuzz with THIS!"},
         "chatter_1": {"en": "The hair adds six inches. I earned 'em."},
         "chatter_2": {"en": "I lost a football in here once."},
-        "chatter_3": {"en": "Peachy! Just peachy!"}
+        "chatter_3": {"en": "Peachy! Just peachy!"},
+        "oof_1": {"en": "Oof! Ha!"}
       }
     },
     "dessert_first_delgado": {
@@ -394,7 +412,8 @@
         "taunt_1": {"en": "Life is short. Eat dessert first."},
         "chatter_1": {"en": "Is there pie at halftime?"},
         "chatter_2": {"en": "I smell churros. Anyone smell churros?"},
-        "chatter_3": {"en": "Mmm... donuts..."}
+        "chatter_3": {"en": "Mmm... donuts..."},
+        "oof_1": {"en": "Oof! My lunch!"}
       }
     },
     "audit_freestone": {
@@ -412,7 +431,8 @@
         "taunt_1": {"en": "I'm not impressed. I'm never impressed."},
         "chatter_1": {"en": "[long sigh]"},
         "chatter_2": {"en": "I had a hobby once."},
-        "chatter_3": {"en": "Does this count as exercise? I'm logging it."}
+        "chatter_3": {"en": "Does this count as exercise? I'm logging it."},
+        "oof_1": {"en": "Oof. [sighs]"}
       }
     },
     "motormouth_mehta": {
@@ -430,7 +450,8 @@
         "ouch_2": {"en": "That's going in my journal."},
         "taunt_1": {"en": "Should have studied!"},
         "chatter_1": {"en": "I've had four coffees. FOUR."},
-        "chatter_2": {"en": "Quick question. Actually nine questions."}
+        "chatter_2": {"en": "Quick question. Actually nine questions."},
+        "oof_1": {"en": "Ack! Anyway!"}
       }
     },
     "pops_blossom": {
@@ -448,7 +469,8 @@
         "ouch_2": {"en": "Help an old man up, would you?"},
         "taunt_1": {"en": "Beat by a grandpa! Heh heh!"},
         "chatter_1": {"en": "My grandkids think I'm at bingo."},
-        "chatter_2": {"en": "Nap time's at four. Let's hurry."}
+        "chatter_2": {"en": "Nap time's at four. Let's hurry."},
+        "oof_1": {"en": "Oof! Heh!"}
       }
     },
     "rusty_cobbler": {
@@ -466,7 +488,8 @@
         "ouch_2": {"en": "Fair enough."},
         "taunt_1": {"en": "No hard feelings. Some, maybe."},
         "chatter_1": {"en": "We winning? Eh. Either way."},
-        "chatter_2": {"en": "I left the truck running."}
+        "chatter_2": {"en": "I left the truck running."},
+        "oof_1": {"en": "Oof. Eh."}
       }
     },
     "mama_crumble": {
@@ -484,7 +507,8 @@
         "ouch_1": {"en": "Ay! My buns!"},
         "taunt_1": {"en": "Half-baked, anak. Half-baked.", "note": "Anak: Tagalog for 'child', said fondly."},
         "chatter_1": {"en": "Who wants a muffin? I have muffins."},
-        "chatter_2": {"en": "Flour on my jersey again."}
+        "chatter_2": {"en": "Flour on my jersey again."},
+        "oof_1": {"en": "Ay! Oof!"}
       }
     },
     "howitzer_haddad": {
@@ -520,7 +544,8 @@
         "taunt_1": {"en": "Sit, habibi. Watch a professional."},
         "chatter_1": {"en": "I'm the best. Ask me. I'll tell you."},
         "chatter_2": {"en": "Harder. Always harder."},
-        "chatter_3": {"en": "My arm has its own passport."}
+        "chatter_3": {"en": "My arm has its own passport."},
+        "oof_1": {"en": "OOF! Outrage!"}
       }
     },
     "granny_smith": {
@@ -538,7 +563,8 @@
         "taunt_1": {"en": "Go on. Try me again."},
         "chatter_1": {"en": "Mm-hm."},
         "chatter_2": {"en": "Stand up straight, all of you."},
-        "chatter_3": {"en": "Lord, give me patience."}
+        "chatter_3": {"en": "Lord, give me patience."},
+        "oof_1": {"en": "Oof! Child!"}
       }
     },
     "mac_intosh": {
@@ -556,7 +582,8 @@
         "taunt_1": {"en": "Have you tried being better?"},
         "chatter_1": {"en": "Is there wi-fi out here?"},
         "chatter_2": {"en": "Technically it's a prolate spheroid."},
-        "chatter_3": {"en": "Actually..."}
+        "chatter_3": {"en": "Actually..."},
+        "oof_1": {"en": "Oof! Crash!"}
       }
     },
     "diva_delicious": {
@@ -574,7 +601,8 @@
         "taunt_1": {"en": "Kiss the ring, mi amor."},
         "chatter_1": {"en": "They're ALL my good side."},
         "chatter_2": {"en": "Where is my close-up?"},
-        "chatter_3": {"en": "Delicious. Simply delicious."}
+        "chatter_3": {"en": "Delicious. Simply delicious."},
+        "oof_1": {"en": "Ah! The drama!"}
       }
     },
     "blink_warsame": {
@@ -592,7 +620,8 @@
         "ouch_2": {"en": "I'm up! I'm up! Let's go!"},
         "taunt_1": {"en": "You blinked."},
         "chatter_1": {"en": "Can we start? Can we start NOW?"},
-        "chatter_2": {"en": "I did my warm-up twice."}
+        "chatter_2": {"en": "I did my warm-up twice."},
+        "oof_1": {"en": "Oof! Up!"}
       }
     },
     "cool_hand_fuji": {
@@ -610,7 +639,8 @@
         "ouch_2": {"en": "Somebody get my gel."},
         "taunt_1": {"en": "Jealous of the tips? Understandable."},
         "chatter_1": {"en": "Forty minutes on this hair. Worth it."},
-        "chatter_2": {"en": "Is it windy? Tell me it's not windy."}
+        "chatter_2": {"en": "Is it windy? Tell me it's not windy."},
+        "oof_1": {"en": "Oof. The hair."}
       }
     },
     "honey_crisp": {
@@ -628,7 +658,8 @@
         "ouch_2": {"en": "Crisp! Not crunched!"},
         "taunt_1": {"en": "Got stung, sugar?"},
         "chatter_1": {"en": "I'm small. Everything is a hurdle."},
-        "chatter_2": {"en": "Snack time? I brought apple slices."}
+        "chatter_2": {"en": "Snack time? I brought apple slices."},
+        "oof_1": {"en": "Eek!"}
       }
     },
     "easy_does_it_begay": {
@@ -646,7 +677,8 @@
         "ouch_1": {"en": "Hm. That's new."},
         "taunt_1": {"en": "Slow down. You'll live longer."},
         "chatter_1": {"en": "I'll run when it matters."},
-        "chatter_2": {"en": "Nice sky today."}
+        "chatter_2": {"en": "Nice sky today."},
+        "oof_1": {"en": "Oof. Hm."}
       }
     },
     "scooter_huckleberry": {
@@ -682,7 +714,8 @@
         "taunt_1": {"en": "Beat by a kid! Ha!"},
         "chatter_1": {"en": "I'm the captain. I decided."},
         "chatter_2": {"en": "One day I'll be taller than all of you."},
-        "chatter_3": {"en": "Is there a snack bar?"}
+        "chatter_3": {"en": "Is there a snack bar?"},
+        "oof_1": {"en": "Oof! No fair!"}
       }
     },
     "shush_nguyen": {
@@ -700,7 +733,8 @@
         "taunt_1": {"en": "Shhhhhhh."},
         "chatter_1": {"en": "It's so loud out here."},
         "chatter_2": {"en": "I should be shelving."},
-        "chatter_3": {"en": "Is anyone else frightened? Just me?"}
+        "chatter_3": {"en": "Is anyone else frightened? Just me?"},
+        "oof_1": {"en": "Eep! Shh!"}
       }
     },
     "prickly_pete": {
@@ -718,7 +752,8 @@
         "taunt_1": {"en": "What are YOU looking at?"},
         "chatter_1": {"en": "Too loud. Too bright. Too many people."},
         "chatter_2": {"en": "Who's in charge? I've got complaints."},
-        "chatter_3": {"en": "Bah! Humbug!"}
+        "chatter_3": {"en": "Bah! Humbug!"},
+        "oof_1": {"en": "Oof! Hooligan!"}
       }
     },
     "mellow_briar": {
@@ -736,7 +771,8 @@
         "taunt_1": {"en": "No bad vibes. Just you losing."},
         "chatter_1": {"en": "Duuude. Look at that cloud."},
         "chatter_2": {"en": "We're all one team, man. Cosmically."},
-        "chatter_3": {"en": "Is anybody else hungry?"}
+        "chatter_3": {"en": "Is anybody else hungry?"},
+        "oof_1": {"en": "Oof. Whoa."}
       }
     },
     "barbecue_silva": {
@@ -754,7 +790,8 @@
         "ouch_2": {"en": "Well done. TOO well done."},
         "taunt_1": {"en": "You're still invited, my friend!"},
         "chatter_1": {"en": "Who's bringing the charcoal?"},
-        "chatter_2": {"en": "After this, churrasco at my place!", "note": "Churrasco: Brazilian barbecue."}
+        "chatter_2": {"en": "After this, churrasco at my place!", "note": "Churrasco: Brazilian barbecue."},
+        "oof_1": {"en": "Ai! Oof!"}
       }
     },
     "whatever_currant": {
@@ -772,7 +809,8 @@
         "ouch_2": {"en": "Ugh. Typical."},
         "taunt_1": {"en": "That was embarrassing. For you. Conformist."},
         "chatter_1": {"en": "You're all such conformists."},
-        "chatter_2": {"en": "I didn't ask to be here."}
+        "chatter_2": {"en": "I didn't ask to be here."},
+        "oof_1": {"en": "Oof. Ugh."}
       }
     },
     "abuela_lightning": {
@@ -790,7 +828,8 @@
         "ouch_2": {"en": "Careful! I bruise like a berry!"},
         "taunt_1": {"en": "Outrun by a grandmother! Ha!"},
         "chatter_1": {"en": "In my day I was FASTER. Imagine."},
-        "chatter_2": {"en": "Who wants to race? Cowards!"}
+        "chatter_2": {"en": "Who wants to race? Cowards!"},
+        "oof_1": {"en": "Ay ay! Oof!"}
       }
     },
     "whistle_okafor": {
@@ -808,7 +847,8 @@
         "ouch_1": {"en": "Walk it off, Okafor! Walk it off!"},
         "taunt_1": {"en": "Again! With effort this time!"},
         "chatter_1": {"en": "Hustle! Even standing, hustle!"},
-        "chatter_2": {"en": "Does anyone here stretch? Anyone?"}
+        "chatter_2": {"en": "Does anyone here stretch? Anyone?"},
+        "oof_1": {"en": "Oof! Foul!"}
       }
     },
     "colonel_concord": {
@@ -844,7 +884,8 @@
         "taunt_1": {"en": "Dismissed!"},
         "chatter_1": {"en": "Things were better in my day."},
         "chatter_2": {"en": "Harrumph!"},
-        "chatter_3": {"en": "No discipline. None whatsoever."}
+        "chatter_3": {"en": "No discipline. None whatsoever."},
+        "oof_1": {"en": "Oof! Mutiny!"}
       }
     },
     "mullet_mack": {
@@ -862,7 +903,8 @@
         "taunt_1": {"en": "Keep on truckin'. Elsewhere."},
         "chatter_1": {"en": "Breaker one-nine. This is boring."},
         "chatter_2": {"en": "I got a load due in Tulsa."},
-        "chatter_3": {"en": "Business in front. Party in back.", "note": "The usual description of a mullet haircut."}
+        "chatter_3": {"en": "Business in front. Party in back.", "note": "The usual description of a mullet haircut."},
+        "oof_1": {"en": "Oof. Blowout."}
       }
     },
     "wrinkles_papadakis": {
@@ -880,7 +922,8 @@
         "taunt_1": {"en": "You're soft. Like feta."},
         "chatter_1": {"en": "On the docks, this is a coffee break."},
         "chatter_2": {"en": "Every wrinkle, a story. Mostly fish."},
-        "chatter_3": {"en": "My yiayia tackled harder.", "note": "Yiayia: Greek for 'grandmother'."}
+        "chatter_3": {"en": "My yiayia tackled harder.", "note": "Yiayia: Greek for 'grandmother'."},
+        "oof_1": {"en": "Oof! Po po po!"}
       }
     },
     "mortar_fifita": {
@@ -898,7 +941,8 @@
         "taunt_1": {"en": "I've seen harder drywall."},
         "chatter_1": {"en": "Soft. All of you."},
         "chatter_2": {"en": "Call that a hit?"},
-        "chatter_3": {"en": "I lay bricks for fun. Think about that."}
+        "chatter_3": {"en": "I lay bricks for fun. Think about that."},
+        "oof_1": {"en": "Hff."}
       }
     },
     "stretch_trellis": {
@@ -916,7 +960,8 @@
         "ouch_1": {"en": "A long way down."},
         "taunt_1": {"en": "I am up here."},
         "chatter_1": {"en": "I can see the parking lot from here."},
-        "chatter_2": {"en": "Silence is also an answer."}
+        "chatter_2": {"en": "Silence is also an answer."},
+        "oof_1": {"en": "Oof. Timber."}
       }
     },
     "hairnet_hernandez": {
@@ -934,7 +979,8 @@
         "ouch_1": {"en": "Who threw food?!"},
         "taunt_1": {"en": "You get what you get."},
         "chatter_1": {"en": "Tuesday is meatloaf. No complaints."},
-        "chatter_2": {"en": "Hairnets save lives."}
+        "chatter_2": {"en": "Hairnets save lives."},
+        "oof_1": {"en": "Oof! Detention!"}
       }
     },
     "avalanche_merlot": {
@@ -952,7 +998,8 @@
         "ouch_2": {"en": "Interesting. Don't do that again."},
         "taunt_1": {"en": "Did you push me? I didn't notice."},
         "chatter_1": {"en": "Nice day."},
-        "chatter_2": {"en": "I'll score. Then nap."}
+        "chatter_2": {"en": "I'll score. Then nap."},
+        "oof_1": {"en": "Oh."}
       }
     },
     "el_toro_malbec": {
@@ -970,7 +1017,8 @@
         "ouch_1": {"en": "REFEREE! Are you BLIND?!"},
         "taunt_1": {"en": "Come on! Charge me! CHARGE!"},
         "chatter_1": {"en": "That was a foul! Everything is a foul!"},
-        "chatter_2": {"en": "This wind! Who ordered this wind?!"}
+        "chatter_2": {"en": "This wind! Who ordered this wind?!"},
+        "oof_1": {"en": "OOF! REFEREE!"}
       }
     }
   }

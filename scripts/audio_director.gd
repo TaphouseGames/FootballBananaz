@@ -224,6 +224,8 @@ var _talk_at: int = -100000
 var _line_ids: Array[String] = []
 ## How often a line was said for each moment (tests).
 var line_counts: Dictionary[StringName, int] = {}
+## How often a line was cut off by its speaker being knocked down (tests).
+var interrupted: int = 0
 ## How often one was asked for, before the chance and whoever was talking (tests).
 var line_asks: Dictionary[StringName, int] = {}
 var _announcer: AudioStreamPlayer
@@ -1049,6 +1051,9 @@ func player_say(player: Player, moment: StringName, chance: float = 1.0, force: 
 func _start_talk(player: Player, stream: AudioStream, level: float) -> void:
 	_talker = player
 	_talk_level = level
+	# On a person's machine too: a quarterback knocked down stops calling.
+	if player == game.play_controller.qb:
+		_voice.stop()
 	_talk.stream = stream
 	_talk.panning_strength = tuning.player_line_pan
 	_place_talk()
@@ -1079,6 +1084,28 @@ func _place_talk() -> void:
 		var away: float = camera.global_position.distance_to(_talk.global_position)
 		volume *= lerpf(1.0, tuning.player_line_far, smoothstep(tuning.player_line_near_distance, tuning.player_line_far_distance, away))
 	_talk.volume_linear = volume
+
+
+## `player` has been knocked down. In the middle of saying something, the
+## line is cut off by the wind going out of them (their `oof`). Returns
+## whether it was.
+func knocked(player: Player) -> bool:
+	if player == null or not tuning.audio_enabled:
+		return false
+	var talking: bool = _talk.playing and _talker == player
+	# A quarterback's own cadence or shout, which is on the quarterback's voice.
+	var calling: bool = _voice.playing and player == game.play_controller.qb \
+			and _voice.stream != null and _voice.stream.resource_path.begins_with(PLAYERS_DIR)
+	if not talking and not calling:
+		return false
+	_talk.stop()
+	if calling:
+		_voice.stop()
+	if player.animator != null:
+		player.animator.talk(0.0)
+	player_say(player, &"oof", 1.0, true)
+	interrupted += 1
+	return true
 
 
 ## Somebody on the field is saying a line.
