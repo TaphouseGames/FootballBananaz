@@ -392,6 +392,8 @@ const BUBBLE_HEIGHT: float = 2.45
 const BUBBLE_ASIDE: float = 96.0
 const BUBBLE_POP: float = 0.14
 const BUBBLE_STEP: float = 0.22
+## How solid it is: a little of the field shows through.
+const BUBBLE_ALPHA: float = 0.8
 
 var _bubble: Sprite3D
 var _bubble_up: float = 0.0
@@ -411,6 +413,7 @@ func _update_bubble(delta: float) -> void:
 		_bubble.no_depth_test = true
 		_bubble.shaded = false
 		_bubble.render_priority = 6
+		_bubble.modulate = Color(1.0, 1.0, 1.0, BUBBLE_ALPHA)
 		_bubble.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_bubble.offset = Vector2(BUBBLE_ASIDE, 0.0)
 		_bubble.position = Vector3(0.0, BUBBLE_HEIGHT, 0.0)
