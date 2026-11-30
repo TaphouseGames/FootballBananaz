@@ -85,6 +85,8 @@ var move_input: Vector3 = Vector3.ZERO
 var net_free: bool = false
 ## Inside net_predict(): the same tick may be gone through many times over.
 var _predicting: bool = false
+## Whether _restore_pose is hooked up to the start of every tick.
+var _restores: bool = false
 var wants_turbo: bool = false
 var facing: Vector3 = Vector3.RIGHT
 ## When set, the player faces this way instead of the way he is moving
@@ -378,13 +380,22 @@ func flash(color: Color, strength: float) -> void:
 	_flash_left = tuning.flash_time
 	for mesh_instance: MeshInstance3D in _meshes:
 		mesh_instance.material_overlay = _flash_material
-	_process(0.0)
-	set_process(true)
+	_update_flash(0.0)
 
 
 func _process(delta: float) -> void:
-	if _flash_material == null:
-		set_process(false)
+	# Between two ticks his limbs are shown part of the way from one pose to
+	# the next, as the rest of him is.
+	if animator != null:
+		if not _restores:
+			_restores = true
+			get_tree().physics_frame.connect(_restore_pose)
+		animator.present(Engine.get_physics_interpolation_fraction())
+	_update_flash(delta)
+
+
+func _update_flash(delta: float) -> void:
+	if _flash_material == null or _flash_left <= 0.0:
 		return
 	_flash_left -= delta
 	var share: float = clampf(_flash_left / maxf(tuning.flash_time, 0.01), 0.0, 1.0)
@@ -392,7 +403,13 @@ func _process(delta: float) -> void:
 	if _flash_left <= 0.0:
 		for mesh_instance: MeshInstance3D in _meshes:
 			mesh_instance.material_overlay = null
-		set_process(false)
+
+
+## Before anything in a tick reads his bones: they are where the last tick
+## left them, not where the picture had them.
+func _restore_pose() -> void:
+	if animator != null:
+		animator.restore()
 
 
 ## Dresses the model in the team colour and hooks up the procedural animator.

@@ -31,8 +31,8 @@ const LIMITS: Dictionary[String, Dictionary] = {
 	"slip": {"*": 0.15},
 	"body": {"*": 0.2},
 	"arms": {"*": 0.08},
-	# Not looked at yet: the feet on the turf.
-	"slide": {"*": 1.0},
+	# The feet on the turf: a walk is too slow for its steps to be told apart well.
+	"slide": {"*": 0.12, "walk": 0.4},
 }
 
 var _player_filter: String = ""
@@ -41,6 +41,9 @@ var _each: bool = false
 var _report: bool = false
 var _game: Game
 var _failures: PackedStringArray = PackedStringArray()
+
+
+var _steps: float = 0.0
 
 
 func _initialize() -> void:
@@ -103,7 +106,8 @@ func _run() -> void:
 		if _state_filter == "":
 			for gait: String in ["walk", "run", "sprint"]:
 				var slide: float = _slide(states, gait)
-				var cell: Array = slides.get_or_add(gait, [slide, who, 0.0])
+				var cell: Array = slides.get_or_add(gait, [slide, who, 0.0, 0.0])
+				cell[3] = float(cell[3]) + _steps
 				if slide > float(cell[0]):
 					cell[0] = slide
 					cell[1] = who
@@ -119,7 +123,7 @@ func _run() -> void:
 		print("\nfeet sliding, as a share of the ground covered")
 		for gait: String in slides:
 			var cell: Array = slides[gait]
-			print("%-14s slide   %.3f  %-22s %.3f" % [gait, cell[0], "(%s)" % cell[1], float(cell[2]) / float(people.size())])
+			print("%-14s slide   %.3f  %-22s %.3f   %.1f steps a second" % [gait, cell[0], "(%s)" % cell[1], float(cell[2]) / float(people.size()), float(cell[3]) / float(people.size())])
 			_judge("slide", gait, cell[0], cell[1])
 
 	if _failures.is_empty() or _report:
@@ -182,8 +186,9 @@ func _in_body(animator: PlayerAnimator, point: Vector3) -> Vector3:
 	return animator.skeleton.global_transform.affine_inverse() * point
 
 
-## How far the foot he stands on moves over the turf, as a share of the ground
-## he covers: 0 for feet that are planted while they bear his weight.
+## How far a foot moves over the turf while it is on it, as a share of the
+## ground he covers: 0 for feet that are planted while they bear his weight.
+## Also sets `_steps`, how many steps a second he took.
 func _slide(states: RefCounted, gait: String) -> float:
 	var subject: Player = states.subject
 	var animator: PlayerAnimator = subject.animator
@@ -196,18 +201,27 @@ func _slide(states: RefCounted, gait: String) -> float:
 	for i: int in 50:
 		subject.integrate(TICK)
 	var feet: Array[int] = [animator._bone[PlayerAnimator.B.FOOT_L], animator._bone[PlayerAnimator.B.FOOT_R]]
-	var slid: float = 0.0
 	var start: Vector3 = subject.position
-	var stood_on: int = -1
-	var was: Vector3 = Vector3.ZERO
+	var track: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
+	var floor_y: float = INF
 	for i: int in 120:
 		subject.integrate(TICK)
-		var left: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(feet[0]).origin
-		var right: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(feet[1]).origin
-		var on: int = 0 if left.y <= right.y else 1
-		var at: Vector3 = left if on == 0 else right
-		if on == stood_on:
-			slid += Vector2(at.x - was.x, at.z - was.z).length()
-		stood_on = on
-		was = at
+		for side: int in 2:
+			var at: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(feet[side]).origin
+			track[side].append(at)
+			floor_y = minf(floor_y, at.y)
+	# A foot is on the turf while its ankle is as low as an ankle gets.
+	var slid: float = 0.0
+	var landings: int = 0
+	for side: int in 2:
+		for i: int in range(1, track[side].size()):
+			var at: Vector3 = track[side][i]
+			var was: Vector3 = track[side][i - 1]
+			var down: bool = at.y < floor_y + 0.02
+			var was_down: bool = was.y < floor_y + 0.02
+			if down and was_down:
+				slid += Vector2(at.x - was.x, at.z - was.z).length()
+			elif down:
+				landings += 1
+	_steps = float(landings) / (120.0 * TICK)
 	return slid / maxf(subject.position.distance_to(start), 0.01)

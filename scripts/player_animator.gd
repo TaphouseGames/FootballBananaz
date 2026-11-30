@@ -57,6 +57,9 @@ const TORSO_RADIUS: float = 0.14
 const ARM_RADIUS: float = 0.055
 ## The first pose branch that is a celebration.
 const MODE_CELEBRATE: int = 30
+## The furthest over the turf a foot carries him while it is planted, in leg
+## lengths: what a leg can reach in front of and behind a hip.
+const STRIDE_REACH: float = 0.9
 ## The furthest a knee and an elbow fold, in degrees.
 const KNEE_MOST: float = 150.0
 const ELBOW_MOST: float = 152.0
@@ -306,6 +309,29 @@ var _run: float = 0.0
 var _sprint: float = 0.0
 var _turbo: float = 0.0
 var _leg_length: float = 0.9
+## Every bone the pose is written to, the rotation each had after the last
+## tick and after the one before, and the same for where the hips are. Between
+## ticks the screen is shown the blend (see present), so that his limbs move
+## as often as the picture is drawn and not only as often as the game ticks.
+var _shown: PackedInt32Array = PackedInt32Array()
+var _shown_now: Array[Quaternion] = []
+var _shown_was: Array[Quaternion] = []
+var _hips_now: Vector3 = Vector3.ZERO
+var _hips_was: Vector3 = Vector3.ZERO
+## Whether the skeleton holds a blend at the moment, and not the last tick's pose.
+var _presented: bool = false
+## Hip joint to knee and knee to ankle, in skeleton units.
+var _thigh_len: float = 0.42
+var _shin_len: float = 0.42
+## Which way he is going against the way he faces, eased: 1 ahead, -1 back;
+## 1 to his left, -1 to his right.
+var _go_fwd: float = 1.0
+var _go_side: float = 0.0
+## Blend rate that keeps his legs up with the stride, and whether the stride
+## had his legs on this tick and the last.
+var _stride_rate: float = 0.0
+var _stride: bool = false
+var _stride_prev: bool = false
 var _hop: float = 0.0
 var _hop_current: float = 0.0
 var _vel_prev: Vector3 = Vector3.ZERO
@@ -381,6 +407,10 @@ func _init(p_player: Player, p_skeleton: Skeleton3D) -> void:
 		_ankle_rest_y = skeleton.get_bone_global_rest(_bone[B.FOOT_L]).origin.y
 		if _bone[B.HIPS] >= 0:
 			_leg_length = maxf(skeleton.get_bone_global_rest(_bone[B.HIPS]).origin.y - _ankle_rest_y, 0.1)
+		if _bone[B.THIGH_L] >= 0 and _bone[B.SHIN_L] >= 0:
+			var knee: Vector3 = skeleton.get_bone_global_rest(_bone[B.SHIN_L]).origin
+			_thigh_len = maxf(skeleton.get_bone_global_rest(_bone[B.THIGH_L]).origin.distance_to(knee), 0.05)
+			_shin_len = maxf(knee.distance_to(skeleton.get_bone_global_rest(_bone[B.FOOT_L]).origin), 0.05)
 	if _bone[B.CHEST] >= 0:
 		_chest_forward = skeleton.get_bone_global_rest(_bone[B.CHEST]).basis.orthonormalized().inverse() * Vector3.BACK
 	_palm_l = _palm_offset(B.HAND_L, B.FORE_L, _palm_l)
@@ -880,7 +910,57 @@ func net_throw() -> void:
 	_threw_ahead = 1.0
 
 
+## Shows him `share` of the way from the pose of the tick before to the pose
+## of the last one (as Engine.get_physics_interpolation_fraction() has it).
+## For the picture only: restore() puts the last tick's pose back.
+func present(share: float) -> void:
+	if _shown_was.size() != _shown.size() or _shown.is_empty():
+		return
+	share = clampf(share, 0.0, 1.0)
+	for i: int in _shown.size():
+		skeleton.set_bone_pose_rotation(_shown[i], _shown_was[i].slerp(_shown_now[i], share))
+	if _bone[B.HIPS] >= 0:
+		skeleton.set_bone_pose_position(_bone[B.HIPS], _hips_was.lerp(_hips_now, share))
+	_presented = true
+
+
+## Puts the pose of the last tick back on the skeleton after present(), so
+## that whatever reads his bones in the game reads where they really are.
+func restore() -> void:
+	if not _presented:
+		return
+	_presented = false
+	for i: int in _shown.size():
+		skeleton.set_bone_pose_rotation(_shown[i], _shown_now[i])
+	if _bone[B.HIPS] >= 0:
+		skeleton.set_bone_pose_position(_bone[B.HIPS], _hips_now)
+
+
+## Notes the pose this tick ended in. `instant`: he was put here, not moved
+## here, so there is nothing to blend from.
+func _keep_pose(instant: bool) -> void:
+	if _shown.is_empty():
+		for i: int in B.COUNT:
+			if _bone[i] >= 0:
+				_shown.append(_bone[i])
+		_shown.append_array(_finger_l)
+		_shown.append_array(_finger_r)
+		_shown_now.resize(_shown.size())
+		instant = true
+	if not instant:
+		_shown_was = _shown_now.duplicate()
+		_hips_was = _hips_now
+	for i: int in _shown.size():
+		_shown_now[i] = skeleton.get_bone_pose_rotation(_shown[i])
+	if _bone[B.HIPS] >= 0:
+		_hips_now = skeleton.get_bone_pose_position(_bone[B.HIPS])
+	if instant:
+		_shown_was = _shown_now.duplicate()
+		_hips_was = _hips_now
+
+
 func update(delta: float, instant: bool) -> void:
+	restore()
 	_clock += delta
 	_throw_timer = maxf(_throw_timer - delta, 0.0)
 	_threw_ahead = maxf(_threw_ahead - delta, 0.0)
@@ -893,6 +973,9 @@ func update(delta: float, instant: bool) -> void:
 	_ground = 1.0
 	_rate = 14.0
 	_cycle_rate = 0.0
+	_stride_prev = _stride
+	_stride = false
+	_stride_rate = 0.0
 	_hop = 0.0
 	_flop_stiffness = 160.0
 	_flop_damping = 15.0
@@ -928,12 +1011,17 @@ func update(delta: float, instant: bool) -> void:
 		rate = lerpf(rate, _cycle_rate, _settle)
 
 	var blend: float = 1.0 if instant else 1.0 - exp(-rate * delta)
+	# A change of what his arms are doing does not shorten his stride: legs
+	# that were striding and still are keep up with it.
+	var blend_legs: float = blend
+	if _stride and _stride_prev and _stride_rate > rate and not instant:
+		blend_legs = 1.0 - exp(-_stride_rate * delta)
 	_grip_now = lerpf(_grip_now, 1.0 if _grip else 0.0, blend)
 	_tuck_now = lerpf(_tuck_now, 1.0 if _tuck else 0.0, blend)
 	var hand_to: float = 1.0 if _ball_hand == B.HAND_R else 0.0
 	_hand_now = hand_to if instant or not player.has_ball else move_toward(_hand_now, hand_to, delta / HAND_SWITCH_TIME)
 	_ground_current = lerpf(_ground_current, _ground, blend)
-	_hop_current = lerpf(_hop_current, _hop, blend)
+	_hop_current = lerpf(_hop_current, _hop, blend_legs)
 	for i: int in B.COUNT:
 		var idx: int = _bone[i]
 		if idx < 0:
@@ -948,7 +1036,7 @@ func update(delta: float, instant: bool) -> void:
 		var target: Quaternion = Quaternion(Vector3.RIGHT, deg_to_rad(e.x)) \
 			* Quaternion(Vector3.UP, deg_to_rad(e.y)) \
 			* Quaternion(Vector3.BACK, deg_to_rad(e.z))
-		_current[i] = _current[i].slerp(target, blend).normalized()
+		_current[i] = _current[i].slerp(target, blend_legs if i >= B.THIGH_L and i <= B.FOOT_R else blend).normalized()
 		var g: Quaternion = _rest_global[i]
 		skeleton.set_bone_pose_rotation(idx, _rest_local[i] * (g.inverse() * _current[i] * g))
 	_plant_feet()
@@ -991,6 +1079,7 @@ func update(delta: float, instant: bool) -> void:
 	_pose_body()
 	_clear_arm(B.ARM_L, B.FORE_L, B.HAND_L, _palm_l)
 	_clear_arm(B.ARM_R, B.FORE_R, B.HAND_R, _palm_r)
+	_keep_pose(instant)
 
 
 # --- Hands on another player -----------------------------------------------------
@@ -1638,75 +1727,155 @@ func _gait(walk: float, run: float, sprint: float) -> float:
 	return lerpf(lerpf(walk, run, _run), sprint, _sprint)
 
 
-## Standing, walking, running and sprinting. Each gait has its own shape and
-## they blend by speed. The stride phase advances with distance covered so the
-## feet keep pace with the ground.
+## Where one foot is at `u` of its stride (0 as it comes down, `duty` as it
+## leaves the turf, 1 as it comes down again). x: how far along the ground it
+## covers while planted, from `lead` in front of the hip to `lead` - 1 behind.
+## y: how high the ankle is over where it stands. z: how far the sole is
+## tipped, toes down, in degrees.
+func _foot_path(u: float, duty: float, lead: float, heel: float, lift: float, toe: float, strike: float, trail: float) -> Vector3:
+	if u < duty:
+		# Planted: the turf goes by under him at the speed he runs, and he
+		# comes up onto his toes at the end of it.
+		var p: float = u / duty
+		var up: float = smoothstep(0.55, 1.0, p)
+		return Vector3(lead - p, heel * up, strike * (1.0 - smoothstep(0.0, 0.25, p)) + toe * up)
+	# Through the air: it leaves going backward and lands going backward, so
+	# neither end of it is a jerk, the heel comes up behind and the knee
+	# brings it through.
+	var w: float = (u - duty) / (1.0 - duty)
+	var w2: float = w * w
+	var w3: float = w2 * w
+	var slope: float = -minf(0.3 * (1.0 - duty) / duty, 1.2)
+	var along: float = (2.0 * w3 - 3.0 * w2 + 1.0) * (lead - 1.0) + (w3 - 2.0 * w2 + w) * slope \
+		+ (3.0 * w2 - 2.0 * w3) * lead + (w3 - w2) * slope
+	var high: float = heel * (1.0 - w) * (1.0 - w) + lift * pow(sin(PI * pow(w, 0.7)), 1.3)
+	var tip: float = lerpf(toe + trail * sin(PI * clampf(w * 2.0, 0.0, 1.0)), strike, smoothstep(0.3, 0.9, w))
+	return Vector3(along, high, tip)
+
+
+## The thigh and knee angles (as the pose has them, in degrees) that put the
+## ankle `ahead` in front of and `below` under its hip.
+func _leg_angles(ahead: float, below: float) -> Vector2:
+	var reach: float = clampf(sqrt(ahead * ahead + below * below), absf(_thigh_len - _shin_len) + 0.02, (_thigh_len + _shin_len) * 0.998)
+	var knee: float = acos(clampf((reach * reach - _thigh_len * _thigh_len - _shin_len * _shin_len) / (2.0 * _thigh_len * _shin_len), -1.0, 1.0))
+	var fold: float = atan2(_shin_len * sin(knee), _thigh_len + _shin_len * cos(knee))
+	return Vector2(-rad_to_deg(atan2(ahead, below) + fold), rad_to_deg(knee))
+
+
+## Standing, walking, running and sprinting. Each foot follows a path over the
+## turf: planted while it bears his weight, with the ground going by under it
+## at the speed he moves, then lifted through to the next step. The steps are
+## as long as his legs make them, so a tall man takes fewer than a short one,
+## and they go the way he is moving, whichever way he faces.
 func _locomotion(delta: float) -> void:
 	var flat: Vector3 = Vector3(player.velocity.x, 0.0, player.velocity.z)
 	var speed: float = flat.length()
 	var run_speed: float = maxf(player.tuning.run_speed, 0.1)
 	var move: float = clampf(speed / 1.2, 0.0, 1.0)
-	# +1 running the way he faces, -1 backpedalling.
-	var forwardness: float = 1.0
+	# Which way he is going, against the way he faces.
+	var fwd_now: float = 1.0
+	var side_now: float = 0.0
 	if speed > 0.3:
-		forwardness = flat.dot(Vector3(player.facing.x, 0.0, player.facing.z)) / speed
-	var backward: float = clampf(-forwardness, 0.0, 1.0)
+		var facing: Vector3 = Vector3(player.facing.x, 0.0, player.facing.z)
+		fwd_now = flat.dot(facing) / speed
+		side_now = flat.dot(Vector3.UP.cross(facing)) / speed
+	var turn: float = 1.0 - exp(-12.0 * delta)
+	_go_fwd = lerpf(_go_fwd, fwd_now, turn)
+	_go_side = lerpf(_go_side, side_now, turn)
+	var backward: float = clampf(-_go_fwd, 0.0, 1.0)
+	var sideways: float = absf(_go_side)
 
 	_turbo = lerpf(_turbo, 1.0 if player.turbo_active else 0.0, 1.0 - exp(-10.0 * delta))
 	_run = smoothstep(1.8, run_speed * 0.8, speed) * (1.0 - 0.45 * backward)
 	_sprint = maxf(smoothstep(run_speed * 0.98, run_speed * 1.3, speed), _turbo * 0.7) * _run * (1.0 - backward)
 
-	var step_length: float = _gait(0.8, 1.5, 1.72)
-	var stride_dir: float = -1.0 if forwardness < -0.3 else 1.0
-	_phase = fposmod(_phase + stride_dir * speed * delta / step_length * PI, TAU)
-	var s: float = sin(_phase)
-	var c: float = cos(_phase)
+	# A step is so many leg lengths: shorter going backward or sideways, and
+	# as he starts and stops.
+	var leg: float = _thigh_len + _shin_len
+	var unit: float = maxf(skeleton.global_basis.get_scale().x, 0.01)
+	var step: float = leg * _gait(0.78, 2.2, 2.7) * lerpf(0.5, 1.0, move) * (1.0 - 0.3 * backward) * (1.0 - 0.45 * sideways)
+	_phase = fposmod(_phase + speed / unit * delta / step * PI, TAU)
+	var u_l: float = _phase / TAU
+	var u_r: float = fposmod(u_l + 0.5, 1.0)
+	# The share of a stride a foot is planted for: all a leg can reach, which
+	# at a walk has both feet down between steps and at a run neither.
+	var duty: float = clampf(STRIDE_REACH * leg / (2.0 * step), 0.18, 0.62)
+	var travel: float = 2.0 * step * duty * move
+	var travel_fwd: float = travel * _go_fwd
+	var travel_side: float = clampf(travel * _go_side, -0.3 * leg, 0.3 * leg)
+	# +1 with the left leg furthest in front, -1 with the right.
+	var s: float = cos(TAU * (u_l - (duty + 0.75 * (1.0 - duty))))
 	var breath: float = sin(_clock * 2.1)
 	_cycle_rate = lerpf(14.0, 46.0, move)
+	_stride = true
+	_stride_rate = lerpf(14.0, 90.0, move)
 
 	# Lean: into the run, further into a start, back on a stop, sideways in a cut.
 	var lean: float = _gait(5.0, 19.0, 31.0) * move * (1.0 - 1.3 * backward) + clampf(_acc_fwd * 0.4, -16.0, 14.0)
 	var bank: float = -clampf(_acc_left * 0.55, -22.0, 22.0) * move
 	var brake: float = clampf(-_acc_fwd / 40.0, 0.0, 1.0) * (1.0 - backward)
 
-	_pose[B.HIPS] = Vector3(0.0, -_gait(4.0, 8.0, 11.0) * move * s, bank * 0.5)
-	_pose[B.SPINE] = Vector3(3.0 + lean * 0.6, 0.0, bank * 0.5)
-	_pose[B.CHEST] = Vector3(2.0 + lean * 0.4 + 1.5 * breath * (1.0 - move), _gait(6.0, 12.0, 16.0) * move * s, 0.0)
-	_pose[B.HEAD] = Vector3(-(4.0 + lean * _gait(0.8, 0.7, 0.5)), -_gait(3.0, 5.0, 6.0) * move * s, -bank * 0.6)
+	# The hip over the leg he stands on drops the other side of his pelvis a
+	# little, and his spine takes it back out.
+	var drop: float = _gait(2.5, 4.0, 3.0) * move * cos(TAU * (u_l - duty * 0.5))
+	_pose[B.HIPS] = Vector3(0.0, -_gait(4.0, 8.0, 11.0) * move * s * _go_fwd, bank * 0.5 + drop)
+	_pose[B.SPINE] = Vector3(3.0 + lean * 0.6, 0.0, bank * 0.5 - drop * 0.6)
+	_pose[B.CHEST] = Vector3(2.0 + lean * 0.4 + 1.5 * breath * (1.0 - move), _gait(6.0, 12.0, 16.0) * move * s * _go_fwd, 0.0)
+	_pose[B.HEAD] = Vector3(-(4.0 + lean * _gait(0.8, 0.7, 0.5)), -_gait(3.0, 5.0, 6.0) * move * s * _go_fwd, -bank * 0.6)
 
-	# Legs. The thigh swings between a knee drive in front and a push-off behind;
-	# the knee folds as the leg comes through and gives a little under the weight.
-	var front: float = _gait(-26.0, -66.0, -86.0) * move
-	var behind: float = _gait(16.0, 26.0, 36.0) * move
-	var mid: float = (front + behind) * 0.5 - 14.0 * brake
-	var swing: float = (behind - front) * 0.5
-	var fold: float = _gait(30.0, 100.0, 126.0) * move
-	var give: float = _gait(4.0, 20.0, 24.0) * move
-	var toe: float = _gait(8.0, 24.0, 34.0) * move
-	var through: float = cos(_phase - 0.5 * stride_dir)
-	var stand_l: float = maxf(-c * stride_dir, 0.0)
-	var stand_r: float = maxf(c * stride_dir, 0.0)
-	var thigh_l: float = mid - swing * s - give * 0.5 * stand_l
-	var thigh_r: float = mid + swing * s - give * 0.5 * stand_r
-	var shin_l: float = 6.0 * move + fold * maxf(through * stride_dir, 0.0) + give * stand_l + 24.0 * brake
-	var shin_r: float = 6.0 * move + fold * maxf(-through * stride_dir, 0.0) + give * stand_r + 24.0 * brake
-	_pose[B.THIGH_L] = Vector3(thigh_l, 0.0, -2.0)
-	_pose[B.THIGH_R] = Vector3(thigh_r, 0.0, -2.0)
-	_pose[B.SHIN_L] = Vector3(shin_l, 0.0, 0.0)
-	_pose[B.SHIN_R] = Vector3(shin_r, 0.0, 0.0)
-	_pose[B.FOOT_L] = Vector3(clampf(-(thigh_l + shin_l) * 0.6, -25.0, 30.0) + toe * maxf(-s, 0.0), 0.0, 0.0)
-	_pose[B.FOOT_R] = Vector3(clampf(-(thigh_r + shin_r) * 0.6, -25.0, 30.0) + toe * maxf(s, 0.0), 0.0, 0.0)
-	# Both feet leave the ground when the legs are split widest.
-	_hop = _gait(0.0, 0.09, 0.15) * move * pow(absf(s), 1.5)
+	# How high his hips ride. Walking he vaults over the leg he stands on;
+	# running he sinks onto it and comes off it into the air.
+	var base: float = leg * (lerpf(0.992, _gait(0.965, 0.93, 0.915), move) - 0.05 * brake)
+	var vault: float = leg * _gait(0.012, -0.035, -0.03) * move
+	var hip: float = base
+	if u_l < duty or u_r < duty:
+		hip = INF
+		if u_l < duty:
+			hip = minf(hip, base + vault * sin(PI * u_l / duty))
+		if u_r < duty:
+			hip = minf(hip, base + vault * sin(PI * u_r / duty))
+	else:
+		var flight: float = minf(u_l - duty, u_r - duty) / maxf(0.5 - duty, 0.01)
+		hip = base + leg * 0.03 * _run * move * sin(PI * flight)
 
-	# Arms pump against the legs, elbows locked near a right angle at a run.
+	var lead: float = _gait(0.45, 0.38, 0.34)
+	var heel: float = leg * _gait(0.07, 0.11, 0.12) * move
+	var lift: float = leg * _gait(0.13, 0.36, 0.5) * move * (1.0 - 0.4 * backward)
+	var toe: float = _gait(18.0, 28.0, 32.0) * move
+	var strike: float = _gait(-14.0, -5.0, 0.0) * move * _go_fwd
+	var trail: float = _gait(8.0, 30.0, 38.0) * move
+	var foot_l: Vector3 = _foot_path(u_l, duty, lead, heel, lift, toe, strike, trail)
+	var foot_r: Vector3 = _foot_path(u_r, duty, lead, heel, lift, toe, strike, trail)
+	# Stopping, his feet get out in front of him.
+	var set_ahead: float = 0.1 * leg * brake
+	# Going sideways his feet are apart, and come together and go apart again.
+	var apart: float = -2.0 + 8.0 * sideways * move
+	var below_l: float = hip - foot_l.y
+	var below_r: float = hip - foot_r.y
+	var out_l: float = foot_l.x * travel_side
+	var out_r: float = foot_r.x * travel_side
+	var leg_l: Vector2 = _leg_angles(foot_l.x * travel_fwd + set_ahead, sqrt(below_l * below_l + out_l * out_l))
+	var leg_r: Vector2 = _leg_angles(foot_r.x * travel_fwd + set_ahead, sqrt(below_r * below_r + out_r * out_r))
+	_pose[B.THIGH_L] = Vector3(leg_l.x, 0.0, apart + rad_to_deg(atan2(out_l, below_l)))
+	_pose[B.THIGH_R] = Vector3(leg_r.x, 0.0, apart - rad_to_deg(atan2(out_r, below_r)))
+	_pose[B.SHIN_L] = Vector3(leg_l.y, 0.0, 0.0)
+	_pose[B.SHIN_R] = Vector3(leg_r.y, 0.0, 0.0)
+	_pose[B.FOOT_L] = Vector3(clampf(foot_l.z - leg_l.x - leg_l.y, -35.0, 50.0), 0.0, 0.0)
+	_pose[B.FOOT_R] = Vector3(clampf(foot_r.z - leg_r.x - leg_r.y, -35.0, 50.0), 0.0, 0.0)
+	# With neither foot down he is as far off the turf as the lower of them.
+	_hop = minf(foot_l.y, foot_r.y) / _leg_length
+
+	# Arms pump against the legs, a beat behind them: the elbow near a right
+	# angle, opening as the hand goes back and closing as it comes up in front.
+	var swing: float = cos(TAU * (u_l - (duty + 0.75 * (1.0 - duty)) - 0.04)) * _go_fwd
 	var pump: float = _gait(16.0, 46.0, 64.0) * move
 	var elbow: float = -(14.0 + _gait(14.0, 76.0, 86.0) * move)
 	var reach: float = -8.0 * _sprint
-	_pose[B.ARM_L] = Vector3(reach + pump * s, 0.0, ARM_DOWN + 2.0 * breath * (1.0 - move))
-	_pose[B.ARM_R] = Vector3(reach - pump * s, 0.0, ARM_DOWN + 2.0 * breath * (1.0 - move))
-	_pose[B.FORE_L] = Vector3(0.0, elbow + 14.0 * _run * s, 0.0)
-	_pose[B.FORE_R] = Vector3(0.0, elbow - 14.0 * _run * s, 0.0)
+	var open: float = _gait(4.0, 18.0, 24.0) * move
+	_pose[B.ARM_L] = Vector3(reach + pump * swing, 0.0, ARM_DOWN + 2.0 * breath * (1.0 - move))
+	_pose[B.ARM_R] = Vector3(reach - pump * swing, 0.0, ARM_DOWN + 2.0 * breath * (1.0 - move))
+	_pose[B.FORE_L] = Vector3(0.0, elbow + open * swing, 0.0)
+	_pose[B.FORE_R] = Vector3(0.0, elbow - open * swing, 0.0)
 
 
 ## Lined up before the snap.
