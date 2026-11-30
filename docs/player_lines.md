@@ -47,10 +47,25 @@ of their own uses the old shared `qb_*` files while those are still there.
 One player talks at a time, and nobody talks over the quarterback: whoever
 asks while a line is being said, or within `Tuning.player_line_gap` of its
 start, says nothing. So the call that matters most is made first. Jim's and
-Tony's queued lines wait for a player to finish; their shouts cut in. A line
-from a player who is neither a person's nor carrying the ball is a little
-quieter (`player_line_far`). `Tuning.player_line_chance` scales every chance;
-0 leaves only the quarterback.
+Tony's queued lines wait for a player to finish; their shouts cut in.
+`Tuning.player_line_chance` scales every chance; 0 leaves only the quarterback.
+
+## How a line sounds
+
+A line comes from where its player stands (an `AudioStreamPlayer3D` that
+follows the speaker; the game camera is the listener), so it is heard to the
+left or right of the picture (`player_line_pan`). The engine's own fall-off
+is off, since the camera is some 31 m from the field: the level is set by
+hand from the distance to the camera, full within `player_line_near_distance`
+and down to `player_line_far` of that at `player_line_far_distance`. A
+quarterback's cadence and shouts are not placed: they are heard the same
+wherever the camera is.
+
+The takes are recorded close and dry and sound like a booth as they are. All
+of them, the quarterbacks' included, go through the `Field` bus on the way
+to `Voice` (`AudioDirector.make_buses`): the lows and the top are cut, and
+they get a slap back off the stands and a little ring.
+`Tuning.player_line_field` off plays them as recorded.
 
 While a player speaks their head goes with the words (`PlayerAnimator.talk`):
 the models have no mouth to move.

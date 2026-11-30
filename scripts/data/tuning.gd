@@ -947,10 +947,21 @@ extends Resource
 @export_range(0.0, 2.0) var player_line_chance: float = 1.0
 ## Seconds after a line starts before anybody may start another.
 @export var player_line_gap: float = 1.6
-## How loud a line is, and how much quieter from a player who is neither the
-## person's nor carrying the ball.
+## How loud a line is. It comes from where the player stands: at full level
+## within `player_line_near_distance` metres of the camera, falling to
+## `player_line_far` of it at `player_line_far_distance` and beyond (the camera
+## is about 31 m from the middle of its picture). `player_line_pan` is how
+## far to the left or right it is heard (0 not at all, 1 fully).
 @export var player_line_level: float = 1.0
-@export_range(0.0, 1.0) var player_line_far: float = 0.7
+@export_range(0.0, 1.0) var player_line_far: float = 0.55
+@export var player_line_near_distance: float = 30.0
+@export var player_line_far_distance: float = 60.0
+@export_range(0.0, 1.0) var player_line_pan: float = 0.7
+## The Field bus the lines go through takes the studio off them (lows and top
+## cut, a slap back off the stands, a little ring): off, they are heard as
+## recorded. Its level makes up for what the cuts take away.
+@export var player_line_field: bool = true
+@export var player_line_field_db: float = 1.5
 ## How often a CPU player taunts after a sack, a tackle for a loss, an interception, a
 ## pancake or a broken tackle, and how long after the whistle a person may
 ## still press a button for theirs.

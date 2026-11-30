@@ -565,6 +565,12 @@ func set_pass_icon(text: String, color: Color) -> void:
 ## The four face buttons above his head: "pick the dance". Shown while `shown`.
 ## Hidden with `chosen` (0..3, a place in HumanController.PAD_LABELS) the
 ## button that was pressed stays up by itself for a moment first.
+## On a person's machine in an online match: the server had him say a line.
+func net_say(path: String, level: float) -> void:
+	if play != null and play.game != null and play.game.audio != null:
+		play.game.audio.net_talk(self, path, level)
+
+
 func set_dance_prompt(shown: bool, chosen: int = -1) -> void:
 	# Asked for every tick; told only when it changes.
 	if NetEvents.recording and shown != (_dance_prompt != null and _dance_prompt.visible):

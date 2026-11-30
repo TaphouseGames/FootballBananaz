@@ -20,6 +20,9 @@ const BUS_CROWD: StringName = &"Crowd"
 const BUS_VOICE: StringName = &"Voice"
 const BUS_UI: StringName = &"UI"
 const BUS_MUSIC: StringName = &"Music"
+## The players' own lines go through here on their way to the Voice bus: it
+## takes the studio off them (see make_buses).
+const BUS_FIELD: StringName = &"Field"
 ## The voices a sound can start on (see _start): any free one of the pool for
 ## the effects, and one each for Jim, Tony, the quarterback, the music and the
 ## crowd's chant.
@@ -27,7 +30,6 @@ const VOICE_POOL: StringName = &"pool"
 const VOICE_ANNOUNCER: StringName = &"announcer"
 const VOICE_COLOR: StringName = &"color"
 const VOICE_QB: StringName = &"qb"
-const VOICE_PLAYER: StringName = &"player"
 const VOICE_MUSIC: StringName = &"music"
 const VOICE_CHANT: StringName = &"chant"
 const MUSIC_PREFIX: String = "music_"
@@ -211,8 +213,12 @@ var _roar: AudioStreamPlayer
 var _huddle: AudioStreamPlayer
 var _chant: AudioStreamPlayer
 var _voice: AudioStreamPlayer
-## The one player who is talking (player_say), and when the last line began.
-var _talk: AudioStreamPlayer
+## The one player who is talking (player_say): the line comes from where he or
+## she stands, so it is heard to the left or right and fainter from far off.
+## Who it is, how loud the line is before the distance, and when it began.
+var _talk: AudioStreamPlayer3D
+var _talker: Player
+var _talk_level: float = 1.0
 var _talk_at: int = -100000
 ## The ids of the players there are recorded lines for, in order.
 var _line_ids: Array[String] = []
@@ -299,7 +305,13 @@ func setup(p_game: Game) -> void:
 	_huddle = _make_loop(&"huddle_murmur", BUS_VOICE)
 	_chant = _make_player(BUS_CROWD)
 	_voice = _make_player(BUS_VOICE)
-	_talk = _make_player(BUS_VOICE)
+	_talk = AudioStreamPlayer3D.new()
+	_talk.bus = BUS_FIELD
+	# How loud it is for the distance is worked out here (_place_talk): a real
+	# fall-off would leave nothing of a voice 30 m from the camera.
+	_talk.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	_talk.panning_strength = tuning.player_line_pan
+	add_child(_talk)
 	_announcer = _make_player(BUS_VOICE)
 	_color = _make_player(BUS_VOICE)
 	_music = _make_player(BUS_MUSIC)
@@ -344,8 +356,6 @@ func _voice_player(voice: StringName) -> AudioStreamPlayer:
 			return _color
 		VOICE_QB:
 			return _voice
-		VOICE_PLAYER:
-			return _talk
 		VOICE_MUSIC:
 			return _music
 		VOICE_CHANT:
@@ -952,7 +962,8 @@ func say(sound: StringName, fresh: bool = false) -> float:
 	if stream == null or not tuning.audio_enabled:
 		return 0.0
 	_talk.stop()
-	_start(VOICE_QB, stream, _voice.volume_linear)
+	# A quarterback is heard wherever the camera is, but in the same air as the rest.
+	_start(VOICE_QB, stream, _voice.volume_linear, 1.0, BUS_FIELD if take != sound else BUS_VOICE)
 	var qb: Player = game.play_controller.qb
 	if take != sound and qb != null and qb.animator != null:
 		qb.animator.talk(stream.get_length())
@@ -1027,11 +1038,47 @@ func player_say(player: Player, moment: StringName, chance: float = 1.0, force: 
 		return 0.0
 	_talk_at = now
 	line_counts[moment] = line_counts.get(moment, 0) + 1
-	var near: bool = player.human != null or player.has_ball
-	_start(VOICE_PLAYER, stream, tuning.player_line_level * (1.0 if near else tuning.player_line_far))
+	_start_talk(player, stream, tuning.player_line_level)
 	if player.animator != null:
 		player.animator.talk(stream.get_length())
 	return stream.get_length()
+
+
+## Starts `stream` as `player`'s voice, from where that player is. In an online
+## match the server tells each person's machine (Player.net_say).
+func _start_talk(player: Player, stream: AudioStream, level: float) -> void:
+	_talker = player
+	_talk_level = level
+	_talk.stream = stream
+	_talk.panning_strength = tuning.player_line_pan
+	_place_talk()
+	_talk.play()
+	if NetEvents.recording and stream.resource_path != "":
+		NetEvents.note(player, NetEvents.Part.PLAYER, &"net_say", [stream.resource_path, level])
+
+
+## On a person's machine in an online match: the server had `player` say this.
+func net_talk(player: Player, path: String, level: float) -> void:
+	if not tuning.audio_enabled or not path.begins_with(PLAYERS_DIR) or not ResourceLoader.exists(path):
+		return
+	var stream: AudioStream = load(path) as AudioStream
+	if stream != null:
+		_start_talk(player, stream, clampf(level, 0.0, 2.0))
+
+
+## Keeps the voice with whoever is talking, and sets how loud it is by how far
+## that is from the camera: full within `player_line_near_distance`, down to
+## `player_line_far` of it at `player_line_far_distance` and beyond.
+func _place_talk() -> void:
+	if _talker == null or not is_instance_valid(_talker) or not _talker.is_inside_tree():
+		return
+	_talk.global_position = _talker.global_position + Vector3(0.0, 1.5, 0.0)
+	var volume: float = _talk_level
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera != null:
+		var away: float = camera.global_position.distance_to(_talk.global_position)
+		volume *= lerpf(1.0, tuning.player_line_far, smoothstep(tuning.player_line_near_distance, tuning.player_line_far_distance, away))
+	_talk.volume_linear = volume
 
 
 ## Somebody on the field is saying a line.
@@ -1173,6 +1220,8 @@ func _process(_delta: float) -> void:
 	var now: int = Time.get_ticks_usec()
 	var delta: float = minf(float(now - _last_tick) / 1000000.0, 0.1)
 	_last_tick = now
+	if _talk.playing:
+		_place_talk()
 	# On a person's machine in an online match the server says what starts
 	# (net_start) and how excited the crowd is (NetState): only the levels of
 	# what is playing are worked out here.
@@ -1377,7 +1426,9 @@ func _bus_of(sound: StringName) -> StringName:
 	var text: String = String(sound)
 	if text.begins_with("crowd_") or text == "air_horn":
 		return BUS_CROWD
-	if text.begins_with("qb_") or text.begins_with("huddle_") or text.begins_with(LINE_PREFIX):
+	if text.begins_with(LINE_PREFIX):
+		return BUS_FIELD
+	if text.begins_with("qb_") or text.begins_with("huddle_"):
 		return BUS_VOICE
 	if text.begins_with("ui_"):
 		return BUS_UI
@@ -1432,6 +1483,41 @@ static func make_buses(tuning: Tuning) -> void:
 			AudioServer.set_bus_send(index, &"Master")
 		AudioServer.set_bus_volume_db(index, levels[bus])
 	AudioServer.set_bus_volume_db(0, tuning.audio_master_db)
+	# The players' lines are recorded close and dry, as in a booth. On their way
+	# to the Voice bus the lows and the top are taken off, and they get the
+	# slap back off the stands and a little of the bowl's ring, so they sound
+	# shouted across a field.
+	var field: int = AudioServer.get_bus_index(BUS_FIELD)
+	if field < 0:
+		field = AudioServer.bus_count
+		AudioServer.add_bus(field)
+		AudioServer.set_bus_name(field, BUS_FIELD)
+		var low_cut: AudioEffectHighPassFilter = AudioEffectHighPassFilter.new()
+		low_cut.cutoff_hz = 220.0
+		AudioServer.add_bus_effect(field, low_cut)
+		var top_cut: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+		top_cut.cutoff_hz = 6000.0
+		AudioServer.add_bus_effect(field, top_cut)
+		var slap: AudioEffectDelay = AudioEffectDelay.new()
+		slap.dry = 1.0
+		slap.tap1_active = true
+		slap.tap1_delay_ms = 130.0
+		slap.tap1_level_db = -14.0
+		slap.tap1_pan = 0.0
+		slap.tap2_active = false
+		slap.feedback_active = false
+		AudioServer.add_bus_effect(field, slap)
+		var ring: AudioEffectReverb = AudioEffectReverb.new()
+		ring.room_size = 0.6
+		ring.damping = 0.6
+		ring.spread = 1.0
+		ring.hipass = 0.3
+		ring.dry = 1.0
+		ring.wet = 0.14
+		AudioServer.add_bus_effect(field, ring)
+	AudioServer.set_bus_send(field, BUS_VOICE)
+	AudioServer.set_bus_volume_db(field, tuning.player_line_field_db)
+	AudioServer.set_bus_bypass_effects(field, not tuning.player_line_field)
 
 
 ## Finds every take in the audio folder. An exported game lists the imported
