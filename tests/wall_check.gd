@@ -1,8 +1,9 @@
 extends SceneTree
 ## Headless check of the wall round the field as a solid thing. A player who
 ## runs into it stays on his feet and slides along it; one knocked into it fast
-## from close by is flattened against it, sticks, and gets up again; a carrier's
-## dive into it is down there, and not flattened when only his hands reach it;
+## from close by is flattened against it, sticks, and gets up again; a carrier
+## who dives into it is down there, but neither flattened nor down when only
+## his hands reach it;
 ## the ball comes back off it, a pass included,
 ## which stays live; and nothing is out of bounds any more, except a ball that
 ## goes over the wall into the stands.
@@ -199,7 +200,12 @@ func _dive_at_wall(near_enough: bool) -> void:
 		_expect(not hit, "a diver who only reached the wall with his hands was flattened")
 		_expect(player.fall.kind != PlayerFall.Kind.SPLAT and not player.is_dazed(), "a dive that only touched the wall left him dazed")
 	_expect(deepest <= 0.0, "diving at the wall he got %.2f yd into it" % deepest)
-	_expect(_pc.ball_dead and _pc.result == PlayController.Result.TACKLED and _pc.was_dive, "a carrier's dive into the wall is ruled %s" % _pc.result_text())
+	if near_enough:
+		# Flattened and seeing stars: he is down where he lies, with nobody near him.
+		_expect(_pc.ball_dead and _pc.result == PlayController.Result.TACKLED and _pc.was_dive, "a carrier flattened on the wall is ruled %s" % _pc.result_text())
+	else:
+		# Only a dive: nobody touched him, so he may get up with it.
+		_expect(not _pc.ball_dead, "a carrier's dive at the wall with nobody near him is ruled %s" % _pc.result_text())
 	_expect(_pc.ball.carrier == player, "he lost the ball on the wall")
 
 

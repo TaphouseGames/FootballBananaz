@@ -78,8 +78,21 @@ var return_from_x: float = 0.0
 var fumbler: Player
 var loose_time: float = 0.0
 var _loose_untouched: float = 0.0
-## The carrier ended the play himself by diving.
+## The play ended with the carrier lying on the turf, not brought down: touched
+## there by an opponent (`tackled_by`), or having knocked himself silly on the
+## wall (nobody).
 var was_dive: bool = false
+## The carrier an opponent got a hand on in the middle of his dive, and that
+## opponent: he is down where he lands.
+var _dive_touched: Player
+var _dive_toucher: Player
+## Who has caught the pass (or picked it off) and does not have possession of
+## it yet (see Tuning.possession_time), when he caught it, and how far he has
+## run with it since, from where he was a tick ago.
+var _catching: Player
+var _catch_at: float = 0.0
+var _catch_run: float = 0.0
+var _catch_last: Vector3 = Vector3.ZERO
 ## Who took it in, on a touchdown. His team celebrates around him.
 var scorer: Player
 ## Seconds since the whistle.
@@ -717,6 +730,9 @@ func _reset_play() -> void:
 	loose_time = 0.0
 	_loose_untouched = 0.0
 	was_dive = false
+	_dive_touched = null
+	_dive_toucher = null
+	_catching = null
 	_close_celebration_pick()
 	celebrant = null
 	gain_dance = false
@@ -1959,6 +1975,7 @@ func _try_flea_flicker() -> void:
 
 func _check_carrier() -> void:
 	var carrier: Player = ball.carrier
+	_update_catch(carrier)
 	if carrier == null:
 		return
 	var dir: int = carrier.team.attack_dir
@@ -1977,13 +1994,21 @@ func _check_carrier() -> void:
 		end_play(Result.OUT_OF_PLAY, x)
 		return
 	if carrier.is_grounded():
-		# Only his own dive leaves a carrier on the turf with the ball still live,
-		# and it stays live until he lands.
-		was_dive = true
-		was_sack = false
-		game.add_stat(&"carrier_dives")
-		end_play(Result.TACKLED, x if was_touchback else spot_x)
-		return
+		# Only his own dive (or the wall) leaves a carrier on the turf with the
+		# ball still live. He is not down for that: an opponent has to touch him,
+		# there or on his way down. Left alone he gets up and plays on.
+		var toucher: Player = _dive_toucher if _dive_touched == carrier else _toucher_of(carrier)
+		if toucher != null or carrier.is_dazed():
+			was_dive = true
+			was_sack = false
+			tackled_by = toucher
+			game.add_stat(&"carrier_dives")
+			if toucher != null:
+				game.add_stat(&"downed_by_touch")
+				game.audio.play(&"tackle", 0.4)
+				game.rumble.play_for(&"touched_down", carrier, toucher)
+			end_play(Result.TACKLED, x if was_touchback else spot_x)
+			return
 	if phase == Phase.POCKET and (x - los_x) * off_dir > 0.0:
 		# QB crossed the line: no more passing, everyone reacts to a runner.
 		phase = Phase.RUN
@@ -1991,6 +2016,44 @@ func _check_carrier() -> void:
 			_qb_ran = true
 			game.add_stat(&"scrambles")
 			game.audio.quip(&"color_qb_run", AudioDirector.QUIP_QB_RUN)
+
+
+## The nearest opponent with a hand on `carrier` as he lies on the turf, or
+## null: one on his feet or in a dive, within Tuning.down_touch_radius.
+func _toucher_of(carrier: Player) -> Player:
+	var best: Player = null
+	var best_dist: float = tuning.down_touch_radius
+	for opponent: Player in carrier.team.opponent.players:
+		if opponent.is_down():
+			continue
+		var dist: float = _flat_distance(opponent.position, carrier.position) - opponent.extra_radius
+		if dist <= best_dist:
+			best_dist = dist
+			best = opponent
+	return best
+
+
+## Keeps count of how long and how far the man who caught the pass has had
+## it, until it is his (see Tuning.possession_time) or he no longer has it.
+func _update_catch(carrier: Player) -> void:
+	if _catching == null:
+		return
+	if carrier != _catching:
+		_catching = null
+		return
+	if _catching.can_act():
+		_catch_run += _flat_distance(_catching.position, _catch_last)
+	_catch_last = _catching.position
+	if live_time - _catch_at >= tuning.possession_time or _catch_run >= tuning.possession_run:
+		_catching = null
+
+
+## `player` has just caught the pass: it is not his yet.
+func _start_catch(player: Player) -> void:
+	_catching = player
+	_catch_at = live_time
+	_catch_run = 0.0
+	_catch_last = player.position
 
 
 func _score_touchdown(carrier: Player, spot_x: float) -> void:
@@ -2724,6 +2787,7 @@ func catch_chance(receiver: Player, point: Vector3) -> float:
 ## An offensive player has caught the pass, at its spot or off a tip.
 func _complete_pass(receiver: Player) -> void:
 	_take_pass(receiver)
+	_start_catch(receiver)
 	receiver.jolt(receiver.position - ball.thrower.position, 0.5)
 	phase = Phase.RUN
 	_completed = true
@@ -2976,6 +3040,7 @@ func _guide_pass() -> void:
 func _intercept(defender: Player) -> void:
 	was_fumble = false
 	_take_pass(defender)
+	_start_catch(defender)
 	interceptor = defender
 	phase = Phase.RUN
 	game.add_stat(&"interceptions")
@@ -2992,11 +3057,11 @@ func _intercept(defender: Player) -> void:
 
 
 ## Counts what became of a lead pass or an underthrown one, apart from the rest.
-func _add_placement_stat(what: String) -> void:
+func _add_placement_stat(what: String, amount: int = 1) -> void:
 	if pass_placement == Placement.LEAD:
-		game.add_stat(StringName("lead_" + what))
+		game.add_stat(StringName("lead_" + what), amount)
 	elif pass_placement == Placement.UNDER:
-		game.add_stat(StringName("under_" + what))
+		game.add_stat(StringName("under_" + what), amount)
 
 
 # --- Actions ---------------------------------------------------------------------
@@ -3319,6 +3384,10 @@ func _attempt_tackle(tackler: Player, carrier: Player, big_hit: bool) -> void:
 	if tackler.tackle_cooldown > 0.0:
 		return
 	tackler.tackle_cooldown = tuning.tackle_retry_time
+	if carrier.state == Player.State.DIVING:
+		# Whatever comes of the tackle, he has been touched on his way down.
+		_dive_touched = carrier
+		_dive_toucher = tackler
 	var dir: Vector3 = carrier.position - tackler.position
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length_squared() > 0.0001 else tackler.facing
@@ -3462,7 +3531,12 @@ func _finish_tackle(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, tackle
 	var sacked: bool = phase == Phase.POCKET and carrier == qb
 	game.rumble.play_for(&"big_hit" if big else &"tackle", carrier, tackled_by, 1.15 if sacked else 1.0)
 	game.field.fx.blood_burst(carrier.position, dir, tuning.blood_drops_tackle, true)
-	if _try_fumble(carrier, dir, kind, carried, secured):
+	if carrier == _catching:
+		# Hit before the pass was his: it cannot be a fumble. It is a pass broken
+		# up, or a catch he held on to.
+		if _try_break_up(carrier, dir, kind):
+			return
+	elif _try_fumble(carrier, dir, kind, carried, secured):
 		return
 	was_sack = phase == Phase.POCKET and carrier == qb
 	if was_sack:
@@ -3471,6 +3545,43 @@ func _finish_tackle(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, tackle
 		game.audio.quip(&"color_sack", AudioDirector.QUIP_SACK)
 		game.audio.crowd_react(carrier.team.opponent, 0.7)
 	end_play(Result.TACKLED, _carrier_spot_x(carrier))
+
+
+## The hit comes before the man who caught the pass has possession of it
+## (`_catching`), and may jar it out of his hands. Then nothing was caught: the
+## pass is in the air again, off the way he was hit (`dir`), for either team to
+## come down with and incomplete when it lands. So a pick that is knocked out
+## is no pick, and a defender who comes down with a receiver's has intercepted it.
+func _try_break_up(carrier: Player, dir: Vector3, kind: PlayerFall.Kind) -> bool:
+	var chance: float = tuning.catch_breakup_chance / maxf(_catch_scale(carrier), 0.1)
+	if kind != PlayerFall.Kind.WRAP:
+		chance *= tuning.fumble_big_hit_scale
+	chance *= RubberBand.bad(carrier.team, game)
+	if randf() >= chance:
+		game.add_stat(&"catches_held")
+		return false
+	var hitter: Player = tackled_by
+	if interceptor == carrier:
+		interceptor = null
+		game.add_stat(&"interceptions", -1)
+		_add_placement_stat("interceptions", -1)
+	else:
+		_completed = false
+		catcher = null
+		game.add_stat(&"completions", -1)
+		_add_placement_stat("completions", -1)
+	_catching = null
+	tackled_by = null
+	game.add_stat(&"breakups")
+	var out: Vector3 = dir.rotated(Vector3.UP, randf_range(-1.0, 1.0))
+	var pop: Vector3 = out * randf_range(tuning.tip_bat_speed_min, tuning.tip_bat_speed_max)
+	pop.y = randf_range(tuning.tip_bat_up_min, tuning.tip_bat_up_max)
+	_tip_tried.clear()
+	_tip_bad_throw = false
+	_tip_pass(hitter if hitter != null else carrier, pop)
+	for person: HumanController in game.humans:
+		person.on_fumble()
+	return true
 
 
 ## The hit may knock the ball out. It leaves the way he was hit (`dir`), more or
@@ -3897,6 +4008,15 @@ func _remember_target(target: Player) -> void:
 	while recent.size() > tuning.ai_hot_memory:
 		recent.pop_front()
 	_recent_targets[offense] = recent
+
+
+## The side without the ball, which runs tuning.defense_speed_scale faster: the
+## defense, or whoever chases after a turnover. With the ball loose or in the
+## air it is the team that lined up on defense.
+func chasing_team() -> Team:
+	if ball != null and ball.carrier != null:
+		return ball.carrier.team.opponent
+	return defense
 
 
 ## The last man between `carrier` and the goal line he is running at: the

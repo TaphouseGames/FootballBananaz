@@ -10,6 +10,8 @@ extends SceneTree
 ##             against a team that is no deep threat
 ##   pursuit   a pursuer level with a loose carrier runs for a point well ahead
 ##             of him, not at him
+##   speed     the side without the ball runs faster: the defense, and the
+##             offense once it has to chase a returner
 ##   shots     a CPU Applez offense calls its shot plays on an ordinary down
 ##             more than a CPU Bananaz offense does
 ##
@@ -53,6 +55,7 @@ func _tick() -> void:
 	_check_calls()
 	_check_safety()
 	_check_pursuit()
+	_check_speed()
 	_check_shots()
 	_finish()
 
@@ -200,6 +203,39 @@ func _check_pursuit() -> void:
 	_expect(across > 0.0 and upfield > across, "pursuit: the man level with the carrier runs %.2f upfield and %.2f across" % [upfield, across])
 	_expect(pursuer.wants_turbo, "pursuit: he does not sprint after a loose carrier")
 	_pc.end_play(PlayController.Result.TACKLED, carrier.position.x)
+
+
+## The side without the ball is the quicker one: the defense, and after a
+## turnover the offense that now has to chase.
+func _check_speed() -> void:
+	_put(_deep, 30.0)
+	_pc.line_up(_offense("verts"), _game.defense_playbook.plays[0])
+	_pc.snap()
+	var edge: float = _game.tuning.defense_speed_scale
+	var carry: float = _game.tuning.carrier_speed_scale
+	var receiver: Player = _pc.eligible[0]
+	var defender: Player = _pc.defense.players[_pc.defense.players.size() - 1]
+	var his: float = _speed_share(receiver)
+	var theirs: float = _speed_share(defender)
+	print("speed: with the offense holding the ball a defender runs x%.3f, a receiver x%.3f" % [theirs, his])
+	_expect(edge > 1.0, "speed: the defense has no edge (x%.3f)" % edge)
+	_expect(absf(theirs - edge) < 0.001, "speed: a defender runs x%.3f, should be x%.3f" % [theirs, edge])
+	_expect(absf(his - 1.0) < 0.001, "speed: a receiver without the ball runs x%.3f" % his)
+	_pc.ball.give_to(defender)
+	his = _speed_share(receiver)
+	theirs = _speed_share(defender)
+	print("speed: after a turnover the returner runs x%.3f, the man chasing him x%.3f" % [theirs, his])
+	_expect(absf(theirs - carry) < 0.001, "speed: the returner runs x%.3f, should be x%.3f" % [theirs, carry])
+	_expect(absf(his - edge) < 0.001, "speed: the man chasing a returner runs x%.3f, should be x%.3f" % [his, edge])
+	_pc.end_play(PlayController.Result.TACKLED, defender.position.x)
+
+
+## A player's top speed over what his rating and his job alone come to.
+func _speed_share(player: Player) -> float:
+	var tuning: Tuning = _game.tuning
+	var plain: float = tuning.run_speed * player.speed_scale * player.ai_speed_scale
+	plain *= PlayerRatings.blend(player.ratings.speed, tuning.speed_scale_low, tuning.speed_scale_high)
+	return player.max_speed() / plain
 
 
 ## Share of first-and-ten calls that are shot plays, per offense.

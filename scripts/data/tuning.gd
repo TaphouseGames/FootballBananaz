@@ -69,6 +69,9 @@ extends Resource
 ## zone stay this many yards inside the back of the end zone.
 @export var def_back_margin: float = 1.5
 @export var carrier_speed_scale: float = 0.97
+## The side without the ball runs this much faster, so a man in the clear can
+## be run down from behind (see PlayController.chasing_team).
+@export var defense_speed_scale: float = 1.05
 @export var player_radius: float = 0.5
 ## Opponents who are not blocking each other keep this much room each, so they
 ## can brush shoulders but never stand in the same spot.
@@ -442,6 +445,9 @@ extends Resource
 @export var tackle_base_chance: float = 0.74
 @export var dive_tackle_bonus: float = 0.2
 @export var tackle_retry_time: float = 0.6
+## A carrier lying on the turf with the ball is down once an opponent on his
+## feet or in a dive is this close to him. Untouched he gets up and plays on.
+@export var down_touch_radius: float = 1.2
 ## Tackle chance multiplier for a defender who is tied up by a blocker.
 @export var blocked_tackle_scale: float = 0.5
 ## While the ball is live a dive takes out one man who is not the carrier and
@@ -563,6 +569,15 @@ extends Resource
 ## Chance that a tackle knocks the ball loose.
 @export var fumble_chance_low: float = 0.153
 @export var fumble_chance_high: float = 0.027
+## A pass that has been caught (or picked off) is only his once he has held it
+## for possession_time seconds or run possession_run yards with it (two steps
+## at speed). Brought down before that he cannot fumble: the ball either stays
+## with him or (catch_breakup_chance, times fumble_big_hit_scale on a dive or a
+## big hit) comes out as a pass that is still in the air, incomplete when it
+## lands.
+@export var possession_time: float = 0.5
+@export var possession_run: float = 3.0
+@export var catch_breakup_chance: float = 0.2
 
 @export_group("Fumbles")
 ## Multiplies the fumble chance on a dive or shove tackle.

@@ -788,6 +788,8 @@ func jump_height(strength: float = -1.0) -> float:
 func max_speed() -> float:
 	var speed: float = tuning.run_speed * speed_scale * ai_speed_scale
 	speed *= PlayerRatings.blend(ratings.speed, tuning.speed_scale_low, tuning.speed_scale_high)
+	if play != null and team == play.chasing_team():
+		speed *= tuning.defense_speed_scale
 	if has_ball:
 		speed *= tuning.carrier_speed_scale
 		if play != null and play.qb == self and (is_tucked() or play.phase == PlayController.Phase.RUN):

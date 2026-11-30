@@ -16,6 +16,7 @@ const PRESETS: Dictionary[StringName, Array] = {
 	&"tackle": [[0.5, 0.8, 0.25, 0.0]],
 	&"big_hit": [[0.7, 1.0, 0.35, 0.0]],
 	&"drag": [[0.4, 0.45, 0.12, 0.0]],
+	&"touched_down": [[0.3, 0.3, 0.1, 0.0]],
 	&"broken_tackle": [[0.6, 0.5, 0.18, 0.0]],
 	&"knockdown": [[0.4, 0.65, 0.2, 0.0]],
 	&"qb_hit": [[0.6, 0.85, 0.3, 0.0]],

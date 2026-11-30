@@ -176,7 +176,7 @@ func record_play(game: Game) -> void:
 			teams[final_team].return_td += 1
 			if holder != null:
 				players[holder].return_td += 1
-	if pc.result == PlayController.Result.TACKLED and not pc.was_dive and holder != null and pc.tackled_by != null and pc.tackled_by.team != holder.team:
+	if pc.result == PlayController.Result.TACKLED and holder != null and pc.tackled_by != null and pc.tackled_by.team != holder.team:
 		players[pc.tackled_by].tackles += 1
 
 	# Where the offense's own part of the play ended: at the whistle, or where
