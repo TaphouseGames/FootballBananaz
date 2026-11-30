@@ -1,7 +1,7 @@
 extends SceneTree
-## Headless check of the kick returner under a kickoff: as it comes down he is
-## turned to face it, whichever way he ran to get under it, and once he has it
-## he faces the way he runs again.
+## Headless check of the kick returner under a kickoff: he faces the way he runs
+## on his way to the spot, as it comes down he is turned to face it, whichever
+## way he ran to get under it, and once he has it he faces the way he runs again.
 ##
 ## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/kick_return_check.gd
 
@@ -14,6 +14,8 @@ var _kicks: int = 0
 var _was_air: bool = false
 var _judged: bool = false
 var _caught_for: int = -1
+var _running: int = 0
+var _ran_turned: bool = false
 var _failures: PackedStringArray = PackedStringArray()
 
 
@@ -33,6 +35,16 @@ func _physics_process(_delta: float) -> bool:
 	var air: bool = pc.kickoff and pc.phase == PlayController.Phase.AIR and ball.state == Ball.State.FLIGHT
 	if air and not _was_air:
 		_judged = false
+	# On his way to the spot he faces the way he runs.
+	if air and ball.flight_time - ball.flight_elapsed > 1.0 and pc.returner != null:
+		var runner: Player = pc.returner
+		var going: Vector3 = Vector3(runner.velocity.x, 0.0, runner.velocity.z)
+		if going.length() > 2.0:
+			_running += 1
+			var turned: float = rad_to_deg(going.angle_to(Vector3(runner.facing.x, 0.0, runner.facing.z)))
+			if turned > 10.0 and not _ran_turned:
+				_ran_turned = true
+				_failures.append("kick %d: running to the spot but facing %.0f deg off his run" % [_kicks + 1, turned])
 	if air and not _judged and ball.flight_time - ball.flight_elapsed < 0.15:
 		_judged = true
 		_kicks += 1
@@ -68,7 +80,7 @@ func _physics_process(_delta: float) -> bool:
 
 func _report() -> bool:
 	if _failures.is_empty():
-		print("KICK RETURN CHECK PASSED (%d kicks)" % _kicks)
+		print("KICK RETURN CHECK PASSED (%d kicks, %d ticks on the run)" % [_kicks, _running])
 	else:
 		for failure: String in _failures:
 			print("FAIL: %s" % failure)
