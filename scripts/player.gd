@@ -383,7 +383,53 @@ func flash(color: Color, strength: float) -> void:
 	_update_flash(0.0)
 
 
+## The speech bubble over whoever is talking: how big it is on the field
+## (metres a pixel), how high over his feet and how far to the side of his head
+## it sits (pixels), how long it takes to pop up, and how long each of its
+## pictures (one dot, two, three) is shown.
+const BUBBLE_PIXEL: float = 0.0042
+const BUBBLE_HEIGHT: float = 2.45
+const BUBBLE_ASIDE: float = 96.0
+const BUBBLE_POP: float = 0.14
+const BUBBLE_STEP: float = 0.22
+
+var _bubble: Sprite3D
+var _bubble_up: float = 0.0
+var _bubble_clock: float = 0.0
+
+
+## Shows the bubble while he is saying something, popping up with a little
+## bounce and counting its dots; puts it away when he stops.
+func _update_bubble(delta: float) -> void:
+	var talking: bool = animator != null and animator.talking() and visible
+	if not talking and _bubble == null:
+		return
+	if _bubble == null:
+		_bubble = Sprite3D.new()
+		_bubble.pixel_size = BUBBLE_PIXEL
+		_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_bubble.no_depth_test = true
+		_bubble.shaded = false
+		_bubble.render_priority = 6
+		_bubble.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_bubble.offset = Vector2(BUBBLE_ASIDE, 0.0)
+		_bubble.position = Vector3(0.0, BUBBLE_HEIGHT, 0.0)
+		add_child(_bubble)
+	_bubble_up = move_toward(_bubble_up, 1.0 if talking else 0.0, delta / BUBBLE_POP)
+	_bubble.visible = _bubble_up > 0.0
+	if not _bubble.visible:
+		_bubble_clock = 0.0
+		return
+	_bubble_clock += delta
+	var frames: Array[Texture2D] = SpeechBubble.frames()
+	_bubble.texture = frames[int(_bubble_clock / BUBBLE_STEP) % frames.size()]
+	# Past full size and back: a pop.
+	var size: float = _bubble_up * (1.0 + 0.35 * sin(_bubble_up * PI))
+	_bubble.scale = Vector3(size, size, size)
+
+
 func _process(delta: float) -> void:
+	_update_bubble(delta)
 	# Between two ticks his limbs are shown part of the way from one pose to
 	# the next, as the rest of him is.
 	if animator != null:

@@ -1071,7 +1071,8 @@ func update(delta: float, instant: bool) -> void:
 		_audible_call()
 	# A taunt is for a player on his feet with his hands free.
 	if _taunt_timer > 0.0:
-		if player.state == Player.State.DOWN or player.state == Player.State.DIVING or player.has_ball:
+		var carrying: bool = player.has_ball and player.play != null and not player.play.ball_dead
+		if player.state == Player.State.DOWN or player.state == Player.State.DIVING or carrying:
 			_taunt_timer = 0.0
 		else:
 			_taunt()
@@ -2717,10 +2718,22 @@ func talk(seconds: float) -> void:
 	_talk_timer = clampf(seconds, 0.0, 6.0)
 
 
+## Whether he is saying something just now.
+func talking() -> bool:
+	return _talk_timer > 0.0
+
+
 func _talking() -> void:
 	var weight: float = smoothstep(0.0, 0.15, _talk_timer)
-	_pose[B.HEAD] += Vector3(5.0 * sin(_clock * TAU * 4.6), 5.0 * sin(_clock * TAU * 1.9), 0.0) * weight
-	_pose[B.CHEST] += Vector3(1.5 * sin(_clock * TAU * 2.3), 0.0, 0.0) * weight
+	_pose[B.HEAD] += Vector3(7.0 * sin(_clock * TAU * 4.6), 6.0 * sin(_clock * TAU * 1.9), 0.0) * weight
+	_pose[B.CHEST] += Vector3(2.5 * sin(_clock * TAU * 2.3), 0.0, 0.0) * weight
+	# A hand goes with the words when it has nothing else to do.
+	var busy: bool = player.has_ball or player.is_blocking or _taunt_timer > 0.0 or _throw_timer > 0.0 \
+			or player.state != Player.State.NORMAL or _mode != 0
+	if not busy:
+		var wave: float = sin(_clock * TAU * 2.2)
+		_pose[B.ARM_R] = _pose[B.ARM_R].lerp(Vector3(-46.0 + 10.0 * wave, 0.0, -72.0), weight)
+		_pose[B.FORE_R] = _pose[B.FORE_R].lerp(Vector3(0.0, -90.0 + 24.0 * wave, 0.0), weight)
 
 
 ## A receiver sells a cut in his route: `side` is the way he is about to go

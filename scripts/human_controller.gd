@@ -452,8 +452,9 @@ func update_dead() -> void:
 					pc.pick_celebration(slot)
 					break
 		return
-	# The moment after their player's sack, tackle for a loss, interception or pancake: a
-	# face button is the taunt, and nothing else while it can be.
+	# The moment after their player's sack, tackle for a loss, interception or
+	# pancake: he taunts by himself once he is up; a face button is the taunt
+	# right now, and nothing else while it can be.
 	if pc.can_taunt(player):
 		for action: StringName in PASS_ACTIONS:
 			if pad.just_pressed(action):

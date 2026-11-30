@@ -1080,7 +1080,8 @@ func _place_talk() -> void:
 	_talk.global_position = _talker.global_position + Vector3(0.0, 1.5, 0.0)
 	var volume: float = _talk_level
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera != null:
+	_talk.panning_strength = tuning.player_line_pan if tuning.player_line_placed else 0.0
+	if camera != null and tuning.player_line_placed:
 		var away: float = camera.global_position.distance_to(_talk.global_position)
 		volume *= lerpf(1.0, tuning.player_line_far, smoothstep(tuning.player_line_near_distance, tuning.player_line_far_distance, away))
 	_talk.volume_linear = volume
@@ -1511,36 +1512,27 @@ static func make_buses(tuning: Tuning) -> void:
 		AudioServer.set_bus_volume_db(index, levels[bus])
 	AudioServer.set_bus_volume_db(0, tuning.audio_master_db)
 	# The players' lines are recorded close and dry, as in a booth. On their way
-	# to the Voice bus the lows and the top are taken off, and they get the
-	# slap back off the stands and a little of the bowl's ring, so they sound
-	# shouted across a field.
+	# to the Voice bus a little of the lows and of the top is taken off and they
+	# get a touch of open air. No echo: with one they sound like the stadium's
+	# loudspeakers.
 	var field: int = AudioServer.get_bus_index(BUS_FIELD)
 	if field < 0:
 		field = AudioServer.bus_count
 		AudioServer.add_bus(field)
 		AudioServer.set_bus_name(field, BUS_FIELD)
 		var low_cut: AudioEffectHighPassFilter = AudioEffectHighPassFilter.new()
-		low_cut.cutoff_hz = 220.0
+		low_cut.cutoff_hz = 140.0
 		AudioServer.add_bus_effect(field, low_cut)
 		var top_cut: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
-		top_cut.cutoff_hz = 6000.0
+		top_cut.cutoff_hz = 9500.0
 		AudioServer.add_bus_effect(field, top_cut)
-		var slap: AudioEffectDelay = AudioEffectDelay.new()
-		slap.dry = 1.0
-		slap.tap1_active = true
-		slap.tap1_delay_ms = 130.0
-		slap.tap1_level_db = -14.0
-		slap.tap1_pan = 0.0
-		slap.tap2_active = false
-		slap.feedback_active = false
-		AudioServer.add_bus_effect(field, slap)
 		var ring: AudioEffectReverb = AudioEffectReverb.new()
-		ring.room_size = 0.6
-		ring.damping = 0.6
+		ring.room_size = 0.25
+		ring.damping = 0.8
 		ring.spread = 1.0
-		ring.hipass = 0.3
+		ring.hipass = 0.4
 		ring.dry = 1.0
-		ring.wet = 0.14
+		ring.wet = 0.04
 		AudioServer.add_bus_effect(field, ring)
 	AudioServer.set_bus_send(field, BUS_VOICE)
 	AudioServer.set_bus_volume_db(field, tuning.player_line_field_db)

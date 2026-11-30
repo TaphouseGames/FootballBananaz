@@ -953,20 +953,22 @@ extends Resource
 ## is about 31 m from the middle of its picture). `player_line_pan` is how
 ## far to the left or right it is heard (0 not at all, 1 fully).
 @export var player_line_level: float = 1.0
-@export_range(0.0, 1.0) var player_line_far: float = 0.55
+@export_range(0.0, 1.0) var player_line_far: float = 0.7
+## Off, a line is heard the same wherever its player stands.
+@export var player_line_placed: bool = true
 @export var player_line_near_distance: float = 30.0
 @export var player_line_far_distance: float = 60.0
-@export_range(0.0, 1.0) var player_line_pan: float = 0.7
-## The Field bus the lines go through takes the studio off them (lows and top
-## cut, a slap back off the stands, a little ring): off, they are heard as
-## recorded. Its level makes up for what the cuts take away.
+@export_range(0.0, 1.0) var player_line_pan: float = 0.45
+## The Field bus the lines go through takes a little of the studio off them
+## (some of the lows and the top, a touch of open air, no echo): off, they are
+## heard as recorded.
 @export var player_line_field: bool = true
-@export var player_line_field_db: float = 1.5
-## How often a CPU player taunts after a sack, a tackle for a loss, an interception, a
-## pancake or a broken tackle, and how long after the whistle a person may
-## still press a button for theirs.
-@export_range(0.0, 1.0) var taunt_chance: float = 0.4
-@export var taunt_window: float = 2.2
+@export var player_line_field_db: float = 0.5
+## How often a player taunts after a sack, a tackle for a loss, an
+## interception or a pancake, or after carrying the ball for a first down or a
+## long gain, and how long after the whistle he has to get to his feet for it.
+@export_range(0.0, 1.0) var taunt_chance: float = 1.0
+@export var taunt_window: float = 2.6
 ## How often somebody standing about after a play says something.
 @export_range(0.0, 1.0) var chatter_chance: float = 0.2
 ## Longest a CPU quarterback holds the snap to finish a silly line.

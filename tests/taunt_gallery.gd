@@ -8,12 +8,15 @@ extends SceneTree
 ## Optional user args after "--":
 ##   only=<text>     only the taunts whose name has <text> in it
 ##   player=<n>      which of the home team's players does them (default 1)
+##   talk            he is saying something all the while: the speech bubble, and
+##                   with only=none his hand going with the words
 
 const AT: Array[float] = [0.3, 0.62]
 
 var _out_dir: String = "user://taunt_gallery"
 var _only: String = ""
 var _index: int = 1
+var _talk: bool = false
 var _game: Game
 var _cam: Camera3D
 var _player: Player
@@ -28,6 +31,8 @@ func _initialize() -> void:
 			_out_dir = arg.trim_prefix("out=")
 		elif arg.begins_with("only="):
 			_only = arg.trim_prefix("only=")
+		elif arg == "talk":
+			_talk = true
 		elif arg.begins_with("player="):
 			_index = arg.trim_prefix("player=").to_int()
 	DirAccess.make_dir_recursive_absolute(_out_dir)
@@ -51,6 +56,8 @@ func _initialize() -> void:
 func _hold() -> void:
 	if _player != null and _kind != &"":
 		_player.animator.taunt_pick(_kind, _at)
+	if _player != null and _talk:
+		_player.animator.talk(1.0)
 
 
 func _run() -> void:
@@ -70,6 +77,11 @@ func _run() -> void:
 	# Out on his own, so nobody walks into the picture.
 	_player.position = Vector3(pc.los_x, 0.0, 14.0)
 	await _wait(1.2)
+	if _talk and _only == "none":
+		await _wait(0.6)
+		await _close("talk_a")
+		await _wait(0.23)
+		await _close("talk_b")
 	for kind: StringName in PlayerAnimator.TAUNTS:
 		if _only != "" and not String(kind).contains(_only):
 			continue
@@ -90,7 +102,9 @@ func _close(label: String) -> void:
 	_worst_overlap = maxf(_worst_overlap, overlap)
 	print("%s: arms %.3f into his body" % [label, overlap])
 	paused = true
-	_cam.look_at_from_position(_player.position + _player.facing * 3.2 + side * 1.2 + Vector3(0.0, 1.8, 0.0), _player.position + Vector3(0.0, 1.2, 0.0), Vector3.UP)
+	# Further back when he is talking, so the bubble over his head is in the picture.
+	var back: float = 6.0 if _talk else 3.2
+	_cam.look_at_from_position(_player.position + _player.facing * back + side * 1.2 + Vector3(0.0, 1.8, 0.0), _player.position + Vector3(0.0, 1.6 if _talk else 1.2, 0.0), Vector3.UP)
 	_cam.reset_physics_interpolation()
 	_cam.make_current()
 	await process_frame

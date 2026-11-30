@@ -62,25 +62,25 @@ and down to `player_line_far` of that at `player_line_far_distance`. A
 quarterback's cadence and shouts are not placed: they are heard the same
 wherever the camera is.
 
-The takes are recorded close and dry and sound like a booth as they are. All
-of them, the quarterbacks' included, go through the `Field` bus on the way
-to `Voice` (`AudioDirector.make_buses`): the lows and the top are cut, and
-they get a slap back off the stands and a little ring.
-`Tuning.player_line_field` off plays them as recorded.
-
-While a player speaks their head goes with the words (`PlayerAnimator.talk`):
-the models have no mouth to move.
+The takes are recorded close and dry. All of them, the quarterbacks' included,
+go through the `Field` bus on the way to `Voice` (`AudioDirector.make_buses`),
+which takes a little of the lows and the top off and adds a touch of open air.
+It has no echo: with one the players sounded as if they were on the stadium's
+loudspeakers. `Tuning.player_line_field` off plays them as recorded, and
+`player_line_placed` off stops placing them on the field.
 
 ## Taunts
 
 A sack, a tackle for a loss, an interception or a pancake earns the player who
-did it a taunt at the one it was done to, once the whistle has gone
-(`_offer_taunt`; the last one earned on a play counts). A CPU player takes it
-`Tuning.taunt_chance` of the time. A person's own player does it when they
-press a face button within `taunt_window` of the whistle
-(`HumanController.update_dead`); until then the button does nothing else. No
-taunts after a touchdown or while a dance is being picked: those have their
-own celebrations. The next play waits for a taunt to finish.
+did it a taunt at the one it was done to, and so does carrying the ball for a
+first down or a long gain (a CPU carrier; a person's own carrier picks a dance
+instead). It is done once the whistle has gone and the player is on their
+feet, `Tuning.taunt_chance` of the time (1: always), the last one earned on a
+play being the one (`_offer_taunt`). A person can press a face button to do
+their player's at once (`HumanController.update_dead`). No taunts after a
+touchdown or while a dance is being picked: those have their own
+celebrations. The next play waits for a taunt, up to `taunt_window` for the
+player to get up and then for the gesture itself.
 
 The taunter turns to the other player, does one of the gestures listed under
 `taunts` for them in the table and says their `taunt` line. The gestures are

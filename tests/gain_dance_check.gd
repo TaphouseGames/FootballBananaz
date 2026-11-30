@@ -47,6 +47,9 @@ func _initialize() -> void:
 	_game.tuning.ai_motion_chance = 0.0
 	_game.tuning.ai_audible_chance = 0.0
 	_game.tuning.ai_hot_route_chance = 0.0
+	# A carrier's taunt after a gain holds the next play up too: this times the
+	# dance alone (the taunts are in player_lines_check.gd).
+	_game.tuning.taunt_chance = 0.0
 	root.add_child(_game)
 	physics_frame.connect(_tick)
 

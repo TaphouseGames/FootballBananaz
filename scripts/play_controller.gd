@@ -1414,27 +1414,29 @@ func simulate_dead(delta: float) -> void:
 
 # --- Taunts and chatter ------------------------------------------------------------
 
-## `player` has got the better of `victim` (a sack, a tackle for a loss, an interception,
-## a pancake): once the whistle has gone he may taunt. A CPU player does now
-## and then (Tuning.taunt_chance); a person presses a face button for theirs
-## (HumanController.update_dead). The last one earned on a play is the one.
+## `player` has got the better of `victim` (a sack, a tackle for a loss, an
+## interception, a pancake, a carry for a first down or a long gain): once the
+## whistle has gone he taunts, as soon as he is on his feet
+## (Tuning.taunt_chance of the time). A person can press a face button to do
+## theirs at once (HumanController.update_dead). The last one earned on a play
+## is the one.
 func _offer_taunt(player: Player, victim: Player) -> void:
 	if player == null:
 		return
 	taunter = player
 	taunt_victim = victim
 	_taunted = false
-	_taunt_rolled = player.human == null and randf() < tuning.taunt_chance
+	_taunt_rolled = randf() < tuning.taunt_chance
 
 
 ## Whether `player` may taunt right now: the play is over, it is theirs to do,
-## they are on their feet with their hands free and nobody is dancing.
+## they are on their feet and nobody is dancing.
 func can_taunt(player: Player) -> bool:
 	if player == null or player != taunter or _taunted or not ball_dead:
 		return false
 	if result == Result.TOUCHDOWN or gain_dance or celebration_pick_open or dead_time > tuning.taunt_window:
 		return false
-	return player.can_act() and not player.has_ball and player.animator != null
+	return player.can_act() and player.animator != null
 
 
 ## The taunt: he turns to whoever it is for, does one of his gestures and says
@@ -1713,8 +1715,14 @@ func pick_celebration(style: int) -> void:
 ## The play that just ended is worth a dance from the person's own carrier: the
 ## offense kept the ball and made the first down or a long gain.
 func _gain_earns_dance(spot_x: float) -> bool:
+	return ball.carrier != null and ball.carrier.human != null and _gain_to_show_off(spot_x)
+
+
+## The carrier has something to show off about: the offense kept the ball and
+## made the first down or a long gain.
+func _gain_to_show_off(spot_x: float) -> bool:
 	var carrier: Player = ball.carrier
-	if carrier == null or carrier.human == null or carrier.team != offense:
+	if carrier == null or carrier.team != offense:
 		return false
 	if kickoff or game.conversion or (result != Result.TACKLED and result != Result.OUT_OF_PLAY):
 		return false
@@ -2229,6 +2237,9 @@ func end_play(p_result: Result, spot_x: float) -> void:
 	elif _gain_earns_dance(spot_x):
 		celebrant = ball.carrier
 		celebration_pick_open = true
+	elif _gain_to_show_off(spot_x):
+		# A CPU carrier lets whoever brought him down know about it.
+		_offer_taunt(ball.carrier, tackled_by)
 	_update_markers()
 
 
