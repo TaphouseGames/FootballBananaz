@@ -36,7 +36,8 @@ one more line for that moment.
 | `got_it` | the catcher | `_complete_pass`, `_grab_loose_ball` | 0.35, 0.5 |
 | `throw` | the passer | `_complete_pass`, if the catcher said nothing | 0.3 |
 | `takeaway` | the defender | `_intercept`, `_ball_out` | 0.8, 0.6 |
-| `score` | the scorer | `_start_celebration` | 0.85 |
+| `cheer` | the scorer | a touchdown (`_start_celebration`): screamed, over anybody else | always |
+| `score` | the scorer | a try that is good; and a touchdown by somebody with no `cheer` | always |
 | `taunt` | the taunter | `do_taunt`, always, over anybody else | 1 |
 | `oof` | whoever is knocked down while saying something | `Player.knock_down` -> `AudioDirector.knocked`: the line is cut off by it | always |
 | `chatter` | anybody on their feet | once a play, 0.9 s after the whistle (`_chatter`) | `Tuning.chatter_chance` |
@@ -110,7 +111,9 @@ a big belly, which moves them.
 
 ElevenLabs, model `eleven_v4`, one take a line, the voice in the table
 (`voice.id`; all are library voices). The prompt is the player's
-`voice.delivery` tags, a space, and the words exactly as written:
+`voice.delivery` tags (for a moment listed under `moment_delivery` in the
+table, such as `cheer` and `oof`, the tags given there instead), a space, and
+the words exactly as written:
 `[grumbling] [annoyed] There. Happy now?`. About one credit per character of
 the prompt, tags included (the Bananaz: 114 lines, about 4,600 credits).
 

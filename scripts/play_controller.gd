@@ -1503,7 +1503,9 @@ func _start_celebration() -> void:
 	if scorer == null:
 		return
 	celebrant = scorer
-	game.audio.player_say(scorer, &"score", 0.85)
+	# A touchdown is screamed about, every time and over anybody; a try that is
+	# good gets the scorer's calmer word.
+	game.audio.player_say(scorer, &"score" if game.conversion else &"cheer", 1.0, true)
 	game.audio.pa_touchdown(scorer)
 	celebration_pick_open = scorer.human != null
 	_invite_mascot()

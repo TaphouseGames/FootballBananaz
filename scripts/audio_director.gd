@@ -138,6 +138,7 @@ const QB_MOMENTS: Dictionary[StringName, StringName] = {
 ## tipped ball has no `got_it`, but does have a `takeaway`.
 const LINE_FALLBACK: Dictionary[StringName, StringName] = {
 	&"big": &"tackle", &"takeaway": &"got_it", &"got_it": &"takeaway", &"throw": &"score",
+	&"cheer": &"score", &"score": &"cheer",
 }
 ## Fourth and twenty: the booth cannot let 4:20 go by.
 const QUIP_BLAZE: StringName = &"color_blaze"
