@@ -534,10 +534,13 @@ func _chases_ball(pc: PlayController, dist: float) -> bool:
 
 # --- Kickoff -----------------------------------------------------------------
 
-## The returner turns to the kick as he goes to catch it: this many seconds
-## before it comes down (when his hands go up for it), if he is within this
-## many yards of the spot by then, and no quicker than this many degrees a
-## second. Until then he faces the way he runs.
+## The returner turns to the kick once he is at the spot it comes down on
+## (within KICKOFF_FACE_SPOT yards of it), however long he has to wait there.
+## One still on his way turns as his hands go up for it: KICKOFF_FACE_TIME
+## seconds before it comes down, if he is within KICKOFF_FACE_RANGE yards by
+## then. He turns no quicker than KICKOFF_FACE_TURN degrees a second, and
+## until then he faces the way he runs.
+const KICKOFF_FACE_SPOT: float = 1.0
 const KICKOFF_FACE_TIME: float = 0.7
 const KICKOFF_FACE_RANGE: float = 3.0
 const KICKOFF_FACE_TURN: float = 540.0
@@ -556,7 +559,8 @@ func _think_kickoff(pc: PlayController) -> void:
 		# ran to get there, so that he takes it in front of him.
 		var flight: Vector3 = Vector3(pc.ball.velocity.x, 0.0, pc.ball.velocity.z)
 		var left: float = pc.ball.flight_time - pc.ball.flight_elapsed
-		if left < KICKOFF_FACE_TIME and away < KICKOFF_FACE_RANGE and flight.length_squared() > 0.01:
+		var there: bool = away < KICKOFF_FACE_SPOT or (left < KICKOFF_FACE_TIME and away < KICKOFF_FACE_RANGE)
+		if there and flight.length_squared() > 0.01:
 			var from: Vector3 = player.look_dir if player.look_dir.length_squared() > 0.01 else player.facing
 			var turn: float = from.signed_angle_to(-flight.normalized(), Vector3.UP)
 			var most: float = deg_to_rad(KICKOFF_FACE_TURN) * _delta
