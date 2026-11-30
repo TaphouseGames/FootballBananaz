@@ -69,9 +69,10 @@ var back_name: Vector3
 ## reaches in front of and behind the middle of the model. Arms, legs and head
 ## are left out. Empty for a body that takes a head.
 var trunk: PackedVector4Array = PackedVector4Array()
-## How thick a forearm and a thigh are: the furthest the skin is from the bone.
+## How thick a forearm is (the furthest the skin is from the bone), and how
+## far the inside of a thigh is from its bone, toward the other leg.
 var forearm_radius: float = 0.0
-var thigh_radius: float = 0.0
+var thigh_inner: float = 0.0
 
 ## Per head id: [its mesh fitted to this body, in the body's space; the
 ## height of the top of it; the height of the middle of the head].
@@ -400,7 +401,12 @@ func _bake_person(entry: Dictionary) -> void:
 		elif which == PART_FOREARM:
 			forearm_radius = maxf(forearm_radius, _off_bone(point, elbow, wrist, 0.25, 0.75))
 		elif which == PART_THIGH:
-			thigh_radius = maxf(thigh_radius, _off_bone(point, thigh, knee, 0.2, 0.6))
+			var down: Vector3 = knee - thigh
+			var along: float = (point - thigh).dot(down) / maxf(down.length_squared(), 0.000001)
+			if along > 0.15 and along < 0.6:
+				# Square to the bone, toward the middle of the body.
+				var inward: Vector3 = Vector3(down.z, 0.0, -down.x).normalized()
+				thigh_inner = maxf(thigh_inner, (point - thigh - down * along).dot(inward))
 		custom[i * 4] = point.x
 		custom[i * 4 + 1] = point.y
 		custom[i * 4 + 2] = point.z

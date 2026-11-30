@@ -534,6 +534,9 @@ func _chases_ball(pc: PlayController, dist: float) -> bool:
 
 # --- Kickoff -----------------------------------------------------------------
 
+## Yards from where the kick comes down at which the returner turns to face it.
+const KICKOFF_FACE_RANGE: float = 6.0
+
 ## The kick is in the air. The returner gets under it, his teammates drop back
 ## to set up in front of him and block whoever gets there, and the kicking team
 ## runs down the field in its lanes before closing on the spot.
@@ -542,7 +545,15 @@ func _think_kickoff(pc: PlayController) -> void:
 	var upfield: float = float(player.team.attack_dir)
 	if player == pc.returner:
 		_seek(landing)
-		player.wants_turbo = _flat_distance(player.position, landing) > 3.0
+		var away: float = _flat_distance(player.position, landing)
+		player.wants_turbo = away > 3.0
+		# Nearly under it he turns to where it is coming from, whichever way he
+		# ran to get there, so that he takes it in front of him.
+		var flight: Vector3 = Vector3(pc.ball.velocity.x, 0.0, pc.ball.velocity.z)
+		if away < KICKOFF_FACE_RANGE and flight.length_squared() > 0.01:
+			player.look_dir = -flight.normalized()
+		else:
+			player.look_dir = Vector3.ZERO
 		return
 	if is_offense:
 		if pc.nearest_opponent_distance(player) < KICKOFF_BLOCK_RANGE:

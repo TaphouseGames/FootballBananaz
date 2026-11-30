@@ -1715,8 +1715,9 @@ func _splat_on_wall(player: Player) -> void:
 ## The quarterback looks downfield while he holds the ball in the pocket, even
 ## when dropping back, and at his target while the pass is in the air.
 func _aim_quarterback() -> void:
-	# After the whistle where he looks is up to him, like everybody else.
-	if qb == null or ball_dead:
+	# After the whistle where he looks is up to him, like everybody else. On a
+	# kickoff there is no quarterback: whoever was one last is not looked after.
+	if qb == null or ball_dead or kickoff:
 		return
 	qb.look_dir = Vector3.ZERO
 	if phase == Phase.POCKET and ball.carrier == qb:
@@ -2601,6 +2602,8 @@ func _resolve_pass_arrival() -> void:
 	if kickoff:
 		# The returner always fields it.
 		_take_pass(returner)
+		# He was facing the kick: from here he faces the way he runs.
+		returner.look_dir = Vector3.ZERO
 		return_from_x = returner.position.x
 		phase = Phase.RUN
 		game.add_stat(&"kick_returns")

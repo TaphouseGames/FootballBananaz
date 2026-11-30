@@ -443,7 +443,7 @@ func _setup_look_model() -> void:
 	if model.head != null:
 		_meshes.append(model.head)
 	animator = PlayerAnimator.new(self, model.skeleton)
-	animator.set_body(model.trunk_rings(), model.forearm_radius(), model.thigh_radius())
+	animator.set_body(model.trunk_rings(), model.forearm_radius(), model.thigh_inner())
 
 
 ## A copy of `mesh` whose vertex colour holds, in its red, how high up the

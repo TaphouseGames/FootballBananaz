@@ -59,7 +59,7 @@ func dress(ratings: PlayerRatings) -> void:
 	subject._meshes.clear()
 	subject._meshes.append(model.body_mesh)
 	subject.animator = PlayerAnimator.new(subject, model.skeleton)
-	subject.animator.set_body(model.trunk_rings(), model.forearm_radius(), model.thigh_radius())
+	subject.animator.set_body(model.trunk_rings(), model.forearm_radius(), model.thigh_inner())
 
 
 ## Starts `name` (a key of STATES) from a standing start at SPOT, facing +X.

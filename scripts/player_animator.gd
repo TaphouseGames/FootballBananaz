@@ -49,13 +49,20 @@ const HANDOFF_READY_TIME: float = 0.4
 const GRIP_ALONG: float = 1.0
 ## His body as far as his own arms are concerned, in skeleton units: a ball for
 ## the head (its middle this far above the head bone), a tube from hips to
-## chest, and how thick an arm is. Celebrations keep the arms outside these.
+## chest, and how thick an arm is. His arms are kept outside these. (The tube
+## and the arm are only for a model nothing was measured on: see set_body.)
 const HEAD_RADIUS: float = 0.235
 const HEAD_RISE: float = 0.18
 const TORSO_RADIUS: float = 0.14
 const ARM_RADIUS: float = 0.055
 ## The first pose branch that is a celebration.
 const MODE_CELEBRATE: int = 30
+## The furthest a knee and an elbow fold, in degrees.
+const KNEE_MOST: float = 150.0
+const ELBOW_MOST: float = 152.0
+## The most his legs are set apart to keep his thighs out of each other, in
+## degrees a leg.
+const SPLAY_MOST: float = 18.0
 const GRIP_OUT: float = 0.12
 ## A ball tucked under the arm: its middle this far from the elbow (0) to the
 ## palm (1), so one end is in the hand and the other in the crook of the elbow.
@@ -191,9 +198,11 @@ var _ring_size: PackedVector3Array = PackedVector3Array()
 var _ring_at: PackedVector3Array = PackedVector3Array()
 var _ring_left_now: PackedVector3Array = PackedVector3Array()
 var _ring_fwd_now: PackedVector3Array = PackedVector3Array()
-## How thick his forearm and thigh are (skin to bone), in skeleton units.
+## How thick his forearm is (skin to bone), in skeleton units.
 var _forearm_radius: float = ARM_RADIUS
-var _thigh_radius: float = 0.09
+## How far each leg is turned out from straight down so that his thighs are
+## not in each other, in degrees: 0 for a man whose thighs have the room.
+var _leg_splay: float = 0.0
 ## The middle of each palm as his fingers say, and the way it faces, in that
 ## hand bone's own space. The same as `_palm_l` and so on on a model with no
 ## finger bones.
@@ -474,11 +483,16 @@ func _curl_fingers(left: float, right: float) -> void:
 ## ring its height, half its width, and how far it reaches in front of and
 ## behind the skeleton's origin). With no rings he is taken for a round tube
 ## from hips to chest, TORSO_RADIUS thick.
-func set_body(rings: PackedVector4Array, forearm_radius: float, thigh_radius: float) -> void:
+## `thigh_inner` is how far the inside of his thigh is from its bone.
+func set_body(rings: PackedVector4Array, forearm_radius: float, thigh_inner: float) -> void:
 	if forearm_radius > 0.0:
 		_forearm_radius = forearm_radius
-	if thigh_radius > 0.0:
-		_thigh_radius = thigh_radius
+	_leg_splay = 0.0
+	if thigh_inner > 0.0 and _bone[B.THIGH_L] >= 0 and _bone[B.SHIN_L] >= 0:
+		# Halfway down the thigh its inside has to be on its own side of him.
+		var hip: Vector3 = skeleton.get_bone_global_rest(_bone[B.THIGH_L]).origin
+		var half: float = hip.distance_to(skeleton.get_bone_global_rest(_bone[B.SHIN_L]).origin) * 0.4
+		_leg_splay = clampf(rad_to_deg(atan2(thigh_inner * 0.9 - absf(hip.x), maxf(half, 0.01))), 0.0, SPLAY_MOST)
 	_ring_bone.clear()
 	_ring_local.clear()
 	_ring_left.clear()
@@ -595,12 +609,11 @@ func arm_depth() -> float:
 		var hand_idx: int = _bone[arm[2]]
 		if upper_idx < 0 or fore_idx < 0 or hand_idx < 0:
 			continue
-		var shoulder: Vector3 = skeleton.get_bone_global_pose(upper_idx).origin
 		var elbow: Vector3 = skeleton.get_bone_global_pose(fore_idx).origin
 		var hand: Transform3D = skeleton.get_bone_global_pose(hand_idx)
 		var palm_local: Vector3 = arm[3]
-		# The top of the upper arm is in the shoulder whatever he does.
-		for point: Vector3 in [shoulder.lerp(elbow, 0.6), elbow, elbow.lerp(hand.origin, 0.5), hand.origin, hand * palm_local]:
+		# The upper arm lies against his side whatever he does: from the elbow on.
+		for point: Vector3 in [elbow, elbow.lerp(hand.origin, 0.5), hand.origin, hand * palm_local]:
 			worst = maxf(worst, point.distance_to(_outside_trunk(point, _forearm_radius)))
 	return worst * skeleton.global_basis.get_scale().x
 
@@ -926,6 +939,9 @@ func update(delta: float, instant: bool) -> void:
 		if idx < 0:
 			continue
 		var e: Vector3 = _pose[i]
+		if i == B.THIGH_L or i == B.THIGH_R:
+			# No closer together than his thighs have room for.
+			e.z = maxf(e.z, _leg_splay)
 		if i == B.ARM_R or i == B.FORE_R or i == B.HAND_R or i == B.THIGH_R or i == B.SHIN_R or i == B.FOOT_R:
 			e.y = -e.y
 			e.z = -e.z
@@ -968,10 +984,13 @@ func update(delta: float, instant: bool) -> void:
 	_grab_r_now = move_toward(_grab_r_now, _grab_r, delta / 0.09)
 	if _grab_l_now > 0.0 or _grab_r_now > 0.0:
 		_grab_partner()
-	_clear_now = lerpf(_clear_now, 1.0 if _mode >= MODE_CELEBRATE else 0.0, blend)
-	if _clear_now > 0.01:
-		_clear_arm(B.ARM_L, B.FORE_L, B.HAND_L, _palm_l)
-		_clear_arm(B.ARM_R, B.FORE_R, B.HAND_R, _palm_r)
+	# Whatever the pose and the reaching have done with them, his arms are not
+	# inside him: the same pose puts a lean man's hand on his hip and a wide
+	# man's in his belly.
+	_clear_now = 1.0
+	_pose_body()
+	_clear_arm(B.ARM_L, B.FORE_L, B.HAND_L, _palm_l)
+	_clear_arm(B.ARM_R, B.FORE_R, B.HAND_R, _palm_r)
 
 
 # --- Hands on another player -----------------------------------------------------
@@ -1061,27 +1080,21 @@ func _hands_to_hips() -> void:
 
 
 ## Where `point` has to be for an arm there to be outside his head and trunk
-## (itself, if it already is). In skeleton space, as he is posed now.
+## (itself, if it already is). In skeleton space, as he was posed when
+## _pose_body() last ran.
 func _outside_body(point: Vector3) -> Vector3:
-	var result: Vector3 = point
-	var low: Vector3 = skeleton.get_bone_global_pose(_bone[B.HIPS]).origin
-	var high: Vector3 = skeleton.get_bone_global_pose(_bone[B.CHEST]).origin
-	var along: Vector3 = high - low
-	var nearest: Vector3 = low + along * clampf((result - low).dot(along) / maxf(along.length_squared(), 0.0001), 0.0, 1.0)
-	var off: Vector3 = result - nearest
-	if off.length() < TORSO_RADIUS + ARM_RADIUS:
-		# Dead centre there is no way out to prefer: forward will do.
-		result = nearest + (off.normalized() if off.length_squared() > 0.000001 else Vector3.BACK) * (TORSO_RADIUS + ARM_RADIUS)
+	var result: Vector3 = _outside_trunk(point, _forearm_radius)
 	var head: Vector3 = skeleton.get_bone_global_pose(_bone[B.HEAD]) * _head_centre
-	off = result - head
-	if off.length() < HEAD_RADIUS + ARM_RADIUS:
-		result = head + (off.normalized() if off.length_squared() > 0.000001 else Vector3.BACK) * (HEAD_RADIUS + ARM_RADIUS)
+	var off: Vector3 = result - head
+	if off.length() < HEAD_RADIUS + _forearm_radius:
+		result = head + (off.normalized() if off.length_squared() > 0.000001 else Vector3.BACK) * (HEAD_RADIUS + _forearm_radius)
 	return result
 
 
 ## How far into his own head or trunk his arms are, in skeleton units: 0 when
 ## they are clear of it. For tests.
 func arm_overlap() -> float:
+	_pose_body()
 	var worst: float = 0.0
 	for arm: Array in [[B.ARM_L, B.FORE_L, B.HAND_L, _palm_l], [B.ARM_R, B.FORE_R, B.HAND_R, _palm_r]]:
 		var fore_idx: int = _bone[arm[1]]
@@ -1108,7 +1121,10 @@ func _clear_arm(upper: int, fore: int, hand: int, palm_local: Vector3) -> void:
 	# Moving the forearm out can bring it back in somewhere else, so a few times.
 	for i: int in 4:
 		var elbow: Vector3 = skeleton.get_bone_global_pose(fore_idx).origin
-		_swing_bone(upper_idx, elbow, _outside_body(elbow))
+		var elbow_to: Vector3 = _outside_body(elbow)
+		var moved: bool = elbow_to.distance_squared_to(elbow) > 0.0000001
+		if moved:
+			_swing_bone(upper_idx, elbow, elbow_to)
 		elbow = skeleton.get_bone_global_pose(fore_idx).origin
 		var wrist: Transform3D = skeleton.get_bone_global_pose(hand_idx)
 		# Whichever part of the forearm and hand is deepest in leads it out.
@@ -1123,6 +1139,9 @@ func _clear_arm(upper: int, fore: int, hand: int, palm_local: Vector3) -> void:
 				deepest_to = to
 		if depth > 0.0:
 			_swing_bone(fore_idx, deepest, deepest_to)
+		elif not moved:
+			# All of it is clear of him.
+			return
 
 
 ## Turns a bone about its own joint so that `from`, a point that moves with it,
@@ -1413,10 +1432,10 @@ func _update_flop(delta: float) -> void:
 			weight = 0.15
 		_pose[i] += offset * weight
 	# Knees and elbows only bend one way.
-	_pose[B.SHIN_L].x = maxf(_pose[B.SHIN_L].x, 0.0)
-	_pose[B.SHIN_R].x = maxf(_pose[B.SHIN_R].x, 0.0)
-	_pose[B.FORE_L].y = minf(_pose[B.FORE_L].y, 0.0)
-	_pose[B.FORE_R].y = minf(_pose[B.FORE_R].y, 0.0)
+	_pose[B.SHIN_L].x = clampf(_pose[B.SHIN_L].x, 0.0, KNEE_MOST)
+	_pose[B.SHIN_R].x = clampf(_pose[B.SHIN_R].x, 0.0, KNEE_MOST)
+	_pose[B.FORE_L].y = clampf(_pose[B.FORE_L].y, -ELBOW_MOST, 0.0)
+	_pose[B.FORE_R].y = clampf(_pose[B.FORE_R].y, -ELBOW_MOST, 0.0)
 
 
 func _stash() -> void:

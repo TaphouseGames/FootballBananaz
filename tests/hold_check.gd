@@ -30,8 +30,8 @@ const BALL_END_AT: float = 0.11
 const LIMITS: Dictionary[String, Dictionary] = {
 	"slip": {"*": 0.15},
 	"body": {"*": 0.2},
-	# Not looked at yet: the arms against the body, and the feet on the turf.
-	"arms": {"*": 1.0},
+	"arms": {"*": 0.08},
+	# Not looked at yet: the feet on the turf.
 	"slide": {"*": 1.0},
 }
 

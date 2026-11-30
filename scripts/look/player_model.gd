@@ -194,14 +194,14 @@ func trunk_rings() -> PackedVector4Array:
 	return rings
 
 
-## How thick his forearm and his thigh are (skin to bone), in the skeleton's
-## units; 0 where nothing was measured.
+## How thick his forearm is (skin to bone) and how far the inside of his thigh
+## is from its bone, in the skeleton's units; 0 where nothing was measured.
 func forearm_radius() -> float:
 	return 0.0 if _info == null else _info.forearm_radius * _rig_unit()
 
 
-func thigh_radius() -> float:
-	return 0.0 if _info == null else _info.thigh_radius * _rig_unit()
+func thigh_inner() -> float:
+	return 0.0 if _info == null else _info.thigh_inner * _rig_unit()
 
 
 ## How many of the skeleton's units one unit of the body as modelled is.
