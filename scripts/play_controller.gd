@@ -68,6 +68,14 @@ var catch_nearest: Player
 var gambles: Array[StringName] = []
 var interceptor: Player
 var tackled_by: Player
+## Who has earned a taunt on this play and at whom (_offer_taunt), whether it
+## has been done, and whether a CPU player will do it.
+var taunter: Player
+var taunt_victim: Player
+var _taunted: bool = false
+var _taunt_rolled: bool = false
+## Somebody standing about has had the chance to say something on this play.
+var _chattered: bool = false
 var fumble_forcer: Player
 var fumble_recoverer: Player
 var fumble_x: float = 0.0
@@ -726,6 +734,10 @@ func _reset_play() -> void:
 	fumble_forcer = null
 	fumble_recoverer = null
 	fumble_x = 0.0
+	taunter = null
+	taunt_victim = null
+	_taunted = false
+	_chattered = false
 	return_from_x = 0.0
 	loose_time = 0.0
 	_loose_untouched = 0.0
@@ -1330,7 +1342,7 @@ func snap() -> void:
 		player.frozen = false
 	ball.give_to(qb)
 	game.add_stat(&"snaps")
-	game.audio.say(&"qb_hut")
+	game.audio.say(AudioDirector.QB_HUT)
 	game.audio.play(&"snap")
 	game.audio.play(&"pads_clash", 0.6)
 	game.rumble.play_team(&"snap", offense)
@@ -1392,10 +1404,89 @@ func simulate_dead(delta: float) -> void:
 	_think_and_move(delta)
 	_resolve_contacts(delta)
 	_update_celebration_pick()
+	_update_taunt()
+	_chatter()
 	if gain_dance and celebrant != null and celebrant.can_act():
 		gain_dance_time += delta
 	_spike_ball()
 	ball.integrate(delta)
+
+
+# --- Taunts and chatter ------------------------------------------------------------
+
+## `player` has got the better of `victim` (a sack, a tackle for a loss, an interception,
+## a pancake): once the whistle has gone he may taunt. A CPU player does now
+## and then (Tuning.taunt_chance); a person presses a face button for theirs
+## (HumanController.update_dead). The last one earned on a play is the one.
+func _offer_taunt(player: Player, victim: Player) -> void:
+	if player == null:
+		return
+	taunter = player
+	taunt_victim = victim
+	_taunted = false
+	_taunt_rolled = player.human == null and randf() < tuning.taunt_chance
+
+
+## Whether `player` may taunt right now: the play is over, it is theirs to do,
+## they are on their feet with their hands free and nobody is dancing.
+func can_taunt(player: Player) -> bool:
+	if player == null or player != taunter or _taunted or not ball_dead:
+		return false
+	if result == Result.TOUCHDOWN or gain_dance or celebration_pick_open or dead_time > tuning.taunt_window:
+		return false
+	return player.can_act() and not player.has_ball and player.animator != null
+
+
+## The taunt: he turns to whoever it is for, does one of his gestures and says
+## his line over anybody else.
+func do_taunt() -> void:
+	if not can_taunt(taunter):
+		return
+	_taunted = true
+	if taunt_victim != null:
+		var to: Vector3 = taunt_victim.position - taunter.position
+		to.y = 0.0
+		if to.length_squared() > 0.01:
+			taunter.facing = to.normalized()
+	var kinds: Array = PlayerLines.taunts_of(taunter)
+	var kind: StringName = PlayerAnimator.TAUNTS[absi(hash(taunter.name)) % PlayerAnimator.TAUNTS.size()]
+	if not kinds.is_empty():
+		kind = StringName(kinds[randi() % kinds.size()])
+	taunter.animator.taunt(kind)
+	game.audio.player_say(taunter, &"taunt", 1.0, true)
+	game.rumble.play_mine(&"taunt", taunter)
+	game.add_stat(&"taunts")
+
+
+## A taunt is on, or a CPU player is about to get up and do his: the next play
+## waits for it, but not for long.
+func taunt_running() -> bool:
+	if taunter == null or taunter.animator == null or result == Result.TOUCHDOWN:
+		return false
+	if _taunted:
+		return taunter.animator.taunting() and dead_time < tuning.taunt_window + PlayerAnimator.TAUNT_TIME
+	return _taunt_rolled and dead_time <= tuning.taunt_window
+
+
+func _update_taunt() -> void:
+	if taunter != null and not _taunted and _taunt_rolled and dead_time >= 0.3:
+		do_taunt()
+
+
+## Now and then somebody who is standing about after the play says something.
+func _chatter() -> void:
+	if _chattered or dead_time < 0.9 or result == Result.TOUCHDOWN:
+		return
+	_chattered = true
+	var standing: Array[Player] = []
+	for team: Team in [offense, defense]:
+		if team == null:
+			continue
+		for player: Player in team.players:
+			if player.can_act() and not player.has_ball and player != taunter:
+				standing.append(player)
+	if not standing.is_empty():
+		game.audio.player_say(standing[randi() % standing.size()], &"chatter", tuning.chatter_chance)
 
 
 # --- Celebration -----------------------------------------------------------------
@@ -1410,6 +1501,7 @@ func _start_celebration() -> void:
 	if scorer == null:
 		return
 	celebrant = scorer
+	game.audio.player_say(scorer, &"score", 0.85)
 	celebration_pick_open = scorer.human != null
 	_invite_mascot()
 	# Each teammate comes in on the side he is already on: places go round the
@@ -2732,6 +2824,7 @@ func _resolve_pass_arrival() -> void:
 		var drop: Vector3 = pace.rotated(Vector3.UP, randf_range(-0.6, 0.6)) * tuning.tip_drop_speed_share
 		drop.y = randf_range(tuning.tip_drop_up_min, tuning.tip_drop_up_max)
 		game.add_stat(&"drops")
+		game.audio.player_say(receiver, &"ouch", 0.4)
 		game.audio.quip(&"color_drop", AudioDirector.QUIP_DROP)
 		_tip_pass(receiver, drop)
 	else:
@@ -2799,6 +2892,8 @@ func _complete_pass(receiver: Player) -> void:
 			catch_open = gap
 			catch_nearest = defender
 	game.add_stat(&"completions")
+	if game.audio.player_say(receiver, &"got_it", 0.35) <= 0.0:
+		game.audio.player_say(ball.thrower, &"throw", 0.3)
 	if receiver.is_airborne() or receiver.dive_reach_timer > 0.0:
 		game.audio.remark(&"announcer_catch", AudioDirector.REMARK_CATCH)
 		game.audio.quip(&"color_catch", AudioDirector.QUIP_CATCH)
@@ -3048,6 +3143,9 @@ func _intercept(defender: Player) -> void:
 	game.audio.play(&"crowd_gasp", 0.8)
 	# Felt on both sides: taken away or given away.
 	game.rumble.play(&"interception")
+	if game.audio.player_say(defender, &"takeaway", 0.8) <= 0.0:
+		game.audio.player_say(passer, &"ouch", 0.5)
+	_offer_taunt(defender, passer)
 	game.audio.shout(&"announcer_interception")
 	game.audio.quip(&"color_interception", AudioDirector.QUIP_INTERCEPTION)
 	game.audio.crowd_react(defender.team, 0.9)
@@ -3356,6 +3454,8 @@ func _check_hit(attacker: Player, victim: Player, offset: Vector3, dist: float) 
 				if victim.air_height() >= tuning.hurdle_clear_height:
 					attacker.tackle_cooldown = tuning.tackle_retry_time
 					game.add_stat(&"hurdles")
+					game.audio.player_say(victim, &"beat", 0.6)
+					game.rumble.play_mine(&"hurdle", victim, attacker)
 					game.audio.remark(&"announcer_hurdle", AudioDirector.REMARK_HURDLE)
 					game.audio.quip(&"color_hurdle", AudioDirector.QUIP_HURDLE)
 					return
@@ -3530,6 +3630,16 @@ func _finish_tackle(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, tackle
 	# A sack is felt a little more than a tackle.
 	var sacked: bool = phase == Phase.POCKET and carrier == qb
 	game.rumble.play_for(&"big_hit" if big else &"tackle", carrier, tackled_by, 1.15 if sacked else 1.0)
+	# Somebody has a word to say about it: the tackler first, else the tackled.
+	if tackled_by != null:
+		# A sack, or the carrier stopped behind the line: that is worth more than
+		# a word. (`big` only says the tackler dived, which is most tackles.)
+		var lost: bool = carrier.team == offense and not kickoff and (carrier.position.x - los_x) * off_dir < -1.0
+		var hard: bool = sacked or lost
+		if game.audio.player_say(tackled_by, &"big" if hard else &"tackle", 0.75 if hard else 0.4) <= 0.0:
+			game.audio.player_say(carrier, &"ouch", 0.45 if hard else 0.2)
+		if hard:
+			_offer_taunt(tackled_by, carrier)
 	game.field.fx.blood_burst(carrier.position, dir, tuning.blood_drops_tackle, true)
 	if carrier == _catching:
 		# Hit before the pass was his: it cannot be a fumble. It is a pass broken
@@ -3631,6 +3741,8 @@ func _ball_out(carrier: Player, forcer: Player) -> void:
 	game.audio.quip(&"color_confused", AudioDirector.QUIP_CONFUSED)
 	fumbler = carrier
 	fumble_forcer = forcer
+	if game.audio.player_say(forcer, &"takeaway", 0.6) <= 0.0:
+		game.audio.player_say(carrier, &"ouch", 0.4)
 	fumble_recoverer = null
 	fumble_x = carrier.position.x
 	tackled_by = null
@@ -3728,6 +3840,7 @@ func _grab_loose_ball(player: Player) -> void:
 	phase = Phase.RUN
 	game.hud.hide_banner()
 	game.add_stat(&"fumble_recoveries")
+	game.audio.player_say(player, &"got_it", 0.5)
 	game.audio.play(&"catch")
 	game.rumble.play_team(&"catch", player.team)
 	game.audio.crowd_react(player.team, 0.85 if player.team != fumbler.team else 0.5)
@@ -3753,6 +3866,8 @@ func _break_tackle(tackler: Player, carrier: Player, dir: Vector3, move: StringN
 	# Running a man over is the hardest of them.
 	var trucked: bool = move == &"truck"
 	game.rumble.play_for(&"broken_tackle", carrier, tackler, 1.4 if trucked else 1.0)
+	if game.audio.player_say(carrier, &"beat", 0.45) <= 0.0:
+		game.audio.player_say(tackler, &"ouch", 0.2)
 	@warning_ignore("integer_division")
 	game.field.fx.blood_burst(tackler.position, -dir, tuning.blood_drops_knockdown / 2, false)
 
@@ -3884,6 +3999,8 @@ func _check_block(blocker: Player, rusher: Player, push_dir: Vector3, delta: flo
 		game.audio.play(&"big_hit", 0.6)
 		game.audio.play(&"body_fall", 0.6)
 		game.rumble.play_mine(&"pancake", blocker, rusher)
+		game.audio.player_say(blocker, &"big", 0.6)
+		_offer_taunt(blocker, rusher)
 		return
 	if rusher.block_engaged_time >= rusher.block_shed_time:
 		blocker.knock_down(-push_dir * 4.0, tuning.block_beaten_time, PlayerFall.Kind.PANCAKE)

@@ -164,7 +164,7 @@
       }
     },
     "rocket_leota": {
-      "voice": {"id": "", "name": "", "accent": "American, light Pacific Islander lilt", "delivery": "[calm] [deep]"},
+      "voice": {"id": "f0ODjLMfcJmlKfs7dFCW", "name": "Hawaiian Male Voice mikey", "accent": "American, light Pacific Islander lilt", "delivery": "[calm] [deep]"},
       "taunts": ["yawn"],
       "lines": {
         "cadence_1": {"en": "T-minus ten. No rush."},
@@ -200,7 +200,7 @@
       }
     },
     "coco_stands_her_ground": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[deadpan] [flat]"},
+      "voice": {"id": "mdpRX5ndZ28fmYwb5P0J", "name": "Gramma Sherry Cooking Secrets voice", "accent": "American", "delivery": "[deadpan] [flat]"},
       "taunts": ["arms_crossed"],
       "lines": {
         "tackle_1": {"en": "No."},
@@ -218,7 +218,7 @@
       }
     },
     "pardon_me_patel": {
-      "voice": {"id": "", "name": "", "accent": "soft Indian", "delivery": "[polite] [flustered]"},
+      "voice": {"id": "K7dgBrqKg5sD1PZ5Nm1d", "name": "Shahid - Indian American Accent", "accent": "soft Indian", "delivery": "[polite] [flustered]"},
       "taunts": ["bow"],
       "lines": {
         "tackle_1": {"en": "Pardon me!"},
@@ -236,7 +236,7 @@
       }
     },
     "baby_face_tank": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[intense] [growling]"},
+      "voice": {"id": "JjsQrIrIBD6TZ656NQfi", "name": "DYLO - Dark Anime Hero", "accent": "American", "delivery": "[intense] [growling]"},
       "taunts": ["flex"],
       "lines": {
         "tackle_1": {"en": "Personal. That was personal."},
@@ -254,7 +254,7 @@
       }
     },
     "marathon_morales": {
-      "voice": {"id": "", "name": "", "accent": "light Spanish", "delivery": "[cheerful] [energetic]"},
+      "voice": {"id": "KcKr4ICZEt7dUvSeC7gx", "name": "Sebastian - English, Spanish Accent", "accent": "light Spanish", "delivery": "[cheerful] [energetic]"},
       "taunts": ["tap_wrist"],
       "lines": {
         "got_it_1": {"en": "Got it! Still on pace!"},
@@ -272,7 +272,7 @@
       }
     },
     "little_mittens": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[quiet] [confident]"},
+      "voice": {"id": "umKoJK6tP1ALjO0zo1EE", "name": "Teen Girl - Chicadi", "accent": "American", "delivery": "[quiet] [confident]"},
       "taunts": ["dust_off"],
       "lines": {
         "got_it_1": {"en": "Yep."},
@@ -308,7 +308,7 @@
       }
     },
     "oopsie_daisy": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[giggly] [flustered]"},
+      "voice": {"id": "uYXf8XasLslADfZ2MB4u", "name": "Hope- Your conversational bestie", "accent": "American", "delivery": "[giggly] [flustered]"},
       "taunts": ["bow"],
       "lines": {
         "big_1": {"en": "Oh gosh, I broke one!"},
@@ -326,7 +326,7 @@
       }
     },
     "peaches_beauregard": {
-      "voice": {"id": "", "name": "", "accent": "American Southern", "delivery": "[commanding] [gracious]"},
+      "voice": {"id": "SynJqan9pB2a3IQFMkCP", "name": "Crystal - Chic Southern Belle", "accent": "American Southern", "delivery": "[commanding] [gracious]"},
       "taunts": ["bow"],
       "lines": {
         "cadence_1": {"en": "Listen closely, I'll say it once."},
@@ -362,7 +362,7 @@
       }
     },
     "big_fuzz_melba": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[laughing] [booming]"},
+      "voice": {"id": "gKryUNZzRDpaLbPZPsQp", "name": "Jamicia - Louisiana Southern Voice", "accent": "American", "delivery": "[laughing] [booming]"},
       "taunts": ["point_laugh"],
       "lines": {
         "tackle_1": {"en": "Freeze! It's the Fuzz!", "note": "'The fuzz' is slang for the police; her name and her hair."},
@@ -380,7 +380,7 @@
       }
     },
     "dessert_first_delgado": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[dreamy] [happy]"},
+      "voice": {"id": "wGkprrTXgBM5EC3Znt6U", "name": "Gus - Natural Goofy Best Friend", "accent": "American", "delivery": "[dreamy] [happy]"},
       "taunts": ["pat_belly"],
       "lines": {
         "tackle_1": {"en": "You're toast. Mmm. Toast."},
@@ -398,7 +398,7 @@
       }
     },
     "audit_freestone": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[weary] [dry]"},
+      "voice": {"id": "RIxlkEgVTlW2XuYWyYjL", "name": "Axel - Deadpan Cynic", "accent": "American", "delivery": "[weary] [dry]"},
       "taunts": ["finger_wag"],
       "lines": {
         "tackle_1": {"en": "By the book."},
@@ -416,7 +416,7 @@
       }
     },
     "motormouth_mehta": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[excited] [fast]"},
+      "voice": {"id": "KHDywVwjZ97ShJLe4NCr", "name": "Kymmiee - Bubbly & Friendly", "accent": "American", "delivery": "[excited] [fast]"},
       "taunts": ["finger_wag"],
       "lines": {
         "got_it_1": {"en": "That's going in the group chat!"},
@@ -434,7 +434,7 @@
       }
     },
     "pops_blossom": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[chuckling] [warm]"},
+      "voice": {"id": "NOpBlnGInO9m6vDvFkFC", "name": "Grandpa Spuds Oxley", "accent": "American", "delivery": "[chuckling] [warm]"},
       "taunts": ["dust_off"],
       "lines": {
         "got_it_1": {"en": "Pops still got hands!"},
@@ -452,7 +452,7 @@
       }
     },
     "rusty_cobbler": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[relaxed] [casual]"},
+      "voice": {"id": "wsmWQZw0e2lG40JNeUVJ", "name": "Jason - Laid-back Pennsylvania Native", "accent": "American", "delivery": "[relaxed] [casual]"},
       "taunts": ["wave_off"],
       "lines": {
         "beat_1": {"en": "Eh. No big deal."},
@@ -470,7 +470,7 @@
       }
     },
     "mama_crumble": {
-      "voice": {"id": "", "name": "", "accent": "Filipino", "delivery": "[fussy] [warm]"},
+      "voice": {"id": "KlbVqjdyHBG2W3hfLDer", "name": "Isla - American FIlipino Immigrant", "accent": "Filipino", "delivery": "[fussy] [warm]"},
       "taunts": ["finger_wag"],
       "lines": {
         "got_it_1": {"en": "Fresh out of the oven!"},
@@ -488,7 +488,7 @@
       }
     },
     "howitzer_haddad": {
-      "voice": {"id": "", "name": "", "accent": "light Lebanese", "delivery": "[shouting] [proud]"},
+      "voice": {"id": "VdfrdMTmtG3CSdtCQFZM", "name": "Osama - Tech & Business Explainer", "accent": "light Lebanese", "delivery": "[shouting] [proud]"},
       "taunts": ["flex"],
       "lines": {
         "cadence_1": {"en": "LISTEN! Everybody LISTEN!"},
@@ -524,7 +524,7 @@
       }
     },
     "granny_smith": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[stern] [low]"},
+      "voice": {"id": "MHPwHxLx0nmGIb5Jnbly", "name": "Empress J", "accent": "American", "delivery": "[stern] [low]"},
       "taunts": ["arms_crossed"],
       "lines": {
         "tackle_1": {"en": "Sit your behind down."},
@@ -542,7 +542,7 @@
       }
     },
     "mac_intosh": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[nerdy] [earnest]"},
+      "voice": {"id": "oW9SYjSEDHdca81Wxhh7", "name": "Max - Nerd", "accent": "American", "delivery": "[nerdy] [earnest]"},
       "taunts": ["push_glasses"],
       "lines": {
         "tackle_1": {"en": "Have you tried turning around?", "note": "After the help-desk line 'have you tried turning it off and on again?'."},
@@ -560,7 +560,7 @@
       }
     },
     "diva_delicious": {
-      "voice": {"id": "", "name": "", "accent": "Spanish", "delivery": "[dramatic] [grand]"},
+      "voice": {"id": "YDDaC9XKjODs7hY78qEW", "name": "Mari Carmen Discute - Angry, Dramatic, Neurotic", "accent": "Spanish", "delivery": "[dramatic] [grand]"},
       "taunts": ["blow_kiss"],
       "lines": {
         "tackle_1": {"en": "Not on MY stage, mi amor!"},
@@ -578,7 +578,7 @@
       }
     },
     "blink_warsame": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[eager] [fast]"},
+      "voice": {"id": "WtA85syCrJwasGeHGH2p", "name": "Ember - Energetic Confident Protagonist", "accent": "American", "delivery": "[eager] [fast]"},
       "taunts": ["tap_wrist"],
       "lines": {
         "got_it_1": {"en": "Blink! Got it!"},
@@ -596,7 +596,7 @@
       }
     },
     "cool_hand_fuji": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[cool] [smooth]"},
+      "voice": {"id": "5twnJltlSSdyUY8dfVUR", "name": "Jason Duval", "accent": "American", "delivery": "[cool] [smooth]"},
       "taunts": ["dust_off"],
       "lines": {
         "got_it_1": {"en": "Caught it. Hair's still perfect."},
@@ -614,7 +614,7 @@
       }
     },
     "honey_crisp": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[giggly] [sweet]"},
+      "voice": {"id": "Nggzl2QAXh3OijoXD116", "name": "Candy - Girly and Sweet", "accent": "American", "delivery": "[giggly] [sweet]"},
       "taunts": ["blow_kiss"],
       "lines": {
         "beat_1": {"en": "Buzz buzz, bye!"},
@@ -632,7 +632,7 @@
       }
     },
     "easy_does_it_begay": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[calm] [slow]"},
+      "voice": {"id": "py1hFZJmmpGQEahpRuaE", "name": "Albert Bellows midwest trucker narrator", "accent": "American", "delivery": "[calm] [slow]"},
       "taunts": ["wave_off"],
       "lines": {
         "got_it_1": {"en": "Good throw. Finally."},
@@ -650,7 +650,7 @@
       }
     },
     "scooter_huckleberry": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[shouting] [cheeky]"},
+      "voice": {"id": "loY1uopAz31XyhAEhNSa", "name": "VALF - Child, Young, Playful & Sarcastic", "accent": "American", "delivery": "[shouting] [cheeky]"},
       "taunts": ["point_laugh"],
       "lines": {
         "cadence_1": {"en": "Alright, grown-ups, listen up!"},
@@ -686,7 +686,7 @@
       }
     },
     "shush_nguyen": {
-      "voice": {"id": "", "name": "", "accent": "light Vietnamese", "delivery": "[nervous] [hushed]"},
+      "voice": {"id": "n5UxjYFlD5aLGVRI2HXk", "name": "Jessie Dang - Cross cultural Vietnamese/Australian accent", "accent": "light Vietnamese", "delivery": "[nervous] [hushed]"},
       "taunts": ["shush"],
       "lines": {
         "tackle_1": {"en": "Shhh!"},
@@ -704,7 +704,7 @@
       }
     },
     "prickly_pete": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[cranky] [shouting]"},
+      "voice": {"id": "MKlLqCItoCkvdhrxgtLv", "name": "Grampa Werthers - Old & Cranky", "accent": "American", "delivery": "[cranky] [shouting]"},
       "taunts": ["shake_fist"],
       "lines": {
         "tackle_1": {"en": "Get off my field!"},
@@ -722,7 +722,7 @@
       }
     },
     "mellow_briar": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[mellow] [slow]"},
+      "voice": {"id": "Mtmp3KhFIjYpWYRycDe3", "name": "Surfer McDude VF - Classic California Vibe", "accent": "American", "delivery": "[mellow] [slow]"},
       "taunts": ["peace_sign"],
       "lines": {
         "tackle_1": {"en": "Whoa. Sorry, man."},
@@ -740,7 +740,7 @@
       }
     },
     "barbecue_silva": {
-      "voice": {"id": "", "name": "", "accent": "Brazilian", "delivery": "[cheerful] [warm]"},
+      "voice": {"id": "2vQLUR1NaM9IwzJcTSW8", "name": "Saulo - Warm Brazilian Storyteller", "accent": "Brazilian", "delivery": "[cheerful] [warm]"},
       "taunts": ["pat_belly"],
       "lines": {
         "got_it_1": {"en": "Got it! Like the last sausage!"},
@@ -758,7 +758,7 @@
       }
     },
     "whatever_currant": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[bored] [deadpan]"},
+      "voice": {"id": "3XOBzXhnDY98yeWQ3GdM", "name": "Brayden - Conversational Older Teen", "accent": "American", "delivery": "[bored] [deadpan]"},
       "taunts": ["slow_clap"],
       "lines": {
         "got_it_1": {"en": "Whatever. Caught it."},
@@ -776,7 +776,7 @@
       }
     },
     "abuela_lightning": {
-      "voice": {"id": "", "name": "", "accent": "Mexican Spanish", "delivery": "[gleeful] [shouting]"},
+      "voice": {"id": "PlpkKuebOJKpERQ03iaR", "name": "Abuelita", "accent": "Mexican Spanish", "delivery": "[gleeful] [shouting]"},
       "taunts": ["point_laugh"],
       "lines": {
         "beat_1": {"en": "Too slow, corazon!"},
@@ -794,7 +794,7 @@
       }
     },
     "whistle_okafor": {
-      "voice": {"id": "", "name": "", "accent": "Nigerian", "delivery": "[upbeat] [bossy]"},
+      "voice": {"id": "C0KiHtVXjYRdjHRQE461", "name": "Ifeoma - Bold Nigerian Ads", "accent": "Nigerian", "delivery": "[upbeat] [bossy]"},
       "taunts": ["blow_whistle"],
       "lines": {
         "got_it_1": {"en": "Good hands! Mine! Good hands!"},
@@ -812,7 +812,7 @@
       }
     },
     "colonel_concord": {
-      "voice": {"id": "", "name": "", "accent": "American, old-fashioned", "delivery": "[blustering] [shouting]"},
+      "voice": {"id": "TxWZERZ5Hc6h9dGxVmXa", "name": "Jerry B. - Military Commander", "accent": "American, old-fashioned", "delivery": "[blustering] [shouting]"},
       "taunts": ["salute"],
       "lines": {
         "cadence_1": {"en": "Attention! Fall in!"},
@@ -848,7 +848,7 @@
       }
     },
     "mullet_mack": {
-      "voice": {"id": "", "name": "", "accent": "American, rural drawl", "delivery": "[gruff] [low]"},
+      "voice": {"id": "Bj9UqZbhQsanLzgalpEG", "name": "Austin Knox V3 - Good ol' Texas boy", "accent": "American, rural drawl", "delivery": "[gruff] [low]"},
       "taunts": ["wave_off"],
       "lines": {
         "tackle_1": {"en": "Road closed."},
@@ -866,7 +866,7 @@
       }
     },
     "wrinkles_papadakis": {
-      "voice": {"id": "", "name": "", "accent": "Greek", "delivery": "[gravelly] [proud]"},
+      "voice": {"id": "PuE3KplJhtUIrmFbZ1Yn", "name": "Dimitrios Mykonos", "accent": "Greek", "delivery": "[gravelly] [proud]"},
       "taunts": ["flex"],
       "lines": {
         "tackle_1": {"en": "Fifty years I do this!"},
@@ -884,7 +884,7 @@
       }
     },
     "mortar_fifita": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[blunt] [flat]"},
+      "voice": {"id": "hgnWqggl2GuD6Xmc3ymR", "name": "Nixie - Female American Millennial Deadpan", "accent": "American", "delivery": "[blunt] [flat]"},
       "taunts": ["arms_crossed"],
       "lines": {
         "tackle_1": {"en": "Nope."},
@@ -902,7 +902,7 @@
       }
     },
     "stretch_trellis": {
-      "voice": {"id": "", "name": "", "accent": "light East African", "delivery": "[grave] [slow]"},
+      "voice": {"id": "uLfPT2jUO3X81OwnftBP", "name": "Keith - Warm East African Narrator", "accent": "light East African", "delivery": "[grave] [slow]"},
       "taunts": ["arms_crossed"],
       "lines": {
         "tackle_1": {"en": "It is done."},
@@ -920,7 +920,7 @@
       }
     },
     "hairnet_hernandez": {
-      "voice": {"id": "", "name": "", "accent": "light Mexican Spanish", "delivery": "[stern] [shouting]"},
+      "voice": {"id": "tbfu7H6JPPlpF9clW89V", "name": "Emma - Fierce, Intense & Eloquent", "accent": "light Mexican Spanish", "delivery": "[stern] [shouting]"},
       "taunts": ["finger_wag"],
       "lines": {
         "tackle_1": {"en": "No cutting in line!"},
@@ -938,7 +938,7 @@
       }
     },
     "avalanche_merlot": {
-      "voice": {"id": "", "name": "", "accent": "American", "delivery": "[calm] [deep]"},
+      "voice": {"id": "PriwhQZm26MspbYLxkEf", "name": "Sami - Deep & Relaxed", "accent": "American", "delivery": "[calm] [deep]"},
       "taunts": ["yawn"],
       "lines": {
         "beat_1": {"en": "Oh. Were you holding on?"},
@@ -956,7 +956,7 @@
       }
     },
     "el_toro_malbec": {
-      "voice": {"id": "", "name": "", "accent": "Argentinian Spanish", "delivery": "[furious] [shouting]"},
+      "voice": {"id": "hTYkcjJb7e1SYrgM4oXc", "name": "Paulo", "accent": "Argentinian Spanish", "delivery": "[furious] [shouting]"},
       "taunts": ["shake_fist"],
       "lines": {
         "got_it_1": {"en": "Mine! MINE! Don't argue!"},

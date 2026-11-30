@@ -1,0 +1,138 @@
+# The players' own lines
+
+Every player speaks in a voice of their own: a word after a tackle, a catch or
+a score, a taunt, something said while standing about, and for a quarterback
+the cadence and the shouts before the snap. The booth (Jim and Tony) is in
+`docs/booth.md`; this is the players.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| What each player says, in which voice, and their taunts | `resources/player_lines.json` |
+| The recordings | `assets/audio/players/<language>/<player id>/<line id>.ogg` |
+| Saying a line | `AudioDirector.player_say(player, moment, chance)` in `scripts/audio_director.gd` |
+| A quarterback's lines | `AudioDirector.say / qb_open / qb_call / qb_motion` (the same calls as before) |
+| Taunts | `PlayController._offer_taunt / can_taunt / do_taunt`, `PlayerAnimator.taunt` |
+| Reading the table in the game | `PlayerLines` (`scripts/data/player_lines.gd`) |
+| Raw takes into game files | `tools/prep_lines.py` |
+| Takes against the script | `tools/check_lines.py` |
+| Check | `tests/player_lines_check.gd`, pictures of the taunts `tests/taunt_gallery.gd` |
+
+`resources/player_lines.json` is the only place a line's words live. A line's
+id is `<moment>_<n>` (`tackle_2`); the recording has the same name, so the
+game needs no list of files: every `<moment>_<n>.ogg` in a player's folder is
+one more line for that moment.
+
+## The moments
+
+| Moment | Said by | When (in `scripts/play_controller.gd`) | How often |
+|---|---|---|---|
+| `tackle` | the tackler | `_finish_tackle` | 0.4 |
+| `big` | the tackler; a blocker | a sack or a tackle for a loss (`_finish_tackle`), a pancake (`_check_block`) | 0.75, 0.6 |
+| `ouch` | the one it happened to | tackled, sacked, a tackle of theirs broken, a pass dropped, intercepted, the ball knocked out | only if the other said nothing |
+| `beat` | the carrier | `_break_tackle`, a hurdle (`_check_hit`) | 0.45, 0.6 |
+| `got_it` | the catcher | `_complete_pass`, `_grab_loose_ball` | 0.35, 0.5 |
+| `throw` | the passer | `_complete_pass`, if the catcher said nothing | 0.3 |
+| `takeaway` | the defender | `_intercept`, `_ball_out` | 0.8, 0.6 |
+| `score` | the scorer | `_start_celebration` | 0.85 |
+| `taunt` | the taunter | `do_taunt`, always, over anybody else | 1 |
+| `chatter` | anybody on their feet | once a play, 0.9 s after the whistle (`_chatter`) | `Tuning.chatter_chance` |
+| `cadence`, `hut`, `call`, `silly`, `motion` | the quarterback | lining up, the snap, the (B) shout, in place of either now and then, sending a man in motion | as before |
+
+A player with no line for a moment says one for a near moment
+(`AudioDirector.LINE_FALLBACK`) or nothing. A quarterback with no recordings
+of their own uses the old shared `qb_*` files while those are still there.
+
+One player talks at a time, and nobody talks over the quarterback: whoever
+asks while a line is being said, or within `Tuning.player_line_gap` of its
+start, says nothing. So the call that matters most is made first. Jim's and
+Tony's queued lines wait for a player to finish; their shouts cut in. A line
+from a player who is neither a person's nor carrying the ball is a little
+quieter (`player_line_far`). `Tuning.player_line_chance` scales every chance;
+0 leaves only the quarterback.
+
+While a player speaks their head goes with the words (`PlayerAnimator.talk`):
+the models have no mouth to move.
+
+## Taunts
+
+A sack, a tackle for a loss, an interception or a pancake earns the player who
+did it a taunt at the one it was done to, once the whistle has gone
+(`_offer_taunt`; the last one earned on a play counts). A CPU player takes it
+`Tuning.taunt_chance` of the time. A person's own player does it when they
+press a face button within `taunt_window` of the whistle
+(`HumanController.update_dead`); until then the button does nothing else. No
+taunts after a touchdown or while a dance is being picked: those have their
+own celebrations. The next play waits for a taunt to finish.
+
+The taunter turns to the other player, does one of the gestures listed under
+`taunts` for them in the table and says their `taunt` line. The gestures are
+`PlayerAnimator.TAUNTS`, written in `_taunt()` like the other one-shot
+gestures (arms only, over whatever the legs are doing). To add one: a name in
+`TAUNTS`, a branch in `_taunt()`, and look at it with `tests/taunt_gallery.gd`
+on a thin and a fat player (`player=4`, `player=1`): the arms are kept out of
+a big belly, which moves them.
+
+## Writing lines
+
+- Short. Most are under two seconds; a line said during a play is over before
+  the next thing happens, and every character costs credits.
+- In character first, football second. The table in `tools/players.json`
+  (`character`) says who each one is.
+- No gendered words for another player, and nothing that names a detail of
+  the game still going to change (the same two rules as the booth's).
+- A word of the player's own language is welcome (`Opa!`, `Yalla!`,
+  `corazon`); give it a `note`. So is an accent, where the background
+  suggests one: it is set in `voice.accent` and comes from the choice of
+  voice, never from spelling the line oddly.
+- No two players say the same line. A quarterback's `call` lines may be real
+  football ("Omaha! Omaha!"); each is one quarterback's only.
+
+## Recording
+
+ElevenLabs, model `eleven_v4`, one take a line, the voice in the table
+(`voice.id`; all are library voices). The prompt is the player's
+`voice.delivery` tags, a space, and the words exactly as written:
+`[grumbling] [annoyed] There. Happy now?`. About one credit per character of
+the prompt, tags included (the Bananaz: 114 lines, about 4,600 credits).
+
+1. Generate every line once into one flow per team; save each take as
+   `<takes>/<player id>/<line id>.mp3`.
+2. `uv run --no-project --with soundfile --with numpy python tools/prep_lines.py <takes>`
+   cuts the silence, levels each take (RMS 0.134, as the old quarterback
+   lines were) and writes the `.ogg` files. It lists lines with no recording.
+3. `uv run --no-project --with faster-whisper --with soundfile --with numpy python tools/check_lines.py`
+   transcribes them and lists the takes to listen to.
+4. Godot `--headless --path . --import`, then `tests/player_lines_check.gd`.
+
+Flows: Bananaz `GB8mx2VpWZvF0cg6LUC7`.
+
+To change one player's voice: set the new `voice` in the table, record their
+lines again, and run step 2 with `only=<player id>`.
+
+## Another language
+
+Nothing in the game names a language except `Tuning.voice_language` (`en`).
+
+1. Add the words under the new code beside `en` in the table:
+   `"tackle_1": {"en": "There. Happy now?", "de": "So. Zufrieden?"}`. The
+   `note` on a line says what the joke leans on; a line that does not travel
+   is better replaced by one that fits the character than translated.
+2. Pick a voice for that language if the English one does not speak it well,
+   and record as above.
+3. `tools/prep_lines.py <takes> de` writes `assets/audio/players/de/...`.
+4. Set `voice_language` to `de`. A line with no recording in `de` is said in
+   English, file by file, so a language can go in a player at a time.
+
+Line ids, moments, taunts and every call in the game stay as they are.
+
+## The check
+
+`godot --headless --fixed-fps 60 --path . --script res://tests/player_lines_check.gd`
+(about four minutes; `-- table` for the table and files alone, seconds):
+every character has an entry, a voice of their own and taunts that exist; a
+quarterback has all five kinds of quarterback line; a recording is a line of
+the table and a recorded player has all of theirs; and in a CPU game lines are
+said, somebody taunts and nothing is asked for that has no file. It prints how
+often each moment was asked for and said.

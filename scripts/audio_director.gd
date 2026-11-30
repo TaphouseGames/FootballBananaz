@@ -27,6 +27,7 @@ const VOICE_POOL: StringName = &"pool"
 const VOICE_ANNOUNCER: StringName = &"announcer"
 const VOICE_COLOR: StringName = &"color"
 const VOICE_QB: StringName = &"qb"
+const VOICE_PLAYER: StringName = &"player"
 const VOICE_MUSIC: StringName = &"music"
 const VOICE_CHANT: StringName = &"chant"
 const MUSIC_PREFIX: String = "music_"
@@ -109,9 +110,26 @@ const CALL_WARNING: StringName = &"announcer_warning"
 const CALL_RESUME: StringName = &"announcer_resume"
 const QUIP_RESUME: StringName = &"color_resume"
 ## The quarterback's extra shouts before the snap (B), and his silly ones.
+const QB_CADENCE: StringName = &"qb_cadence"
+const QB_HUT: StringName = &"qb_hut"
 const QB_CALL: StringName = &"qb_call"
 const QB_SILLY: StringName = &"qb_silly"
 const QB_MOTION: StringName = &"qb_motion"
+## The players' own lines: assets/audio/players/<language>/<player id>/<moment>_<n>,
+## what each says being in resources/player_lines.json (see docs/player_lines.md).
+## A line missing in the language asked for is said in LINE_LANGUAGE.
+const PLAYERS_DIR: String = "res://assets/audio/players"
+const LINE_LANGUAGE: String = "en"
+const LINE_PREFIX: String = "pl_"
+## Which of a quarterback's own lines stands in for each of the old shared ones.
+const QB_MOMENTS: Dictionary[StringName, StringName] = {
+	QB_CADENCE: &"cadence", QB_HUT: &"hut", QB_CALL: &"call", QB_SILLY: &"silly", QB_MOTION: &"motion",
+}
+## What a player says who has no line for a moment: a lineman who catches a
+## tipped ball has no `got_it`, but does have a `takeaway`.
+const LINE_FALLBACK: Dictionary[StringName, StringName] = {
+	&"big": &"tackle", &"takeaway": &"got_it", &"got_it": &"takeaway", &"throw": &"score",
+}
 ## Fourth and twenty: the booth cannot let 4:20 go by.
 const QUIP_BLAZE: StringName = &"color_blaze"
 const BLAZE_DOWN: int = 4
@@ -193,6 +211,15 @@ var _roar: AudioStreamPlayer
 var _huddle: AudioStreamPlayer
 var _chant: AudioStreamPlayer
 var _voice: AudioStreamPlayer
+## The one player who is talking (player_say), and when the last line began.
+var _talk: AudioStreamPlayer
+var _talk_at: int = -100000
+## The ids of the players there are recorded lines for, in order.
+var _line_ids: Array[String] = []
+## How often a line was said for each moment (tests).
+var line_counts: Dictionary[StringName, int] = {}
+## How often one was asked for, before the chance and whoever was talking (tests).
+var line_asks: Dictionary[StringName, int] = {}
 var _announcer: AudioStreamPlayer
 ## Announcer clips waiting for the one before them to finish.
 var _announcer_queue: Array[StringName] = []
@@ -261,6 +288,7 @@ func setup(p_game: Game) -> void:
 	tuning = p_game.tuning
 	make_buses(tuning)
 	_load_streams()
+	_load_player_lines()
 	story_on = tuning.story_enabled and game.season() != null
 	if story_on:
 		_retire_stories()
@@ -271,6 +299,7 @@ func setup(p_game: Game) -> void:
 	_huddle = _make_loop(&"huddle_murmur", BUS_VOICE)
 	_chant = _make_player(BUS_CROWD)
 	_voice = _make_player(BUS_VOICE)
+	_talk = _make_player(BUS_VOICE)
 	_announcer = _make_player(BUS_VOICE)
 	_color = _make_player(BUS_VOICE)
 	_music = _make_player(BUS_MUSIC)
@@ -315,6 +344,8 @@ func _voice_player(voice: StringName) -> AudioStreamPlayer:
 			return _color
 		VOICE_QB:
 			return _voice
+		VOICE_PLAYER:
+			return _talk
 		VOICE_MUSIC:
 			return _music
 		VOICE_CHANT:
@@ -619,7 +650,8 @@ func _update_booth(delta: float) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _quip_pending != &"" and now - _quip_asked > int(QUIP_STALE * 1000.0):
 		_quip_pending = &""
-	if _announcer.playing or _color.playing:
+	# A player who is saying something is heard out first.
+	if _announcer.playing or _color.playing or _talk.playing:
 		_booth_quiet = 0.0
 		return
 	_booth_quiet += delta
@@ -909,45 +941,154 @@ func _speak(sound: StringName) -> void:
 	_start(VOICE_ANNOUNCER, stream, tuning.audio_announcer_level)
 
 
-## A line from the quarterback. A new line cuts off the one before it. `fresh`
-## goes through all the takes before one comes up again. Returns the line's
-## length in seconds, 0 if nothing is heard.
+## A line from the quarterback, in the voice of the one on the field where
+## that player has lines of their own. A new line cuts off the one before it.
+## `fresh` goes through all the takes before one comes up again. Returns the
+## line's length in seconds, 0 if nothing is heard.
 func say(sound: StringName, fresh: bool = false) -> float:
 	play_counts[sound] = play_counts.get(sound, 0) + 1
-	var stream: AudioStream = (_pick_fresh(sound, true) as AudioStream) if fresh else _pick(sound)
+	var take: StringName = _qb_sound(sound)
+	var stream: AudioStream = (_pick_fresh(take, true) as AudioStream) if fresh else _pick(take)
 	if stream == null or not tuning.audio_enabled:
 		return 0.0
+	_talk.stop()
 	_start(VOICE_QB, stream, _voice.volume_linear)
+	var qb: Player = game.play_controller.qb
+	if take != sound and qb != null and qb.animator != null:
+		qb.animator.talk(stream.get_length())
 	return stream.get_length()
+
+
+## The quarterback's own line for one of the shared quarterback sounds, or the
+## shared one where that quarterback has none.
+func _qb_sound(sound: StringName) -> StringName:
+	var qb: Player = game.play_controller.qb
+	if qb != null and QB_MOMENTS.has(sound):
+		var own: StringName = _line_for(qb, QB_MOMENTS[sound])
+		if own != &"":
+			return own
+	return sound
 
 
 ## The quarterback's cadence as the teams line up, now and then a silly line
 ## instead. Returns the length of a silly line, which is worth hearing out
 ## before the snap, and 0 for the usual cadence.
 func qb_open() -> float:
-	if has_sound(QB_SILLY) and randf() < tuning.qb_silly_open_chance:
+	if has_sound(_qb_sound(QB_SILLY)) and randf() < tuning.qb_silly_open_chance:
 		return say(QB_SILLY, true)
-	say(&"qb_cadence")
+	say(QB_CADENCE, true)
 	return 0.0
 
 
 ## One more shout from the quarterback before the snap, some of them silly.
 func qb_call() -> void:
 	var sound: StringName = QB_CALL
-	if has_sound(QB_SILLY) and randf() < tuning.qb_silly_chance:
+	if has_sound(_qb_sound(QB_SILLY)) and randf() < tuning.qb_silly_chance:
 		sound = QB_SILLY
-	elif not has_sound(QB_CALL):
-		sound = &"qb_cadence"
+	elif not has_sound(_qb_sound(QB_CALL)):
+		sound = QB_CADENCE
 	say(sound, true)
 
 
 ## The quarterback sends a receiver in motion (LB) or (RB): a line of its own, serious
 ## or silly, and a plain shout while there are none.
 func qb_motion() -> void:
-	if has_sound(QB_MOTION):
+	if has_sound(_qb_sound(QB_MOTION)):
 		say(QB_MOTION, true)
 	else:
 		qb_call()
+
+
+# --- The players' own lines ----------------------------------------------------------
+
+## The name the takes of `id`'s lines for `moment` go by.
+static func line_sound(id: String, moment: StringName) -> StringName:
+	return StringName("%s%s_%s" % [LINE_PREFIX, id, moment])
+
+
+## `player` says one of their lines for `moment` (&"tackle", &"ouch"... see
+## resources/player_lines.json), `chance` of the time. One player talks at a
+## time and nobody talks over the quarterback: whoever asks while a line is
+## being said, or straight after one, says nothing, so ask first for the line
+## that matters most; `force` says it anyway, over whoever is talking. Returns
+## the line's length in seconds, 0 if nothing is said.
+func player_say(player: Player, moment: StringName, chance: float = 1.0, force: bool = false) -> float:
+	if player == null or not tuning.audio_enabled or not tuning.player_lines_enabled:
+		return 0.0
+	line_asks[moment] = line_asks.get(moment, 0) + 1
+	var now: int = Time.get_ticks_msec()
+	if not force and (_talk.playing or _voice.playing or now - _talk_at < int(tuning.player_line_gap * 1000.0)):
+		return 0.0
+	if randf() >= chance * tuning.player_line_chance:
+		return 0.0
+	var sound: StringName = _line_for(player, moment)
+	var stream: AudioStream = (_pick_fresh(sound, true) as AudioStream) if sound != &"" else null
+	if stream == null:
+		return 0.0
+	_talk_at = now
+	line_counts[moment] = line_counts.get(moment, 0) + 1
+	var near: bool = player.human != null or player.has_ball
+	_start(VOICE_PLAYER, stream, tuning.player_line_level * (1.0 if near else tuning.player_line_far))
+	if player.animator != null:
+		player.animator.talk(stream.get_length())
+	return stream.get_length()
+
+
+## Somebody on the field is saying a line.
+func player_talking() -> bool:
+	return _talk.playing
+
+
+## The sound of `player`'s lines for `moment`, &"" if there is nothing to say.
+## A character with no recordings yet says nothing; a player who is nobody's
+## character (a roster somebody made) borrows a voice, always the same one.
+func _line_for(player: Player, moment: StringName) -> StringName:
+	if player.ratings == null or _line_ids.is_empty():
+		return &""
+	var id: String = player.ratings.look_or_default().person
+	if not _line_ids.has(id):
+		if id != "":
+			return &""
+		id = _line_ids[absi(hash(player.ratings.display_name)) % _line_ids.size()]
+	var sound: StringName = line_sound(id, moment)
+	if has_sound(sound):
+		return sound
+	var other: StringName = LINE_FALLBACK.get(moment, &"")
+	if other != &"" and has_sound(line_sound(id, other)):
+		return line_sound(id, other)
+	return &""
+
+
+## Finds the players' lines: every `<moment>_<n>` file in a player's folder is
+## one more line for that moment. The language asked for (Tuning.voice_language)
+## is laid over LINE_LANGUAGE file by file, so a half-recorded language works.
+func _load_player_lines() -> void:
+	var paths: Dictionary[String, String] = {}
+	for language: String in [LINE_LANGUAGE, tuning.voice_language]:
+		var root: String = PLAYERS_DIR.path_join(language)
+		if not DirAccess.dir_exists_absolute(root):
+			continue
+		for id: String in DirAccess.get_directories_at(root):
+			for file: String in DirAccess.get_files_at(root.path_join(id)):
+				var path: String = file.trim_suffix(".import")
+				if EXTENSIONS.has(path.get_extension()):
+					paths["%s/%s" % [id, path.get_basename()]] = root.path_join(id).path_join(path)
+	for key: String in paths:
+		var id: String = key.get_slice("/", 0)
+		var line: String = key.get_slice("/", 1)
+		var cut: int = line.rfind("_")
+		if cut < 0 or not line.substr(cut + 1).is_valid_int():
+			continue
+		var stream: AudioStream = load(paths[key]) as AudioStream
+		if stream == null:
+			continue
+		var sound: StringName = line_sound(id, StringName(line.substr(0, cut)))
+		if not _streams.has(sound):
+			_streams[sound] = []
+		_streams[sound].append(stream)
+		if not _line_ids.has(id):
+			_line_ids.append(id)
+	_line_ids.sort()
 
 
 ## Stirs the crowd without a cheer or a groan.
@@ -1236,7 +1377,7 @@ func _bus_of(sound: StringName) -> StringName:
 	var text: String = String(sound)
 	if text.begins_with("crowd_") or text == "air_horn":
 		return BUS_CROWD
-	if text.begins_with("qb_") or text.begins_with("huddle_"):
+	if text.begins_with("qb_") or text.begins_with("huddle_") or text.begins_with(LINE_PREFIX):
 		return BUS_VOICE
 	if text.begins_with("ui_"):
 		return BUS_UI

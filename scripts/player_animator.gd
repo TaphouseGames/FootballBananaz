@@ -106,6 +106,18 @@ const MOTION_KICK_TIME: float = 0.7
 ## How long the quarterback's signals last when he changes the play at the line
 ## or gives a receiver a hot route.
 const AUDIBLE_CALL_TIME: float = 1.0
+## How long a taunt takes, and the taunts there are (taunt()). Which of them a
+## player does is in resources/player_lines.json.
+const TAUNT_TIME: float = 1.7
+## An arm hanging at his side, and one brought up so that the bent forearm puts
+## the hand at his face.
+const TAUNT_HANG: Vector3 = Vector3(0.0, 0.0, -76.0)
+const TAUNT_TO_FACE: Vector3 = Vector3(-70.0, 0.0, -86.0)
+const TAUNTS: Array[StringName] = [
+	&"point_laugh", &"flex", &"finger_wag", &"dust_off", &"wave_off", &"tap_wrist", &"yawn", &"bow",
+	&"arms_crossed", &"pat_belly", &"push_glasses", &"blow_kiss", &"shush", &"shake_fist", &"peace_sign",
+	&"slow_clap", &"blow_whistle", &"salute",
+]
 ## Seconds a receiver's juke at a cut in his route takes, and seconds a defender
 ## who fell for it takes to lunge the wrong way and gather himself.
 const ROUTE_JUKE_TIME: float = 0.42
@@ -249,6 +261,10 @@ var _kick_side: float = 1.0
 ## an audible, +1 or -1 a hot route for a man on his right or his left.
 var _call_timer: float = 0.0
 var _call_side: float = 0.0
+var _taunt_timer: float = 0.0
+var _taunt_kind: StringName = &""
+## Seconds he still has to say of the line he is saying (talk()).
+var _talk_timer: float = 0.0
 ## Above 0 while he jukes at a cut in his route, and the side he cuts to (+1 his
 ## right); the same for a defender who has been faked out and the side he lunges to.
 var _juke_timer: float = 0.0
@@ -1015,6 +1031,8 @@ func update(delta: float, instant: bool) -> void:
 	_plant_timer = maxf(_plant_timer - delta, 0.0)
 	_kick_timer = maxf(_kick_timer - delta, 0.0)
 	_call_timer = maxf(_call_timer - delta, 0.0)
+	_taunt_timer = maxf(_taunt_timer - delta, 0.0)
+	_talk_timer = maxf(_talk_timer - delta, 0.0)
 	_juke_timer = maxf(_juke_timer - delta, 0.0)
 	_faked_timer = maxf(_faked_timer - delta, 0.0)
 	_ground = 1.0
@@ -1051,6 +1069,14 @@ func update(delta: float, instant: bool) -> void:
 	# Over his stance, or over his walk to a new spot.
 	if _call_timer > 0.0:
 		_audible_call()
+	# A taunt is for a player on his feet with his hands free.
+	if _taunt_timer > 0.0:
+		if player.state == Player.State.DOWN or player.state == Player.State.DIVING or player.has_ball:
+			_taunt_timer = 0.0
+		else:
+			_taunt()
+	if _talk_timer > 0.0:
+		_talking()
 	var jumping: bool = player.state == Player.State.JUMPING
 	if _was_jumping and not jumping and not instant:
 		_land_timer = LAND_TIME
@@ -1841,7 +1867,8 @@ func _build_pose(delta: float) -> void:
 		_call_for_ball(pc)
 	if plain and _mode == 0 and _wave <= 0.0:
 		if pc.ball_dead:
-			_idle(delta, false)
+			# In the middle of a taunt he only stands easy: his hands are busy.
+			_idle(delta, _taunt_timer > 0.0)
 		elif _faked_timer > 0.0:
 			_faked_out()
 		elif _juke_timer > 0.0:
@@ -2511,6 +2538,189 @@ func _audible_call() -> void:
 	for i: int in [B.THIGH_L, B.THIGH_R, B.SHIN_L, B.SHIN_R, B.FOOT_L, B.FOOT_R]:
 		_pose[i] = _scratch[i]
 	_blend_from_stash(weight)
+
+
+## Does one of TAUNTS at whoever he has just got the better of. Over whatever
+## his legs are doing.
+func taunt(kind: StringName) -> void:
+	if NetEvents.recording:
+		NetEvents.note(player, NetEvents.Part.ANIMATOR, &"taunt", [kind])
+	_taunt_timer = TAUNT_TIME
+	_taunt_kind = kind if TAUNTS.has(kind) else TAUNTS[0]
+
+
+## Whether he is in the middle of a taunt.
+func taunting() -> bool:
+	return _taunt_timer > 0.0
+
+
+## Forces a taunt at a point of its course, for pictures (tests).
+func taunt_pick(kind: StringName, at: float) -> void:
+	_taunt_kind = kind
+	_taunt_timer = TAUNT_TIME * (1.0 - clampf(at, 0.0, 0.99))
+
+
+func _taunt() -> void:
+	var t: float = 1.0 - _taunt_timer / TAUNT_TIME
+	var weight: float = smoothstep(0.0, 0.14, t) * (1.0 - smoothstep(0.84, 1.0, t))
+	var beat: float = sin(t * TAU * 5.0)
+	var slow: float = sin(t * TAU * 2.0)
+	var arc: float = sin(t * PI)
+	_rate = 26.0
+	_stash()
+	# Arms are written from the T they are modelled in: z about -76 hangs one at
+	# his side, and with it there x swings it forward and up. Whatever a taunt
+	# does not use hangs.
+	_set_arms(TAUNT_HANG, Vector3(0.0, -12.0, 0.0))
+	match _taunt_kind:
+		&"point_laugh":
+			# One arm out at them, the other hand on his belly, shaking with it.
+			_pose[B.SPINE] = Vector3(6.0 + 5.0 * beat, 0.0, 0.0)
+			_pose[B.CHEST] = Vector3(4.0 + 4.0 * beat, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-14.0 - 8.0 * beat, 0.0, 0.0)
+			_pose[B.ARM_R] = Vector3(-86.0, 0.0, -76.0)
+			_pose[B.FORE_R] = Vector3(0.0, -8.0, 0.0)
+			_pose[B.ARM_L] = Vector3(-24.0, 0.0, -70.0)
+			_pose[B.FORE_L] = Vector3(0.0, -100.0, 0.0)
+		&"flex":
+			# Both arms out and bent up, pumping; chest out.
+			_pose[B.SPINE] = Vector3(-6.0, 0.0, 0.0)
+			_pose[B.CHEST] = Vector3(-10.0, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-8.0, 12.0 * slow, 0.0)
+			_set_arms(Vector3(-90.0, 0.0, -10.0), Vector3(0.0, -108.0 - 16.0 * beat, 0.0))
+		&"finger_wag":
+			# One finger up and going from side to side, the other hand on his hip.
+			_pose[B.CHEST] = Vector3(-4.0, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(0.0, 14.0 * beat, 0.0)
+			_pose[B.ARM_R] = Vector3(-56.0, 0.0, -72.0 + 9.0 * beat)
+			_pose[B.FORE_R] = Vector3(0.0, -96.0, 0.0)
+			_pose[B.ARM_L] = HIP_ARM
+			_pose[B.FORE_L] = HIP_FORE
+			_hip_l = weight
+		&"dust_off":
+			# Brushes one shoulder, then the other, looking away.
+			var brush: Vector3 = Vector3(-70.0, 0.0, -96.0)
+			var bent: Vector3 = Vector3(0.0, -126.0 + 12.0 * beat, 0.0)
+			_pose[B.CHEST] = Vector3(-6.0, 0.0, 0.0)
+			if t < 0.5:
+				_pose[B.HEAD] = Vector3(-10.0, 22.0, 0.0)
+				_pose[B.ARM_R] = brush
+				_pose[B.FORE_R] = bent
+			else:
+				_pose[B.HEAD] = Vector3(-10.0, -22.0, 0.0)
+				_pose[B.ARM_L] = brush
+				_pose[B.FORE_L] = bent
+		&"wave_off":
+			# Turns half away and flaps a hand at them.
+			var flap: float = 0.5 + 0.5 * slow
+			_pose[B.CHEST] = Vector3(0.0, 16.0, 0.0)
+			_pose[B.HEAD] = Vector3(-4.0, 30.0, 0.0)
+			_pose[B.ARM_R] = Vector3(-68.0 - 22.0 * flap, 0.0, -70.0)
+			_pose[B.FORE_R] = Vector3(0.0, -84.0 + 56.0 * flap, 0.0)
+		&"tap_wrist":
+			# Holds up a wrist and taps where the watch would be.
+			_pose[B.HEAD] = Vector3(12.0 * (1.0 - smoothstep(0.5, 0.7, t)), 0.0, 0.0)
+			_pose[B.ARM_L] = Vector3(-14.0, 0.0, -86.0)
+			_pose[B.FORE_L] = Vector3(0.0, -96.0, 0.0)
+			_pose[B.ARM_R] = Vector3(-20.0, 0.0, -90.0)
+			_pose[B.FORE_R] = Vector3(0.0, -100.0 - 12.0 * beat, 0.0)
+		&"yawn":
+			# A big stretch, arms up and out, head back.
+			_pose[B.SPINE] = Vector3(-8.0 * arc, 0.0, 0.0)
+			_pose[B.CHEST] = Vector3(-12.0 * arc, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-26.0 * arc, 0.0, 0.0)
+			_set_arms(Vector3(-150.0 * arc, 0.0, -76.0 + 22.0 * arc), Vector3(0.0, -12.0 - 22.0 * arc, 0.0))
+		&"bow":
+			# One arm across his middle, the other out behind, and down he goes.
+			_pose[B.SPINE] = Vector3(38.0 * arc, 0.0, 0.0)
+			_pose[B.CHEST] = Vector3(24.0 * arc, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(10.0 * arc, 0.0, 0.0)
+			_pose[B.ARM_R] = Vector3(-40.0, 0.0, -90.0)
+			_pose[B.FORE_R] = Vector3(0.0, -100.0, 0.0)
+			_pose[B.ARM_L] = Vector3(34.0 * arc, 0.0, -58.0)
+		&"arms_crossed":
+			# Arms folded, leaning back, a slow shake of the head.
+			_pose[B.SPINE] = Vector3(-4.0, 0.0, 0.0)
+			_pose[B.CHEST] = Vector3(-6.0, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-8.0, 10.0 * slow, 0.0)
+			_set_arms(Vector3(-18.0, 0.0, -92.0), Vector3(0.0, -100.0, 0.0))
+		&"pat_belly":
+			# Belly out, both hands patting it.
+			_pose[B.SPINE] = Vector3(-8.0, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-6.0, 0.0, 6.0 * slow)
+			_set_arms(Vector3(-2.0, 0.0, -80.0), Vector3(0.0, -78.0 - 9.0 * beat, 0.0))
+		&"push_glasses":
+			# A finger to the bridge of his nose and a small nod.
+			_pose[B.HEAD] = Vector3(6.0 + 4.0 * slow, 0.0, 0.0)
+			_pose[B.ARM_R] = TAUNT_TO_FACE
+			_pose[B.FORE_R] = Vector3(0.0, -140.0, 0.0)
+		&"blow_kiss":
+			# Hand to her lips, then out to them; the other on her hip.
+			var out: float = smoothstep(0.35, 0.6, t)
+			_pose[B.CHEST] = Vector3(-4.0 + 8.0 * out, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-8.0, 0.0, 0.0)
+			_pose[B.ARM_R] = TAUNT_TO_FACE.lerp(Vector3(-86.0, 0.0, -70.0), out)
+			_pose[B.FORE_R] = Vector3(0.0, -140.0 + 116.0 * out, 0.0)
+			_pose[B.ARM_L] = HIP_ARM
+			_pose[B.FORE_L] = HIP_FORE
+			_hip_l = weight
+		&"shush":
+			# Leans in with a finger to her lips.
+			_pose[B.SPINE] = Vector3(12.0, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-6.0, 0.0, 0.0)
+			_pose[B.ARM_R] = TAUNT_TO_FACE
+			_pose[B.FORE_R] = Vector3(0.0, -140.0, 0.0)
+		&"shake_fist":
+			# A fist over his head, shaking, the rest of him leaning in.
+			_pose[B.SPINE] = Vector3(10.0, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-10.0, 0.0, 0.0)
+			_pose[B.ARM_R] = Vector3(-150.0, 0.0, -76.0)
+			_pose[B.FORE_R] = Vector3(0.0, -60.0 - 22.0 * beat, 0.0)
+			_pose[B.FORE_L] = Vector3(0.0, -50.0, 0.0)
+		&"peace_sign":
+			# Two fingers up, swaying.
+			_pose[B.HIPS] = Vector3(0.0, 0.0, 6.0 * slow)
+			_pose[B.SPINE] = Vector3(0.0, 0.0, -5.0 * slow)
+			_pose[B.HEAD] = Vector3(-4.0, 0.0, 8.0 * slow)
+			_pose[B.ARM_R] = Vector3(-140.0, 0.0, -70.0)
+			_pose[B.FORE_R] = Vector3(0.0, -40.0, 0.0)
+		&"slow_clap":
+			# Slouched, head on one side, hands coming together now and then.
+			var apart: float = 0.5 + 0.5 * sin(t * TAU * 2.5)
+			_pose[B.SPINE] = Vector3(6.0, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(0.0, 0.0, 9.0)
+			_set_arms(Vector3(-22.0, 0.0, -90.0 + 14.0 * apart), Vector3(0.0, -86.0, 0.0))
+		&"blow_whistle":
+			# One hand at her mouth, the other jabbing at the ground in front of them.
+			_pose[B.CHEST] = Vector3(-6.0, 0.0, 0.0)
+			_pose[B.ARM_L] = TAUNT_TO_FACE
+			_pose[B.FORE_L] = Vector3(0.0, -140.0, 0.0)
+			_pose[B.ARM_R] = Vector3(-52.0 + 12.0 * beat, 0.0, -76.0)
+			_pose[B.FORE_R] = Vector3(0.0, -8.0, 0.0)
+		&"salute":
+			# Bolt upright, hand to his brow.
+			_pose[B.SPINE] = Vector3(-4.0, 0.0, 0.0)
+			_pose[B.CHEST] = Vector3(-8.0, 0.0, 0.0)
+			_pose[B.HEAD] = Vector3(-4.0, 0.0, 0.0)
+			_pose[B.ARM_R] = Vector3(-108.0, 0.0, -34.0)
+			_pose[B.FORE_R] = Vector3(0.0, -124.0, 0.0)
+	for i: int in [B.THIGH_L, B.THIGH_R, B.SHIN_L, B.SHIN_R, B.FOOT_L, B.FOOT_R]:
+		_pose[i] = _scratch[i]
+	_blend_from_stash(weight)
+
+
+## He is saying something for `seconds`: his head goes with the words (the
+## models have no mouth to move).
+func talk(seconds: float) -> void:
+	if NetEvents.recording:
+		NetEvents.note(player, NetEvents.Part.ANIMATOR, &"talk", [seconds])
+	_talk_timer = clampf(seconds, 0.0, 6.0)
+
+
+func _talking() -> void:
+	var weight: float = smoothstep(0.0, 0.15, _talk_timer)
+	_pose[B.HEAD] += Vector3(5.0 * sin(_clock * TAU * 4.6), 5.0 * sin(_clock * TAU * 1.9), 0.0) * weight
+	_pose[B.CHEST] += Vector3(1.5 * sin(_clock * TAU * 2.3), 0.0, 0.0) * weight
 
 
 ## A receiver sells a cut in his route: `side` is the way he is about to go

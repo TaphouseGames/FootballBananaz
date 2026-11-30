@@ -937,6 +937,27 @@ extends Resource
 ## How often a shout, and the cadence that opens a line-up, is a silly line.
 @export_range(0.0, 1.0) var qb_silly_chance: float = 0.2
 @export_range(0.0, 1.0) var qb_silly_open_chance: float = 0.15
+
+## The players' own lines (AudioDirector.player_say, resources/player_lines.json).
+@export var player_lines_enabled: bool = true
+## The language the lines are said in: a folder of assets/audio/players. A line
+## not recorded in it is said in English.
+@export var voice_language: String = "en"
+## Scales every chance of a line being said: 0 and nobody but the quarterback talks.
+@export_range(0.0, 2.0) var player_line_chance: float = 1.0
+## Seconds after a line starts before anybody may start another.
+@export var player_line_gap: float = 1.6
+## How loud a line is, and how much quieter from a player who is neither the
+## person's nor carrying the ball.
+@export var player_line_level: float = 1.0
+@export_range(0.0, 1.0) var player_line_far: float = 0.7
+## How often a CPU player taunts after a sack, a tackle for a loss, an interception, a
+## pancake or a broken tackle, and how long after the whistle a person may
+## still press a button for theirs.
+@export_range(0.0, 1.0) var taunt_chance: float = 0.4
+@export var taunt_window: float = 2.2
+## How often somebody standing about after a play says something.
+@export_range(0.0, 1.0) var chatter_chance: float = 0.2
 ## Longest a CPU quarterback holds the snap to finish a silly line.
 @export var cpu_silly_hold_max: float = 4.0
 ## Motion before the snap (LB) or (RB). A short motion, a return and one into the

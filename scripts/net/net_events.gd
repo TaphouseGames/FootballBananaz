@@ -25,7 +25,7 @@ enum Part { PLAYER, ANIMATOR, FALL, AUDIO, HUD, RUMBLE, GAME, CAMERA, FX, FIELD,
 ## What may be called on each part when it comes in over the network.
 const ALLOWED: Dictionary[int, Array] = {
 	Part.PLAYER: [&"flash", &"net_reset", &"set_pass_icon", &"set_dance_prompt"],
-	Part.ANIMATOR: [&"jolt", &"plant", &"motion_kick", &"audible_call", &"route_juke", &"faked_out", &"spike", &"toss"],
+	Part.ANIMATOR: [&"jolt", &"plant", &"motion_kick", &"audible_call", &"route_juke", &"faked_out", &"spike", &"toss", &"taunt", &"talk"],
 	Part.FALL: [&"start", &"start_dive_landing", &"start_splat"],
 	Part.AUDIO: [&"net_start", &"net_hush"],
 	Part.HUD: [
