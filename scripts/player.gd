@@ -39,10 +39,12 @@ static var _rest_meshes: Dictionary[Mesh, Mesh] = {}
 ## A fall that has gone on this long counts as landed whatever it looks like, so
 ## a play can never be left waiting for one.
 const GROUNDED_TIMEOUT: float = 0.4
-## World size of one pixel of the name under the control ring, and how far below
-## the ring's centre the name starts, in yards on screen.
+## World size of one pixel of the name under the control ring, how far below
+## the ring's centre the name starts, in yards on screen, and how tall its
+## letters are there.
 const NAME_TAG_PIXEL: float = 0.0125
 const NAME_TAG_DROP: float = 1.35
+const NAME_TAG_HEIGHT: float = 0.6
 ## The buttons over a scorer's head while his dance is being picked, in pixels
 ## of the label: where the diamond's middle is above DANCE_PROMPT_HEIGHT (yards
 ## off the turf, just over the ball he holds up), how far out each button sits
@@ -431,8 +433,27 @@ func _update_bubble(delta: float) -> void:
 	_bubble.scale = Vector3(size, size, size)
 
 
+## Stands the name on the turf toward the camera from him, far enough that on
+## screen it sits where it always did, NAME_TAG_DROP below the ring. Standing
+## in the world, it is hidden by whoever is between it and the camera.
+func _place_name_tag() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var look: Vector3 = -camera.global_basis.z
+	var flat: Vector3 = Vector3(look.x, 0.0, look.z)
+	# Looking straight along the ground there is no "in front on the turf".
+	if flat.length_squared() < 0.0001 or absf(look.y) < 0.15:
+		_name_tag.position = control_ring.position
+		return
+	var ahead: float = (NAME_TAG_DROP + NAME_TAG_HEIGHT) / absf(look.y)
+	_name_tag.global_position = global_position + control_ring.position - flat.normalized() * ahead + Vector3(0.0, 0.04, 0.0)
+
+
 func _process(delta: float) -> void:
 	_update_bubble(delta)
+	if _name_tag != null and _name_tag.visible:
+		_place_name_tag()
 	# Between two ticks his limbs are shown part of the way from one pose to
 	# the next, as the rest of him is.
 	if animator != null:
@@ -582,16 +603,15 @@ func set_controlled(value: bool) -> void:
 
 
 ## His name in small letters, just below the ring on screen whichever way the
-## camera looks.
+## camera looks. It stands on the turf in front of him (_place_name_tag), so
+## a player nearer the camera who overlaps it is drawn over it.
 func _make_name_tag() -> Label3D:
 	var tag: Label3D = Label3D.new()
 	tag.text = ratings.display_name.to_upper()
 	tag.position = control_ring.position
 	tag.pixel_size = NAME_TAG_PIXEL
-	tag.offset = Vector2(0.0, -NAME_TAG_DROP / NAME_TAG_PIXEL)
-	tag.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	tag.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.no_depth_test = true
 	tag.render_priority = 4
 	tag.outline_render_priority = 3
 	tag.font_size = 44
