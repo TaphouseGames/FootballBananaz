@@ -196,6 +196,43 @@ straight into a folder, then
 A new player needs a `name_<player id>_1` line and its recording; a new team
 its `first_down_` and `touchdown_` lines.
 
+## The audit
+
+`tools\audio_audit.bat [player=<id>]` (or F6 on `tools/audio_audit.tscn`) is
+for listening: every player's lines, and their name as the stadium announcer
+says it, beside their model. Each line is approved (`A`, which plays the next
+one) or asked for again with a note on what is wrong (`R`); a player can be
+asked a whole new voice (`V`) with a note on what it should be like. Lines play
+through the Field bus as in a match unless "Field sound" is off.
+
+What is marked is kept in `resources/audio_audit.json`, only what is marked:
+
+```json
+"big_fuzz_melba": {
+  "voice_change": {"note": "older, gruffer", "voice_id": "...", "at": "2026-12-01"},
+  "lines": {
+    "taunt_1": {"status": "approved", "take": "5f2a9c01d3e4"},
+    "oof_1": {"status": "redo", "take": "0b7c...", "note": "too long, just the grunt"}
+  }
+}
+```
+
+`take` is the start of the MD5 of the recording the mark was made on, and
+`voice_id` the voice the change was asked about. So nothing is reset by hand
+after a re-recording: a line whose file is another take shows as a new take to
+be heard again, and a voice change counts as done once the table has another
+voice.
+
+To record what was asked for: `tools\audio_audit.bat report` lists the voices
+to change and every line to record again with its words and note
+(`name_<player id>_1 (announcer)` is a line of `resources/pa_lines.json`).
+Change the voice in the table where one is asked for and record all of that
+player's lines; record the single lines with the note in mind; install with
+`prep_lines.py <takes> only=<player id>` (the announcer's with `pa`).
+
+`tests/audio_audit_check.gd` (headless, seconds) checks the tool against a file
+of its own under `user://`.
+
 ## The check
 
 `godot --headless --fixed-fps 60 --path . --script res://tests/player_lines_check.gd`
