@@ -365,7 +365,7 @@
       }
     },
     "peaches_beauregard": {
-      "voice": {"id": "SynJqan9pB2a3IQFMkCP", "name": "Crystal - Chic Southern Belle", "accent": "American Southern", "delivery": "[commanding] [gracious]"},
+      "voice": {"id": "esy0r39YPLQjOczyOib8", "name": "Brittney - Female Villain, Wicked and Deliciously Dark", "accent": "American", "delivery": "[shouting across a football field] [commanding]"},
       "taunts": ["bow"],
       "lines": {
         "cadence_1": {"en": "Listen closely, I'll say it once."},
