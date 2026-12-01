@@ -35,6 +35,8 @@ def load(path):
 
 
 def main():
+    # A take misheard as another language must not stop the list at a letter the console cannot print.
+    sys.stdout.reconfigure(errors="replace")
     language = "en"
     only = ""
     for arg in sys.argv[1:]:
