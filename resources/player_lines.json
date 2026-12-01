@@ -1,6 +1,6 @@
 {
   "_about": "What each player says, and in whose voice. The only place a line's words live. `voice`: the ElevenLabs voice (`id`, `name`), the `accent` it should have and the `delivery` tags put in front of every line when it is recorded. A moment listed in `moment_delivery` is recorded with those tags in place of the player's own. `taunts`: the gestures that are this player's (PlayerAnimator). `lines`: by line id, `<moment>_<n>`; the moment is the id without its number. Each line has its words by language (`en`), and a `note` for the translator where it leans on wordplay. The recording of a line is assets/audio/players/<language>/<player id>/<line id>.ogg. Moments: tackle (made one), big (big hit, sack, pancake, ran somebody over), beat (broke a tackle, made a man miss, hurdled), got_it (catch, recovery), takeaway (interception, forced fumble), throw (completed a pass), cheer (own touchdown: screamed, every time), score (a try that is good, and for whoever has no cheer), ouch (flattened, sacked, dropped it, fumbled), taunt (with the gesture), chatter (standing about after a play), oof (knocked down in the middle of saying something: it cuts the line off); quarterbacks also have cadence (lining up), hut (the snap), call (the (B) shout), silly (now and then in place of a cadence or shout), motion (sending a man in motion). See docs/player_lines.md.",
-  "moment_delivery": {"cheer": "[screaming] [ecstatic]", "oof": "[winded] [grunting]"},
+  "moment_delivery": {"cheer": "[screaming] [ecstatic]", "oof": "[shouting]"},
   "players": {
     "handlebar_jones": {
       "voice": {"id": "dHd5gvgSOzSfduK4CvEg", "name": "Ed - Late Night Announcer", "accent": "American", "delivery": "[shouting] [theatrical]"},
@@ -77,7 +77,7 @@
         "chatter_1": {"en": "Why does everybody call me Tiny?"},
         "chatter_2": {"en": "I'm not big. I'm ripe.", "note": "Banana joke: the team is the Bananaz."},
         "chatter_3": {"en": "Did we win yet?"},
-        "oof_1": {"en": "Oof."},
+        "oof_1": {"en": "Oof. Tiny down."},
         "cheer_1": {"en": "TINY SCORED! TINY SCORED!"},
         "cheer_2": {"en": "TOUCHDOWN! Somebody hug me!"}
       }
@@ -98,7 +98,7 @@
         "chatter_1": {"en": "Hmph."},
         "chatter_2": {"en": "Kids."},
         "chatter_3": {"en": "I have shoes older than you."},
-        "oof_1": {"en": "Hrk!"},
+        "oof_1": {"en": "Oof! Kids!"},
         "cheer_1": {"en": "HA! STILL GOT IT! TOUCHDOWN!"},
         "cheer_2": {"en": "YEEEAH! Tell the kids!"}
       }
@@ -119,7 +119,7 @@
         "taunt_1": {"en": "You got beat by a sophomore!", "note": "Sophomore: a second-year high school pupil; he is sixteen."},
         "chatter_1": {"en": "I have homework after this."},
         "chatter_2": {"en": "Will they put me on a poster?"},
-        "oof_1": {"en": "Waah!"},
+        "oof_1": {"en": "Waah! Whoa!"},
         "cheer_1": {"en": "TOUCHDOWN! I SCORED! I ACTUALLY SCORED!"}
       }
     },
@@ -159,7 +159,7 @@
         "taunt_1": {"en": "Aww. Need a map?"},
         "chatter_1": {"en": "Catch me if you can. You can't."},
         "chatter_2": {"en": "Did somebody lose their ankles?", "note": "'Breaking ankles': making a defender stumble with a fake."},
-        "oof_1": {"en": "Ay!"},
+        "oof_1": {"en": "Ay! Hey!"},
         "cheer_1": {"en": "TOUCHDOWN! Nobody touched me! NOBODY!"}
       }
     },
@@ -184,7 +184,7 @@
       }
     },
     "rocket_leota": {
-      "voice": {"id": "f0ODjLMfcJmlKfs7dFCW", "name": "Hawaiian Male Voice mikey", "accent": "American, light Pacific Islander lilt", "delivery": "[calm] [deep]"},
+      "voice": {"id": "RxBN8b0BXGtpQOWiJw0Z", "name": "Nick - Deep but emotive", "accent": "American", "delivery": "[shouting] [calling out across a football field]"},
       "taunts": ["yawn"],
       "lines": {
         "cadence_1": {"en": "T-minus ten. No rush."},
@@ -237,7 +237,7 @@
         "chatter_1": {"en": "Mm."},
         "chatter_2": {"en": "I'm not moving."},
         "chatter_3": {"en": "Wind's changing."},
-        "oof_1": {"en": "Hn."},
+        "oof_1": {"en": "Oof. No."},
         "cheer_1": {"en": "Touchdown. ...WOO!"},
         "cheer_2": {"en": "I MOVED! AND I SCORED!"}
       }
@@ -320,7 +320,7 @@
         "taunt_1": {"en": "Mittens. Remember the name."},
         "chatter_1": {"en": "Don't call me little."},
         "chatter_2": {"en": "I have a math test tomorrow."},
-        "oof_1": {"en": "Eep!"},
+        "oof_1": {"en": "Eep! Hey!"},
         "cheer_1": {"en": "TOUCHDOWN! YES! Okay. I'm calm. YES!"}
       }
     },
@@ -460,7 +460,7 @@
         "chatter_1": {"en": "[sighs] Haaah.", "note": "A long, weary sigh."},
         "chatter_2": {"en": "I had a hobby once."},
         "chatter_3": {"en": "Does this count as exercise? I'm logging it."},
-        "oof_1": {"en": "Oof. [sighs]"},
+        "oof_1": {"en": "Oof. As expected."},
         "cheer_1": {"en": "Touchdown! I... I feel something! JOY!"},
         "cheer_2": {"en": "YES! Put THAT in the books!"}
       }
@@ -702,7 +702,7 @@
         "taunt_1": {"en": "Got stung, sugar?"},
         "chatter_1": {"en": "I'm small. Everything is a hurdle."},
         "chatter_2": {"en": "Snack time? I brought apple slices."},
-        "oof_1": {"en": "Eek!"},
+        "oof_1": {"en": "Eek! Rude!"},
         "cheer_1": {"en": "TOUCHDOWN! Eeeee! SWEET!"}
       }
     },
@@ -1003,7 +1003,7 @@
         "chatter_1": {"en": "Soft. All of you."},
         "chatter_2": {"en": "Call that a hit?"},
         "chatter_3": {"en": "I lay bricks for fun. Think about that."},
-        "oof_1": {"en": "Hff."},
+        "oof_1": {"en": "Oof. Fine."},
         "cheer_1": {"en": "Touchdown. Fine. WOO!"},
         "cheer_2": {"en": "YES! THAT was a hit!"}
       }
@@ -1064,7 +1064,7 @@
         "taunt_1": {"en": "Did you push me? I didn't notice."},
         "chatter_1": {"en": "Nice day."},
         "chatter_2": {"en": "I'll score. Then nap."},
-        "oof_1": {"en": "Oh."},
+        "oof_1": {"en": "Oh. Oof."},
         "cheer_1": {"en": "TOUCHDOWN. ...WOO! That was fun!"}
       }
     },
