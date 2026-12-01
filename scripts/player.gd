@@ -42,9 +42,9 @@ const GROUNDED_TIMEOUT: float = 0.4
 ## World size of one pixel of the name under the control ring, how far below
 ## the ring's centre the name starts, in yards on screen, and how tall its
 ## letters are there.
-const NAME_TAG_PIXEL: float = 0.0125
+const NAME_TAG_PIXEL: float = 0.0075
 const NAME_TAG_DROP: float = 1.35
-const NAME_TAG_HEIGHT: float = 0.6
+const NAME_TAG_HEIGHT: float = 0.36
 ## The buttons over a scorer's head while his dance is being picked, in pixels
 ## of the label: where the diamond's middle is above DANCE_PROMPT_HEIGHT (yards
 ## off the turf, just over the ball he holds up), how far out each button sits
