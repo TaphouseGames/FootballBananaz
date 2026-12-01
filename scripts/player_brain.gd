@@ -2462,6 +2462,13 @@ func _think_dead(pc: PlayController, delta: float) -> void:
 		else:
 			_sulk(pc)
 		return
+	# He has a taunt coming: over to the man it is for, and nothing else until
+	# it is done.
+	if pc.taunt_walking(player):
+		_seek(pc.taunt_victim.position)
+		return
+	if player == pc.taunter and pc.taunt_running():
+		return
 	if _late_hit_used or randf() > tuning.ai_late_hit_chance * delta:
 		return
 	for opponent: Player in player.team.opponent.players:

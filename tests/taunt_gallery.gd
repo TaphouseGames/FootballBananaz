@@ -8,6 +8,7 @@ extends SceneTree
 ## Optional user args after "--":
 ##   only=<text>     only the taunts whose name has <text> in it
 ##   player=<n>      which of the home team's players does them (default 1)
+##   lean            bent over, as over a man on the ground
 ##   talk            he is saying something all the while: the speech bubble, and
 ##                   with only=none his hand going with the words
 
@@ -17,6 +18,7 @@ var _out_dir: String = "user://taunt_gallery"
 var _only: String = ""
 var _index: int = 1
 var _talk: bool = false
+var _lean: bool = false
 var _game: Game
 var _cam: Camera3D
 var _player: Player
@@ -31,6 +33,8 @@ func _initialize() -> void:
 			_out_dir = arg.trim_prefix("out=")
 		elif arg.begins_with("only="):
 			_only = arg.trim_prefix("only=")
+		elif arg == "lean":
+			_lean = true
 		elif arg == "talk":
 			_talk = true
 		elif arg.begins_with("player="):
@@ -55,7 +59,7 @@ func _initialize() -> void:
 ## Keeps the taunt where the picture wants it: its timer runs down otherwise.
 func _hold() -> void:
 	if _player != null and _kind != &"":
-		_player.animator.taunt_pick(_kind, _at)
+		_player.animator.taunt_pick(_kind, _at, _lean)
 	if _player != null and _talk:
 		_player.animator.talk(1.0)
 

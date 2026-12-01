@@ -29,7 +29,7 @@ one more line for that moment.
 
 | Moment | Said by | When (in `scripts/play_controller.gd`) | How often |
 |---|---|---|---|
-| `tackle` | the tackler | `_finish_tackle` | 0.4 |
+| `tackle` | the tackler | with the taunt after a tackle (`do_taunt`) | most tackles |
 | `big` | the tackler; a blocker | a sack or a tackle for a loss (`_finish_tackle`), a pancake (`_check_block`) | 0.75, 0.6 |
 | `ouch` | the one it happened to | tackled, sacked, a tackle of theirs broken, a pass dropped, intercepted, the ball knocked out | only if the other said nothing |
 | `beat` | the carrier | `_break_tackle`, a hurdle (`_check_hit`) | 0.45, 0.6 |
@@ -73,16 +73,21 @@ loudspeakers. `Tuning.player_line_field` off plays them as recorded, and
 
 ## Taunts
 
-A sack, a tackle for a loss, an interception or a pancake earns the player who
-did it a taunt at the one it was done to, and so does carrying the ball for a
-first down or a long gain (a CPU carrier; a person's own carrier picks a dance
-instead). It is done once the whistle has gone and the player is on their
-feet, `Tuning.taunt_chance` of the time (1: always), the last one earned on a
-play being the one (`_offer_taunt`). A person can press a face button to do
-their player's at once (`HumanController.update_dead`). No taunts after a
-touchdown or while a dance is being picked: those have their own
-celebrations. The next play waits for a taunt, up to `taunt_window` for the
-player to get up and then for the gesture itself.
+Every tackle earns the tackler a taunt at the player brought down, and so do
+an interception, a pancake, and carrying the ball for a first down or a long
+gain (a CPU carrier; a person's own carrier picks a dance instead). Once the
+whistle has gone the player gets up, a CPU player walks over to stand by the
+other (`taunt_walking`, `PlayerBrain._think_dead`), and does it:
+`Tuning.taunt_chance` of the time (1: always), the last one earned on a play
+being the one (`_offer_taunt`). A person can press a face button to do their
+player's at once (`HumanController.update_dead`). No taunts after a touchdown
+or while a dance is being picked. The next play waits for a taunt: up to
+`taunt_window` for the player to get up and over there, then for the gesture.
+
+A tackler says the line with the taunt, not at the tackle: `big` after a sack
+or a stop behind the line, else one of the `tackle` lines or the `taunt` line.
+Over a man who is down the gesture is done bent over him
+(`PlayerAnimator.taunt(kind, lean)`), and every taunt bounces and rocks.
 
 The taunter turns to the other player, does one of the gestures listed under
 `taunts` for them in the table and says their `taunt` line. The gestures are

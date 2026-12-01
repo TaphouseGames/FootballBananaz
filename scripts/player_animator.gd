@@ -263,6 +263,8 @@ var _call_timer: float = 0.0
 var _call_side: float = 0.0
 var _taunt_timer: float = 0.0
 var _taunt_kind: StringName = &""
+## He does it leaning over a man on the ground.
+var _taunt_lean: bool = false
 ## Seconds he still has to say of the line he is saying (talk()).
 var _talk_timer: float = 0.0
 ## Above 0 while he jukes at a cut in his route, and the side he cuts to (+1 his
@@ -2541,11 +2543,12 @@ func _audible_call() -> void:
 	_blend_from_stash(weight)
 
 
-## Does one of TAUNTS at whoever he has just got the better of. Over whatever
-## his legs are doing.
-func taunt(kind: StringName) -> void:
+## Does one of TAUNTS at whoever he has just got the better of, bent over him
+## if `lean`. Over whatever his legs are doing.
+func taunt(kind: StringName, lean: bool = false) -> void:
 	if NetEvents.recording:
-		NetEvents.note(player, NetEvents.Part.ANIMATOR, &"taunt", [kind])
+		NetEvents.note(player, NetEvents.Part.ANIMATOR, &"taunt", [kind, lean])
+	_taunt_lean = lean
 	_taunt_timer = TAUNT_TIME
 	_taunt_kind = kind if TAUNTS.has(kind) else TAUNTS[0]
 
@@ -2556,8 +2559,9 @@ func taunting() -> bool:
 
 
 ## Forces a taunt at a point of its course, for pictures (tests).
-func taunt_pick(kind: StringName, at: float) -> void:
+func taunt_pick(kind: StringName, at: float, lean: bool = false) -> void:
 	_taunt_kind = kind
+	_taunt_lean = lean
 	_taunt_timer = TAUNT_TIME * (1.0 - clampf(at, 0.0, 0.99))
 
 
@@ -2705,6 +2709,15 @@ func _taunt() -> void:
 			_pose[B.HEAD] = Vector3(-4.0, 0.0, 0.0)
 			_pose[B.ARM_R] = Vector3(-108.0, 0.0, -34.0)
 			_pose[B.FORE_R] = Vector3(0.0, -124.0, 0.0)
+	# All of it bigger than life: he bounces on his toes and rocks with it, and
+	# over a man on the ground he bends down into his face.
+	_pose[B.HIPS] += Vector3(0.0, 0.0, 7.0 * slow)
+	_pose[B.SPINE] += Vector3(0.0, 0.0, -5.0 * slow)
+	_hop = maxf(_hop, 0.07 * absf(sin(t * TAU * 3.0)) * weight)
+	if _taunt_lean:
+		_pose[B.SPINE] += Vector3(26.0, 0.0, 0.0)
+		_pose[B.CHEST] += Vector3(16.0, 0.0, 0.0)
+		_pose[B.HEAD] += Vector3(10.0 + 6.0 * beat, 0.0, 0.0)
 	for i: int in [B.THIGH_L, B.THIGH_R, B.SHIN_L, B.SHIN_R, B.FOOT_L, B.FOOT_R]:
 		_pose[i] = _scratch[i]
 	_blend_from_stash(weight)

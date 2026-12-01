@@ -62,7 +62,7 @@
       }
     },
     "tiny_bunch": {
-      "voice": {"id": "dbABjyOGWVViRzFiwl1U", "name": "Anthony Griffin (A.G. da Gre8t)", "accent": "American", "delivery": "[slow] [warm]"},
+      "voice": {"id": "RsWhJadjwfxA0DsrtYJe", "name": "Joe - Deep Voice Evil Villain Final Boss", "accent": "American", "delivery": "[shouting across a football field] [warm]"},
       "taunts": ["flex"],
       "lines": {
         "tackle_1": {"en": "Tiny got you."},
@@ -222,7 +222,7 @@
       }
     },
     "coco_stands_her_ground": {
-      "voice": {"id": "mdpRX5ndZ28fmYwb5P0J", "name": "Gramma Sherry Cooking Secrets voice", "accent": "American", "delivery": "[deadpan] [flat]"},
+      "voice": {"id": "sIiRahyxBt2egNH9gWXf", "name": "Leslie - Sassy Cowgirl", "accent": "American", "delivery": "[shouting across a football field] [deadpan]"},
       "taunts": ["arms_crossed"],
       "lines": {
         "tackle_1": {"en": "No."},
@@ -305,7 +305,7 @@
       }
     },
     "little_mittens": {
-      "voice": {"id": "umKoJK6tP1ALjO0zo1EE", "name": "Teen Girl - Chicadi", "accent": "American", "delivery": "[quiet] [confident]"},
+      "voice": {"id": "nDJIICjR9zfJExIFeSCN", "name": "Emmaline - young British girl", "accent": "British", "delivery": "[shouting across a football field] [proud]"},
       "taunts": ["dust_off"],
       "lines": {
         "got_it_1": {"en": "Yep."},
@@ -445,7 +445,7 @@
       }
     },
     "audit_freestone": {
-      "voice": {"id": "RIxlkEgVTlW2XuYWyYjL", "name": "Axel - Deadpan Cynic", "accent": "American", "delivery": "[weary] [dry]"},
+      "voice": {"id": "BIDecpCwOWfm9O9hqJ2Q", "name": "Connery - Grumpy, Angry Character", "accent": "American", "delivery": "[shouting across a football field] [weary]"},
       "taunts": ["finger_wag"],
       "lines": {
         "tackle_1": {"en": "By the book."},
@@ -506,7 +506,7 @@
       }
     },
     "rusty_cobbler": {
-      "voice": {"id": "wsmWQZw0e2lG40JNeUVJ", "name": "Jason - Laid-back Pennsylvania Native", "accent": "American", "delivery": "[relaxed] [casual]"},
+      "voice": {"id": "P1z1v1qQU22zZKAwS1Up", "name": "Southern Cowboy Christopher", "accent": "American", "delivery": "[shouting across a football field] [laid-back]"},
       "taunts": ["wave_off"],
       "lines": {
         "beat_1": {"en": "Eh. No big deal."},
@@ -667,7 +667,7 @@
       }
     },
     "cool_hand_fuji": {
-      "voice": {"id": "5twnJltlSSdyUY8dfVUR", "name": "Jason Duval", "accent": "American", "delivery": "[cool] [smooth]"},
+      "voice": {"id": "S0ypc51SmsvcKXTWvjqJ", "name": "Kai - Energetic Anime Hero", "accent": "light Filipino", "delivery": "[shouting across a football field] [cool]"},
       "taunts": ["dust_off"],
       "lines": {
         "got_it_1": {"en": "Caught it. Hair's still perfect."},
@@ -707,7 +707,7 @@
       }
     },
     "easy_does_it_begay": {
-      "voice": {"id": "py1hFZJmmpGQEahpRuaE", "name": "Albert Bellows midwest trucker narrator", "accent": "American", "delivery": "[calm] [slow]"},
+      "voice": {"id": "dWi43pgmQOjZTMYtl9lg", "name": "Matthew Schmitz - Old Outlaw Cowboy", "accent": "American", "delivery": "[shouting across a football field] [calm]"},
       "taunts": ["wave_off"],
       "lines": {
         "got_it_1": {"en": "Good throw. Finally."},
@@ -807,7 +807,7 @@
       }
     },
     "mellow_briar": {
-      "voice": {"id": "Mtmp3KhFIjYpWYRycDe3", "name": "Surfer McDude VF - Classic California Vibe", "accent": "American", "delivery": "[mellow] [slow]"},
+      "voice": {"id": "rHWSYoq8UlV0YIBKMryp", "name": "Jerry B. - California Surfer Dude", "accent": "American", "delivery": "[shouting across a football field] [dreamy]"},
       "taunts": ["peace_sign"],
       "lines": {
         "tackle_1": {"en": "Whoa. Sorry, man."},
@@ -848,7 +848,7 @@
       }
     },
     "whatever_currant": {
-      "voice": {"id": "3XOBzXhnDY98yeWQ3GdM", "name": "Brayden - Conversational Older Teen", "accent": "American", "delivery": "[bored] [deadpan]"},
+      "voice": {"id": "Myb1gsDenT3mlMlj7vib", "name": "Cypher - Straightforward, Blunt, American, Californian voice", "accent": "American", "delivery": "[shouting across a football field] [bored]"},
       "taunts": ["slow_clap"],
       "lines": {
         "got_it_1": {"en": "Whatever. Caught it."},
@@ -1009,7 +1009,7 @@
       }
     },
     "stretch_trellis": {
-      "voice": {"id": "uLfPT2jUO3X81OwnftBP", "name": "Keith - Warm East African Narrator", "accent": "light East African", "delivery": "[grave] [slow]"},
+      "voice": {"id": "Ho7fjSHAC1BzucANXMRy", "name": "Matthew Schmitz - African Tribal Warrior", "accent": "African", "delivery": "[shouting across a football field] [solemn]"},
       "taunts": ["arms_crossed"],
       "lines": {
         "tackle_1": {"en": "It is done."},
@@ -1049,7 +1049,7 @@
       }
     },
     "avalanche_merlot": {
-      "voice": {"id": "PriwhQZm26MspbYLxkEf", "name": "Sami - Deep & Relaxed", "accent": "American", "delivery": "[calm] [deep]"},
+      "voice": {"id": "d3qrd1ge6zWDvUxIeXiH", "name": "Final Boss - Evil All Powerful Villain", "accent": "American", "delivery": "[shouting across a football field] [sleepy]"},
       "taunts": ["yawn"],
       "lines": {
         "beat_1": {"en": "Oh. Were you holding on?"},

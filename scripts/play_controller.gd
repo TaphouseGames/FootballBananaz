@@ -74,6 +74,8 @@ var taunter: Player
 var taunt_victim: Player
 var _taunted: bool = false
 var _taunt_rolled: bool = false
+## Which of his lines he shouts with it (&"taunt", &"tackle", &"big").
+var _taunt_moment: StringName = &"taunt"
 ## Somebody standing about has had the chance to say something on this play.
 var _chattered: bool = false
 var fumble_forcer: Player
@@ -1414,17 +1416,22 @@ func simulate_dead(delta: float) -> void:
 
 # --- Taunts and chatter ------------------------------------------------------------
 
-## `player` has got the better of `victim` (a sack, a tackle for a loss, an
-## interception, a pancake, a carry for a first down or a long gain): once the
-## whistle has gone he taunts, as soon as he is on his feet
-## (Tuning.taunt_chance of the time). A person can press a face button to do
-## theirs at once (HumanController.update_dead). The last one earned on a play
-## is the one.
-func _offer_taunt(player: Player, victim: Player) -> void:
+## How near his man a taunter stands to do it.
+const TAUNT_REACH: float = 1.2
+
+
+## `player` has got the better of `victim` (a tackle, an interception, a
+## pancake, a carry for a first down or a long gain): once the whistle has
+## gone he gets up, goes and stands over him and taunts, shouting his `moment`
+## line (Tuning.taunt_chance of the time). A person can press a face button to
+## do theirs at once (HumanController.update_dead). The last one earned on a
+## play is the one.
+func _offer_taunt(player: Player, victim: Player, moment: StringName = &"taunt") -> void:
 	if player == null:
 		return
 	taunter = player
 	taunt_victim = victim
+	_taunt_moment = moment
 	_taunted = false
 	_taunt_rolled = randf() < tuning.taunt_chance
 
@@ -1454,8 +1461,9 @@ func do_taunt() -> void:
 	var kind: StringName = PlayerAnimator.TAUNTS[absi(hash(taunter.name)) % PlayerAnimator.TAUNTS.size()]
 	if not kinds.is_empty():
 		kind = StringName(kinds[randi() % kinds.size()])
-	taunter.animator.taunt(kind)
-	game.audio.player_say(taunter, &"taunt", 1.0, true)
+	# Over a man who is down he leans in to say it.
+	taunter.animator.taunt(kind, taunt_victim != null and taunt_victim.is_down())
+	game.audio.player_say(taunter, _taunt_moment, 1.0, true)
 	game.rumble.play_mine(&"taunt", taunter)
 	game.add_stat(&"taunts")
 
@@ -1470,9 +1478,23 @@ func taunt_running() -> bool:
 	return _taunt_rolled and dead_time <= tuning.taunt_window
 
 
+## A CPU taunter who is up but not yet standing over his man: PlayerBrain
+## walks him there.
+func taunt_walking(player: Player) -> bool:
+	if player == null or player != taunter or _taunted or not _taunt_rolled or taunt_victim == null:
+		return false
+	if player.human != null or not ball_dead or dead_time > tuning.taunt_window:
+		return false
+	return _flat_distance(player.position, taunt_victim.position) > TAUNT_REACH
+
+
 func _update_taunt() -> void:
-	if taunter != null and not _taunted and _taunt_rolled and dead_time >= 0.3:
-		do_taunt()
+	if taunter == null or _taunted or not _taunt_rolled or dead_time < 0.3:
+		return
+	# Still on his way over; once the time for it is up he does it from where he is.
+	if taunt_walking(taunter) and taunter.can_act():
+		return
+	do_taunt()
 
 
 ## Now and then somebody who is standing about after the play says something.
@@ -3649,16 +3671,18 @@ func _finish_tackle(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, tackle
 	# A sack is felt a little more than a tackle.
 	var sacked: bool = phase == Phase.POCKET and carrier == qb
 	game.rumble.play_for(&"big_hit" if big else &"tackle", carrier, tackled_by, 1.15 if sacked else 1.0)
-	# Somebody has a word to say about it: the tackler first, else the tackled.
+	# Somebody has a word to say about it.
 	if tackled_by != null:
 		# A sack, or the carrier stopped behind the line: that is worth more than
 		# a word. (`big` only says the tackler dived, which is most tackles.)
 		var lost: bool = carrier.team == offense and not kickoff and (carrier.position.x - los_x) * off_dir < -1.0
 		var hard: bool = sacked or lost
-		if game.audio.player_say(tackled_by, &"big" if hard else &"tackle", 0.75 if hard else 0.4) <= 0.0:
-			game.audio.player_say(carrier, &"ouch", 0.45 if hard else 0.2)
-		if hard:
-			_offer_taunt(tackled_by, carrier)
+		game.audio.player_say(carrier, &"ouch", 0.45 if hard else 0.25)
+		# The tackler has his say once he is up and standing over him: his word
+		# for a sack or a stop behind the line, else one of his tackle lines or
+		# his taunt.
+		var moment: StringName = &"big" if hard else (&"tackle" if randf() < 0.65 else &"taunt")
+		_offer_taunt(tackled_by, carrier, moment)
 		# The stadium announcer: a sack always, a tackle now and then.
 		if sacked:
 			game.audio.pa_name(&"by_sack", tackled_by, 1.0, true)
