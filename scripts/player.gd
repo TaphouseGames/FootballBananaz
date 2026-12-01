@@ -440,8 +440,9 @@ func _update_bubble(delta: float) -> void:
 
 ## Stands the name on the turf toward the camera from him, far enough that on
 ## screen it sits right under the ring, NAME_TAG_DROP below its near edge
-## however steeply the camera looks down. Standing in the world, it is hidden
-## by whoever is between it and the camera.
+## however steeply the camera looks down, and straight below him wherever on
+## the screen he is. Standing in the world, it is hidden by whoever is between
+## it and the camera.
 func _place_name_tag() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
@@ -454,7 +455,18 @@ func _place_name_tag() -> void:
 		return
 	var ring: TorusMesh = control_ring.mesh as TorusMesh
 	var ahead: float = (ring.outer_radius if ring != null else 1.05) + (NAME_TAG_DROP + NAME_TAG_HEIGHT) / absf(look.y)
-	_name_tag.global_position = global_position + control_ring.position - flat.normalized() * ahead + Vector3(0.0, 0.04, 0.0)
+	var centre: Vector3 = global_position + control_ring.position
+	var spot: Vector3 = centre - flat.normalized() * ahead
+	# Toward the camera's own line of sight is only straight down the screen in
+	# the middle of it: off to a side the turf runs at a slant. So the spot is
+	# taken at that height on the screen, and at his place across it.
+	if not camera.is_position_behind(centre) and not camera.is_position_behind(spot):
+		var on_screen: Vector2 = Vector2(camera.unproject_position(centre).x, camera.unproject_position(spot).y)
+		var from: Vector3 = camera.project_ray_origin(on_screen)
+		var along: Vector3 = camera.project_ray_normal(on_screen)
+		if along.y < -0.001:
+			spot = from + along * ((centre.y - from.y) / along.y)
+	_name_tag.global_position = spot + Vector3(0.0, 0.04, 0.0)
 
 
 func _process(delta: float) -> void:

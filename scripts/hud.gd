@@ -27,6 +27,9 @@ var game: Game
 ## The play-select panel of each person: one in the middle of the screen, or
 ## with two playing one on each half (see _split_play_select).
 var _play_panels: Array[PlayPanel] = []
+## The cards whose drawing is still to be made, with their plays: one a frame
+## (see _process). All nine at once take long enough to be felt as a hitch.
+var _to_draw: Array[Array] = []
 ## The hint's words and buttons, drawn in place of the label's own text.
 var _hint_line: PromptLine
 var _card_style: StyleBoxFlat
@@ -153,6 +156,7 @@ func _split_play_select() -> void:
 
 
 func _process(_delta: float) -> void:
+	_draw_next_card()
 	if game == null or game.offense == null:
 		return
 	scoreboard.refresh()
@@ -167,6 +171,22 @@ func _process(_delta: float) -> void:
 			var bar: ProgressBar = _turbo_bars[i]
 			bar.value = controlled.turbo
 			bar.modulate = Color(1.0, 0.4, 0.3) if controlled.turbo_locked else Color.WHITE
+
+
+## Makes the drawing of the next card that waits for one. The cards come up
+## as the panel fades in, so they are there by the time it can be read.
+func _draw_next_card() -> void:
+	while not _to_draw.is_empty():
+		var next: Array = _to_draw.pop_front()
+		var diagram: PlayDiagram = next[0] as PlayDiagram if is_instance_valid(next[0]) else null
+		# A card of a page that has been turned since is gone.
+		if diagram == null or diagram.is_queued_for_deletion():
+			continue
+		if next[1] is OffensePlay:
+			diagram.show_offense(next[1] as OffensePlay)
+		else:
+			diagram.show_defense(next[1] as DefensePlay)
+		return
 
 
 func show_banner(text: String, sub_text: String = "") -> void:
@@ -306,10 +326,10 @@ func show_play_select(title: String, tabs: PackedStringArray, tab: int, plays: A
 		var defense_play: DefensePlay = plays[i] as DefensePlay
 		if offense_play != null:
 			name_label.text = offense_play.play_name.to_upper()
-			diagram.show_offense(offense_play)
 		elif defense_play != null:
 			name_label.text = defense_play.play_name.to_upper()
-			diagram.show_defense(defense_play)
+		if offense_play != null or defense_play != null:
+			_to_draw.append([diagram, plays[i]])
 
 		panel.grid.add_child(card)
 		panel.cards.append(card)
