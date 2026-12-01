@@ -8,6 +8,10 @@ extends Node3D
 const LETTER_FONT: int = 64
 ## How tall the letter's line is against the disc.
 const LETTER_SHARE: float = 0.74
+## Over everything else that is see-through on the field: the marks and blood
+## on the turf (1 and 2), the drawing of a play (3), the name under a player
+## (4) and a speech bubble (6). The letter and its outline go over the disc.
+const DISC_PRIORITY: int = 7
 
 ## Yards across the disc.
 @export var diameter: float = 0.8: set = set_diameter
@@ -28,13 +32,13 @@ func _init() -> void:
 	_disc.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_disc.no_depth_test = true
 	_disc.shaded = false
-	_disc.render_priority = 2
+	_disc.render_priority = DISC_PRIORITY
 	add_child(_disc)
 	_letter = Label3D.new()
 	_letter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_letter.no_depth_test = true
-	_letter.render_priority = 4
-	_letter.outline_render_priority = 3
+	_letter.render_priority = DISC_PRIORITY + 2
+	_letter.outline_render_priority = DISC_PRIORITY + 1
 	_letter.font_size = LETTER_FONT
 	_letter.outline_size = 14
 	_letter.outline_modulate = Color(0.05, 0.05, 0.08)
