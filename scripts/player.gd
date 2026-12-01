@@ -394,8 +394,8 @@ const BUBBLE_HEIGHT: float = 2.45
 const BUBBLE_ASIDE: float = 96.0
 const BUBBLE_POP: float = 0.14
 const BUBBLE_STEP: float = 0.22
-## How solid it is: a little of the field shows through.
-const BUBBLE_ALPHA: float = 0.8
+## How solid it is: most of the field shows through, so it never hides the play.
+const BUBBLE_ALPHA: float = 0.35
 
 var _bubble: Sprite3D
 var _bubble_up: float = 0.0
