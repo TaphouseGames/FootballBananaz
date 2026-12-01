@@ -18,7 +18,7 @@ var game: Game
 var _font: SystemFont
 var _tween: Tween
 var _finishing: bool = false
-var _skip: Label
+var _skip: PromptLine
 
 
 func setup(p_game: Game) -> void:
@@ -159,11 +159,12 @@ func _value(text: String, color: Color) -> Label:
 
 ## Bottom right, out of the way.
 func _build_skip() -> void:
-	var skip: Label = _label("(A)  SKIP", 18, Color(1.0, 1.0, 1.0, 0.55))
+	var skip: PromptLine = PromptLine.new(18, Color.WHITE, 0)
+	skip.font = _font
+	skip.text = "(A)  SKIP"
 	_skip = skip
-	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	skip.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	skip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	skip.alignment = BoxContainer.ALIGNMENT_END
+	skip.modulate.a = 0.7
 	add_child(skip)
 	skip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	skip.offset_right = -MARGIN

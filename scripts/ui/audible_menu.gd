@@ -188,18 +188,7 @@ static func to_corner(panel: Control, right: bool) -> void:
 
 ## A gamepad button: its letter on a disc of its colour.
 static func badge(text: String, color: Color) -> Control:
-	var disc: PanelContainer = PanelContainer.new()
-	disc.custom_minimum_size = Vector2(22.0, 22.0)
-	var style: StyleBoxFlat = box(color.darkened(0.25), 11)
-	style.border_color = color.lightened(0.3)
-	style.set_border_width_all(1)
-	disc.add_theme_stylebox_override(&"panel", style)
-	var letter: Label = text_label(13, Color.WHITE)
-	letter.text = text
-	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	disc.add_child(letter)
-	return disc
+	return ButtonBadge.disc(text, color)
 
 
 static func box(fill: Color, radius: int) -> StyleBoxFlat:

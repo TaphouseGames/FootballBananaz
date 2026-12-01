@@ -120,8 +120,8 @@ var _cast_teams: Array[TeamData] = []
 ## Player one's controller and player two's.
 var _icons: Array[ControllerIcon] = []
 var _choose_hint: Label
-var _start_hint: Label
-var _join_hint: Label
+var _start_hint: PromptLine
+var _join_hint: PromptLine
 var _slides: Array[Tween] = [null, null]
 var _nudge: Tween
 ## The sticks held over right now, by gamepad and way (see _pressed()).
@@ -676,18 +676,27 @@ func _build_hints() -> Control:
 	row.add_theme_constant_override(&"separation", 44)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_choose_hint = _label("LEFT / RIGHT  CHOOSE SIDE", 22, Color.WHITE, 6)
-	_start_hint = _label("(A)  START", 22, Color.WHITE, 6)
+	_start_hint = _prompt("(A)  START", 22, Color.WHITE)
 	row.add_child(_choose_hint)
 	row.add_child(_label("UP / DOWN  CHANGE TEAM", 22, Color.WHITE, 6))
 	row.add_child(_start_hint)
-	row.add_child(_label("(B)  BACK", 22, Color.WHITE, 6))
+	row.add_child(_prompt("(B)  BACK", 22, Color.WHITE))
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 8)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(row)
-	_join_hint = _label("", 20, P2_COLOR, 6)
+	_join_hint = _prompt("", 20, P2_COLOR)
+	_join_hint.custom_minimum_size = Vector2(0.0, 28.0)
 	column.add_child(_join_hint)
 	return column
+
+
+## A line with its buttons drawn as badges.
+func _prompt(text: String, font_size: int, color: Color) -> PromptLine:
+	var line: PromptLine = PromptLine.new(font_size, color, 6)
+	line.font = _font
+	line.text = text
+	return line
 
 
 func _label(text: String, font_size: int, color: Color, outline: int) -> Label:

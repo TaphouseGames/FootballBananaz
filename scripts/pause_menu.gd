@@ -123,7 +123,6 @@ var _preview_player: Player
 var _title: Label
 var _body: MarginContainer
 var _scroll: ScrollContainer
-var _hint: Label
 var _sound: AudioStreamPlayer
 var _item_style: StyleBoxFlat
 var _item_selected_style: StyleBoxFlat
@@ -246,11 +245,6 @@ func _items() -> Array[String]:
 	return items
 
 
-## The end of a screen's hint: what Start does from there.
-func _start_hint() -> String:
-	return "Start: menu" if _game_over() else "Start: resume"
-
-
 # --- Input ---------------------------------------------------------------------------
 
 func _update_menu() -> void:
@@ -349,29 +343,18 @@ func _refresh() -> void:
 	match screen:
 		Screen.MENU:
 			_title.text = "GAME OVER" if _game_over() else "PAUSED"
-			_hint.text = "Stick / D-pad: choose      (A): select"
-			if _confirm_quit:
-				_hint.text = "(A): leave this game for the main menu      (B): stay"
-				if game.season() != null:
-					_hint.text = "(A): leave this game, to be played again from the start      (B): stay"
-			elif not _game_over():
-				_hint.text += "      (B) / Start: resume"
 			_body.add_child(_menu_view())
 		Screen.BOX_SCORE:
 			_title.text = "BOX SCORE  -  %s" % BOX_PAGES[_box_page]
-			_hint.text = "(LB) / (RB): offense, defense      Stick: scroll      (B): back      " + _start_hint()
 			_body.add_child(_box_score_view())
 		Screen.TEAM_STATS:
 			_title.text = "TEAM STATS"
-			_hint.text = "Stick: scroll      (B): back      " + _start_hint()
 			_body.add_child(_team_stats_view())
 		Screen.ROSTER:
 			_title.text = "ROSTER  -  %s" % _roster().team_name.to_upper()
-			_hint.text = "Stick / D-pad: choose a player      (LB) / (RB): other team      (B): back      " + _start_hint()
 			_body.add_child(_roster_view())
 		Screen.CONTROLS:
 			_title.text = "CONTROLS"
-			_hint.text = "(A): accept      Stick: scroll      (B): back      " + _start_hint()
 			_body.add_child(_controls_view())
 
 
@@ -696,8 +679,6 @@ func _build() -> void:
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override(&"margin_right", 10)
 	_scroll.add_child(_body)
-	_hint = _label("", 15, DIM_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
-	column.add_child(_hint)
 
 	_sound = AudioStreamPlayer.new()
 	_sound.bus = AudioDirector.BUS_UI

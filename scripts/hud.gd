@@ -27,9 +27,8 @@ var game: Game
 ## The play-select panel of each person: one in the middle of the screen, or
 ## with two playing one on each half (see _split_play_select).
 var _play_panels: Array[PlayPanel] = []
-## The line of buttons of each person at the line of scrimmage, with two
-## playing: one on each half, where the sub-banner is with one.
-var _line_hints: Array[Label] = []
+## The hint's words and buttons, drawn in place of the label's own text.
+var _hint_line: PromptLine
 var _card_style: StyleBoxFlat
 var _card_selected_style: StyleBoxFlat
 var _tab_style: StyleBoxFlat
@@ -67,7 +66,7 @@ class PlayPanel:
 	var grid: GridContainer
 	## The buttons under the cards, on a half-screen panel. Null on the one in
 	## the middle, whose hint is the HUD's own.
-	var hint: Label
+	var hint: PromptLine
 	## Half a screen wide: everything on it is set smaller.
 	var small: bool = false
 	var cards: Array[PanelContainer] = []
@@ -101,10 +100,15 @@ func setup(p_game: Game) -> void:
 			var fill: StyleBoxFlat = _turbo_bars[i].get_theme_stylebox(&"fill").duplicate() as StyleBoxFlat
 			fill.bg_color = sides[i].marker_color()
 			_turbo_bars[i].add_theme_stylebox_override(&"fill", fill)
+	# The hint label keeps its place and gives its text up to a line that
+	# draws the buttons in it as badges.
+	_hint_line = PromptLine.new(hint.get_theme_font_size(&"font_size"))
+	hint.add_child(_hint_line)
+	_hint_line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hint.text = ""
 	_play_panels = [_play_panel(play_select)]
 	if game.humans.size() > 1:
 		_split_play_select()
-		_build_line_hints()
 	hide_banner()
 	hide_play_select()
 	hide_countdown()
@@ -143,45 +147,9 @@ func _split_play_select() -> void:
 		panel.title.add_theme_font_size_override(&"font_size", 20)
 		panel.title.add_theme_color_override(&"font_color", teams[i].marker_color())
 		panel.grid.add_theme_constant_override(&"h_separation", 6)
-		panel.hint = Label.new()
-		panel.hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		panel.hint.add_theme_font_size_override(&"font_size", 15)
+		panel.hint = PromptLine.new(15, NAME_COLOR, 0)
+		panel.hint.custom_minimum_size = Vector2(0.0, 22.0)
 		panel.title.get_parent().add_child(panel.hint)
-
-
-## Two people: where the sub-banner is, a line for each on their half.
-func _build_line_hints() -> void:
-	var teams: Array[Team] = [game.home, game.away]
-	for i: int in teams.size():
-		var label: Label = Label.new()
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		label.add_theme_font_size_override(&"font_size", 17)
-		label.add_theme_color_override(&"font_color", teams[i].marker_color().lerp(Color.WHITE, 0.4))
-		label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-		label.add_theme_constant_override(&"outline_size", 6)
-		label.visible = false
-		add_child(label)
-		move_child(label, sub_banner.get_index() + 1 + i)
-		# Placed once it is in the tree: before that the anchors do not hold.
-		label.anchor_left = 0.5 * float(i)
-		label.anchor_right = 0.5 * float(i + 1)
-		label.anchor_top = sub_banner.anchor_top
-		label.anchor_bottom = sub_banner.anchor_bottom
-		label.offset_left = 24.0
-		label.offset_right = -24.0
-		label.offset_top = sub_banner.offset_top
-		label.offset_bottom = sub_banner.offset_bottom
-		_line_hints.append(label)
-
-
-## The buttons of the person on half `slot` of the screen at the line of
-## scrimmage, with two playing. Empty text takes the line away.
-func show_line_hint(slot: int, text: String) -> void:
-	if slot < _line_hints.size():
-		_line_hints[slot].text = text
-		_line_hints[slot].visible = text != ""
 
 
 func _process(_delta: float) -> void:
@@ -273,14 +241,12 @@ func hide_banner() -> void:
 		NetEvents.tell(NetEvents.Part.HUD, &"hide_banner", [])
 	banner.visible = false
 	sub_banner.visible = false
-	for label: Label in _line_hints:
-		label.visible = false
 
 
 func set_hint(text: String) -> void:
 	if NetEvents.recording:
 		NetEvents.tell(NetEvents.Part.HUD, &"set_hint", [text], &"hint")
-	hint.text = text
+	_hint_line.text = text
 	hint.visible = text != ""
 
 
@@ -413,7 +379,7 @@ func set_play_hint(text: String, slot: int = 0) -> void:
 		set_hint(text)
 		return
 	panel.hint.text = text
-	panel.hint.add_theme_color_override(&"font_color", NAME_SELECTED_COLOR if text == "READY" else NAME_COLOR)
+	panel.hint.color = NAME_SELECTED_COLOR if text == "READY" else NAME_COLOR
 
 
 ## The person of panel `slot` has picked and waits for the other: its cards dim.

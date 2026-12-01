@@ -48,7 +48,7 @@ var _title: Label
 var _tabs: HBoxContainer
 var _scroll: ScrollContainer
 var _body: MarginContainer
-var _hint: Label
+var _hint: PromptLine
 ## (Y) was pressed with a season on, and has to be pressed again.
 var _confirm_new: bool = false
 ## The match is on its way: nothing more to press.
@@ -100,7 +100,9 @@ func setup(font: SystemFont, p_league: League) -> void:
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override(&"margin_right", 10)
 	_scroll.add_child(_body)
-	_hint = _heading("", 20, Color.WHITE)
+	_hint = PromptLine.new(20, Color.WHITE, 0)
+	_hint.font = _font
+	_hint.custom_minimum_size = Vector2(0.0, 28.0)
 	column.add_child(_hint)
 
 

@@ -190,17 +190,8 @@ func _plan_match() -> void:
 		_expect(_state() == &"PreSnap", "both picked and the game is in '%s'" % _state())
 		_expect(_pc.off_play == _kept["offense"], "the offense is not in the play player two picked")
 		_expect(_pc.def_play == _kept["defense"], "the defense is not in the play player one picked")
-		# Each has their buttons on their own half, and neither play is named.
-		var lines: Array = _game.hud.get(&"_line_hints")
-		_expect(lines.size() == 2, "there are %d lines of buttons at the line, not 2" % lines.size())
-		for line: Label in lines:
-			_expect(line.visible and line.text != "", "a line of buttons at the line is not up")
-			var box: Rect2 = line.get_global_rect()
-			_expect(box.size.x > 100.0 and box.size.y < 120.0 and root.get_visible_rect().encloses(box), "a line of buttons is not in its place on the screen: %s" % box)
-			_expect(not line.text.contains(_pc.off_play.play_name) and not line.text.contains(_pc.def_play.play_name), "a line of buttons names the play")
-		if lines.size() == 2:
-			_expect((lines[0] as Label).get_global_rect().end.x <= (lines[1] as Label).get_global_rect().position.x, "the two lines of buttons are not on a half each")
-		_expect(not _game.hud.sub_banner.visible, "the banner with the play's name is up with two at the line")
+		# Nothing is written at the line: no buttons, and neither play is named.
+		_expect(not _game.hud.sub_banner.visible, "a banner is up with two at the line")
 		_save("line"))
 	_do(0, func() -> void:
 		var one: HumanController = _game.humans[0]

@@ -1729,6 +1729,11 @@ func _build_pose(delta: float) -> void:
 	var ball: Ball = pc.ball if pc != null else null
 	_ball_hand = B.HAND_L
 
+	if player.frozen and player.at_ease:
+		_mode = 22
+		_locomotion(delta)
+		_idle(delta, false)
+		return
 	if player.frozen:
 		_mode = 20
 		_stance()

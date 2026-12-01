@@ -98,8 +98,6 @@ var _cpu_defense_read_at: float = -1.0
 ## The hint under the banner right now (the jet motion's snap cue, the shift,
 ## the hot route's buttons), or nothing.
 var _hint: String = ""
-## The state of the motion the banner was last written for.
-var _banner_motion: PreSnapMotion.State = PreSnapMotion.State.NONE
 
 ## The first person's mode, menu and picked receiver (the tests look at them).
 var _mode: Mode:
@@ -150,8 +148,6 @@ func enter() -> void:
 			# A jet is snapped while he runs: he is sent late enough for that.
 			_cpu_motion_at = maxf(_cpu_motion_at, _cpu_delay - 0.6)
 	if not _lines.is_empty():
-		for line: Line in _lines:
-			_show_banner(line)
 		game.hud.set_hint("")
 	else:
 		game.hud.set_hint("AUTOPLAY")
@@ -182,43 +178,6 @@ func _only(line: Line) -> void:
 
 func _everyone() -> void:
 	NetEvents.audience = NetEvents.EVERYONE
-
-
-## A person's play and buttons. The motion is offered for as long as there is
-## one to call. With two at the line only the buttons, each on their own half:
-## the play's name would tell the other one.
-func _show_banner(line: Line) -> void:
-	var before: int = NetEvents.audience
-	_only(line)
-	var play: String = ""
-	var buttons: String = ""
-	if line.on_offense:
-		var flipped: String = " (flipped)" if pc.off_flipped else ""
-		var motion: String = ""
-		if pc.motion.available():
-			motion = "  (LB) motion"
-		elif pc.motion.can_send_back():
-			motion = "  (LB) call back"
-		_banner_motion = pc.motion.state
-		play = pc.off_play.play_name + flipped
-		buttons = "(A) snap  (B) shout  (X) audible  (Y) hot route%s  (LT) show" % motion
-	else:
-		var flipped: String = " (flipped)" if pc.def_flipped else ""
-		play = pc.def_play.play_name + flipped
-		buttons = "get ready   (X) audible   (LT) show play"
-	if _shared():
-		game.hud.show_line_hint(line.slot, buttons)
-	else:
-		game.hud.show_banner("", "%s  -  %s" % [play, buttons])
-	NetEvents.audience = before
-
-
-## Takes a person's line of buttons away: a menu of theirs is going up there.
-func _hide_banner(line: Line) -> void:
-	if _shared():
-		game.hud.show_line_hint(line.slot, "")
-	else:
-		game.hud.hide_banner()
 
 
 ## The plays a fake can be: the others of the formation the person's play is in.
@@ -300,8 +259,6 @@ func physics_update(delta: float) -> void:
 			# (LB) sends him, and (LB) again calls him back to where he stood.
 			if pad.just_pressed(&"motion") and not pc.motion.call_motion():
 				pc.motion.send_back()
-			if pc.motion.state != _banner_motion:
-				_show_banner(_snapper)
 			snap_now = time_in_state >= tuning.pre_snap_delay and pad.just_pressed(&"confirm")
 		if shifting:
 			hint = "SHIFTING..."
@@ -524,7 +481,6 @@ func _call(line: Line, play: Resource, flipped: bool) -> void:
 		return
 	_close(line)
 	_pick_fakes(line)
-	_show_banner(line)
 	game.audio.play(&"ui_confirm")
 	if line.on_offense:
 		# The quarterback shouts it down the line: everybody hears that.
@@ -544,12 +500,10 @@ func _close(line: Line) -> void:
 	_only(line)
 	if line.mode == Mode.MENU:
 		game.hud.hide_audible(line.slot)
-		_show_banner(line)
 	elif line.mode == Mode.HOT:
 		pc.set_hot_picking(false)
 		_clear_art(line)
 		game.hud.hide_hot_routes()
-		_show_banner(line)
 	line.mode = Mode.LINE
 	line.hot_man = null
 	line.hot_lt = false
@@ -566,8 +520,6 @@ func _open_menu(line: Line) -> void:
 		return
 	line.mode = Mode.MENU
 	_clear_art(line)
-	# The banner's line of buttons would run under the menu.
-	_hide_banner(line)
 	# The play that is on is not marked with somebody else looking on.
 	game.hud.show_audible(line.menu_plays, _called_flipped(line), null if _shared() else _called(line), line.slot)
 	game.audio.play(&"ui_page")
@@ -630,8 +582,6 @@ func _open_hot(line: Line) -> void:
 	# somebody else looking on, only the route being shown.
 	game.play_art.hot_preview_only = _shared()
 	game.play_art.show_offense(pc.off_play, pc.off_flipped)
-	# The banner's line of buttons would run into the panel.
-	_hide_banner(line)
 	game.hud.show_hot_routes("", 1.0, line.slot)
 	game.audio.play(&"ui_page")
 

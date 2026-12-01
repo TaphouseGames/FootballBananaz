@@ -102,11 +102,11 @@ func exit() -> void:
 
 ## Under the cards: the buttons that pick a play and mirror it.
 func _show_hint(picker: Picker) -> void:
-	var text: String = "(LB/RB) Category      (A) Pick play      (X) Flip play"
+	var text: String = "(LB/RB) Category        (A) Pick play        (X) Flip play"
 	if _split():
-		text = "(LB/RB) Category   (A) Pick   (X) Flip"
+		text = "(LB/RB) Category    (A) Pick    (X) Flip"
 	if picker.flipped:
-		text += "  -  FLIPPED"
+		text += "    FLIPPED"
 	if picker.choice != null:
 		text = "READY"
 	game.hud.set_play_hint(text, picker.slot)

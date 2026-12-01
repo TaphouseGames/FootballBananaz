@@ -11,12 +11,7 @@ func enter() -> void:
 	game.impact(game.tuning.tackle_shake, 1.0)
 	game.rumble.play_team(&"touchdown", _scorer)
 	game.rumble.play_team(&"touchdown_against", _scorer.opponent)
-	game.hud.show_banner("TOUCHDOWN!", _scorer.team_name)
 	game.hud.set_hint("")
-
-
-func exit() -> void:
-	game.hud.hide_banner()
 
 
 func physics_update(delta: float) -> void:

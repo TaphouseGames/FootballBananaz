@@ -44,7 +44,7 @@ var _rating_names: Array[Label] = []
 var _rating_numbers: Array[Label] = []
 var _status: Label
 var _clock: Label
-var _hint: Label
+var _hint: PromptLine
 ## The sticks held over right now, by gamepad and way.
 var _held: Dictionary[String, bool] = {}
 
@@ -90,7 +90,9 @@ func setup(font: SystemFont, teams: Array[TeamData], finder: Matchmaker) -> void
 	_clock = _label("", 44, Color.WHITE, 10)
 	_clock.custom_minimum_size.y = 52.0
 	column.add_child(_clock)
-	_hint = _label("", 22, Color.WHITE, 6)
+	_hint = PromptLine.new(22, Color.WHITE, 6)
+	_hint.font = _font
+	_hint.custom_minimum_size = Vector2(0.0, 30.0)
 	column.add_child(_hint)
 
 

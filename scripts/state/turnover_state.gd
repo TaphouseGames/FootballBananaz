@@ -1,15 +1,15 @@
 extends GameState
 ## Change of possession (downs, interception, safety). Game.resolve_play() has
-## already swapped the teams; this state just announces it.
+## already swapped the teams; this state gives it a moment. Nothing is written
+## on the screen: the booth and the crowd say what happened (AudioDirector goes
+## by Game.banner_text).
 
 
 func enter() -> void:
-	game.hud.show_banner(game.banner_text, "%s ball" % game.offense.team_name)
 	game.hud.set_hint("")
 
 
 func exit() -> void:
-	game.hud.hide_banner()
 	game.hold_camera_side = false
 
 

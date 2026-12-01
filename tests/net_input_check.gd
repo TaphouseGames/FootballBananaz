@@ -151,8 +151,10 @@ func _on_tick() -> void:
 				print("own cards %s, banners naming a play %s, drawings %s; leaks %d" % [_own_cards, _own_banners, _own_art, _leaks.size()])
 				if not _leaks.is_empty():
 					_fail("the other side's was sent: %s" % ", ".join(_leaks.slice(0, 5)))
-				elif _own_cards[0] == 0 or _own_cards[1] == 0 or _own_banners[0] == 0 or _own_banners[1] == 0:
-					_fail("an end was never sent its own cards or its own play at the line")
+				elif _own_cards[0] == 0 or _own_cards[1] == 0:
+					_fail("an end was never sent its own cards")
+				elif _own_banners[0] > 0 or _own_banners[1] > 0:
+					_fail("a play was named in a banner at the line")
 				elif _sent_presses < 50 or _got_presses != _sent_presses:
 					_fail("%d presses were sent and %d arrived" % [_sent_presses, _got_presses])
 				elif snaps <= 0:
@@ -192,7 +194,7 @@ func _read_notes(i: int, notes: Array) -> void:
 				if str(args[0]).contains("OFFENSE") != on_offense:
 					_leaks.append("seat %d the cards '%s'" % [seat, args[0]])
 			&"show_banner":
-				# At the line the banner names the person's own play.
+				# At the line no banner names a play, the person's own or the other.
 				if str(args[0]) == "" and pc.off_play != null and pc.def_play != null:
 					var mine: String = pc.off_play.play_name if on_offense else pc.def_play.play_name
 					var theirs: String = pc.def_play.play_name if on_offense else pc.off_play.play_name

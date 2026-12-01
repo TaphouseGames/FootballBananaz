@@ -3,14 +3,6 @@ extends GameState
 ## result of the play is applied.
 
 
-func enter() -> void:
-	game.hud.show_banner(pc.result_text())
-
-
-func exit() -> void:
-	game.hud.hide_banner()
-
-
 func physics_update(delta: float) -> void:
 	pc.simulate_dead(delta)
 	var wait: float = game.tuning.late_hit_window

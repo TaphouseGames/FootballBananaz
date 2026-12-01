@@ -60,6 +60,7 @@ static func model(phase: float = 0.0) -> PlayerModel:
 static func player(ratings: PlayerRatings, color: Color, white_kit: bool, phase: float = 0.0) -> PlayerModel:
 	var made: PlayerModel = model(phase)
 	made.show_look(ratings.look_or_default(), color, ratings.number, ratings.display_name, white_kit)
+	motion_of(made).ratings = ratings
 	return made
 
 

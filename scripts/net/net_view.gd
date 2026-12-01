@@ -515,8 +515,6 @@ func _call_score(server_place: Vector3) -> void:
 	swallow(NetEvents.Part.GAME, &"impact", null)
 	game.rumble.play_team(&"touchdown", _own.team)
 	swallow(NetEvents.Part.RUMBLE, &"play_team", &"touchdown")
-	game.hud.show_banner("TOUCHDOWN!", _own.team.team_name)
-	swallow(NetEvents.Part.HUD, &"show_banner", "TOUCHDOWN!")
 
 
 ## His dive has come down ahead of the server: he tumbles now, and not again

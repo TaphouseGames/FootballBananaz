@@ -1446,6 +1446,15 @@ func can_taunt(player: Player) -> bool:
 	return player.can_act() and player.animator != null
 
 
+## One of `player`'s own taunts, or for a player with none the one that is
+## always his.
+static func taunt_of(player: Player) -> StringName:
+	var kinds: Array = PlayerLines.taunts_of(player)
+	if kinds.is_empty():
+		return PlayerAnimator.TAUNTS[absi(hash(player.name)) % PlayerAnimator.TAUNTS.size()]
+	return StringName(kinds[randi() % kinds.size()])
+
+
 ## The taunt: he turns to whoever it is for, does one of his gestures and says
 ## his line over anybody else.
 func do_taunt() -> void:
@@ -1457,12 +1466,8 @@ func do_taunt() -> void:
 		to.y = 0.0
 		if to.length_squared() > 0.01:
 			taunter.facing = to.normalized()
-	var kinds: Array = PlayerLines.taunts_of(taunter)
-	var kind: StringName = PlayerAnimator.TAUNTS[absi(hash(taunter.name)) % PlayerAnimator.TAUNTS.size()]
-	if not kinds.is_empty():
-		kind = StringName(kinds[randi() % kinds.size()])
 	# Over a man who is down he leans in to say it.
-	taunter.animator.taunt(kind, taunt_victim != null and taunt_victim.is_down())
+	taunter.animator.taunt(taunt_of(taunter), taunt_victim != null and taunt_victim.is_down())
 	game.audio.player_say(taunter, _taunt_moment, 1.0, true)
 	game.rumble.play_mine(&"taunt", taunter)
 	game.add_stat(&"taunts")
@@ -2239,8 +2244,6 @@ func end_play(p_result: Result, spot_x: float) -> void:
 	else:
 		# A fumble nobody recovered stays with the team that lost it.
 		final_team = fumbler.team if fumbler != null else offense
-	if phase == Phase.LOOSE:
-		game.hud.hide_banner()
 	if not kickoff:
 		var gain: float = (spot_x - los_x) * off_dir if final_team == offense else 0.0
 		game.play_caller.record(offense, off_play, gain, live_time)
@@ -3803,7 +3806,6 @@ func _ball_out(carrier: Player, forcer: Player) -> void:
 	game.add_stat(StringName("fumbles_lost_" + carrier.team.short_name.to_lower()))
 	game.audio.play(&"crowd_gasp")
 	game.rumble.play_for(&"fumble", carrier, fumble_forcer, 1.0, 0.5)
-	game.hud.show_banner("FUMBLE!")
 	for player: Player in players:
 		# Anyone in the middle of a dive or a shove (the tackler, mostly) has his
 		# hands full for a moment: the ball gets away from the pile first.
@@ -3886,7 +3888,6 @@ func _grab_loose_ball(player: Player) -> void:
 	_take_pass(player)
 	fumble_recoverer = player
 	phase = Phase.RUN
-	game.hud.hide_banner()
 	game.add_stat(&"fumble_recoveries")
 	game.audio.player_say(player, &"got_it", 0.5)
 	game.audio.play(&"catch")

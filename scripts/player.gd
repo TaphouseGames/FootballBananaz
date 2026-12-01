@@ -40,22 +40,23 @@ static var _rest_meshes: Dictionary[Mesh, Mesh] = {}
 ## a play can never be left waiting for one.
 const GROUNDED_TIMEOUT: float = 0.4
 ## World size of one pixel of the name under the control ring, how far below
-## the ring's centre the name starts, in yards on screen, and how tall its
+## the ring's near edge the name starts, in yards on screen, and how tall its
 ## letters are there.
 const NAME_TAG_PIXEL: float = 0.0075
-const NAME_TAG_DROP: float = 1.35
+const NAME_TAG_DROP: float = 0.1
 const NAME_TAG_HEIGHT: float = 0.36
-## The buttons over a scorer's head while his dance is being picked, in pixels
-## of the label: where the diamond's middle is above DANCE_PROMPT_HEIGHT (yards
-## off the turf, just over the ball he holds up), how far out each button sits
-## (in the order of HumanController.PAD_LABELS, laid out as on the pad) and
-## where the caption is.
+## The buttons over a scorer's head while his dance is being picked, in yards
+## on screen: where the diamond's middle is above DANCE_PROMPT_HEIGHT (off the
+## turf, just over the ball he holds up), how far out each button sits (in the
+## order of HumanController.PAD_LABELS, laid out as on the pad), how big each
+## is and where the caption is.
 const DANCE_PROMPT_HEIGHT: float = 3.2
 const DANCE_PROMPT_PIXEL: float = 0.012
-const DANCE_PROMPT_RISE: float = 120.0
-const DANCE_PROMPT_SPREAD: float = 100.0
+const DANCE_PROMPT_RISE: float = 0.9
+const DANCE_PROMPT_SPREAD: float = 0.52
+const DANCE_PROMPT_SIZE: float = 0.6
 const DANCE_PROMPT_SPOTS: Array[Vector2] = [Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(1.0, 0.0), Vector2(0.0, 1.0)]
-const DANCE_PROMPT_CAPTION_RISE: float = 300.0
+const DANCE_PROMPT_CAPTION_RISE: float = 2.0
 ## Seconds the button that was pressed stays up by itself.
 const DANCE_PROMPT_LINGER: float = 0.45
 
@@ -99,6 +100,9 @@ var state: State = State.NORMAL
 var state_timer: float = 0.0
 ## True before the snap: the player holds his spot.
 var frozen: bool = true
+## Holding his spot with nothing to line up for yet (the pregame intro): he
+## stands about as he likes instead of in his stance.
+var at_ease: bool = false
 ## Yards wider than a footballer (a mascot is).
 var extra_radius: float = 0.0
 var has_ball: bool = false
@@ -242,13 +246,13 @@ var _flash_left: float = 0.0
 var _name_tag: Label3D
 ## Made the first time his dance can be picked: the four buttons, then the caption.
 var _dance_prompt: Node3D
-var _dance_buttons: Array[Label3D] = []
+var _dance_buttons: Array[Badge3D] = []
 var _dance_caption: Label3D
 var _dance_tween: Tween
 
 @onready var body: Node3D = $Body
 @onready var control_ring: MeshInstance3D = $ControlRing
-@onready var pass_icon: Label3D = $PassIcon
+@onready var pass_icon: Badge3D = $PassIcon
 
 
 func setup(p_team: Team, p_index: int, p_tuning: Tuning, p_ratings: PlayerRatings) -> void:
@@ -285,6 +289,7 @@ func reset_for_play(spot: Vector3, face_dir: Vector3) -> void:
 	state = State.NORMAL
 	state_timer = 0.0
 	frozen = true
+	at_ease = false
 	has_ball = false
 	speed_scale = 1.0
 	ai_speed_scale = 1.0
@@ -434,8 +439,9 @@ func _update_bubble(delta: float) -> void:
 
 
 ## Stands the name on the turf toward the camera from him, far enough that on
-## screen it sits where it always did, NAME_TAG_DROP below the ring. Standing
-## in the world, it is hidden by whoever is between it and the camera.
+## screen it sits right under the ring, NAME_TAG_DROP below its near edge
+## however steeply the camera looks down. Standing in the world, it is hidden
+## by whoever is between it and the camera.
 func _place_name_tag() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
@@ -446,7 +452,8 @@ func _place_name_tag() -> void:
 	if flat.length_squared() < 0.0001 or absf(look.y) < 0.15:
 		_name_tag.position = control_ring.position
 		return
-	var ahead: float = (NAME_TAG_DROP + NAME_TAG_HEIGHT) / absf(look.y)
+	var ring: TorusMesh = control_ring.mesh as TorusMesh
+	var ahead: float = (ring.outer_radius if ring != null else 1.05) + (NAME_TAG_DROP + NAME_TAG_HEIGHT) / absf(look.y)
 	_name_tag.global_position = global_position + control_ring.position - flat.normalized() * ahead + Vector3(0.0, 0.04, 0.0)
 
 
@@ -607,7 +614,7 @@ func set_controlled(value: bool) -> void:
 ## a player nearer the camera who overlaps it is drawn over it.
 func _make_name_tag() -> Label3D:
 	var tag: Label3D = Label3D.new()
-	tag.text = ratings.display_name.to_upper()
+	tag.text = PlayerLook.last_name(ratings.display_name)
 	tag.position = control_ring.position
 	tag.pixel_size = NAME_TAG_PIXEL
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -624,11 +631,10 @@ func _make_name_tag() -> Label3D:
 ## Button prompt above the head for "throw to this receiver". Empty text hides it.
 func set_pass_icon(text: String, color: Color) -> void:
 	# Asked for every tick; told only when it changes.
-	if NetEvents.recording and (pass_icon.text != text or pass_icon.modulate != color or pass_icon.visible != (text != "")):
+	if NetEvents.recording and (pass_icon.text != text or pass_icon.color != color or pass_icon.visible != (text != "")):
 		NetEvents.note(self, NetEvents.Part.PLAYER, &"set_pass_icon", [text, color], _own_seat())
 	pass_icon.visible = text != ""
-	pass_icon.text = text
-	pass_icon.modulate = color
+	pass_icon.show_button(text, color)
 
 
 ## The four face buttons above his head: "pick the dance". Shown while `shown`.
@@ -657,16 +663,16 @@ func set_dance_prompt(shown: bool, chosen: int = -1) -> void:
 	if not lingering:
 		_dance_prompt.visible = shown
 		_dance_caption.visible = true
-		for button: Label3D in _dance_buttons:
+		for button: Badge3D in _dance_buttons:
 			button.visible = true
-			button.pixel_size = DANCE_PROMPT_PIXEL
+			button.swell = 1.0
 		return
 	_dance_caption.visible = false
 	for i: int in _dance_buttons.size():
 		_dance_buttons[i].visible = i == chosen
 	# It swells a little as it goes: the press was taken.
 	_dance_tween = create_tween()
-	_dance_tween.tween_property(_dance_buttons[chosen], ^"pixel_size", DANCE_PROMPT_PIXEL * 1.35, DANCE_PROMPT_LINGER)
+	_dance_tween.tween_property(_dance_buttons[chosen], ^"swell", 1.35, DANCE_PROMPT_LINGER)
 	_dance_tween.tween_callback(_dance_prompt.hide)
 
 
@@ -676,11 +682,13 @@ func _make_dance_prompt() -> void:
 	_dance_prompt.visible = false
 	add_child(_dance_prompt)
 	for i: int in DANCE_PROMPT_SPOTS.size():
-		var spot: Vector2 = Vector2(0.0, DANCE_PROMPT_RISE) + DANCE_PROMPT_SPOTS[i] * DANCE_PROMPT_SPREAD
-		var button: Label3D = _dance_label(HumanController.PAD_LABELS[i], 100, 32, spot)
-		button.modulate = HumanController.PAD_COLORS[i]
+		var button: Badge3D = Badge3D.new()
+		button.diameter = DANCE_PROMPT_SIZE
+		button.spot = Vector2(0.0, DANCE_PROMPT_RISE) + DANCE_PROMPT_SPOTS[i] * DANCE_PROMPT_SPREAD
+		button.show_button(HumanController.PAD_LABELS[i], HumanController.PAD_COLORS[i])
+		_dance_prompt.add_child(button)
 		_dance_buttons.append(button)
-	_dance_caption = _dance_label("CELEBRATE!", 56, 18, Vector2(0.0, DANCE_PROMPT_CAPTION_RISE))
+	_dance_caption = _dance_label("CELEBRATE!", 32, 11, Vector2(0.0, DANCE_PROMPT_CAPTION_RISE / DANCE_PROMPT_PIXEL))
 
 
 func _dance_label(text: String, font_size: int, outline: int, spot: Vector2) -> Label3D:

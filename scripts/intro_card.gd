@@ -53,7 +53,7 @@ var _live_dot: Panel
 var _tween: Tween
 var _time: float = 0.0
 var _finishing: bool = false
-var _skip: Label
+var _skip: PromptLine
 
 
 func setup(p_game: Game) -> void:
@@ -223,10 +223,12 @@ func _team(team: Team) -> Control:
 
 ## In the bottom bar, out of the way.
 func _build_skip() -> void:
-	var skip: Label = _label("(A)  SKIP", 18, Color(1.0, 1.0, 1.0, 0.55))
+	var skip: PromptLine = PromptLine.new(18, Color.WHITE, 0)
+	skip.font = _font
+	skip.text = "(A)  SKIP"
 	_skip = skip
-	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	skip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	skip.alignment = BoxContainer.ALIGNMENT_END
+	skip.modulate.a = 0.7
 	_bottom.add_child(skip)
 	skip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	skip.offset_right = -MARGIN

@@ -33,7 +33,7 @@ const WHEELS: Array[Array] = [
 		["Drag", OffenseAssignment.Hot.DRAG, 0]],
 ]
 
-var _title: Label
+var _title: PromptLine
 var _prompt: Label
 var _buttons: HBoxContainer
 var _wheels: HBoxContainer
@@ -129,9 +129,9 @@ func _init() -> void:
 	var bar_row: HBoxContainer = HBoxContainer.new()
 	bar_row.add_theme_constant_override(&"separation", 6)
 	bar.add_child(bar_row)
-	_title = AudibleMenu.text_label(16, Color.WHITE)
+	_title = PromptLine.new(16, Color.WHITE, 4)
+	_title.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title.clip_text = true
 	bar_row.add_child(_title)
 	# How to leave, in the bar as the audible menu has it.
 	bar_row.add_child(_key("LT"))
@@ -276,15 +276,4 @@ func _stick(text: String) -> Control:
 
 ## A trigger: its name on a grey key.
 func _key(text: String) -> Control:
-	var key: PanelContainer = PanelContainer.new()
-	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var style: StyleBoxFlat = AudibleMenu.box(AudibleMenu.KEY_COLOR, 4)
-	style.border_color = AudibleMenu.EDGE_COLOR
-	style.set_border_width_all(1)
-	style.content_margin_left = 6.0
-	style.content_margin_right = 6.0
-	key.add_theme_stylebox_override(&"panel", style)
-	var label: Label = AudibleMenu.text_label(13, Color.WHITE)
-	label.text = text
-	key.add_child(label)
-	return key
+	return ButtonBadge.key(text)
