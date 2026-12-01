@@ -134,6 +134,8 @@ func _ready() -> void:
 	# of scene does it, and these do nothing).
 	var fade: ScreenFade = ScreenFade.of(get_tree())
 	fade.cover(0.0)
+	# Behind the black, before anything moves.
+	SpeechBubble.warm()
 	fade.reveal()
 	_warm_players()
 

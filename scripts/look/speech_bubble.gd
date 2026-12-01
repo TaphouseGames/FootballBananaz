@@ -24,6 +24,16 @@ const SHADOW_INK: Color = Color(0.07, 0.07, 0.1, 0.45)
 static var _frames: Array[Texture2D] = []
 
 
+## Draws the pictures made in script (the bubbles here, and the disc of the
+## button badges) ahead of time. Drawing the bubbles takes about half a second:
+## left to the first line a player says, that is a freeze in the middle of a
+## play. Called while a screen is loading (the main menu, and a match that was
+## started without it).
+static func warm() -> void:
+	frames()
+	ButtonBadge.disc_texture()
+
+
 ## The bubble with one, two and three dots.
 static func frames() -> Array[Texture2D]:
 	if _frames.is_empty():

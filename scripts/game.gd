@@ -123,6 +123,8 @@ var hold_camera_side: bool = false
 
 
 func _ready() -> void:
+	# Done already when the match was started from the menu.
+	SpeechBubble.warm()
 	if season() != null:
 		season_round = season().current_round()
 	if two_players:
