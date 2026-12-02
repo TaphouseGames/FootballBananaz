@@ -85,6 +85,11 @@ var trunk: PackedVector4Array = PackedVector4Array()
 var forearm_radius: float = 0.0
 var thigh_inner: float = 0.0
 
+## Where the joints PlayerStains places dirt by are as the body stands at rest,
+## by the name of the bone (the left one of a pair).
+const STAIN_JOINTS: PackedStringArray = ["Hip", "NeckTwist01", "L_Upperarm", "L_Forearm", "L_Hand", "L_Thigh", "L_Calf", "L_Foot"]
+var joints: Dictionary[String, Vector3] = {}
+
 ## Per head id: [its mesh fitted to this body, in the body's space; the
 ## height of the top of it; the height of the middle of the head].
 var _heads: Dictionary[String, Array] = {}
@@ -574,6 +579,8 @@ func _measure(skeleton: Skeleton3D, entry: Dictionary) -> void:
 	var neck: float = _joint(skeleton, "NeckTwist01").z
 	var shoulder: float = absf(_joint(skeleton, "L_Upperarm").x)
 	var chest: float = neck - hip
+	for bone: String in STAIN_JOINTS:
+		joints[bone] = _joint(skeleton, bone)
 	belt_z = entry.get("belt_z", hip)
 	hem_z = entry.get("hem_z", lerpf(ankle, knee, 0.62))
 	boot_z = entry.get("boot_z", lerpf(ankle, knee, 0.2))

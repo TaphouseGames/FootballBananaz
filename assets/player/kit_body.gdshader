@@ -39,6 +39,8 @@ uniform vec3 front_number = vec3(0.6, 0.06, 0.045);
 uniform vec3 back_number = vec3(0.585, 0.07, 0.052);
 uniform vec3 back_name = vec3(0.672, 0.095, 0.026);
 
+#include "stains.gdshaderinc"
+
 varying vec4 rest;
 varying vec4 share;
 
@@ -85,8 +87,11 @@ void fragment() {
 	color = mix(color, boot_color, boot * (1.0 - upper));
 	color = mix(color, glove_color, hand);
 
-	ALBEDO = plain ? base : color * shade;
-	ROUGHNESS = 0.85;
+	vec3 dressed = plain ? base : color * shade;
+	float rough = 0.85;
+	stain(rest.xyz, rest.w, 1.0, shade, dressed, rough);
+	ALBEDO = dressed;
+	ROUGHNESS = rough;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = 0.6;
 }

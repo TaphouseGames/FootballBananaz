@@ -37,6 +37,8 @@ uniform vec3 front_number = vec3(0.6, 0.06, 0.045);
 uniform vec3 back_number = vec3(0.585, 0.07, 0.052);
 uniform vec3 back_name = vec3(0.672, 0.095, 0.026);
 
+#include "stains.gdshaderinc"
+
 varying vec4 rest;
 
 void vertex() {
@@ -75,8 +77,12 @@ void fragment() {
 	jersey = mix(jersey, text_color, ink);
 
 	vec3 kit = (jersey * mask.r + pants_color * mask.g + team_color * socks) / max(sum, 0.001);
-	ALBEDO = plain ? base : mix(base, kit * shade, cover);
-	ROUGHNESS = texture(rough_tex, UV).g;
+	vec3 color = plain ? base : mix(base, kit * shade, cover);
+	float rough = texture(rough_tex, UV).g;
+	// Skin and hair are painted darker than cloth: they count as fully lit.
+	stain(rest.xyz, rest.w, cover, mix(1.0, shade, cover), color, rough);
+	ALBEDO = color;
+	ROUGHNESS = rough;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = 0.8;
 }

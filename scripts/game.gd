@@ -4,6 +4,8 @@ extends Node3D
 ## scene together and hands the shared Tuning resource to everything.
 
 const DOWN_NAMES: Array[String] = ["1ST", "2ND", "3RD", "4TH"]
+## How far from where blood sprays a player still gets some on his kit, in yards.
+const BLOOD_REACH: float = 1.6
 
 ## OFFLINE: the match is played on this machine, as ever. SERVER: this is the
 ## server of an online match, and both teams are played by people whose buttons
@@ -142,6 +144,7 @@ func _ready() -> void:
 	away.setup(tuning, home)
 	stat_book.setup(home, away)
 	field.setup(tuning, home, away)
+	field.fx.bled.connect(_on_bled)
 	field.stadium.watch(self)
 	ball.ground_at = field.stadium.surface_height
 	ball.wall_normal_at = func(x: float, z: float) -> Vector3: return Stadium.wall_normal(tuning, x, z)
@@ -174,6 +177,31 @@ func _ready() -> void:
 	camera_rig.snap_to(_camera_target(), _camera_facing())
 	# Up out of black, if the way in left it there.
 	ScreenFade.of(get_tree()).reveal()
+
+
+## Blood sprayed at `pos`, thrown along `dir` (see FieldFx.blood_burst): the
+## players standing in it get it on their kits. The one it came out of most,
+## on the side he was hit from; whoever hit him, on the side toward him.
+func _on_bled(pos: Vector3, dir: Vector3, drops: int) -> void:
+	if not tuning.kit_stains_enabled:
+		return
+	var nearest: Player = null
+	var near: Array[Player] = []
+	for player: Player in play_controller.players:
+		if player.stains == null:
+			continue
+		var away_by: float = Vector2(player.position.x - pos.x, player.position.z - pos.z).length()
+		if away_by > BLOOD_REACH:
+			continue
+		near.append(player)
+		if nearest == null or away_by < Vector2(nearest.position.x - pos.x, nearest.position.z - pos.z).length():
+			nearest = player
+	for player: Player in near:
+		var from: Vector3 = -dir if player == nearest else pos - player.position
+		from.y = 0.0
+		from = from.normalized() if from.length_squared() > 0.0001 else -dir
+		var amount: float = float(drops) / float(maxi(tuning.blood_drops_tackle, 1)) * (1.0 if player == nearest else 0.55)
+		player.stains.splash_blood(from.dot(player.facing), from.dot(player.facing.rotated(Vector3.UP, PI * 0.5)), amount)
 
 
 func _exit_tree() -> void:

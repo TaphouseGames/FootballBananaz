@@ -192,6 +192,24 @@ func head_height() -> float:
 	return _info.head_middle_z(_head_id) / _info.top_z(_head_id) * look.height_m() * _info.body_scale
 
 
+## The material his kit is drawn with: his alone.
+func kit_material() -> ShaderMaterial:
+	return _material
+
+
+## How tall he is in the units his mesh was baked in (see KitBase).
+func kit_top() -> float:
+	return 1.0 if _info == null else _info.top_z(_head_id)
+
+
+## Where a joint is on the body at rest, as a share of his height: x across
+## (his left is positive), y back, z up. `bone` is one of KitBase.STAIN_JOINTS.
+func joint_share(bone: String) -> Vector3:
+	if _info == null or not _info.joints.has(bone):
+		return Vector3.ZERO
+	return _info.joints[bone] / kit_top()
+
+
 ## The shape of his trunk for PlayerAnimator, in the skeleton's own units as it
 ## stands at rest, from the crotch up to the neck: per ring its height, half
 ## its width, and how far the body reaches in front of (+z) and behind the

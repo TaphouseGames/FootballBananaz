@@ -3261,6 +3261,9 @@ func _down() -> void:
 	# Limp while falling, a little firmer on the turf, normal again when rising.
 	_flop_stiffness = lerpf(lerpf(45.0, 100.0, fall.settle), 160.0, fall.rise)
 	_flop_damping = lerpf(lerpf(5.0, 13.0, fall.settle), 15.0, fall.rise)
+	if player.stains != null:
+		# Before the impact is cleared below: the turf comes off on his kit.
+		player.stains.follow(fall, player.position)
 	if fall.impact > 0.0:
 		_splat(fall.impact)
 		if player.play != null:

@@ -914,13 +914,21 @@ extends Resource
 @export_group("Turf FX")
 @export var blood_enabled: bool = true
 ## Drops sprayed by a tackle, and by a shove or dive that flattens someone.
-@export var blood_drops_tackle: int = 22
-@export var blood_drops_knockdown: int = 10
-## Splats and marks kept on the field; the oldest is reused past this.
-@export var max_blood_splats: int = 900
-@export var max_footprints: int = 6000
+@export var blood_drops_tackle: int = 17
+@export var blood_drops_knockdown: int = 8
+## Splats, cleat prints and scuffs kept on the field: more of each than a game
+## leaves, so they all stay to the end. Past this the oldest is reused.
+@export var max_blood_splats: int = 6000
+@export var max_footprints: int = 40000
+@export var max_scuffs: int = 6000
 ## Distance run between cleat prints.
 @export var footprint_stride: float = 0.9
+## Dirt, grass and blood on the players' kits (see PlayerStains). The rates are
+## how fast a kit gets dirty and bloody: at 1 a player who is often on the turf
+## is plainly dirty by halftime and filthy at the end.
+@export var kit_stains_enabled: bool = true
+@export var kit_dirt_rate: float = 1.0
+@export var kit_blood_rate: float = 1.0
 
 @export_group("Play Flow")
 @export var pre_snap_delay: float = 0.5

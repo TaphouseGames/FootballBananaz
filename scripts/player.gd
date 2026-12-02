@@ -76,6 +76,8 @@ var animator: PlayerAnimator
 var model: PlayerModel
 ## Body tumble for dives, knock-downs and getting up. Visual only.
 var fall: PlayerFall = PlayerFall.new()
+## The dirt and blood on his kit; null for anyone who stays clean (a mascot).
+var stains: PlayerStains
 ## Set by PlayController; the animator reads the ball and the play from it.
 var play: PlayController
 var index: int = 0
@@ -480,6 +482,8 @@ func _process(delta: float) -> void:
 			_restores = true
 			get_tree().physics_frame.connect(_restore_pose)
 		animator.present(Engine.get_physics_interpolation_fraction())
+	if stains != null:
+		stains.update(delta)
 	_update_flash(delta)
 
 
@@ -550,6 +554,9 @@ func _setup_look_model() -> void:
 		_meshes.append(model.head)
 	animator = PlayerAnimator.new(self, model.skeleton)
 	animator.set_body(model.trunk_rings(), model.forearm_radius(), model.thigh_inner())
+	if tuning != null and tuning.kit_stains_enabled:
+		stains = PlayerStains.new()
+		stains.setup(model, tuning)
 
 
 ## A copy of `mesh` whose vertex colour holds, in its red, how high up the

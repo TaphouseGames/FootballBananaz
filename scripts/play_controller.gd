@@ -282,6 +282,7 @@ func to_world(point: Vector2, flip: float = 1.0) -> Vector3:
 ## `p_flipped` runs the offensive play mirrored left to right, `p_def_flipped`
 ## the defensive one.
 func line_up(p_off: OffensePlay, p_def: DefensePlay, p_flipped: bool = false, p_def_flipped: bool = false) -> void:
+	game.field.fx.settle()
 	_reset_play()
 	off_play = p_off
 	def_play = p_def
@@ -817,6 +818,8 @@ func kick_returners(team: Team) -> Array[Player]:
 ## Lines both teams up for a kickoff to game.offense: the kicking team across
 ## its kick line, the returner deep, his teammates in two rows in front of him.
 func line_up_kickoff() -> void:
+	# Blood from a late hit is on the turf before the picture cuts to the kick.
+	game.field.fx.settle()
 	_reset_play()
 	kickoff = true
 	handoff_done = true

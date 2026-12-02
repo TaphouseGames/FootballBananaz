@@ -37,7 +37,7 @@ const ALLOWED: Dictionary[int, Array] = {
 	Part.RUMBLE: [&"play", &"play_mine", &"play_for", &"play_team", &"hold_drag"],
 	Part.GAME: [&"impact"],
 	Part.CAMERA: [&"shot", &"end_shot", &"snap_to", &"punch"],
-	Part.FX: [&"blood_burst", &"daze_impact", &"dust_puff"],
+	Part.FX: [&"blood_burst", &"daze_impact", &"dust_puff", &"settle"],
 	Part.FIELD: [&"set_markers"],
 	Part.STADIUM: [&"react"],
 	Part.ART: [&"net_draw"],

@@ -2,8 +2,10 @@ class_name FieldFx
 extends Node3D
 ## Everything the players leave on the turf: cleat prints, scuffs where someone
 ## went down, and blood. Drops fly on simple arcs and turn into splats where they
-## land. Marks and splats stay for the whole game; when a layer is full the
-## oldest one is reused.
+## land. Marks and splats stay for the whole game: each layer holds more than a
+## game leaves (see Tuning.max_footprints and the two beside it). Only past
+## that, in a long overtime, is the oldest of a layer reused. Cleat prints have
+## a layer of their own, so they never push out a scuff.
 ## Purely cosmetic, with its own random numbers, so the game plays the same.
 
 const MARK_SHADER: Shader = preload("res://assets/field/ground_mark.gdshader")
@@ -40,10 +42,15 @@ class Layer:
 		next %= capacity
 
 
+## Blood went up at `pos`, thrown along `dir`: Game puts some of it on the
+## players standing in it.
+signal bled(pos: Vector3, dir: Vector3, drops: int)
+
 var tuning: Tuning
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-var _marks: Layer
+var _prints: Layer
+var _scuffs: Layer
 var _splats: Layer
 var _drops: MultiMesh
 var _drop_pos: PackedVector3Array = PackedVector3Array()
@@ -77,7 +84,9 @@ func setup(p_tuning: Tuning) -> void:
 
 	var quad: PlaneMesh = PlaneMesh.new()
 	quad.size = Vector2.ONE
-	_marks = _add_layer(quad, _shader_material(MARK_SHADER, 1), tuning.max_footprints, bounds)
+	var mark_material: ShaderMaterial = _shader_material(MARK_SHADER, 1)
+	_prints = _add_layer(quad, mark_material, tuning.max_footprints, bounds)
+	_scuffs = _add_layer(quad, mark_material, tuning.max_scuffs, bounds)
 	_splats = _add_layer(quad, _shader_material(SPLAT_SHADER, 2), tuning.max_blood_splats, bounds)
 
 	var bead: SphereMesh = SphereMesh.new()
@@ -113,8 +122,43 @@ func blood_burst(pos: Vector3, dir: Vector3, drops: int, pool: bool) -> void:
 		_drop_vel.append(dir * _rng.randf_range(1.0, 6.5) + spread)
 		_drop_size.append(_rng.randf_range(0.07, 0.17))
 	if pool:
-		var size: float = _rng.randf_range(0.9, 1.4)
+		var size: float = _rng.randf_range(0.8, 1.2)
 		_splat(pos + dir * 0.7, dir, size * 1.3, size)
+	bled.emit(pos, dir, drops)
+
+
+## Everything still in the air is on the turf at once: each drop where it was
+## going to land, and the dust gone. Called as the teams line up, so nothing of
+## the last play lands in the picture of the next one.
+func settle() -> void:
+	if NetEvents.recording:
+		NetEvents.tell(NetEvents.Part.FX, &"settle", [])
+	for i: int in _drop_pos.size():
+		var pos: Vector3 = _drop_pos[i]
+		var vel: Vector3 = _drop_vel[i]
+		# How long until it is down: the arc from here under DROP_GRAVITY.
+		var left: float = (vel.y + sqrt(maxf(vel.y * vel.y + 2.0 * DROP_GRAVITY * maxf(pos.y, 0.0), 0.0))) / DROP_GRAVITY
+		_land_drop(pos + Vector3(vel.x, 0.0, vel.z) * left, vel, _drop_size[i])
+	_drop_pos.clear()
+	_drop_vel.clear()
+	_drop_size.clear()
+	if _drops != null:
+		_drops.visible_instance_count = 0
+	for burst: CPUParticles3D in _dust + _star_bursts + _puffs:
+		burst.emitting = false
+		burst.restart()
+		burst.emitting = false
+
+
+## How many drops are still in the air.
+func drops_in_flight() -> int:
+	return _drop_pos.size()
+
+
+## How many cleat prints, scuffs and splats have been left so far (each stops
+## counting at what its layer holds).
+func mark_counts() -> Vector3i:
+	return Vector3i(_prints.multimesh.visible_instance_count, _scuffs.multimesh.visible_instance_count, _splats.multimesh.visible_instance_count)
 
 
 ## A jump dive coming down at `pos`, sliding along `dir` at `speed`: turf and
@@ -305,11 +349,7 @@ func _process(delta: float) -> void:
 		vel.y -= DROP_GRAVITY * delta
 		var pos: Vector3 = _drop_pos[i] + vel * delta
 		if pos.y <= 0.0:
-			var flat: Vector3 = Vector3(vel.x, 0.0, vel.z)
-			var speed: float = flat.length()
-			var dir: Vector3 = flat / speed if speed > 0.01 else Vector3.RIGHT
-			var width: float = _drop_size[i] * _rng.randf_range(2.6, 4.2)
-			_splat(pos, dir, width * (1.0 + minf(speed * 0.16, 1.3)), width)
+			_land_drop(pos, vel, _drop_size[i])
 			# Swap in the last drop and look at this slot again.
 			count -= 1
 			_drop_pos[i] = _drop_pos[count]
@@ -326,6 +366,16 @@ func _process(delta: float) -> void:
 	_drops.visible_instance_count = count
 
 
+## A drop of `size` coming down at `pos` with `vel`: a splat stretched the way
+## it was flying.
+func _land_drop(pos: Vector3, vel: Vector3, size: float) -> void:
+	var flat: Vector3 = Vector3(vel.x, 0.0, vel.z)
+	var speed: float = flat.length()
+	var dir: Vector3 = flat / speed if speed > 0.01 else Vector3.RIGHT
+	var width: float = size * _rng.randf_range(2.6, 4.2)
+	_splat(pos, dir, width * (1.0 + minf(speed * 0.16, 1.3)), width)
+
+
 func _splat(pos: Vector3, dir: Vector3, length: float, width: float) -> void:
 	var color: Color = BLOOD_COLOR.darkened(_rng.randf_range(0.0, 0.3))
 	color.a = BLOOD_COLOR.a
@@ -334,7 +384,8 @@ func _splat(pos: Vector3, dir: Vector3, length: float, width: float) -> void:
 
 ## `kind` is 0 for a cleat print, 1 for a scuff (see ground_mark.gdshader).
 func _mark(pos: Vector3, dir: Vector3, length: float, width: float, color: Color, kind: float) -> void:
-	_marks.stamp(_ground_transform(pos, dir, length, width, MARK_HEIGHT), color, Color(_rng.randf(), kind, 0.0, 0.0))
+	var layer: Layer = _prints if kind < 0.5 else _scuffs
+	layer.stamp(_ground_transform(pos, dir, length, width, MARK_HEIGHT), color, Color(_rng.randf(), kind, 0.0, 0.0))
 
 
 ## A flat quad `length` x `width`, its long side along `dir`.
