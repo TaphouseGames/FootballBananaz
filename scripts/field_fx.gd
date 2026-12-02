@@ -123,7 +123,7 @@ func blood_burst(pos: Vector3, dir: Vector3, drops: int, pool: bool) -> void:
 		_drop_size.append(_rng.randf_range(0.07, 0.17))
 	if pool:
 		var size: float = _rng.randf_range(0.8, 1.2)
-		_splat(pos + dir * 0.7, dir, size * 1.3, size)
+		_splat(pos + dir * 0.7, dir, size * 1.3, size, true)
 	bled.emit(pos, dir, drops)
 
 
@@ -372,14 +372,15 @@ func _land_drop(pos: Vector3, vel: Vector3, size: float) -> void:
 	var flat: Vector3 = Vector3(vel.x, 0.0, vel.z)
 	var speed: float = flat.length()
 	var dir: Vector3 = flat / speed if speed > 0.01 else Vector3.RIGHT
-	var width: float = size * _rng.randf_range(2.6, 4.2)
-	_splat(pos, dir, width * (1.0 + minf(speed * 0.16, 1.3)), width)
+	# Wider than the blood in it: the shader fills only part of the quad.
+	var width: float = size * _rng.randf_range(3.2, 5.2)
+	_splat(pos, dir, width * (1.0 + minf(speed * 0.16, 1.3)), width, false)
 
 
-func _splat(pos: Vector3, dir: Vector3, length: float, width: float) -> void:
+func _splat(pos: Vector3, dir: Vector3, length: float, width: float, pool: bool) -> void:
 	var color: Color = BLOOD_COLOR.darkened(_rng.randf_range(0.0, 0.3))
 	color.a = BLOOD_COLOR.a
-	_splats.stamp(_ground_transform(pos, dir, length, width, SPLAT_HEIGHT), color, Color(_rng.randf(), 0.0, 0.0, 0.0))
+	_splats.stamp(_ground_transform(pos, dir, length, width, SPLAT_HEIGHT), color, Color(_rng.randf(), 1.0 if pool else 0.0, 0.0, 0.0))
 
 
 ## `kind` is 0 for a cleat print, 1 for a scuff (see ground_mark.gdshader).
