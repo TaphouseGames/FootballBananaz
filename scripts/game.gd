@@ -595,3 +595,10 @@ func _camera_facing() -> float:
 	if not play_controller.ball_dead and ball.carrier != null:
 		_camera_team = ball.carrier.team
 	return float(_camera_team.attack_dir)
+
+
+## Puts the camera behind `team`: the ball came out of the hands of the other
+## team's man before it was his, and with nobody carrying it nothing else
+## would bring the camera back before the next snap.
+func camera_behind(team: Team) -> void:
+	_camera_team = team

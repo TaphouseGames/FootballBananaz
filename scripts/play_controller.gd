@@ -3759,11 +3759,18 @@ func _try_break_up(carrier: Player, dir: Vector3, kind: PlayerFall.Kind) -> bool
 		interceptor = null
 		game.add_stat(&"interceptions", -1)
 		_add_placement_stat("interceptions", -1)
+		game.camera_behind(offense)
+		game.audio.take_back_pick()
+		# The taunt the pick earned him goes with it.
+		if taunter == carrier:
+			taunter = null
+			taunt_victim = null
 	else:
 		_completed = false
 		catcher = null
 		game.add_stat(&"completions", -1)
 		_add_placement_stat("completions", -1)
+		game.audio.take_back_catch()
 	_catching = null
 	tackled_by = null
 	game.add_stat(&"breakups")

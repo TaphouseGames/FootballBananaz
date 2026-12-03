@@ -66,6 +66,9 @@ const QUIP_FOURTH: float = 0.6
 const QUIP_DOG: float = 0.2
 const QUIP_QB_RUN: float = 0.6
 const QUIP_INTERCEPTION: float = 0.8
+## The pieces the stadium announcer starts an interception and a catch with.
+const PA_PICK: StringName = &"by_pick"
+const PA_CATCH: StringName = &"by_catch"
 const QUIP_CONFUSED: float = 0.6
 const QUIP_HOT: float = 0.6
 const QUIP_BAD_THROW: float = 0.6
@@ -234,6 +237,9 @@ var _talk_at: int = -100000
 var _pa: AudioStreamPlayer
 var _pa_queue: Array[AudioStream] = []
 var _pa_waiting: Array[AudioStream] = []
+## The first piece of each of the two, to tell what the message is about.
+var _pa_queue_key: StringName = &""
+var _pa_waiting_key: StringName = &""
 var _pa_next_at: int = 0
 ## He has just called a first down for the team: no "first down" again as
 ## they go to the huddle.
@@ -463,6 +469,37 @@ func shout(sound: StringName) -> void:
 	_show_lines = 0
 	_announcer_queue.clear()
 	_announcer_queue.append(sound)
+
+
+## The interception they were about to call was knocked out of the defender's
+## hands before it was his, so it is no interception: what nobody has started
+## to say about it is dropped (a line being spoken is left to finish), and they
+## call the pick that got away.
+func take_back_pick() -> void:
+	_announcer_queue.erase(&"announcer_interception")
+	if _quip_pending == &"color_interception":
+		_quip_pending = &""
+	_pa_take_back(PA_PICK)
+	shout(&"announcer_near_pick")
+	quip(&"color_near_pick", QUIP_INTERCEPTION)
+
+
+## The same for a receiver's catch that was knocked out before it was his: it
+## is no catch, and what nobody has started to say about one is dropped.
+func take_back_catch() -> void:
+	if _quip_pending == &"color_catch":
+		_quip_pending = &""
+	_pa_take_back(PA_CATCH)
+
+
+## The stadium announcer drops the message that starts with `key`, unless he
+## has begun it.
+func _pa_take_back(key: StringName) -> void:
+	if _pa_waiting_key == key:
+		_pa_waiting = []
+	# Both pieces still to come: he has not said the first.
+	if _pa_queue_key == key and _pa_queue.size() == 2:
+		_pa_queue = []
 
 
 ## Tony has a thought about the play, `chance` of the time. He waits for Jim to
@@ -1079,8 +1116,10 @@ func pa(keys: Array[StringName], urgent: bool = false) -> bool:
 		pieces.append(_pick_fresh(sound, true) as AudioStream)
 	if pa_busy():
 		_pa_waiting = pieces
+		_pa_waiting_key = keys[0]
 	else:
 		_pa_queue = pieces
+		_pa_queue_key = keys[0]
 	return true
 
 
@@ -1130,6 +1169,7 @@ func _update_pa() -> void:
 		if _pa_waiting.is_empty():
 			return
 		_pa_queue = _pa_waiting
+		_pa_queue_key = _pa_waiting_key
 		_pa_waiting = []
 		_pa_next_at = Time.get_ticks_msec() + int(tuning.pa_message_gap * 1000.0)
 	if Time.get_ticks_msec() < _pa_next_at:

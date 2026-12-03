@@ -627,6 +627,18 @@ recording):
 - `chat_idle_captive_j1`: Tony, the closet is making noise again. / (a thud) FIXED it, Jim!
 - `chat_idle_captive_t1`: (muffled yelling) Does anybody else hear a GHOST, Jim? / There are no ghosts, Tony. Only consequences.
 
+A pick knocked out of the defender's hands before it was his, so the pass is
+incomplete (recorded on 2026-12-03, in place of the interception call):
+
+- `announcer_near_pick_1`: Almost PICKED off!
+- `announcer_near_pick_2`: Nearly intercepted, but it's knocked LOOSE!
+- `announcer_near_pick_3`: Had the interception and DROPPED it!
+- `announcer_near_pick_4`: Knocked loose! NO interception!
+- `color_near_pick_1`: That was RIGHT in the hands, Jim!
+- `color_near_pick_2`: So CLOSE, Jim! Somebody's gonna want THAT one back!
+- `color_near_pick_3`: The quarterback got AWAY with one there!
+- `color_near_pick_4`: You HAVE to hold on to those, Jim!
+
 ### Without "he" or "him"
 
 Every recorded line that called a player "he", "him", "that man" or "these

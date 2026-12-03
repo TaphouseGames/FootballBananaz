@@ -106,12 +106,22 @@ func _next() -> void:
 	match _case:
 		Case.BROKEN_UP:
 			tuning.catch_breakup_chance = 100.0
+			# The stadium announcer has nothing else to say and always names who caught it.
+			tuning.pa_catch_chance = 1.0
+			_game.audio._pa_queue = []
+			_game.audio._pa_waiting = []
 			_pc._complete_pass(_receiver)
 			_expect(_pc.pass_completed() and _pc.catcher == _receiver, "the catch was not counted to begin with")
+			var named: bool = _game.audio._pa_queue.size() == 2
+			_game.audio._quip_pending = &"color_catch"
 			_pc.live_time += 0.1
 			_pc._check_carrier()
 			_pc._finish_tackle(_receiver, hit, PlayerFall.Kind.HIGH, _defender, true)
 			_expect_knocked_out()
+			# No catch, so nobody goes on about one.
+			print("%-20s %-5s  the catch was %s by the stadium announcer" % [CASE_NAMES[_case], _team.team_name, "being named" if named else "not named"])
+			_expect(_game.audio._quip_pending != &"color_catch", "Tony still has his say on the catch")
+			_expect(_game.audio._pa_queue.is_empty() or _game.audio._pa_queue_key != &"by_catch", "the stadium announcer still says who caught it")
 			_expect(not _pc.pass_completed() and _pc.catcher == null, "the catch still counts")
 			_expect(_game.get_stat(&"completions") == completions, "the completion was not taken back")
 			_expect(_game.get_stat(&"fumbles") == fumbles, "it was counted as a fumble")
@@ -152,9 +162,19 @@ func _next() -> void:
 			_expect(_pc.interceptor == _defender, "the pick was not counted to begin with")
 			_pc.live_time += 0.1
 			_pc._check_carrier()
+			_expect(_game._camera_facing() == float(_pc.defense.attack_dir), "the camera did not go behind the man who picked it off")
 			_pc._finish_tackle(_defender, -hit, PlayerFall.Kind.HIGH, _receiver, true)
 			_expect_knocked_out()
 			_expect(_pc.interceptor == null, "the pick still counts")
+			_expect(_pc.taunter != _defender, "the man who dropped the pick may still taunt")
+			# No pick, so nobody calls one, and the camera is behind the offense again.
+			_expect(_game._camera_facing() == dir, "the camera stayed behind the defense")
+			_expect(not _game.audio._announcer_queue.has(&"announcer_interception"), "Jim still calls the interception")
+			_expect(_game.audio._quip_pending != &"color_interception", "Tony still has his say on the interception")
+			var audio: AudioDirector = _game.audio
+			var pa_pick: bool = (audio._pa_queue_key == AudioDirector.PA_PICK and not audio._pa_queue.is_empty()) or (audio._pa_waiting_key == AudioDirector.PA_PICK and not audio._pa_waiting.is_empty())
+			_expect(not pa_pick, "the stadium announcer still says who intercepted it (%s, %s)" % [audio._pa_queue_key, audio._pa_waiting_key])
+			_expect(_game.audio._announcer_queue.has(&"announcer_near_pick"), "Jim does not call the pick that got away")
 			_expect(_game.get_stat(&"interceptions") == interceptions, "the interception was not taken back")
 			_expect(_game.get_stat(&"fumbles") == fumbles, "it was counted as a fumble")
 			_falling = true
