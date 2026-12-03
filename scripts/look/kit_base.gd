@@ -32,6 +32,13 @@ const HEAD_UNIT: float = 0.8
 ## share of hip-to-neck below the hip joint (the crotch) up to the neck.
 const TRUNK_RINGS: int = 8
 const TRUNK_BELOW_HIP: float = 0.2
+## How much of their own bones the lower back and seat of a whole character
+## keep (see _stiffen_seat()): the rest is the pelvis, so they do not crease.
+const SEAT_OWN: float = 0.03
+## How far round to his sides the stiff part comes, in shares of how far his
+## seat stands out behind the hip joint: none of it before the first, all of it
+## from the second.
+const SEAT_ROUND: Vector2 = Vector2(-0.3, 0.45)
 const PART_OTHER: int = 0
 const PART_TRUNK: int = 1
 const PART_FOREARM: int = 2
@@ -382,6 +389,12 @@ func _bake_person(entry: Dictionary) -> void:
 	var wrist: Vector3 = _joint(skeleton, "L_Hand")
 	var thigh: Vector3 = _joint(skeleton, "L_Thigh")
 	var knee: Vector3 = _joint(skeleton, "L_Calf")
+	var lumbar: float = _joint(skeleton, "Spine01").z
+	var hip_behind: float = _joint(skeleton, "Hip").y
+	var pelvis: int = -1
+	for bind: int in skin.get_bind_count():
+		if skin.get_bind_name(bind) == "Pelvis" or (skin.get_bind_name(bind) == "" and skeleton.get_bone_name(skin.get_bind_bone(bind)) == "Pelvis"):
+			pelvis = bind
 	root.free()
 	trunk.resize(TRUNK_RINGS)
 	for ring: int in TRUNK_RINGS:
@@ -443,10 +456,66 @@ func _bake_person(entry: Dictionary) -> void:
 	_head_middle = (_head_middle + _top) / 2.0
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_CUSTOM0] = custom
+	if pelvis >= 0:
+		_stiffen_seat(points, bones, weights, per, worth, pelvis, Vector4((thigh.z + knee.z) / 2.0, trunk_low, hip, lumbar), hip_behind)
+		arrays[Mesh.ARRAY_BONES] = bones
+		arrays[Mesh.ARRAY_WEIGHTS] = weights
 	mesh = ArrayMesh.new()
 	var format: int = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 	format |= source.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+
+
+## Makes the lower back and seat of a whole character one stiff piece. As
+## rigged they are shared between the waist, the pelvis and the thighs, and a
+## player bent over at the line has those turned far apart: the hem of his
+## jersey stands off his seat and the seat of his pants is pulled out of shape.
+## Here what is behind him goes with the pelvis alone (`pelvis`, its bind), all
+## but SEAT_OWN of it: in full from the crotch to the hip joint, back to its own
+## bones by the lumbar joint above and by the middle of the thighs below
+## (`heights`: mid-thigh, crotch, hip joint, lumbar joint). His front is left
+## as it is, so the thighs still fold up under his belly. `behind` is how far
+## back the hip joint is, `worth` what each bone is (see _bone_worth()).
+func _stiffen_seat(points: PackedVector3Array, bones: PackedInt32Array, weights: PackedFloat32Array, per: int, worth: Array[Color], pelvis: int, heights: Vector4, behind: float) -> void:
+	var count: int = points.size()
+	# How far the seat stands out behind the hip joint.
+	var out: float = 0.0
+	for i: int in count:
+		var point: Vector3 = _to_kit(points[i])
+		if point.z > heights.y and point.z < heights.z:
+			out = maxf(out, point.y - behind)
+	if out <= 0.0:
+		return
+	for i: int in count:
+		# By where it is, not which way it faces: the places of a seam share a
+		# spot but not a normal, and must stay together.
+		var point: Vector3 = _to_kit(points[i])
+		if point.z <= heights.x or point.z >= heights.w:
+			continue
+		var share: float = smoothstep(heights.x, heights.y, point.z) * (1.0 - smoothstep(heights.z, heights.w, point.z))
+		share *= smoothstep(out * SEAT_ROUND.x, out * SEAT_ROUND.y, point.y - behind)
+		# A hand or a sleeve hanging beside the hip is not his seat.
+		var arm: float = 0.0
+		for k: int in per:
+			arm += (worth[bones[i * per + k]].b + worth[bones[i * per + k]].g) * weights[i * per + k]
+		share *= (1.0 - smoothstep(0.0, 0.3, arm)) * (1.0 - SEAT_OWN)
+		if share <= 0.0:
+			continue
+		var slot: int = -1
+		var least: int = i * per
+		for k: int in per:
+			var at: int = i * per + k
+			weights[at] *= 1.0 - share
+			if bones[at] == pelvis:
+				slot = at
+			if weights[at] < weights[least]:
+				least = at
+		if slot < 0:
+			# No pelvis among his bones: it takes the place of the weakest, and
+			# the little that one had with it.
+			slot = least
+			bones[slot] = pelvis
+		weights[slot] += share
 
 
 ## How far `point` is from the line of a bone from `from` to `to`, or 0 if it is
