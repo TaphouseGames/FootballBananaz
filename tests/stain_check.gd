@@ -121,6 +121,17 @@ func _check_settle() -> void:
 	_pc.line_up_kickoff()
 	_pc.process_mode = Node.PROCESS_MODE_DISABLED
 	_expect(fx.drops_in_flight() == 0, "drops still in the air as the teams line up for a kickoff")
+	# Dust and stars are out of the picture too, and nothing new is thrown up.
+	fx.dust_puff(Vector3(30.0, 0.0, 5.0), Vector3.RIGHT, 1.0)
+	fx.daze_impact(Vector3(32.0, 0.0, 5.0), Vector3.RIGHT, 6.0)
+	_expect(fx.dust_showing() == 3, "%d bursts showing from a puff and a daze, not 3" % fx.dust_showing())
+	fx.settle()
+	_expect(fx.dust_showing() == 0, "%d bursts of dust still showing after settle()" % fx.dust_showing())
+	fx.dust_puff(Vector3(30.0, 0.0, 5.0), Vector3.RIGHT, 1.0)
+	_pc.process_mode = Node.PROCESS_MODE_INHERIT
+	_pc.line_up_kickoff()
+	_pc.process_mode = Node.PROCESS_MODE_DISABLED
+	_expect(fx.dust_showing() == 0, "dust still showing as the teams line up for a kickoff")
 
 
 func _check_layers() -> void:

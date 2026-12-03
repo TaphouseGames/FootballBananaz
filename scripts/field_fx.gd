@@ -128,8 +128,9 @@ func blood_burst(pos: Vector3, dir: Vector3, drops: int, pool: bool) -> void:
 
 
 ## Everything still in the air is on the turf at once: each drop where it was
-## going to land, and the dust gone. Called as the teams line up, so nothing of
-## the last play lands in the picture of the next one.
+## going to land, and the dust and stars out of the picture until the next burst.
+## Called as the teams line up, so nothing of the last play lands in the picture
+## of the next one.
 func settle() -> void:
 	if NetEvents.recording:
 		NetEvents.tell(NetEvents.Part.FX, &"settle", [])
@@ -145,14 +146,23 @@ func settle() -> void:
 	if _drops != null:
 		_drops.visible_instance_count = 0
 	for burst: CPUParticles3D in _dust + _star_bursts + _puffs:
+		# Not restart(): that throws a first frame of the burst out again.
 		burst.emitting = false
-		burst.restart()
-		burst.emitting = false
+		burst.visible = false
 
 
 ## How many drops are still in the air.
 func drops_in_flight() -> int:
 	return _drop_pos.size()
+
+
+## How many bursts of dust and stars are in the picture.
+func dust_showing() -> int:
+	var showing: int = 0
+	for burst: CPUParticles3D in _dust + _star_bursts + _puffs:
+		if burst.visible:
+			showing += 1
+	return showing
 
 
 ## How many cleat prints, scuffs and splats have been left so far (each stops
@@ -182,10 +192,12 @@ func daze_impact(pos: Vector3, dir: Vector3, speed: float) -> void:
 	dust.direction = (along + Vector3(0.0, 0.7, 0.0)).normalized()
 	dust.initial_velocity_min = 1.5 * force
 	dust.initial_velocity_max = 6.0 * force
+	dust.visible = true
 	dust.restart()
 	var stars: CPUParticles3D = _star_bursts[_next_impact]
 	stars.position = Vector3(pos.x, 0.5, pos.z) + along * 1.2
 	stars.direction = (Vector3.UP + along * 0.5).normalized()
+	stars.visible = true
 	stars.restart()
 	_next_impact = (_next_impact + 1) % IMPACT_POOL
 	_mark(pos + along * 1.2, along, _rng.randf_range(2.6, 3.4), _rng.randf_range(1.0, 1.4), DIRT_COLOR, 1.0)
@@ -216,6 +228,7 @@ func dust_puff(pos: Vector3, dir: Vector3, force: float) -> void:
 		puff.spread = 80.0
 	puff.initial_velocity_min = 0.8 * force
 	puff.initial_velocity_max = 2.6 * force
+	puff.visible = true
 	puff.restart()
 
 
@@ -286,6 +299,7 @@ func _make_burst(mesh: Mesh, material: Material, amount: int, lifetime: float) -
 	burst.one_shot = true
 	burst.explosiveness = 0.95
 	burst.emitting = false
+	burst.visible = false
 	add_child(burst)
 	return burst
 
