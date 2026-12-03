@@ -119,6 +119,22 @@ extends Resource
 ## How long the arm stays out. The carrier can still steer.
 @export var stiff_arm_time: float = 0.5
 @export var stiff_arm_speed_scale: float = 0.9
+## A carrier who jumps at the wall and presses jump again in the air next to
+## it (his middle within wall_kick_range yards of its face, and the stick not
+## leaned away from it by wall_kick_lean or more) plants a foot on it and
+## flies back infield: wall_kick_angle degrees off the wall, the way he was
+## running along it, at wall_kick_speed_scale times his speed for
+## wall_kick_time seconds. He leaves it at the height his jump had him at,
+## goes up wall_kick_height yards more over the line down to the turf, and
+## cannot steer until he lands. On his feet next to the wall with the stick
+## leaned at it, one press does both. It shares move_cooldown with the spin
+## and the stiff arm.
+@export var wall_kick_range: float = 1.2
+@export_range(0.0, 1.0) var wall_kick_lean: float = 0.3
+@export var wall_kick_angle: float = 45.0
+@export var wall_kick_time: float = 0.55
+@export var wall_kick_speed_scale: float = 1.35
+@export var wall_kick_height: float = 0.6
 ## Securing the ball (one press): both arms round it, shoulder down, for
 ## secure_time seconds. He is this much faster for it.
 @export var secure_speed_scale: float = 1.15
@@ -138,6 +154,7 @@ extends Resource
 @export var dive_stamina_cost: float = 0.08
 @export var spin_stamina_cost: float = 0.10
 @export var stiff_arm_stamina_cost: float = 0.10
+@export var wall_kick_stamina_cost: float = 0.10
 @export_range(0.0, 1.0) var move_min_strength: float = 0.3
 ## Seconds from the press before he can do it again.
 @export var secure_cooldown: float = 2.5
@@ -486,6 +503,10 @@ extends Resource
 ## Tackle chance multiplier for a tackler who runs into a stiff arm (strength rating).
 @export var stiff_arm_tackle_scale_low: float = 0.6
 @export var stiff_arm_tackle_scale_high: float = 0.1
+## Tackle chance multiplier while a carrier springs off the wall (juke rating):
+## the tackler who had him pinned to it goes by.
+@export var wall_kick_tackle_scale_low: float = 0.7
+@export var wall_kick_tackle_scale_high: float = 0.2
 ## Multiplies jump_height (juke rating). With hurdle_clear_height this is what
 ## decides how much of his jump a carrier spends above a diving tackler.
 @export var jump_height_scale_low: float = 0.5
@@ -1512,6 +1533,15 @@ extends Resource
 ## (hurdle_clear_height) when the dive gets there.
 @export var ai_edge_hurdle_range: float = 3.5
 @export var ai_edge_hurdle_chance: float = 0.37
+## A carrier within ai_edge_wall_kick_reach yards of the wall, with a tackler
+## closing on him from infield or ahead inside ai_edge_wall_kick_range, makes
+## for the wall with this chance (at full edge), jumps at it and kicks off it.
+## He gives it up if he has not got there after ai_edge_wall_kick_patience
+## seconds.
+@export var ai_edge_wall_kick_reach: float = 4.5
+@export var ai_edge_wall_kick_range: float = 5.5
+@export var ai_edge_wall_kick_chance: float = 0.6
+@export var ai_edge_wall_kick_patience: float = 1.2
 ## At full edge these multiply ai_cover_bust_chance and ai_blown_coverage_chance.
 @export var ai_edge_bust_scale: float = 0.6
 @export var ai_edge_blown_scale: float = 0.5

@@ -47,6 +47,7 @@ const PRESETS: Dictionary[StringName, Array] = {
 	&"celebrate": [[0.3, 0.0, 0.07, 0.0]],
 	&"taunt": [[0.3, 0.0, 0.07, 0.0]],
 	&"hurdle": [[0.35, 0.2, 0.1, 0.0]],
+	&"wall_kick": [[0.2, 0.5, 0.1, 0.0]],
 	&"buzzer": [[0.3, 0.3, 0.4, 0.0]],
 }
 ## The steady level of a drag: the weak and the strong motor.

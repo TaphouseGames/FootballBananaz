@@ -227,6 +227,31 @@ func _check_loose_ball() -> void:
 	var pace: Vector3 = ball.loose_velocity()
 	print("loose ball:   off the wall at (%.1f, %.1f) from (9.0, 3.0)" % [pace.x, pace.z])
 	_expect(pace.x > 4.0 and pace.z < 0.0, "a ball that met the wall at an angle did not carry on along it")
+	# A tipped ball that will meet the wall on its way down: where it is said
+	# to land moves to where it does land, on the field, the moment it comes
+	# off the wall. A fumble has no such spot, and gets none.
+	ball.position = Vector3(50.0, 1.8, side - 2.0)
+	ball.tip(Vector3(0.0, 3.0, 8.0))
+	var first: Vector3 = ball.target_point
+	_expect(first.z > side, "the test's tipped ball is not headed past the wall")
+	var met: bool = false
+	for i: int in 200:
+		ball.integrate(DT)
+		if ball.hit_wall:
+			met = true
+			_expect(ball.target_point.z < side - 0.2, "off the wall, a tipped ball is still said to land past it (z %.1f, the wall is at %.1f)" % [ball.target_point.z, side])
+			_expect(ball.landing_marker.visible, "off the wall, the landing marker is gone")
+		if ball.grounded:
+			break
+	_expect(met, "the tipped ball never met the wall")
+	var off: float = Vector2(ball.position.x - ball.target_point.x, ball.position.z - ball.target_point.z).length()
+	print("tipped ball:  said to land at z %.1f, then %.1f off the wall; landed %.2f yd from there" % [first.z, ball.target_point.z, off])
+	_expect(ball.grounded and off < 0.5, "a tipped ball off the wall landed %.2f yd from where it was said to" % off)
+	ball.position = Vector3(50.0, 1.8, side - 2.0)
+	ball.fumble(Vector3(0.0, 3.0, 8.0))
+	var said: Vector3 = ball.target_point
+	_run_ball(ball, 40)
+	_expect(ball.target_point == said and not ball.landing_marker.visible, "a fumble off the wall was given a landing spot")
 	# Into a corner.
 	var end: float = _tuning.field_length + _tuning.end_zone_depth + _tuning.wall_gap
 	ball.position = Vector3(end - 1.5, 0.6, side - 1.5)

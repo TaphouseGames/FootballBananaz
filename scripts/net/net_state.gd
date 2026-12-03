@@ -30,6 +30,8 @@ const PLAYER: Array[Array] = [
 	# And what a move of his own goes by (HumanController.net_predict).
 	[&"move_cooldown", "f"], [&"jump_cooldown", "f"], [&"secure_cooldown", "f"],
 	[&"dive_strength", "f"], [&"spin_strength", "f"], [&"stiff_arm_strength", "f"],
+	# The height of a kick off the wall (Player.air_height).
+	[&"wall_kick_from", "f"], [&"wall_kick_strength", "f"],
 ]
 ## After a player's own: the seat of the person playing him (-1 nobody), his job
 ## on offense (-1 none) and how long he blocks first, his job on defense (-1

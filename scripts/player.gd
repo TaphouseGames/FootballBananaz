@@ -7,7 +7,7 @@ extends Node3D
 ## DRAGGING: a ball carrier wrapped up but still churning forward.
 ## HOLDING: the tackler hanging on to him.
 ## SPINNING, STIFF_ARM: ball-carrier moves. A dive with the ball ends the play.
-enum State { NORMAL, DIVING, DOWN, SHOVING, JUMPING, DRAGGING, HOLDING, SPINNING, STIFF_ARM }
+enum State { NORMAL, DIVING, DOWN, SHOVING, JUMPING, DRAGGING, HOLDING, SPINNING, STIFF_ARM, WALL_KICK }
 
 const JERSEY_SHADER: Shader = preload("res://assets/player/player_jersey.gdshader")
 ## Looks a player can have, picked by his name so he keeps his from game to
@@ -188,6 +188,9 @@ var jump_strength: float = 1.0
 var dive_strength: float = 1.0
 var spin_strength: float = 1.0
 var stiff_arm_strength: float = 1.0
+var wall_kick_strength: float = 1.0
+## How high his feet were when he left the wall (see air_height).
+var wall_kick_from: float = 0.0
 var jump_cooldown: float = 0.0
 var tackle_cooldown: float = 0.0
 ## Above 0 during a dive and for a moment after landing: the dive still reaches
@@ -870,6 +873,10 @@ func air_height() -> float:
 #	if state == State.DIVING and jump_dive and dive_duration > 0.0:
 #		var fallen: float = clampf(1.0 - state_timer / dive_duration, 0.0, 1.0)
 #		return dive_start_height * (1.0 - fallen * fallen)
+	if state == State.WALL_KICK:
+		# Off the wall: down from where he left it, over a hump of its own.
+		var flown: float = clampf(1.0 - state_timer / maxf(tuning.wall_kick_time, 0.01), 0.0, 1.0)
+		return wall_kick_from * (1.0 - flown) + 4.0 * tuning.wall_kick_height * wall_kick_strength * flown * (1.0 - flown)
 	if state != State.JUMPING:
 		return 0.0
 	var t: float = clampf(1.0 - state_timer / tuning.jump_time, 0.0, 1.0)
@@ -1039,6 +1046,59 @@ func start_stiff_arm(side: float) -> bool:
 	return true
 
 
+## Whether a jump pressed now, with the stick at `lean`, is a kick off the wall
+## instead: he has the ball and is next to the wall. In the air from a jump
+## that is enough, unless he leans away from it; on his feet he has to lean at it.
+func can_wall_kick(lean: Vector3) -> bool:
+	if not has_ball or frozen or move_cooldown > 0.0:
+		return false
+	if state != State.NORMAL and state != State.JUMPING:
+		return false
+	if Stadium.wall_distance(tuning, position.x, position.z) < -tuning.wall_kick_range:
+		return false
+	lean.y = 0.0
+	var at_wall: float = lean.limit_length(1.0).dot(-Stadium.wall_normal(tuning, position.x, position.z))
+	if state == State.JUMPING:
+		return at_wall > -tuning.wall_kick_lean
+	return at_wall >= tuning.wall_kick_lean
+
+
+## A foot on the wall and off it: he flies back infield, tuning.wall_kick_angle
+## off the wall, the way his run (or else `lean`) takes him along it, and for
+## tuning.wall_kick_time he is in the air and cannot steer (see air_height).
+## Square at the wall with nothing to say which way along it, he goes the way
+## his team attacks. Short of stamina it is slower and lower and takes less off
+## the tackle (PlayController._attempt_tackle). It is neither a dive nor a
+## fall, so the wall never flattens him.
+func start_wall_kick(lean: Vector3) -> bool:
+	if not can_wall_kick(lean):
+		return false
+	var normal: Vector3 = Stadium.wall_normal(tuning, position.x, position.z)
+	var along: Vector3 = Vector3.UP.cross(normal)
+	var run: float = velocity.dot(along)
+	if absf(run) < 0.6:
+		run = lean.dot(along)
+	if absf(run) < 0.1:
+		run = Vector3(float(team.attack_dir), 0.0, 0.0).dot(along)
+	if run < 0.0:
+		along = -along
+	wall_kick_from = air_height()
+	wall_kick_strength = move_strength(tuning.wall_kick_stamina_cost)
+	state = State.WALL_KICK
+	state_timer = tuning.wall_kick_time
+	move_cooldown = tuning.move_cooldown
+	# The foot that is on the wall: +1 his own left, -1 his right.
+	move_side = 1.0 if Vector3.UP.cross(along).dot(normal) < 0.0 else -1.0
+	turbo_active = false
+	var angle: float = deg_to_rad(tuning.wall_kick_angle)
+	var way: Vector3 = along * cos(angle) + normal * sin(angle)
+	# No slower than he came in, turbo or not.
+	var speed: float = maxf(velocity.length(), max_speed())
+	velocity = way * speed * lerpf(1.0, tuning.wall_kick_speed_scale, wall_kick_strength)
+	facing = way
+	return true
+
+
 ## True when `other` stands on the side the stiff arm is pointing to.
 func stiff_arm_covers(other: Player) -> bool:
 	if state != State.STIFF_ARM:
@@ -1155,6 +1215,12 @@ func _step(delta: float) -> void:
 			state_timer -= delta
 			if state_timer <= 0.0:
 				state = State.NORMAL
+		State.WALL_KICK:
+			# The speed he left the wall with, on the line he left it on.
+			state_timer -= delta
+			if state_timer <= 0.0:
+				state = State.NORMAL
+				jump_cooldown = tuning.jump_cooldown
 		State.JUMPING:
 			state_timer -= delta
 			if state_timer <= 0.0:

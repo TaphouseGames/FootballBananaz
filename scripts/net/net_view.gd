@@ -62,12 +62,13 @@ const SERVERS_OWN: Array[StringName] = [&"flair_timer", &"pump_timer", &"catch_t
 ## a dive of his own that was run ahead here too.)
 const OWN_STATES: Array[Player.State] = [
 	Player.State.NORMAL, Player.State.DIVING, Player.State.SPINNING, Player.State.STIFF_ARM,
-	Player.State.JUMPING, Player.State.SHOVING,
+	Player.State.JUMPING, Player.State.SHOVING, Player.State.WALL_KICK,
 ]
 ## The sound of a move he starts.
 const MOVE_SOUNDS: Dictionary[Player.State, StringName] = {
 	Player.State.DIVING: &"dive", Player.State.JUMPING: &"jump", Player.State.SPINNING: &"spin",
 	Player.State.STIFF_ARM: &"spin", Player.State.SHOVING: &"shove",
+	Player.State.WALL_KICK: &"jump",
 }
 ## States shown for which the server's word of something done here already is
 ## waited for, and ticks before another landing can be one of its own.
@@ -450,6 +451,9 @@ func _start_move() -> void:
 	if _own.state == Player.State.SHOVING:
 		game.rumble.play_mine(&"shove", _own)
 		swallow(NetEvents.Part.RUMBLE, &"play_mine", &"shove")
+	elif _own.state == Player.State.WALL_KICK:
+		game.rumble.play_mine(&"wall_kick", _own)
+		swallow(NetEvents.Part.RUMBLE, &"play_mine", &"wall_kick")
 
 
 ## The person has let go of a pass: the arm, the sound and the gamepad now, as

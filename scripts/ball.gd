@@ -290,10 +290,17 @@ func tip(p_velocity: Vector3) -> void:
 	_loose_velocity = p_velocity
 	_wild = false
 	grounded = false
+	_aim_landing()
+
+
+## Where and when a tipped ball lands, going as it is now: `target_point` and
+## the landing marker move there.
+func _aim_landing() -> void:
+	var pace: Vector3 = _loose_velocity
 	var height: float = maxf(position.y - GROUND_HEIGHT, 0.0)
-	_tip_time = (p_velocity.y + sqrt(p_velocity.y * p_velocity.y + 2.0 * _gravity * height)) / _gravity
+	_tip_time = (pace.y + sqrt(pace.y * pace.y + 2.0 * _gravity * height)) / _gravity
 	_tip_elapsed = 0.0
-	target_point = flat_position() + Vector3(p_velocity.x, 0.0, p_velocity.z) * _tip_time
+	target_point = flat_position() + Vector3(pace.x, 0.0, pace.z) * _tip_time
 	landing_marker.visible = true
 	landing_marker.global_position = target_point + Vector3(0.0, 0.06, 0.0)
 	landing_marker.reset_physics_interpolation()
@@ -385,6 +392,10 @@ func integrate(delta: float) -> bool:
 				position.z = before.z
 				_loose_velocity = _off_wall(_loose_velocity)
 				floor_now = floor_before
+				hit_wall = true
+				if not _wild and not grounded and landing_marker.visible:
+					# A tipped ball still in the air: it comes down somewhere else now.
+					_aim_landing()
 				bounced.emit(clampf(Vector2(_loose_velocity.x, _loose_velocity.z).length() / 8.0, 0.0, 1.0))
 			if position.y <= floor_now:
 				position.y = floor_now

@@ -1080,7 +1080,8 @@ func update(delta: float, instant: bool) -> void:
 			_taunt()
 	if _talk_timer > 0.0:
 		_talking()
-	var jumping: bool = player.state == Player.State.JUMPING
+	# Flying off the wall he comes down like one who jumped.
+	var jumping: bool = player.state == Player.State.JUMPING or player.state == Player.State.WALL_KICK
 	if _was_jumping and not jumping and not instant:
 		_land_timer = LAND_TIME
 	_was_jumping = jumping
@@ -1767,6 +1768,10 @@ func _build_pose(delta: float) -> void:
 			_mode = 19
 			_locomotion(delta)
 			_stiff_arm()
+			return
+		Player.State.WALL_KICK:
+			_mode = 23
+			_wall_kick()
 			return
 		Player.State.DRAGGING:
 			# Head down, driving the legs with a tackler on his back.
@@ -3099,6 +3104,48 @@ func _spin() -> void:
 	_pose[B.HEAD].x -= 8.0
 	_pose[B.ARM_R] = Vector3(-20.0, 30.0, -70.0)
 	_pose[B.FORE_R] = Vector3(0.0, -105.0, 0.0)
+
+
+## Off the wall, in the air all the way. First the kick: the leg on the wall's
+## side is out to it and straightens, the other knee is up and across, and he
+## leans away from the wall with the ball wrapped up. Then the flight: laid
+## out along his line, the kicking leg trailing straight behind him and the
+## knee still up in front. Last, both legs come under him for the turf. Built
+## for the wall on his right and mirrored for one on his left.
+func _wall_kick() -> void:
+	_rate = 30.0
+	_ground = 0.0
+	# 0 with his foot on the wall, 1 as he lands.
+	var t: float = clampf(1.0 - player.state_timer / maxf(player.tuning.wall_kick_time, 0.01), 0.0, 1.0)
+	var fly: float = smoothstep(0.08, 0.32, t)
+	var land: float = smoothstep(0.7, 1.0, t)
+	# The kicking leg: bent against the wall, out to the side; then straight
+	# back behind him; then down under him.
+	var thigh_r: Vector3 = Vector3(-30.0, 0.0, 44.0).lerp(Vector3(34.0, 0.0, 12.0), fly).lerp(Vector3(-10.0, 0.0, 0.0), land)
+	var shin_r: float = lerpf(lerpf(70.0, 8.0, fly), 18.0, land)
+	# The other knee: up in front of him, then reaching for the turf.
+	var thigh_l: float = lerpf(lerpf(-50.0, -72.0, fly), -22.0, land)
+	var shin_l: float = lerpf(lerpf(80.0, 96.0, fly), 26.0, land)
+	_pose[B.THIGH_R] = thigh_r
+	_pose[B.SHIN_R] = Vector3(shin_r, 0.0, 0.0)
+	_pose[B.FOOT_R] = Vector3(lerpf(lerpf(-10.0, 44.0, fly), 6.0, land), 0.0, 0.0)
+	_pose[B.THIGH_L] = Vector3(thigh_l, 0.0, 0.0)
+	_pose[B.SHIN_L] = Vector3(shin_l, 0.0, 0.0)
+	_pose[B.FOOT_L] = Vector3(lerpf(30.0, 4.0, land), 0.0, 0.0)
+	# Leaning away from the wall off the kick, then forward along his flight.
+	var away: float = (1.0 - fly) * 26.0 + fly * (1.0 - land) * 8.0
+	var forward: float = lerpf(lerpf(6.0, 34.0, fly), 10.0, land)
+	_pose[B.SPINE] = Vector3(forward, 0.0, -away)
+	_pose[B.CHEST] = Vector3(forward * 0.4, 0.0, -away * 0.5)
+	_pose[B.HEAD] = Vector3(-forward * 0.9, 0.0, away * 0.6)
+	# The free arm (the wall's side): off the wall with the foot, then thrown
+	# back along his body.
+	_pose[B.ARM_R] = Vector3(-40.0, 0.0, -30.0).lerp(Vector3(46.0, 0.0, -68.0), fly).lerp(Vector3(-10.0, 0.0, -70.0), land)
+	_pose[B.FORE_R] = Vector3(0.0, lerpf(-50.0, -14.0, fly), 0.0)
+	_tuck_ball()
+	if player.move_side > 0.0:
+		_mirror()
+		_ball_hand = B.HAND_R
 
 
 ## Securing the ball: shoulders down and forward into the run, head up enough

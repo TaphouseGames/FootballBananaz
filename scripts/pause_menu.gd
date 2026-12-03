@@ -37,7 +37,7 @@ const CONTROLS: Array[Array] = [
 		["(LB) (RB)", "Stiff arm to the left, to the right"],
 		["(X)", "Dive, down where you land. On a kick return in your own end zone: touchback"],
 		["(A)", "Lower the shoulder: a short burst of speed with fewer fumbles, and the strong run over weaker tacklers and shake them off. Recharges slowly"],
-		["(Y)", "Jump"],
+		["(Y)", "Jump. Again in the air next to the wall: kick off it and fly back infield"],
 		["LT", "Lateral: pitch it to the nearest teammate level with or behind you. Risky in a crowd"],
 		# TODO(jump-dive): shelved 2026-11-19. Re-enable or delete once we decide whether to keep it.
 #		["(X) in the air", "Jump dive: faster and further, but you get up injured"],

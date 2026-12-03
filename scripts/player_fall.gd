@@ -284,7 +284,7 @@ func update(player: Player, body: Node3D, delta: float, instant: bool) -> void:
 
 	var blend: float = 1.0 - exp(-rate * delta)
 	_quat = _quat.slerp(target, blend).normalized()
-	if player.state == Player.State.JUMPING:
+	if player.state == Player.State.JUMPING or player.state == Player.State.WALL_KICK:
 		# The arc is exact, not eased, so take-off and landing look crisp.
 		_out_height = STAND_HEIGHT + player.air_height()
 		_dive_base = STAND_HEIGHT

@@ -95,6 +95,12 @@ var _bail_rolled: bool = false
 ## thinks about jumping a dive.
 var _lane_timer: float = 0.0
 var _hurdle_timer: float = 0.0
+var _wall_kick_timer: float = 0.0
+## A carrier making for the wall to kick off it (see _plans_wall_kick): on his
+## way to it, then in the air from his jump at it. And how long he has been at it.
+enum WallPlan { NONE, RUN, JUMP }
+var _wall_plan: WallPlan = WallPlan.NONE
+var _wall_plan_time: float = 0.0
 # TODO(jump-dive): shelved 2026-11-19. Re-enable or delete once we decide whether to keep it.
 ### What he went up meaning to jump dive at: a man (`_leap_target`), the pass
 ### coming down, or straight ahead for the line.
@@ -225,9 +231,12 @@ func think(pc: PlayController, delta: float) -> void:
 	_decision_timer = maxf(_decision_timer - delta, 0.0)
 	_lane_timer = maxf(_lane_timer - delta, 0.0)
 	_hurdle_timer = maxf(_hurdle_timer - delta, 0.0)
+	_wall_kick_timer = maxf(_wall_kick_timer - delta, 0.0)
 	# TODO(jump-dive): shelved 2026-11-19. Re-enable or delete once we decide whether to keep it.
 #	if _leap != Leap.NONE:
 #		_think_leap(pc)
+	if _wall_plan == WallPlan.JUMP:
+		_wall_kick_from_jump(pc)
 	# A stiff arm is done on the run, so the brain keeps steering through it.
 	if not player.can_act() and player.state != Player.State.STIFF_ARM:
 		return
@@ -1361,6 +1370,11 @@ func _carry(pc: PlayController) -> void:
 	var edge: float = tuning.half_width() - 3.0
 	if absf(player.position.z) > edge:
 		steer.z -= signf(player.position.z) * 2.0
+	if _wall_plan == WallPlan.RUN:
+		# Making for the wall to kick off it: at it, and on up the field.
+		_wall_plan_time += _delta
+		steer = forward * 0.7 - Stadium.wall_normal(tuning, player.position.x, player.position.z)
+		at_hole = false
 	if at_hole:
 		# Behind the line on a run at a hole: when his blockers have opened a
 		# lane he runs at the middle of it. With none open he runs as he
@@ -1371,9 +1385,12 @@ func _carry(pc: PlayController) -> void:
 		if lane.y >= tuning.ai_hole_min_room and absf(lane.x - player.position.z) <= tuning.hole_pull_range:
 			steer.z += clampf(lane.x - player.position.z, -1.0, 1.0) * tuning.ai_hole_pull
 	player.move_input = steer.normalized()
-	player.wants_turbo = nearest < tuning.ai_turbo_range
+	player.wants_turbo = nearest < tuning.ai_turbo_range or _wall_plan == WallPlan.RUN
 
 	if nearest_opponent == null or not player.can_act():
+		return
+	if _wall_plan == WallPlan.RUN:
+		_jump_at_wall(pc)
 		return
 	if _dive_for_the_line(pc, nearest):
 		pc.do_dive(player, forward)
@@ -1384,6 +1401,8 @@ func _carry(pc: PlayController) -> void:
 #	if _leap_for_the_line(pc, nearest):
 #		return
 	if _hurdles(pc):
+		return
+	if _plans_wall_kick(pc, nearest_opponent, nearest):
 		return
 	_bursts_away(pc, nearest_opponent, nearest)
 	if _secures(pc, nearest_opponent, nearest):
@@ -1573,6 +1592,82 @@ func _hurdles(pc: PlayController) -> bool:
 			return true
 		return false
 	return false
+
+
+## The sharper carrier who is being squeezed to the wall uses it: with a
+## tackler closing on him from infield or from ahead, and the wall near enough,
+## he makes for it (see _carry), jumps at it (_jump_at_wall) and kicks off it
+## out of the jump (_wall_kick_from_jump), back infield past the man. He
+## thinks about it once per tackler closing in, like the hurdle. True on the
+## tick he makes up his mind to.
+func _plans_wall_kick(pc: PlayController, opponent: Player, dist: float) -> bool:
+	var edge: float = pc.cpu_edge(player)
+	if edge <= 0.0 or _wall_kick_timer > 0.0 or dist > tuning.ai_edge_wall_kick_range:
+		return false
+	if not player.has_ball or player.move_cooldown > 0.0 or player.jump_cooldown > 0.0:
+		return false
+	if -Stadium.wall_distance(tuning, player.position.x, player.position.z) > tuning.ai_edge_wall_kick_reach:
+		return false
+	var normal: Vector3 = Stadium.wall_normal(tuning, player.position.x, player.position.z)
+	# Only off the walls along the sides: off an end wall, infield is backward.
+	if absf(normal.x) > 0.3:
+		return false
+	var to: Vector3 = opponent.position - player.position
+	to.y = 0.0
+	var forward: Vector3 = Vector3(float(player.team.attack_dir), 0.0, 0.0)
+	# The man has to be infield of him or in front of him, and coming: one
+	# behind him, or between him and the wall, the wall does nothing about.
+	if to.dot(normal) < 0.5 and to.dot(forward) < 1.0:
+		return false
+	if to.dot(forward) < -1.5 or (opponent.velocity - player.velocity).dot(to) >= 0.0:
+		return false
+	_wall_kick_timer = 0.8
+	if randf() >= tuning.ai_edge_wall_kick_chance * edge:
+		return false
+	pc.game.add_stat(&"wall_kick_plans")
+	_wall_plan = WallPlan.RUN
+	_wall_plan_time = 0.0
+	return true
+
+
+## On his way to the wall: he jumps when the jump will have him up against it
+## at about the top, and gives the wall up if it is taking too long.
+func _jump_at_wall(pc: PlayController) -> void:
+	if _wall_plan_time > tuning.ai_edge_wall_kick_patience or not player.has_ball:
+		_wall_plan = WallPlan.NONE
+		return
+	var normal: Vector3 = Stadium.wall_normal(tuning, player.position.x, player.position.z)
+	# How far his middle still has to go before it is as near as it gets.
+	var left: float = -Stadium.wall_distance(tuning, player.position.x, player.position.z) - tuning.wall_standoff - player.extra_radius
+	var into: float = -player.velocity.dot(normal)
+	if left > maxf(into, 0.0) * tuning.jump_time * 0.5 + 0.2:
+		return
+	if player.jump_cooldown > 0.0:
+		return
+	# (The jump itself may only start once everybody has thought this tick.)
+	pc.do_jump(player)
+	_wall_plan = WallPlan.JUMP
+	_wall_plan_time = 0.0
+
+
+## In the air from his jump at the wall: he kicks off it as soon as he is next
+## to it and well off the turf, and no later than the jump lets him.
+func _wall_kick_from_jump(pc: PlayController) -> void:
+	if player.state != Player.State.JUMPING:
+		# Not up yet, or the jump never came, or it is over.
+		_wall_plan_time += _delta
+		if _wall_plan_time > 0.1:
+			_wall_plan = WallPlan.NONE
+		return
+	_wall_plan_time = 1.0
+	var normal: Vector3 = Stadium.wall_normal(tuning, player.position.x, player.position.z)
+	if not player.can_wall_kick(-normal):
+		return
+	var done: float = 1.0 - player.state_timer / maxf(tuning.jump_time, 0.01)
+	if done < 0.35:
+		return
+	_wall_plan = WallPlan.NONE
+	pc.do_wall_kick(player, -normal)
 
 
 ## Whether a jump started now would have his feet over the diving `opponent`
@@ -2597,6 +2692,8 @@ func _reset() -> void:
 	_bail_rolled = false
 	_lane_timer = 0.0
 	_hurdle_timer = 0.0
+	_wall_kick_timer = 0.0
+	_wall_plan = WallPlan.NONE
 	_escaping = false
 	run_kind = &""
 	_decision_timer = 0.0

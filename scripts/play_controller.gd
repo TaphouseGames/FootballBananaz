@@ -1391,6 +1391,11 @@ func simulate(delta: float) -> void:
 	if not ball_dead:
 		if ball.hit_wall and phase == Phase.AIR:
 			_pass_off_wall()
+		elif ball.hit_wall and phase == Phase.TIPPED and not ball.grounded:
+			# A tipped ball off the wall comes down somewhere else: everyone
+			# who was going for it looks again.
+			for player: Player in players:
+				player.brain.on_tip()
 		if arrived:
 			_resolve_pass_arrival()
 		else:
@@ -3340,6 +3345,24 @@ func do_spin(player: Player, side: float, juke: bool = false) -> void:
 		game.audio.action(player, &"spin")
 
 
+## A carrier next to the wall, with the stick at it: a foot on the wall and
+## back infield (Player.start_wall_kick). `lean` is where the stick points.
+func do_wall_kick(player: Player, lean: Vector3) -> void:
+	if _thinking:
+		_queued_actions.append(do_wall_kick.bind(player, lean))
+		return
+	if not player.start_wall_kick(lean):
+		return
+	if not _picture():
+		game.add_stat(&"wall_kicks")
+		game.audio.action(player, &"jump")
+		# Dust off the wall where his foot met it.
+		var normal: Vector3 = Stadium.wall_normal(tuning, player.position.x, player.position.z)
+		var foot: Vector3 = player.position - normal * -Stadium.wall_distance(tuning, player.position.x, player.position.z)
+		game.field.fx.dust_puff(foot + Vector3(0.0, player.wall_kick_from + 0.3, 0.0), normal, 1.0)
+		game.rumble.play_mine(&"wall_kick", player)
+
+
 func do_secure(player: Player) -> void:
 	if _thinking:
 		_queued_actions.append(do_secure.bind(player))
@@ -3497,7 +3520,8 @@ func _check_hit(attacker: Player, victim: Player, offset: Vector3, dist: float) 
 		if is_carrier:
 			# A carrier in the air hurdles the dive if he is high enough when it
 			# gets to him: a matter of timing, and of how high he jumps (juke rating).
-			if victim.is_airborne() and attacker.tackle_cooldown <= 0.0:
+			# Flying off the wall counts as much as a jump.
+			if (victim.is_airborne() or victim.state == Player.State.WALL_KICK) and attacker.tackle_cooldown <= 0.0:
 				if victim.air_height() >= tuning.hurdle_clear_height:
 					attacker.tackle_cooldown = tuning.tackle_retry_time
 					game.add_stat(&"hurdles")
@@ -3566,6 +3590,10 @@ func _attempt_tackle(tackler: Player, carrier: Player, big_hit: bool) -> void:
 	var spinning: bool = carrier.spin_evade_timer > 0.0
 	if spinning:
 		chance *= lerpf(1.0, PlayerRatings.blend(skills.juke, tuning.spin_tackle_scale_low, tuning.spin_tackle_scale_high), carrier.spin_strength)
+	# Off the wall and back infield: the man who had him pinned to it goes by.
+	var off_wall: bool = carrier.state == Player.State.WALL_KICK
+	if off_wall:
+		chance *= lerpf(1.0, PlayerRatings.blend(skills.juke, tuning.wall_kick_tackle_scale_low, tuning.wall_kick_tackle_scale_high), carrier.wall_kick_strength)
 	# A stiff arm only helps against a tackler on the side the arm is out.
 	var stiff_armed: bool = carrier.stiff_arm_covers(tackler)
 	if stiff_armed:
@@ -3581,6 +3609,8 @@ func _attempt_tackle(tackler: Player, carrier: Player, big_hit: bool) -> void:
 		elif spinning:
 			move = &"spin"
 			game.add_stat(&"spins")
+		elif off_wall:
+			game.add_stat(&"wall_kick_escapes")
 		_break_tackle(tackler, carrier, dir, move)
 		return
 	if _throws_as_hit(tackler, carrier, big_hit):

@@ -328,13 +328,21 @@ func update_live() -> void:
 #	if player.state == Player.State.JUMPING and not is_passer and pad.just_pressed(&"action"):
 #		pc.do_jump_dive(player, _jump_dive_aim(player, move, moving, carrier))
 #		return
+	# In the air from a jump next to the wall, jump again kicks off it.
+	if player.state == Player.State.JUMPING and not is_passer and pad.just_pressed(&"jump") and player.can_wall_kick(move):
+		pc.do_wall_kick(player, move)
+		return
 	if not player.can_act():
 		return
 	# With four men out the jump button is the fourth pass button for as long
 	# as the quarterback can throw.
 	var jump_is_pass: bool = is_passer and pc.eligible.size() >= PASS_ACTIONS.size()
 	if pad.just_pressed(&"jump") and not jump_is_pass:
-		pc.do_jump(player)
+		# Next to the wall with the stick at it, a carrier kicks off it instead.
+		if player.can_wall_kick(move):
+			pc.do_wall_kick(player, move)
+		else:
+			pc.do_jump(player)
 		return
 	if is_passer:
 		return
