@@ -3,3 +3,7 @@
 /android/
 /build/
 /online.cfg
+
+# The dev TUI (tools/dev.sh): its binary, and the logs and pictures of its runs
+/tools/devtui/bin/
+/tools/devtui/out/

@@ -1,0 +1,324 @@
+# What the dev TUI (tools/dev.sh) lists besides the skills in .claude/skills and
+# the scripts in tests/, which it reads by itself.
+#
+# In a `run` line "godot" and "blender" stand for the two programs below,
+# "{args}" is where the line typed in the TUI goes (at the end when absent)
+# and "{out}" is the entry's folder under tools/devtui/out. Commands start in
+# the project's root.
+
+godot = "/mnt/c/Users/Andre/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+blender = "/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+
+# Extra words for `claude` when a skill is opened in a new tab, for example
+# ["--model", "opus"] or ["--permission-mode", "acceptEdits"].
+claude_args = []
+
+# ---------------------------------------------------------------- Tools
+
+[[tool]]
+name = "Team editor"
+about = "Every league team: rename, recolour and re-rate teams and edit player looks (gender, build, head, height) with a 3D preview. Ctrl+S writes the team and roster files."
+run = ["godot", "--path", ".", "res://tools/team_editor.tscn"]
+windowed = true
+
+[[tool]]
+name = "Kit painter"
+about = "Brush the jersey, pants, socks, trim and skin mask onto a whole-character player. Writes the mask and colour files under assets/player/people."
+run = ["godot", "--path", ".", "res://tools/kit_painter.tscn", "--", "{args}"]
+args = "player=<id> to open on one player (may be left empty)"
+windowed = true
+
+[[tool]]
+name = "Audio audit"
+about = "Listen to each player's lines beside the model; approve a line, ask for a redo with a note, or ask for a new voice. Marks go to resources/audio_audit.json."
+run = ["godot", "--path", ".", "res://tools/audio_audit.tscn", "--", "{args}"]
+args = "player=<id> to open on one player (may be left empty)"
+windowed = true
+
+[[tool]]
+name = "Audio audit report"
+about = "Prints what the audio audit has marked so far and quits."
+run = ["godot", "--headless", "--path", ".", "res://tools/audio_audit.tscn", "--", "report", "{args}"]
+args = "player=<id> for one player (may be left empty)"
+
+[[tool]]
+name = "Crowd viewer"
+about = "One crowd fan or person under the crowd shader, to turn round; parts are swapped with keys."
+run = ["godot", "--path", ".", "res://tools/crowd_viewer.tscn", "--", "{args}"]
+args = "look=<head>,<outfit>,<legs>  view=<yaw>,<pitch>,<distance>  shot=<file.png> saves a picture and quits (may be left empty)"
+windowed = true
+
+[[tool]]
+name = "Godot editor"
+about = "The Godot editor on this project."
+run = ["godot", "--path", ".", "--editor"]
+windowed = true
+
+[[tool]]
+name = "Import"
+about = "Lets Godot import new files and register class names without opening the editor. Shows script parse errors. Run it after adding audio or models."
+run = ["godot", "--headless", "--path", ".", "--import"]
+seconds = 60
+
+# ---------------------------------------------------------------- Play
+
+[[play]]
+name = "Game"
+about = "The game from the main menu."
+run = ["godot", "--path", ".", "--", "{args}"]
+args = "online=<address>[:port] to force a direct server (may be left empty)"
+windowed = true
+
+[[play]]
+name = "Local online match"
+about = "A server and a bot on this machine, then the game joined straight into the match (what tools/online_local.bat does). Stopping the job ends all three."
+args = "lag=<ms> jitter=<ms> loss=<%> nopredict (may be left empty)"
+windowed = true
+  [[play.step]]
+  name = "server"
+  run = ["godot", "--headless", "--path", ".", "res://scenes/server.tscn", "--", "port=24642"]
+  [[play.step]]
+  name = "bot"
+  delay = 6
+  run = ["godot", "--headless", "--path", ".", "res://scenes/online.tscn", "--", "join=127.0.0.1", "port=24642", "bot"]
+  [[play.step]]
+  name = "client"
+  delay = 6
+  run = ["godot", "--path", ".", "res://scenes/online.tscn", "--", "join=127.0.0.1", "port=24642", "{args}"]
+
+[[play]]
+name = "Local online from the menu"
+about = "The same server and bot, then the game from the main menu with ONLINE pointed at them (tools/online_menu.bat)."
+args = "lag=<ms> jitter=<ms> loss=<%> nopredict (may be left empty)"
+windowed = true
+  [[play.step]]
+  name = "server"
+  run = ["godot", "--headless", "--path", ".", "res://scenes/server.tscn", "--", "port=24642"]
+  [[play.step]]
+  name = "bot"
+  delay = 6
+  run = ["godot", "--headless", "--path", ".", "res://scenes/online.tscn", "--", "join=127.0.0.1", "port=24642", "bot"]
+  [[play.step]]
+  name = "game"
+  delay = 6
+  run = ["godot", "--path", ".", "--", "online=127.0.0.1:24642", "{args}"]
+
+[[play]]
+name = "Matchmaker bot"
+about = "A random-button bot that looks for a match through the matchmaker in online.cfg, so there is someone to be paired with."
+run = ["godot", "--headless", "--path", ".", "res://scenes/online.tscn", "--", "find", "bot"]
+
+[[play]]
+name = "Fake matchmaker"
+about = "A local stand-in for the Edgegap matchmaker; starts a server when two tickets meet. GET /debug shows its state."
+run = ["python.exe", "tools/fake_matchmaker.py", "{args}"]
+args = "--port 8765 --token dev --server-port 24642 --delay 5 (may be left empty)"
+
+[[play]]
+name = "Build Windows game"
+about = "Exports the release build to build/windows/FootballBananaz.exe."
+run = ["godot", "--headless", "--path", ".", "--export-release", "Windows", "build/windows/FootballBananaz.exe"]
+
+[[play]]
+name = "Build server pack"
+about = "Exports build/server.pck, the pack the server image runs."
+run = ["godot", "--headless", "--path", ".", "--export-pack", "Server", "build/server.pck"]
+
+# ---------------------------------------------------------------- Pipeline
+
+[[pipeline]]
+name = "prep_player"
+about = "Blender: the players of tools/players.json from their raw Tripo models to the game's files."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/prep_player.py", "--", "{args}"]
+args = "only=<id> preview=<dir> textures=1 obj=<dir> trim=1 compare=<dir>"
+
+[[pipeline]]
+name = "rig_player"
+about = "Blender: an FBX with an ActorCore skeleton to the game's player GLB."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/rig_player.py", "--", "{args}"]
+args = "<in.fbx> <out.glb> [preview_dir]"
+
+[[pipeline]]
+name = "prep_mascot"
+about = "Blender: cleans up, rigs and animates a team's mascot from tools/mascots.json."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/prep_mascot.py", "--", "{args}"]
+args = "<team> tris=<n> yaw=<deg> texture=<px> preview=<dir>"
+
+[[pipeline]]
+name = "mascot_lineup"
+about = "Blender: one picture of all mascots side by side."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/mascot_lineup.py", "--", "{args}"]
+args = "<out.png> clip=<name> frame=<n>"
+
+[[pipeline]]
+name = "mascot_decal"
+about = "Blender: the mascot decals."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/mascot_decal.py", "--", "{args}"]
+args = "<team> ... (empty for all)"
+
+[[pipeline]]
+name = "prep_crowd"
+about = "Blender: the crowd's heads, torsos and legs of tools/crowd_parts.json."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/prep_crowd.py", "--", "{args}"]
+args = "preview=<dir> rig=<file.blend> (may be left empty)"
+
+[[pipeline]]
+name = "prep_people"
+about = "Blender: the whole crowd people of tools/crowd_people.json."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/prep_people.py", "--", "{args}"]
+args = "preview=<dir> (may be left empty)"
+
+[[pipeline]]
+name = "prep_fan"
+about = "Blender: one crowd fan at three levels of detail."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/prep_fan.py", "--", "{args}"]
+args = "<in> <out> near=<tris> mid=<tris> far=<tris> preview=<dir>"
+
+[[pipeline]]
+name = "prep_prop"
+about = "Blender: a stadium prop from its raw model to a GLB."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/prep_prop.py", "--", "{args}"]
+args = "<in> <out.glb> tris=<n> yaw=<deg> texture=<px> preview=<dir> clean=1 level=1 screen=1"
+
+[[pipeline]]
+name = "prep_ball"
+about = "Blender: the ball."
+run = ["blender", "-b", "--factory-startup", "--python", "tools/prep_ball.py", "--", "{args}"]
+args = "<in> <out> [preview_dir]"
+
+[[pipeline]]
+name = "gen_offense_plays"
+about = "Writes the offense play files and the playbook from the table in the script."
+run = ["python3", "tools/gen_offense_plays.py"]
+confirm = "Rewrite every offense play file from the table?"
+
+[[pipeline]]
+name = "prep_lines"
+about = "Raw voice takes into the game's audio files."
+run = ["uv.exe", "run", "--no-project", "--with", "soundfile", "--with", "numpy", "python", "tools/prep_lines.py", "{args}"]
+args = "<takes folder> [language] only=<id> pa"
+
+[[pipeline]]
+name = "check_lines"
+about = "Whisper listens to the recordings and compares them with the script."
+run = ["uv.exe", "run", "--no-project", "--with", "faster-whisper", "--with", "soundfile", "--with", "numpy", "python", "tools/check_lines.py", "{args}"]
+args = "[language] only=<id> (may be left empty)"
+
+[[pipeline]]
+name = "make_player (Tripo)"
+about = "Tripo: a player's concept picture, model, UVs or rig from tools/players.json. Costs credits: 5 a concept, 20 a UV pass, more for a model."
+run = ["bash", "tools/make_player.sh", "{args}"]
+args = "concept|model|uv|rig <id> [<id> ...] (at most 3 ids)"
+confirm = "This spends Tripo credits. Start it?"
+
+[[pipeline]]
+name = "make_person (Tripo)"
+about = "Tripo: a crowd person's concept (5 credits), model (110) or UVs (20) from tools/crowd_people.json."
+run = ["bash", "tools/make_person.sh", "{args}"]
+args = "concept|model|uv <id> [<id> ...]"
+confirm = "This spends Tripo credits. Start it?"
+
+[[pipeline]]
+name = "make_mascot (Tripo)"
+about = "Tripo: a team mascot's raw model from its prompt in tools/mascots.json, about 110 credits each."
+run = ["bash", "tools/make_mascot.sh", "{args}"]
+args = "<team> [<team> ...]"
+confirm = "This spends about 110 Tripo credits a mascot. Start it?"
+
+[[pipeline]]
+name = "make_stadium_part (Tripo)"
+about = "Tripo: one of the stadium's modelled pieces; concept 5 credits, model about 140."
+run = ["bash", "tools/make_stadium_part.sh", "{args}"]
+args = "concept|model <tunnel|facade_bay|roof_bay|press_box> [faces]"
+confirm = "This spends Tripo credits. Start it?"
+
+# ---------------------------------------------------------------- Notes on tests
+# Usual run time in seconds, and what to know before reading a red result.
+# Dates say when a note was last seen to be true.
+
+[check.smoke_test]
+seconds = 150
+default = "games=1"
+note = "About 2.5 minutes a game alone, far longer beside other Godot processes. Needs about games=6 before every event counter is non-zero."
+
+[check.rumble_check]
+seconds = 300
+note = "Plays a whole game: about 5 minutes."
+
+[check.booth_check]
+seconds = 90
+known_failure = true
+note = "Fails with \"no exchange started\" under --fixed-fps since 2026-11-13: the game outruns the real-time audio."
+
+[check.play_clock_check]
+known_failure = true
+note = "Hardcodes clock readings from before the clocks went to 15 s / 13 s on 2026-11-18."
+
+[check.route_throw_check]
+known_failure = true
+note = "Fails 2-5 of its 6 cases on old and new code: the CPU quarterback's keeper run starts before the test throws."
+
+[check.celebration_check]
+note = "Fails now and then on pile-on distance, cheap-shot count or \"the mascot came on in the picture\": not a regression signal by itself."
+
+[check.late_check]
+seconds = 60
+note = "Its \"which lines for which situation\" part depends on the game it just played and failed once on 2026-11-12."
+
+[check.situation_check]
+known_failure = true
+note = "Fails \"neutral mix moved\" on old and new code (the home roster's call bias)."
+
+[check.run_hole_check]
+seconds = 240
+run_alone = true
+known_failure = true
+note = "Two \"lane was open as the back got there\" thresholds have failed since 2026-11-17. Another Godot process beside it pushes it past its time."
+
+[check.screenshot_tour]
+known_failure = true
+note = "Fails at start (_game.human is null in _initialize)."
+
+[check.intro_check]
+seconds = 15
+run_alone = true
+note = "Real time; goes over its 12 s limit when other Godot processes run beside it."
+
+[check.halftime_check]
+seconds = 15
+note = "Real time."
+
+[check.server_cost]
+run_alone = true
+note = "Another Godot process beside it spoils the timing."
+
+[check.secure_check]
+seconds = 180
+note = "About 3 minutes, 1 with quick."
+
+[check.hurdle_check]
+seconds = 30
+
+[check.audible_check]
+seconds = 40
+
+[check.presnap_motion_check]
+seconds = 60
+
+[check.versus_check]
+seconds = 30
+
+[check.audio_check]
+seconds = 150
+note = "Plays one CPU game. Run Import (Tools) first after adding audio files."
+
+[check.balance_matrix]
+seconds = 240
+default = "mode=matrix snaps=12"
+note = "About 5 plays a second; a full 6-play matrix at snaps=30 takes about 4 minutes."
+
+[check.online_check]
+note = "Needs Python for tools/fake_matchmaker.py."
+
+[check.flea_flicker_check]
+note = "The Flea Flicker pass count swings widely at 30 snaps; compare two settings side by side at snaps=90."
