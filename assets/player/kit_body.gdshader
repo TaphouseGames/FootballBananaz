@@ -1,5 +1,5 @@
 shader_type spatial;
-// Dresses a uniform body (white all over, no skin: see tests/base_proof.gd) in
+// Dresses a uniform body (white all over, no skin: see KitBase) in
 // a team's kit: jersey, pants, socks, boots and gloves each in a colour of
 // their own, the number front and back and the name across the shoulders.
 // The texture only gives the shading.

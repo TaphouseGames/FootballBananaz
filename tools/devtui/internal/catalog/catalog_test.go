@@ -97,7 +97,7 @@ func TestProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Entries[Skills]) < 4 {
+	if len(c.Entries[Skills]) < 2 {
 		t.Errorf("%d skills", len(c.Entries[Skills]))
 	}
 	for _, s := range c.Entries[Skills] {

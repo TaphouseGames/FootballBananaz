@@ -58,10 +58,10 @@ func TestClaudeCommand(t *testing.T) {
 	if got := ClaudeCommand(nil, "make-mascot", " strawberry "); got != `claude '/make-mascot strawberry'` {
 		t.Errorf("got %s", got)
 	}
-	if got := ClaudeCommand([]string{"--model", "opus"}, "add-player-part", ""); got != `claude '--model' 'opus' '/add-player-part'` {
+	if got := ClaudeCommand([]string{"--model", "opus"}, "make-team-players", ""); got != `claude '--model' 'opus' '/make-team-players'` {
 		t.Errorf("got %s", got)
 	}
-	if got := ClaudeCommand(nil, "add-player-part", "it's a head"); got != `claude '/add-player-part it'\''s a head'` {
+	if got := ClaudeCommand(nil, "make-team-players", "it's a head"); got != `claude '/make-team-players it'\''s a head'` {
 		t.Errorf("got %s", got)
 	}
 }

@@ -55,8 +55,7 @@ func ParseCheck(name, text string) (e Entry, ok bool) {
 		Args:     "see the arguments below (may be left empty)",
 	}
 	switch {
-	case strings.HasSuffix(name, "_gallery") || name == "screenshot_tour" ||
-		name == "base_proof" || name == "stadium_perf":
+	case strings.HasSuffix(name, "_gallery") || name == "screenshot_tour" || name == "stadium_perf":
 		e.Tag = "gallery"
 	case !strings.HasSuffix(name, "_check") && name != "smoke_test":
 		e.Tag = "probe"

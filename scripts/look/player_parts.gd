@@ -4,8 +4,7 @@ extends RefCounted
 ## (white all over, no skin, no head: see KitBase) and the heads that go on
 ## them. PlayerLook picks from these by gender, build and head.
 ##
-## The skill add-player-part (.claude/skills/add-player-part) adds to BODIES
-## and HEADS; tests/model_gallery.gd shows what is here.
+## tests/model_gallery.gd shows what is here.
 
 const GENDERS: PackedStringArray = ["male", "female"]
 const GENDER_NAMES: PackedStringArray = ["Male", "Female"]
