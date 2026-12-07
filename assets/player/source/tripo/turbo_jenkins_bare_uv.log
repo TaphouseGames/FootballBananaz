@@ -1,0 +1,9 @@
+task created 596a20a0-1b2a-4ef8-a542-425071f4f23a (@player-turbo-jenkins-bare-uv)
+mesh_uv · queued
+mesh_uv · running 25% · 596a20a0
+mesh_uv · running 74% · 596a20a0
+mesh_uv · success 100% · 596a20a0
+[32m✓[39m mesh_uv · 596a20a0-1b2a-4ef8-a542-425071f4f23a · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to turbo_jenkins_bare_uv\tripo-out\player-turbo-jenkins-bare-uv-596a20a0
+{"task_id":"596a20a0-1b2a-4ef8-a542-425071f4f23a","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"turbo_jenkins_bare_uv\\tripo-out\\player-turbo-jenkins-bare-uv-596a20a0","files":["model.fbx","uv_render.webp"],"model_file":"turbo_jenkins_bare_uv\\tripo-out\\player-turbo-jenkins-bare-uv-596a20a0\\model.fbx"}

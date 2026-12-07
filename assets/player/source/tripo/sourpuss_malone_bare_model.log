@@ -1,0 +1,15 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 1b9d79ba-b5cd-4ffa-9510-778bdb409261 (@player-sourpuss-malone-bare)
+image_to_model · queued
+image_to_model · running 6% · 1b9d79ba
+image_to_model · running 18% · 1b9d79ba
+image_to_model · running 28% · 1b9d79ba
+image_to_model · running 44% · 1b9d79ba
+image_to_model · running 66% · 1b9d79ba
+image_to_model · running 96% · 1b9d79ba
+image_to_model · running 99% · 1b9d79ba
+image_to_model · success 100% · 1b9d79ba
+[32m✓[39m image_to_model · 1b9d79ba-b5cd-4ffa-9510-778bdb409261 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to sourpuss_malone_bare_model\tripo-out\player-sourpuss-malone-bare-1b9d79ba
+{"task_id":"1b9d79ba-b5cd-4ffa-9510-778bdb409261","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"sourpuss_malone_bare_model\\tripo-out\\player-sourpuss-malone-bare-1b9d79ba","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"sourpuss_malone_bare_model\\tripo-out\\player-sourpuss-malone-bare-1b9d79ba\\model.fbx","preview":"sourpuss_malone_bare_model\\tripo-out\\player-sourpuss-malone-bare-1b9d79ba\\preview.png"}

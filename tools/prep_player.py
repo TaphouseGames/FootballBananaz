@@ -934,11 +934,17 @@ def build(player_id, entry):
         texture[on] = paint[on][:, :3]
         print("SKIN %s: %.2f %% of the texture painted by hand (%s)" % (player_id, on.mean() * 100.0, skin_paint))
     painted = os.path.join(BLEND_DIR, "%s_mask_paint.png" % player_id)
-    mask, colour = find_kit(player_id, entry, armature, body, texture)
-    # The jersey's second colour: jersey and blue both.
-    trim = (mask[:, :, 0] > 0.5) & find_trim(body)
-    mask[:, :, 2][trim] = 1.0
-    print("PAINTED %s: %.1f %% of the jersey is its second colour" % (player_id, trim.sum() * 100.0 / max((mask[:, :, 0] > 0.5).sum(), 1)))
+    if entry.get("kit", True) is False:
+        # A body made without a kit (it wears garments of their own, see
+        # tools/fit_uniform.py): nothing to find, nothing repainted.
+        mask, colour = np.zeros((SIZE, SIZE, 3)), texture.copy()
+        print("BARE %s: no kit looked for" % player_id)
+    else:
+        mask, colour = find_kit(player_id, entry, armature, body, texture)
+        # The jersey's second colour: jersey and blue both.
+        trim = (mask[:, :, 0] > 0.5) & find_trim(body)
+        mask[:, :, 2][trim] = 1.0
+        print("PAINTED %s: %.1f %% of the jersey is its second colour" % (player_id, trim.sum() * 100.0 / max((mask[:, :, 0] > 0.5).sum(), 1)))
     if options.get("compare"):
         compare(player_id, armature, body, found["colour"], texture, mask, painted)
         return

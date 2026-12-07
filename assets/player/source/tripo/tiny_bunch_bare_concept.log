@@ -1,0 +1,8 @@
+task created 9dfde6de-4f6f-4516-bcbb-13c78bc5882e (@player-tiny-bunch-bare-concept)
+generate_image · queued
+generate_image · running · 9dfde6de
+generate_image · success 100% · 9dfde6de
+[32m✓[39m generate_image · 9dfde6de-4f6f-4516-bcbb-13c78bc5882e · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to tiny_bunch_bare_concept\tripo-out\player-tiny-bunch-bare-concept-9dfde6de
+{"task_id":"9dfde6de-4f6f-4516-bcbb-13c78bc5882e","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"tiny_bunch_bare_concept\\tripo-out\\player-tiny-bunch-bare-concept-9dfde6de","files":["generated_image.png","preview.png"],"preview":"tiny_bunch_bare_concept\\tripo-out\\player-tiny-bunch-bare-concept-9dfde6de\\preview.png"}

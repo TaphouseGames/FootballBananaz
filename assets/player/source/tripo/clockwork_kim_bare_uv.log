@@ -1,0 +1,8 @@
+task created 3ef1372d-f56f-4cac-9876-6cf39f850a79 (@player-clockwork-kim-bare-uv)
+mesh_uv · queued
+mesh_uv · running 18% · 3ef1372d
+mesh_uv · success 100% · 3ef1372d
+[32m✓[39m mesh_uv · 3ef1372d-f56f-4cac-9876-6cf39f850a79 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to clockwork_kim_bare_uv\tripo-out\player-clockwork-kim-bare-uv-3ef1372d
+{"task_id":"3ef1372d-f56f-4cac-9876-6cf39f850a79","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"clockwork_kim_bare_uv\\tripo-out\\player-clockwork-kim-bare-uv-3ef1372d","files":["model.fbx","uv_render.webp"],"model_file":"clockwork_kim_bare_uv\\tripo-out\\player-clockwork-kim-bare-uv-3ef1372d\\model.fbx"}

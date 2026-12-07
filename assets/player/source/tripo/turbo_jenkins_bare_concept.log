@@ -1,0 +1,8 @@
+task created 3e37e3bb-1860-4c41-815e-e926c52642f5 (@player-turbo-jenkins-bare-concep)
+generate_image · queued
+generate_image · running · 3e37e3bb
+generate_image · success 100% · 3e37e3bb
+[32m✓[39m generate_image · 3e37e3bb-1860-4c41-815e-e926c52642f5 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to turbo_jenkins_bare_concept\tripo-out\player-turbo-jenkins-bare-concep-3e37e3bb
+{"task_id":"3e37e3bb-1860-4c41-815e-e926c52642f5","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"turbo_jenkins_bare_concept\\tripo-out\\player-turbo-jenkins-bare-concep-3e37e3bb","files":["generated_image.png","preview.png"],"preview":"turbo_jenkins_bare_concept\\tripo-out\\player-turbo-jenkins-bare-concep-3e37e3bb\\preview.png"}

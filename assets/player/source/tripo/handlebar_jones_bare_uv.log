@@ -1,0 +1,9 @@
+task created 7497f206-6e0c-410d-a38c-85dd729b7155 (@player-handlebar-jones-bare-uv)
+mesh_uv · queued
+mesh_uv · running 35% · 7497f206
+mesh_uv · running 99% · 7497f206
+mesh_uv · success 100% · 7497f206
+[32m✓[39m mesh_uv · 7497f206-6e0c-410d-a38c-85dd729b7155 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to handlebar_jones_bare_uv\tripo-out\player-handlebar-jones-bare-uv-7497f206
+{"task_id":"7497f206-6e0c-410d-a38c-85dd729b7155","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"handlebar_jones_bare_uv\\tripo-out\\player-handlebar-jones-bare-uv-7497f206","files":["model.fbx","uv_render.webp"],"model_file":"handlebar_jones_bare_uv\\tripo-out\\player-handlebar-jones-bare-uv-7497f206\\model.fbx"}

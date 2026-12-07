@@ -1,0 +1,19 @@
+{
+  "task_id": "c6092617-a272-413c-8d4d-30531f6f414e",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Remove the person completely: no head, no arms, no hands, no legs, no skin, no shoes. Keep only the clothes, floating in place in the same T-pose as if worn by an invisible mannequin, hollow inside with open neck, sleeve and leg holes: a loose short-sleeved football jersey in plain near-white with soft folds, separate pants ending just below the knee in plain mid grey, and two separate long socks in plain dark grey reaching from the ankle up to just below the knee. Clear gaps between jersey and pants and between pants and socks. Same clay art style, flat even lighting, same plain background.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-07T19:46:38.135306Z",
+  "completed_at": "2026-12-07T19:46:55.074047Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

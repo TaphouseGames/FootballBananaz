@@ -1,0 +1,9 @@
+task created b2b7c289-f556-4dd3-9814-c5c12b1476d4 (@player-overripe-tanaka-bare-uv-2)
+mesh_uv · queued
+mesh_uv · running 16% · b2b7c289
+mesh_uv · running 49% · b2b7c289
+mesh_uv · success 100% · b2b7c289
+[32m✓[39m mesh_uv · b2b7c289-f556-4dd3-9814-c5c12b1476d4 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to overripe_tanaka_bare_uv\tripo-out\player-overripe-tanaka-bare-uv-2-b2b7c289
+{"task_id":"b2b7c289-f556-4dd3-9814-c5c12b1476d4","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"overripe_tanaka_bare_uv\\tripo-out\\player-overripe-tanaka-bare-uv-2-b2b7c289","files":["model.fbx","uv_render.webp"],"model_file":"overripe_tanaka_bare_uv\\tripo-out\\player-overripe-tanaka-bare-uv-2-b2b7c289\\model.fbx"}

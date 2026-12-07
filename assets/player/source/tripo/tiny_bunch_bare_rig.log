@@ -1,0 +1,7 @@
+task created 838488c3-b392-4178-a3ef-97c6229f55c3 (@player-tiny-bunch-bare-rig)
+animate_rig · queued
+animate_rig · running 60% · 838488c3
+[32m✓[39m animate_rig · 838488c3-b392-4178-a3ef-97c6229f55c3 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to tiny_bunch_bare_rig\tripo-out\player-tiny-bunch-bare-rig-838488c3
+{"task_id":"838488c3-b392-4178-a3ef-97c6229f55c3","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"tiny_bunch_bare_rig\\tripo-out\\player-tiny-bunch-bare-rig-838488c3","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"tiny_bunch_bare_rig\\tripo-out\\player-tiny-bunch-bare-rig-838488c3\\model.fbx","preview":"tiny_bunch_bare_rig\\tripo-out\\player-tiny-bunch-bare-rig-838488c3\\preview.png"}

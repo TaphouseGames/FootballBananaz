@@ -1,0 +1,8 @@
+task created 6e62fa7e-adf2-4986-9b7f-dbcd87bc3c58 (@player-slippery-rosa-bare-concep)
+generate_image · queued
+generate_image · running · 6e62fa7e
+generate_image · success 100% · 6e62fa7e
+[32m✓[39m generate_image · 6e62fa7e-adf2-4986-9b7f-dbcd87bc3c58 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to slippery_rosa_bare_concept\tripo-out\player-slippery-rosa-bare-concep-6e62fa7e
+{"task_id":"6e62fa7e-adf2-4986-9b7f-dbcd87bc3c58","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"slippery_rosa_bare_concept\\tripo-out\\player-slippery-rosa-bare-concep-6e62fa7e","files":["generated_image.png","preview.png"],"preview":"slippery_rosa_bare_concept\\tripo-out\\player-slippery-rosa-bare-concep-6e62fa7e\\preview.png"}

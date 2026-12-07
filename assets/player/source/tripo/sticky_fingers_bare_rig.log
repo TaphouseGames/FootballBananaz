@@ -1,0 +1,7 @@
+task created dfd269d3-0f4f-4f52-8d1e-9b8d59eb4297 (@player-sticky-fingers-bare-rig-2)
+animate_rig · queued
+animate_rig · running 29% · dfd269d3
+[32m✓[39m animate_rig · dfd269d3-0f4f-4f52-8d1e-9b8d59eb4297 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to sticky_fingers_bare_rig\tripo-out\player-sticky-fingers-bare-rig-2-dfd269d3
+{"task_id":"dfd269d3-0f4f-4f52-8d1e-9b8d59eb4297","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"sticky_fingers_bare_rig\\tripo-out\\player-sticky-fingers-bare-rig-2-dfd269d3","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"sticky_fingers_bare_rig\\tripo-out\\player-sticky-fingers-bare-rig-2-dfd269d3\\model.fbx","preview":"sticky_fingers_bare_rig\\tripo-out\\player-sticky-fingers-bare-rig-2-dfd269d3\\preview.png"}

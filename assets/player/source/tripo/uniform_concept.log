@@ -1,0 +1,9 @@
+task created c6092617-a272-413c-8d4d-30531f6f414e (@uniform-concept)
+generate_image · queued
+generate_image · running · c6092617
+generate_image · running · c6092617
+generate_image · success 100% · c6092617
+[32m✓[39m generate_image · c6092617-a272-413c-8d4d-30531f6f414e · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to uniform_concept\tripo-out\uniform-concept-c6092617
+{"task_id":"c6092617-a272-413c-8d4d-30531f6f414e","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"uniform_concept\\tripo-out\\uniform-concept-c6092617","files":["generated_image.png","preview.png"],"preview":"uniform_concept\\tripo-out\\uniform-concept-c6092617\\preview.png"}

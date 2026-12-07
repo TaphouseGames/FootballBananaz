@@ -1,0 +1,141 @@
+---
+name: dress-players
+description: Use when a player or a whole team that already exists as painted-kit characters should wear the uniform as real cloth garments instead (body made again without a kit, jersey, pants and socks fitted over it). Takes a player id or a team name. Triggers - "do the cloth uniform for the Peachez", "dress the Grapes like the Bananaz", "/dress-players coconuts", "/dress-players pops_blossom", "redo Tiny Bunch's fit", "the sleeves on X are torn", "no more mask painting for team Y".
+---
+
+# Dress players in the cloth uniform
+
+A player made by `make-team-players` is one mesh that came wearing a grey kit, tinted through
+a mask that mostly needed painting by hand. This makes the same person again **without** the
+kit (`<id>_bare`) and puts one shared uniform on as garments of their own: a jersey and
+pants, drawn in close to the body. No socks (`SOCKS = False` in `tools/fit_uniform.py`:
+they never sat right over boots and high shoes), so shins are bare. No mask, no painting. The Bananaz are the reference: all eight are done this way.
+
+**Argument:** a player id from `tools/players.json` (`tiny_bunch`), or a team: a file name in
+`resources/rosters/` without `.tres` (`peachez`), whose players are its `person = "..."`
+lines. Skip any whose `person` already ends in `_bare`. No argument: ask which.
+
+## Before spending
+
+About **105 Tripo credits a player** (edit 5, model 55, UV 20, rig 25): 840 for a team of
+eight. Run the balance check, tell the user the cost and what is left, and stop if it does
+not cover the job. Every `make_bare.sh` step costs again when rerun: never rerun one that
+printed `"status":"success"`.
+
+From WSL, `tripo` and `python` run through Git Bash, Blender and Godot by full path:
+
+```bash
+B="/mnt/c/Program Files/Git/bin/bash.exe"
+BL="/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+G=/mnt/c/Users/Andre/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe
+cmd.exe /c "set TRIPO_CLIENT_APP=claude&& tripo balance"
+```
+
+## Steps
+
+Give `make_bare.sh` **at most three ids a call** (Tripo refuses more at once), and wait for
+each call. `<id>` is always the painted player's id, never `<id>_bare`.
+
+1. **Concept** (5 each): `"$B" tools/make_bare.sh concept <id> <id> <id>`. It edits the
+   concept picture the player's model was made from (a player often has rejected takes
+   beside it; `make_bare.sh which <id>` says which it takes, free): a man into plain
+   briefs, anybody else (by `character.gender`) into a sleeveless undershirt and shorts.
+2. **Look at every picture** before step 3: the newest
+   `assets/player/source/tripo/<id>_bare_concept/tripo-out/*/generated_image.png`, **beside
+   the painted player** (`<id>_model/tripo-out/*/preview.png`). Each must show: the same
+   face, hair and build as that model; the same shoes; arms out; bare arms and bare legs;
+   no jersey, no socks (bare shins are what the game will show). A picture that fails is made again (step 1 for that id), not
+   modelled: the 100 credits after it are the expensive part.
+3. **Model, UV, rig**: `"$B" tools/make_bare.sh model ...`, then `uv ...`, then `rig ...`,
+   each for all ids in threes. Each call ends with one `== <id>_bare ...` line a player:
+   run a step again **only for the ids whose line is not `"status":"success"`** (on a
+   concurrency refusal, after a minute).
+4. **Enter** (free): `"$B" tools/make_bare.sh enter <id> ...` writes `<id>_bare` into
+   `tools/players.json` (`kit: false`, `bare_of`, `source`).
+5. **Clean and fit**, per player:
+   ```bash
+   "$BL" -b --factory-startup --python tools/prep_player.py -- only=<id>_bare
+   "$BL" -b --factory-startup --python tools/fit_uniform.py -- only=<id>_bare "preview=$(wslpath -w <folder>)"
+   ```
+   `<folder>` here and in step 7 is any folder outside the project (the session's scratch
+   folder works: Blender and Godot write to `\\wsl.localhost\...` paths). Read the `FIT`,
+   `OPEN`, `PUSHED`, `HIDDEN` lines and **look at** `<id>_bare_fit_front.png`,
+   `_back.png`, `_below.png` and `_chest.png` in the folder. See "Judging a fit".
+6. **Into the game**: `python3 tools/bare_into_game.py <id> ...` adds each to `PEOPLE` in
+   `scripts/look/player_parts.gd` and turns the roster to `<id>_bare`
+   (`python3 tools/bare_into_game.py back <id>` turns it back). Then import:
+   `"$G" --headless --path . --import`.
+7. **See them in the game's own shader** (needs a window, so no `--headless`):
+   ```bash
+   "$G" --path . --script res://tests/model_gallery.gd -- "out=$(wslpath -w <folder>)" only=people team=<team>
+   ```
+   `team=` is the file name in `resources/teams`, the same as the roster's. Read
+   `people_<team>.png` cut into close-ups (with Blender's Python: bpy and numpy; WSL has no
+   PIL): the sheet is 11440 px wide and details vanish at full size. Check every player front, quarter and back, home and away.
+8. **Play one game** for script errors:
+   `"$G" --headless --fixed-fps 60 --path . --script res://tests/smoke_test.gd -- games=1`
+   and grep the output for `SCRIPT ERROR`.
+9. Report with the pictures and what is still wrong. Commit only when asked.
+
+## Judging a fit
+
+| What you see | What it is | What to do |
+|---|---|---|
+| Sleeve torn, a wing or a trumpet | sleeve rebuilt round the wrong line or width | read `FIT sleeve`: `from`/`to` must match left and right, the cuff a little wider than the arm. Fix `fit_jersey`, not the mesh |
+| No sleeve on a thick arm | sleeve ends inside the shoulder | `SLEEVE_BY_GIRTH`, `SLEEVE_LENGTH` |
+| Grey base layer at the small of the back when bent over | body kept near the jersey hem or waistband | `hide_skin` skips those two edges; check with `tests/cloth_gallery.gd` |
+| Grey spots on the pants | the grey base layer coming through | `hide_skin` takes the body under the pants out down to `SEAT_ABOVE_HEM`; check `HIDDEN` |
+| Pants show the shape of the briefs, or are ragged | cloth pushed over every bump | `PANTS_SMOOTH`, `MARGIN_PANTS` |
+| Skin through the leg ends of the pants | smoothing drew them into the thigh | the last `push_out` in `push_all` (leg ends only) |
+| `OPEN ... left closed` / `does not go through` | a garment end kept its lid | look at that end in the pictures: a closed cuff or sock top is a flat cap |
+| Cloth hangs like a tube, baggy on a big body | not drawn in enough | `SNUG_JERSEY`, `SNUG_PANTS`, `SLACK` (less is tighter); `DRAW_MOST` caps it |
+| Pants torn or crushed on thin legs under a belly | drawn in too far, or cut for the belly | `DRAW_MOST`; `FIT pants` depth should follow the seat |
+| Skin texture scrambled in the game after a body was made again | Godot kept the textures it took out of the old model | delete `assets/player/people/<id>_bare_*.jpg`, their `.import` and `<id>_bare.glb.import`, then import |
+| A few small flecks on the seat of a heavy player | pant legs crossing, cloth coarser than the body | known, not solved: say so in the report |
+
+Fix the script (`tools/fit_uniform.py`: the constants at its top say what each does) and
+**refit every player already dressed**, the Bananaz included, since one script fits them
+all: a fix for a heavy body must not spoil a thin one. `dry=1` fits without writing.
+
+Never touch a `_mask.png` or `_mask_paint.png` for a `_bare` player, and leave the painted
+`<id>` in `PEOPLE` and in `players.json`: `back` depends on it.
+
+## What is where
+
+| | |
+|---|---|
+| `tools/make_bare.sh` | the Tripo steps and the wording of the edit |
+| `tools/prep_player.py` | cleans the rigged model; `kit: false` skips the kit search |
+| `tools/fit_uniform.py` | fits the uniform, joins it to the body, writes `assets/player/people/<id>_bare.glb` |
+| `assets/player/source/tripo/uniform_model/` | the one uniform every player wears |
+| `assets/player/kit_cloth.gdshader` | team colours, weave, print; chosen by `"garments": true` in `PEOPLE` |
+| `tools/bare_into_game.py` | `PEOPLE` entry and roster |
+
+## Leaks in motion
+
+Standing close-ups are not enough. After a fit, run (needs a window, about 3 minutes each):
+
+```
+godot --path . --script res://tests/cloth_gallery.gd -- out=<folder> team=<team> check=1
+godot --path . --script res://tests/cloth_gallery.gd -- out=<folder> team=<team>
+```
+
+The first shows the base layer in a colour nothing else has and searches every picture
+for it: every player bent over before the snap, in the air, diving, on the ground,
+cheering and sulking, and the scorer in every dance, front and back. It prints a `LEAK`
+line per picture that shows some, saves only those, and exits 1 if there were any. Look
+at each one it names. The second saves all the pictures as the game shows them: tile
+them and look for what the check cannot see (skin through cloth, a jersey off the pants,
+cloth bunched up).
+
+| Seen | Fix in `tools/fit_uniform.py` |
+|------|------|
+| `LEAK` up a pant leg or at the collar | `find_base_layer` did not take that colour for base layer: `BASE_COLOUR`, `BASE_NEAR` |
+| Jersey bunched over a ponytail or long hair | `HAIR` line says 0 for that player: `HAIR_COLOUR`, `HAIR_MOST` |
+| Ragged hem, cuff or collar | `EDGE_SMOOTH` |
+
+## Voices
+
+A dressed player keeps the character's recorded lines and the announcer's name for them:
+both go by `PlayerLook.character()`, which is the id without `_bare`. Run
+`tests/player_lines_check.gd` after a team is switched over.

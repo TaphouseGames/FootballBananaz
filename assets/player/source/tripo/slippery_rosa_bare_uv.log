@@ -1,0 +1,8 @@
+task created 28631fd6-100f-4cdf-871d-7d15abe5fe83 (@player-slippery-rosa-bare-uv)
+mesh_uv · queued
+mesh_uv · running 28% · 28631fd6
+mesh_uv · success 100% · 28631fd6
+[32m✓[39m mesh_uv · 28631fd6-100f-4cdf-871d-7d15abe5fe83 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to slippery_rosa_bare_uv\tripo-out\player-slippery-rosa-bare-uv-28631fd6
+{"task_id":"28631fd6-100f-4cdf-871d-7d15abe5fe83","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"slippery_rosa_bare_uv\\tripo-out\\player-slippery-rosa-bare-uv-28631fd6","files":["model.fbx","uv_render.webp"],"model_file":"slippery_rosa_bare_uv\\tripo-out\\player-slippery-rosa-bare-uv-28631fd6\\model.fbx"}

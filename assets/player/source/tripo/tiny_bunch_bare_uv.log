@@ -1,0 +1,8 @@
+task created a1306ac9-03be-4176-88f1-1ad6209f7333 (@player-tiny-bunch-bare-uv)
+mesh_uv · queued
+mesh_uv · running 36% · a1306ac9
+mesh_uv · success 100% · a1306ac9
+[32m✓[39m mesh_uv · a1306ac9-03be-4176-88f1-1ad6209f7333 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to tiny_bunch_bare_uv\tripo-out\player-tiny-bunch-bare-uv-a1306ac9
+{"task_id":"a1306ac9-03be-4176-88f1-1ad6209f7333","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"tiny_bunch_bare_uv\\tripo-out\\player-tiny-bunch-bare-uv-a1306ac9","files":["model.fbx","uv_render.webp"],"model_file":"tiny_bunch_bare_uv\\tripo-out\\player-tiny-bunch-bare-uv-a1306ac9\\model.fbx"}

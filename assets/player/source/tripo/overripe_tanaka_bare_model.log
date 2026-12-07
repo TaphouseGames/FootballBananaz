@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 103c1eae-0be6-4ce9-82e2-76a58f78e13a (@player-overripe-tanaka-bare-2)
+image_to_model · queued
+image_to_model · running 6% · 103c1eae
+image_to_model · running 17% · 103c1eae
+image_to_model · running 26% · 103c1eae
+image_to_model · running 41% · 103c1eae
+image_to_model · running 63% · 103c1eae
+image_to_model · success 100% · 103c1eae
+[32m✓[39m image_to_model · 103c1eae-0be6-4ce9-82e2-76a58f78e13a · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to overripe_tanaka_bare_model\tripo-out\player-overripe-tanaka-bare-2-103c1eae
+{"task_id":"103c1eae-0be6-4ce9-82e2-76a58f78e13a","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"overripe_tanaka_bare_model\\tripo-out\\player-overripe-tanaka-bare-2-103c1eae","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"overripe_tanaka_bare_model\\tripo-out\\player-overripe-tanaka-bare-2-103c1eae\\model.fbx","preview":"overripe_tanaka_bare_model\\tripo-out\\player-overripe-tanaka-bare-2-103c1eae\\preview.png"}

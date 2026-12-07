@@ -1,0 +1,8 @@
+task created 1bdaa39f-364d-46b8-96f5-4ce46a5444f7 (@player-clockwork-kim-bare-concep)
+generate_image · queued
+generate_image · running · 1bdaa39f
+generate_image · success 100% · 1bdaa39f
+[32m✓[39m generate_image · 1bdaa39f-364d-46b8-96f5-4ce46a5444f7 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to clockwork_kim_bare_concept\tripo-out\player-clockwork-kim-bare-concep-1bdaa39f
+{"task_id":"1bdaa39f-364d-46b8-96f5-4ce46a5444f7","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"clockwork_kim_bare_concept\\tripo-out\\player-clockwork-kim-bare-concep-1bdaa39f","files":["generated_image.png","preview.png"],"preview":"clockwork_kim_bare_concept\\tripo-out\\player-clockwork-kim-bare-concep-1bdaa39f\\preview.png"}

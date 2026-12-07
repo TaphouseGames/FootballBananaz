@@ -44,6 +44,13 @@ func head_id() -> String:
 
 ## The character this look is (an id in PlayerParts.PEOPLE), or "" if it is
 ## put together from a body and a head.
+## Who this is, whatever they wear: a character made again without a kit to be
+## dressed in cloth (`<id>_bare`, see PlayerParts.PEOPLE) is still `<id>`, and
+## what goes by the character (their recorded lines) is found under that.
+func character() -> String:
+	return person.trim_suffix("_bare")
+
+
 func person_id() -> String:
 	return person if PlayerParts.PEOPLE.has(person) else ""
 

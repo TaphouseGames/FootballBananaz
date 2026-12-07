@@ -1,0 +1,8 @@
+task created c9caa74c-56e0-44d7-bdc0-0d4062bda3d8 (@player-overripe-tanaka-bare-conc-2)
+generate_image · queued
+generate_image · running · c9caa74c
+generate_image · success 100% · c9caa74c
+[32m✓[39m generate_image · c9caa74c-56e0-44d7-bdc0-0d4062bda3d8 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to overripe_tanaka_bare_concept\tripo-out\player-overripe-tanaka-bare-conc-2-c9caa74c
+{"task_id":"c9caa74c-56e0-44d7-bdc0-0d4062bda3d8","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"overripe_tanaka_bare_concept\\tripo-out\\player-overripe-tanaka-bare-conc-2-c9caa74c","files":["generated_image.png","preview.png"],"preview":"overripe_tanaka_bare_concept\\tripo-out\\player-overripe-tanaka-bare-conc-2-c9caa74c\\preview.png"}

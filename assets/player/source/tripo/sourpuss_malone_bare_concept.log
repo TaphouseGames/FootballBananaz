@@ -1,0 +1,9 @@
+task created 45a7b3e8-a7e4-40db-9b4b-6daef8a9951c (@player-sourpuss-malone-bare-conc)
+generate_image · queued
+generate_image · running · 45a7b3e8
+generate_image · running · 45a7b3e8
+generate_image · success 100% · 45a7b3e8
+[32m✓[39m generate_image · 45a7b3e8-a7e4-40db-9b4b-6daef8a9951c · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to sourpuss_malone_bare_concept\tripo-out\player-sourpuss-malone-bare-conc-45a7b3e8
+{"task_id":"45a7b3e8-a7e4-40db-9b4b-6daef8a9951c","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"sourpuss_malone_bare_concept\\tripo-out\\player-sourpuss-malone-bare-conc-45a7b3e8","files":["generated_image.png","preview.png"],"preview":"sourpuss_malone_bare_concept\\tripo-out\\player-sourpuss-malone-bare-conc-45a7b3e8\\preview.png"}

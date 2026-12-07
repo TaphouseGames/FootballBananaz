@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="look_handlebar_jones"]
 script = ExtResource("3_look")
-person = "handlebar_jones"
+person = "handlebar_jones_bare"
 height_in = 74
 
 [sub_resource type="Resource" id="player_0"]
@@ -31,7 +31,7 @@ accuracy = 58
 [sub_resource type="Resource" id="look_sourpuss_malone"]
 script = ExtResource("3_look")
 build = 2
-person = "sourpuss_malone"
+person = "sourpuss_malone_bare"
 height_in = 70
 
 [sub_resource type="Resource" id="player_1"]
@@ -47,7 +47,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_tiny_bunch"]
 script = ExtResource("3_look")
 build = 2
-person = "tiny_bunch"
+person = "tiny_bunch_bare"
 height_in = 78
 
 [sub_resource type="Resource" id="player_2"]
@@ -65,7 +65,7 @@ get_open = 20
 [sub_resource type="Resource" id="look_overripe_tanaka"]
 script = ExtResource("3_look")
 build = 2
-person = "overripe_tanaka"
+person = "overripe_tanaka_bare"
 height_in = 66
 
 [sub_resource type="Resource" id="player_3"]
@@ -81,7 +81,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_turbo_jenkins"]
 script = ExtResource("3_look")
 build = 0
-person = "turbo_jenkins"
+person = "turbo_jenkins_bare"
 height_in = 71
 
 [sub_resource type="Resource" id="player_4"]
@@ -105,7 +105,7 @@ security = 45
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "sticky_fingers"
+person = "sticky_fingers_bare"
 height_in = 62
 
 [sub_resource type="Resource" id="player_5"]
@@ -128,7 +128,7 @@ security = 70
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "slippery_rosa"
+person = "slippery_rosa_bare"
 height_in = 63
 
 [sub_resource type="Resource" id="player_6"]
@@ -150,7 +150,7 @@ security = 42
 [sub_resource type="Resource" id="look_clockwork_kim"]
 script = ExtResource("3_look")
 gender = 1
-person = "clockwork_kim"
+person = "clockwork_kim_bare"
 height_in = 70
 
 [sub_resource type="Resource" id="player_7"]

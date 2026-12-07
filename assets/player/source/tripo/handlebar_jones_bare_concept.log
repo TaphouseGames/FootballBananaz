@@ -1,0 +1,9 @@
+task created 5f360648-1b13-4fd3-b786-8466ecd1562c (@player-handlebar-jones-bare-conc)
+generate_image · queued
+generate_image · running · 5f360648
+generate_image · running · 5f360648
+generate_image · success 100% · 5f360648
+[32m✓[39m generate_image · 5f360648-1b13-4fd3-b786-8466ecd1562c · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to handlebar_jones_bare_concept\tripo-out\player-handlebar-jones-bare-conc-5f360648
+{"task_id":"5f360648-1b13-4fd3-b786-8466ecd1562c","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"handlebar_jones_bare_concept\\tripo-out\\player-handlebar-jones-bare-conc-5f360648","files":["generated_image.png","preview.png"],"preview":"handlebar_jones_bare_concept\\tripo-out\\player-handlebar-jones-bare-conc-5f360648\\preview.png"}

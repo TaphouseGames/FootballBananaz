@@ -1312,7 +1312,7 @@ func player_talking() -> bool:
 func _line_for(player: Player, moment: StringName) -> StringName:
 	if player.ratings == null or _line_ids.is_empty():
 		return &""
-	var id: String = player.ratings.look_or_default().person
+	var id: String = player.ratings.look_or_default().character()
 	if not _line_ids.has(id):
 		if id != "":
 			return &""

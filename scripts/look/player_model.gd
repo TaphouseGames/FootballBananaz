@@ -17,6 +17,9 @@ extends Node3D
 
 const BODY_SHADER: Shader = preload("res://assets/player/kit_body.gdshader")
 const PERSON_SHADER: Shader = preload("res://assets/player/kit_person.gdshader")
+## A person whose kit is garments of their own (PlayerParts.PEOPLE
+## `garments`, tools/fit_uniform.py), not a mask over the body.
+const CLOTH_SHADER: Shader = preload("res://assets/player/kit_cloth.gdshader")
 const KIT_MAP_SIZE: Vector2i = Vector2i(512, 512)
 ## The top quarter of the kit map is the name, the rest the number.
 const NAME_ROWS: int = 128
@@ -250,6 +253,8 @@ func _build_rig() -> void:
 	head = null
 	_info = KitBase.of(_body_id) if _person_id == "" else KitBase.of_person(_person_id)
 	_material.shader = PERSON_SHADER if _info.is_person else BODY_SHADER
+	if _info.is_person and PlayerParts.PEOPLE[_person_id].get("garments", false):
+		_material.shader = CLOTH_SHADER
 	rig = _info.scene.instantiate() as Node3D
 	rig.name = "Rig"
 	add_child(rig)

@@ -1,0 +1,7 @@
+task created d856c3ea-8dcb-4f72-82d8-e0d568b15757 (@player-clockwork-kim-bare-rig)
+animate_rig · queued
+animate_rig · running 41% · d856c3ea
+[32m✓[39m animate_rig · d856c3ea-8dcb-4f72-82d8-e0d568b15757 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to clockwork_kim_bare_rig\tripo-out\player-clockwork-kim-bare-rig-d856c3ea
+{"task_id":"d856c3ea-8dcb-4f72-82d8-e0d568b15757","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"clockwork_kim_bare_rig\\tripo-out\\player-clockwork-kim-bare-rig-d856c3ea","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"clockwork_kim_bare_rig\\tripo-out\\player-clockwork-kim-bare-rig-d856c3ea\\model.fbx","preview":"clockwork_kim_bare_rig\\tripo-out\\player-clockwork-kim-bare-rig-d856c3ea\\preview.png"}

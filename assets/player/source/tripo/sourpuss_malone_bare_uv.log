@@ -1,0 +1,8 @@
+task created 6c3a46b3-c42f-454d-a5da-9b816ecd8460 (@player-sourpuss-malone-bare-uv)
+mesh_uv · queued
+mesh_uv · running 60% · 6c3a46b3
+mesh_uv · success 100% · 6c3a46b3
+[32m✓[39m mesh_uv · 6c3a46b3-c42f-454d-a5da-9b816ecd8460 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to sourpuss_malone_bare_uv\tripo-out\player-sourpuss-malone-bare-uv-6c3a46b3
+{"task_id":"6c3a46b3-c42f-454d-a5da-9b816ecd8460","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"sourpuss_malone_bare_uv\\tripo-out\\player-sourpuss-malone-bare-uv-6c3a46b3","files":["model.fbx","uv_render.webp"],"model_file":"sourpuss_malone_bare_uv\\tripo-out\\player-sourpuss-malone-bare-uv-6c3a46b3\\model.fbx"}

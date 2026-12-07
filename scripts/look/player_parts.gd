@@ -69,7 +69,60 @@ const HEADS: Dictionary[String, Dictionary] = {
 ## PlayerLook that names one (`person`) is that character whatever its gender,
 ## build and head say. Where the print goes can be overridden as for BODIES
 ## (front_number, back_number, back_name).
+##
+## A player whose id ends in _bare is the same person made without a kit, who
+## wears the uniform as garments of their own (`garments`: tools/make_bare.sh,
+## tools/fit_uniform.py, kit_cloth.gdshader; added by tools/bare_into_game.py).
+## The mask of such a player is empty.
 const PEOPLE: Dictionary[String, Dictionary] = {
+	"clockwork_kim_bare": {
+		"name": "Clockwork Kim",
+		"path": "res://assets/player/people/clockwork_kim_bare.glb",
+		"mask": "res://assets/player/people/clockwork_kim_bare_mask.png",
+		"garments": true,
+	},
+	"slippery_rosa_bare": {
+		"name": "Slippery Rosa",
+		"path": "res://assets/player/people/slippery_rosa_bare.glb",
+		"mask": "res://assets/player/people/slippery_rosa_bare_mask.png",
+		"garments": true,
+	},
+	"sticky_fingers_bare": {
+		"name": "Sticky Fingers",
+		"path": "res://assets/player/people/sticky_fingers_bare.glb",
+		"mask": "res://assets/player/people/sticky_fingers_bare_mask.png",
+		"garments": true,
+	},
+	"turbo_jenkins_bare": {
+		"name": "Turbo Jenkins",
+		"path": "res://assets/player/people/turbo_jenkins_bare.glb",
+		"mask": "res://assets/player/people/turbo_jenkins_bare_mask.png",
+		"garments": true,
+	},
+	"overripe_tanaka_bare": {
+		"name": "Overripe Tanaka",
+		"path": "res://assets/player/people/overripe_tanaka_bare.glb",
+		"mask": "res://assets/player/people/overripe_tanaka_bare_mask.png",
+		"garments": true,
+	},
+	"tiny_bunch_bare": {
+		"name": "Tiny Bunch",
+		"path": "res://assets/player/people/tiny_bunch_bare.glb",
+		"mask": "res://assets/player/people/tiny_bunch_bare_mask.png",
+		"garments": true,
+	},
+	"sourpuss_malone_bare": {
+		"name": "Sourpuss Malone",
+		"path": "res://assets/player/people/sourpuss_malone_bare.glb",
+		"mask": "res://assets/player/people/sourpuss_malone_bare_mask.png",
+		"garments": true,
+	},
+	"handlebar_jones_bare": {
+		"name": "Handlebar Jones",
+		"path": "res://assets/player/people/handlebar_jones_bare.glb",
+		"mask": "res://assets/player/people/handlebar_jones_bare_mask.png",
+		"garments": true,
+	},
 	"handlebar_jones": {
 		"name": "Handlebar Jones",
 		"path": "res://assets/player/people/handlebar_jones.glb",

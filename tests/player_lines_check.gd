@@ -75,6 +75,9 @@ func _check_table() -> void:
 		_failures.append("the table is empty or could not be read")
 		return
 	for id: String in PlayerParts.PEOPLE:
+		# (the same character dressed in cloth has no lines of their own)
+		if id.ends_with("_bare"):
+			continue
 		if not players.has(id):
 			_failures.append("%s has no entry in the table" % id)
 	var voices: Dictionary[String, String] = {}
@@ -144,6 +147,8 @@ func _check_pa() -> void:
 		if str((lines[line] as Dictionary).get(LANGUAGE, "")) == "":
 			_failures.append("stadium announcer: line '%s' has no words" % line)
 	for id: String in PlayerParts.PEOPLE:
+		if id.ends_with("_bare"):
+			continue
 		if not keys.has("name_" + id):
 			_failures.append("the stadium announcer cannot say %s's name" % id)
 	for key: String in ["down1", "down2", "down3", "down4", "warning", "silly", "by_tackle", "by_sack", "by_catch", "by_pick", "by_score", "by_carry"]:

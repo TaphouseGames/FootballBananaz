@@ -26,7 +26,7 @@ static func players() -> Dictionary:
 ## The id `player` has in the table: the character he or she is, "" for
 ## somebody made in the team editor.
 static func id_of(player: Player) -> String:
-	return player.ratings.look_or_default().person if player != null and player.ratings != null else ""
+	return player.ratings.look_or_default().character() if player != null and player.ratings != null else ""
 
 
 ## The names of the taunts (PlayerAnimator.TAUNTS) that are `player`'s; empty

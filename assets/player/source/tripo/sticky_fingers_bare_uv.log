@@ -1,0 +1,8 @@
+task created 2c305320-0b51-4846-9b03-9f340fdae13a (@player-sticky-fingers-bare-uv-2)
+mesh_uv · queued
+mesh_uv · running 28% · 2c305320
+mesh_uv · success 100% · 2c305320
+[32m✓[39m mesh_uv · 2c305320-0b51-4846-9b03-9f340fdae13a · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to sticky_fingers_bare_uv\tripo-out\player-sticky-fingers-bare-uv-2-2c305320
+{"task_id":"2c305320-0b51-4846-9b03-9f340fdae13a","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"sticky_fingers_bare_uv\\tripo-out\\player-sticky-fingers-bare-uv-2-2c305320","files":["model.fbx","uv_render.webp"],"model_file":"sticky_fingers_bare_uv\\tripo-out\\player-sticky-fingers-bare-uv-2-2c305320\\model.fbx"}
