@@ -421,6 +421,10 @@ func pop(kind: StringName, pos: Vector3, dir: Vector3, force: float, team: Team)
 			_bits_burst(ground, along, 1.2)
 		&"bounce":
 			_wisp(ground, Vector3.ZERO, 0.5 + 0.9 * force, tint)
+		&"splash":
+			# Water thrown up and a ring going out over the puddle.
+			_puff(ground, Vector3.ZERO, 0.6 + 0.7 * force, SPRAY_COLOR, true)
+			_ring(pos, 0.3, lerpf(1.6, 2.8, clampf(force, 0.0, 1.0)), 0.5, Color(SPRAY_COLOR, 0.7), 0.0)
 		&"slip":
 			# Snow or spray thrown up the way he was going.
 			_puff(ground, along, 0.7 + 0.6 * force, tint)

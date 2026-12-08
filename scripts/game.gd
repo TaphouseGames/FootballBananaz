@@ -178,6 +178,8 @@ func _ready() -> void:
 	field.fx.bled.connect(_on_bled)
 	field.fx.sounded.connect(func(sound: StringName, volume: float) -> void: audio.play(sound, volume))
 	ball.bounced.connect(func(strength: float) -> void: field.fx.pop(&"bounce", ball.position, Vector3.ZERO, strength, null))
+	ball.conditions = conditions
+	ball.splashed.connect(_on_ball_splashed)
 	field.stadium.watch(self)
 	ball.ground_at = field.stadium.surface_height
 	ball.wall_normal_at = func(x: float, z: float) -> Vector3: return Stadium.wall_normal(tuning, x, z)
@@ -651,3 +653,9 @@ func _camera_facing() -> float:
 ## would bring the camera back before the next snap.
 func camera_behind(team: Team) -> void:
 	_camera_team = team
+
+
+## The ball came down in a puddle.
+func _on_ball_splashed(strength: float) -> void:
+	field.fx.pop(&"splash", ball.position, Vector3.ZERO, strength, null)
+	rumble.play(&"splash")

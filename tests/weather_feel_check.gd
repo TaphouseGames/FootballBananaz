@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_expect(_check_file(), "the check of the file did not get to its end")
 	_expect(await _check_hands(), "the check of the hands did not get to its end")
 	_expect(await _check_feet(), "the check of the feet did not get to its end")
+	_expect(await _check_ball(), "the check of the ball did not get to its end")
 	DirAccess.remove_absolute(FEEL_PATH)
 	WeatherFeel.file = kept
 	WeatherFeel.load_values()
@@ -269,6 +270,86 @@ func _stop(runner: Player) -> float:
 		if runner.velocity.length() < 0.01:
 			break
 	return runner.position.x - from.x
+
+
+## A loose ball: dead in a puddle and the wetter for it, wild on hailstones.
+func _check_ball() -> bool:
+	var game: Game = await _match()
+	var pc: PlayController = game.play_controller
+	game.start_drive(game.home, 50.0)
+	pc.line_up(game.offense_playbook.plays[0], game.defense_playbook.plays[0])
+	await _frames(5)
+	pc.process_mode = Node.PROCESS_MODE_DISABLED
+	var weather: Conditions = game.conditions
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 60.0)
+	weather.set_weather(Conditions.Kind.CLEAR, 0.0, 0.0)
+	weather.ball_wet = 0.0
+	var shapes: Array[Vector3] = weather.puddle_shapes()
+	_expect(not shapes.is_empty(), "the match's field has no puddle after an hour of rain")
+	if shapes.is_empty():
+		game.free()
+		return true
+	var middle: Vector3 = Vector3(shapes[0].x, 0.0, shapes[0].y)
+	var splashes: int = game.field.fx.fired.get(&"splash", 0)
+	var in_puddle: Vector2 = _drop(game, middle)
+	_expect(weather.ball_wet > 0.4, "a ball dropped in a puddle is %.2f wet" % weather.ball_wet)
+	# (_drop lets it fall twelve times.)
+	_expect(game.field.fx.fired.get(&"splash", 0) == splashes + 12, "twelve balls in a puddle splashed %d times" % (game.field.fx.fired.get(&"splash", 0) - splashes))
+	weather.puddles = 0.0
+	weather.ball_wet = 0.0
+	var beside: Vector2 = _drop(game, middle)
+	_expect(weather.ball_wet == 0.0, "a ball dropped on wet turf got %.2f wet at once" % weather.ball_wet)
+	_expect(in_puddle.x < beside.x * 0.6, "a ball comes %.2f yards up out of a puddle, %.2f off the turf" % [in_puddle.x, beside.x])
+	_expect(in_puddle.y < beside.y, "a ball goes %.2f yards on from a puddle, %.2f from the turf" % [in_puddle.y, beside.y])
+
+	# Hail: the same ball goes off at wider angles.
+	weather.dry()
+	var turn_clear: float = _turns(game, 200)
+	weather.set_weather(Conditions.Kind.HAIL, 1.0, 1.0)
+	var turn_hail: float = _turns(game, 200)
+	_expect(turn_hail > turn_clear * 1.3, "a bounce turns %.2f on average in hail, %.2f on a clear day" % [turn_hail, turn_clear])
+	game.free()
+	return true
+
+
+## A fumble let fall at `spot`: how high its first bounce comes, and how far
+## from the spot it lies in the end (x: height, y: distance; the least over a
+## few, the bounce being by chance).
+func _drop(game: Game, spot: Vector3) -> Vector2:
+	var best: Vector2 = Vector2(INF, INF)
+	for i: int in 12:
+		var ball: Ball = game.ball
+		ball.position = spot + Vector3(0.0, 3.0, 0.0)
+		ball.fumble(Vector3(0.5, 0.0, 0.0))
+		var landed: bool = false
+		var high: float = 0.0
+		for tick: int in 600:
+			ball.integrate(1.0 / 60.0)
+			if ball.grounded:
+				landed = true
+			if landed:
+				high = maxf(high, ball.position.y)
+			if landed and ball.loose_velocity().length() < 0.01:
+				break
+		best.x = minf(best.x, high)
+		best.y = minf(best.y, Vector2(ball.position.x - spot.x, ball.position.z - spot.z).length())
+	return best
+
+
+## The average turn, in radians, a fumble's first bounce gives it.
+func _turns(game: Game, count: int) -> float:
+	var sum: float = 0.0
+	for i: int in count:
+		var ball: Ball = game.ball
+		ball.position = Vector3(30.0, 2.0, 0.0)
+		ball.fumble(Vector3(6.0, 0.0, 0.0))
+		for tick: int in 120:
+			ball.integrate(1.0 / 60.0)
+			if ball.grounded:
+				break
+		var after: Vector3 = ball.loose_velocity()
+		sum += absf(Vector2(after.x, after.z).angle())
+	return sum / float(count)
 
 
 func _match() -> Game:

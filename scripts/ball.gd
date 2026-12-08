@@ -4,6 +4,8 @@ extends Node3D
 
 ## The ball hit the turf hard enough to hear. `strength` is 0..1.
 signal bounced(strength: float)
+## It came down in a puddle.
+signal splashed(strength: float)
 
 enum State { HELD, FLIGHT, LOOSE }
 
@@ -20,6 +22,13 @@ const TUMBLE_SPIN: float = 14.0
 const WILD_ROLL_SPEED: float = 2.0
 const WILD_BOUNCE_TURN: float = 0.9
 const WILD_ROLL_FRICTION: float = 5.0
+## How much of a puddle (Conditions.puddle_at) it takes to swallow a bounce,
+## and what the water leaves of the bounce's height and of the ball's pace.
+const PUDDLE_DEEP: float = 0.2
+const PUDDLE_BOUNCE: float = 0.2
+const PUDDLE_PACE: float = 0.4
+## Times the grass's hold on a ball rolling through a puddle's middle, added.
+const PUDDLE_DRAG: float = 2.0
 ## A loose ball that meets something this much higher than what it is on bounces
 ## back off it, keeping this share of its pace.
 const STEP_HEIGHT: float = 0.3
@@ -43,6 +52,8 @@ var _loose_velocity: Vector3 = Vector3.ZERO
 var _wild: bool = false
 ## A ball on the loose has touched the turf since it came out.
 var grounded: bool = false
+## The match's weather and ground (Game sets it); null: a dry, clear day.
+var conditions: Conditions
 ## A tipped pass: how long it is in the air for, and how much of that is gone.
 var _tip_time: float = 0.0
 var _tip_elapsed: float = 0.0
@@ -360,12 +371,32 @@ func loose_velocity() -> Vector3:
 func _bounce_wild(delta: float) -> void:
 	var flat: Vector3 = Vector3(_loose_velocity.x, 0.0, _loose_velocity.z)
 	if _loose_velocity.y < -WILD_ROLL_SPEED:
+		if _splash():
+			return
 		bounced.emit(clampf(-_loose_velocity.y / 8.0, 0.0, 1.0))
-		var up: float = -_loose_velocity.y * randf_range(0.35, 0.65)
-		flat = flat.rotated(Vector3.UP, randf_range(-WILD_BOUNCE_TURN, WILD_BOUNCE_TURN)) * randf_range(0.55, 0.9)
+		# Off hailstones it goes anywhere.
+		var wild: float = conditions.bounce_wildness() if conditions != null else 1.0
+		var turn: float = minf(WILD_BOUNCE_TURN * wild, PI)
+		var up: float = -_loose_velocity.y * randf_range(0.35, minf(0.65 * sqrt(wild), 0.9))
+		flat = flat.rotated(Vector3.UP, randf_range(-turn, turn)) * randf_range(0.55, 0.9)
 		_loose_velocity = flat + Vector3(0.0, up, 0.0)
 	else:
-		_loose_velocity = flat.move_toward(Vector3.ZERO, WILD_ROLL_FRICTION * delta)
+		var drag: float = 1.0 + PUDDLE_DRAG * (conditions.puddle_at(position) if conditions != null else 0.0)
+		_loose_velocity = flat.move_toward(Vector3.ZERO, WILD_ROLL_FRICTION * drag * delta)
+
+
+## True if the ball, coming down hard, came down in a puddle: the water takes
+## nearly all of the bounce and most of its pace, and the ball is wetter.
+func _splash() -> bool:
+	if conditions == null or conditions.puddle_at(position) <= PUDDLE_DEEP:
+		return false
+	var strength: float = clampf(-_loose_velocity.y / 8.0, 0.0, 1.0)
+	conditions.wet_ball(WeatherFeel.get_value("puddle_wets"))
+	var up: float = -_loose_velocity.y * PUDDLE_BOUNCE
+	_loose_velocity = Vector3(_loose_velocity.x, 0.0, _loose_velocity.z) * PUDDLE_PACE + Vector3(0.0, up if up >= 1.0 else 0.0, 0.0)
+	bounced.emit(strength * 0.5)
+	splashed.emit(strength)
+	return true
 
 
 ## Returns true on the tick a pass reaches its target point.
@@ -419,7 +450,7 @@ func integrate(delta: float) -> bool:
 				landing_marker.visible = false
 				if _wild:
 					_bounce_wild(delta)
-				else:
+				elif not (_loose_velocity.y < -WILD_ROLL_SPEED and _splash()):
 					if _loose_velocity.y < -WILD_ROLL_SPEED:
 						bounced.emit(clampf(-_loose_velocity.y / 8.0, 0.0, 1.0))
 					_loose_velocity.y = -_loose_velocity.y * 0.4
