@@ -17,7 +17,7 @@ const COUNTS: Dictionary[int, int] = {
 	Settings.Quality.MEDIUM: 1300,
 	Settings.Quality.HIGH: 2200,
 }
-const SHARES: PackedFloat32Array = [0.0, 1.0, 0.3, 1.0]
+const SHARES: PackedFloat32Array = [0.0, 1.0, 0.3, 1.8]
 ## Emitters a kind: how hard it must fall for each to be lit.
 const TIERS: PackedFloat32Array = [0.02, 0.3, 0.55, 0.8]
 ## The box of air, in yards: across, along, and how high it starts.
@@ -29,6 +29,8 @@ const REACH: float = 45.0
 const CUT: float = 15.0
 ## Yards a second each kind falls at.
 const FALL_SPEED: PackedFloat32Array = [0.0, 26.0, 30.0, 2.4]
+## Seconds a flake of snow falls for.
+const SNOW_LIFE: float = 3.5
 const RAIN_COLOR: Color = Color(0.85, 0.9, 1.0, 0.55)
 const HAIL_COLOR: Color = Color(0.96, 0.97, 1.0, 0.95)
 const SNOW_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
@@ -45,6 +47,8 @@ var _hops: CPUParticles3D
 
 func setup(game: Game) -> void:
 	_game = game
+	# Moved every frame, with the camera: not to be smoothed between ticks.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
 ## How many of `of` are asked for in the air now.
@@ -69,7 +73,7 @@ func _process(delta: float) -> void:
 		var hard: float = weather.amount(kind as Conditions.Kind)
 		for tier: int in _falls[kind].size():
 			var fall: CPUParticles3D = _falls[kind][tier]
-			fall.position = centre + Vector3(0.0, HEIGHT, 0.0)
+			fall.position = centre + Vector3(0.0, float(fall.get_meta(&"up", HEIGHT)), 0.0)
 			var on: bool = hard >= TIERS[tier]
 			if on and (cut or not fall.emitting):
 				# Lit, or the camera has cut: the air is full from the first frame.
@@ -145,6 +149,14 @@ func _make_fall(kind: int, count: int) -> CPUParticles3D:
 			material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 			material.billboard_keep_scale = true
 		_:
+			# Flakes are slow. They are born all through the air and fall for
+			# a few seconds each, so that a cut or a pan of the camera finds
+			# them at every height at once, and nothing has to be worked out
+			# for the seconds a flake would take from the top to the ground.
+			fall.lifetime = SNOW_LIFE
+			fall.preprocess = 0.5
+			fall.emission_box_extents.y = HEIGHT * 0.5
+			fall.set_meta(&"up", HEIGHT * 0.5 + SNOW_LIFE * FALL_SPEED[kind] * 0.5)
 			# Flakes wander on their way down.
 			fall.spread = 22.0
 			fall.initial_velocity_min = FALL_SPEED[kind] * 0.7

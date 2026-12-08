@@ -14,7 +14,7 @@ var _failures: PackedStringArray = PackedStringArray()
 
 func _initialize() -> void:
 	_check_clock()
-	_check_weather()
+	_expect(_check_weather(), "the check of the weather did not get to its end")
 	_check_look()
 	await _check_match()
 	_finish()
@@ -66,7 +66,7 @@ func _check_clock() -> void:
 
 ## What a match rolls for its weather, how the ground takes it and gives it up,
 ## how the one change comes in, and where the puddles lie.
-func _check_weather() -> void:
+func _check_weather() -> bool:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 7
 	var rolls: int = 4000
@@ -85,7 +85,7 @@ func _check_weather() -> void:
 			clear_wet += int(rolled.wetness > 0.05)
 		changing += int(not rolled.changes.is_empty())
 		at_half += int(not rolled.changes.is_empty() and float(rolled.changes[0][0]) >= Conditions.AT_HALF)
-		if rolled.kind == Conditions.Kind.HAIL and float(rolled.changes[0][0]) >= Conditions.AT_HALF:
+		if rolled.kind == Conditions.Kind.HAIL and not rolled.changes.is_empty() and float(rolled.changes[0][0]) >= Conditions.AT_HALF:
 			_failures.append("a squall a match starts in lasts until halftime")
 			break
 		# A squall coming and passing is one change.
@@ -226,6 +226,7 @@ func _check_weather() -> void:
 		_expect(ground.puddle_at(Vector3(shapes[0].x + shapes[0].z + 0.1, 0.0, shapes[0].y)) < 0.9, "past a puddle's edge is as deep as its middle")
 	ground.puddles = 0.2
 	_expect(ground.puddle_shapes().size() > 0 and ground.puddle_shapes().size() < 14, "a field with few puddles has %d" % ground.puddle_shapes().size())
+	return true
 
 
 func _check_look() -> void:
@@ -429,6 +430,12 @@ func _check_falling() -> bool:
 	game.conditions.set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
 	await _frames(10)
 	_expect(game.weather_fx.falling(Conditions.Kind.SNOW) > 0 and game.weather_fx.falling(Conditions.Kind.RAIN) == 0, "in heavy snow: %d of snow, %d of rain" % [game.weather_fx.falling(Conditions.Kind.SNOW), game.weather_fx.falling(Conditions.Kind.RAIN)])
+	# Snow is slow: it is born all through the air, so that a cut or a pan of
+	# the camera finds flakes at every height without a long run-up.
+	var flakes: CPUParticles3D = game.weather_fx._falls[Conditions.Kind.SNOW][0]
+	_expect(flakes.emission_box_extents.y >= WeatherFx.HEIGHT * 0.4, "snow is born in a layer %.1f yards deep" % (flakes.emission_box_extents.y * 2.0))
+	_expect(flakes.preprocess <= 1.0, "a cut in snow works out %.1f seconds of snowfall in one frame" % flakes.preprocess)
+	_expect(game.weather_fx.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF, "what falls is smoothed between ticks though it is moved every frame")
 	var white: Color = game.field.fx.ground_tint(Vector3(50.0, 0.0, 12.0))
 	_expect(minf(white.r, minf(white.g, white.b)) > 0.7, "what is kicked up off deep snow is %s" % white)
 	game.conditions.dry()

@@ -285,7 +285,7 @@ The same `Conditions` holds the weather: what falls (`kind`: clear, rain, hail, 
 - The match is lit again once the weather has moved a little (`Conditions.stale`, `Game.RELIGHT_STALE`).
 - F4, WEATHER: the kind, its strength, the ground's four values (moving one holds the weather, RUN lets it go), CHANGE NOW, RE-ROLL, DRY, what is to come, and the sliders of `MatchLook.weather`.
 
-Measured 2026-12-08, 1280x720 on LOW, an hour of the hardest weather (`weather=rain|hail|snow`): clear 5.22 ms, snow 5.43 ms, rain 5.46 ms.
+Measured 2026-12-08, 1280x720 on LOW, an hour of the hardest weather (`weather=rain|hail|snow`): clear 5.24 ms, snow 5.53 ms, rain 5.54 ms; snow on HIGH 6.90 ms. Snow is 1.8 times the rain's count, and its flakes are born all through the box's height and live 3.5 seconds, so that a cut or a pan of the camera finds them at every height (born at the top, they took 6.7 seconds to come down, and working that out on a cut cost a frame of 50 ms).
 
 Pictures: `godot --path . --script res://tests/weather_gallery.gd -- out=<dir> [times=13,21] [quality=<level>] [only=<text>]` (window): every weather, fresh and an hour old, from the game's camera, from high up and from low down.
 
