@@ -104,7 +104,7 @@ func _ready() -> void:
 	Settings.apply_window()
 	Settings.apply_quality(get_viewport(), null)
 	# The menu's stadium stands in daylight, whatever the last match was.
-	MatchLook.set_shaders(false)
+	MatchLook.set_shaders(0.0)
 	_build_field()
 	# The camera moves every frame, not every physics tick.
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -260,7 +260,7 @@ func _start_season_match() -> void:
 	if _starting or fixture.is_empty():
 		return
 	Game.season_match = true
-	Game.night = MatchLook.season_night(season.current_round(), season.league_index(fixture[0]), season.league_index(fixture[1]))
+	Game.night = Conditions.for_fixture(season.current_round(), season.league_index(fixture[0]), season.league_index(fixture[1])).is_night()
 	_launch(0 if fixture[0] == season.user_team else 1, PackedInt32Array([season.league_index(fixture[0]), season.league_index(fixture[1])]))
 
 

@@ -5,11 +5,14 @@ extends SceneTree
 ##
 ## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/conditions_check.gd
 
+const LOOK_PATH: String = "user://conditions_check_look.cfg"
+
 var _failures: PackedStringArray = PackedStringArray()
 
 
 func _initialize() -> void:
 	_check_clock()
+	_check_look()
 	_finish()
 
 
@@ -55,6 +58,58 @@ func _check_clock() -> void:
 		_expect(now >= before, "the night goes back at %.1f" % hour)
 		before = now
 	_expect(not Conditions.at(13.0).is_night() and Conditions.at(22.0).is_night(), "is_night is wrong at one or at ten")
+
+
+func _check_look() -> void:
+	var kept: String = MatchLook.file
+	MatchLook.file = LOOK_PATH
+	DirAccess.remove_absolute(LOOK_PATH)
+	MatchLook.load_values()
+
+	var at: Array = MatchLook.blend(13.0)
+	_expect(at[0] == 2 and at[1] == 3 and at[2] == 0.0, "one o'clock is not noon itself: %s" % [at])
+	at = MatchLook.blend(14.75)
+	_expect(at[0] == 2 and at[1] == 3 and absf(at[2] - 0.5) < 0.001, "a quarter to three is not half way from noon to the afternoon: %s" % [at])
+	at = MatchLook.blend(2.0)
+	_expect(at[0] == 5 and at[1] == 0 and absf(at[2] - 4.0 / 8.5) < 0.001, "two in the morning is not between the night and the dawn: %s" % [at])
+	_expect(MatchLook.blend(22.0)[0] == 5, "ten in the evening is not the night")
+
+	_expect(MatchLook.value("sun_pitch", 13.0) == 60.0, "the sun at noon stands at %.1f" % MatchLook.value("sun_pitch", 13.0))
+	_expect(MatchLook.value("sun_pitch", 22.0) == 76.0, "the light at night stands at %.1f" % MatchLook.value("sun_pitch", 22.0))
+	var mean: float = (MatchLook.TUNABLES["sun_energy"][2] + MatchLook.TUNABLES["sun_energy"][3]) * 0.5
+	_expect(absf(MatchLook.value("sun_energy", 14.75) - mean) < 0.0001, "between noon and the afternoon the sun is not between the two")
+	_expect(MatchLook.color(MatchLook.SUN_COLOR, 13.0) == MatchLook.SUN_COLOR[2], "the sun's colour at noon is not noon's")
+
+	# A file from before there were six moments: a day and a night.
+	var old: ConfigFile = ConfigFile.new()
+	old.set_value("day", "sun_energy", 1.3)
+	old.set_value("night", "sun_energy", 0.5)
+	old.save(LOOK_PATH)
+	MatchLook.load_values()
+	var read: Array = MatchLook.values["sun_energy"]
+	_expect(read[1] == 1.3 and read[2] == 1.3 and read[3] == 1.3, "the old day's number did not become the morning's, noon's and the afternoon's: %s" % [read])
+	_expect(read[5] == 0.5, "the old night's number did not become the night's")
+	_expect(read[0] == MatchLook.TUNABLES["sun_energy"][0] and read[4] == MatchLook.TUNABLES["sun_energy"][4], "an old file changed the dawn or the dusk")
+
+	for moment: int in 6:
+		MatchLook.values["exposure"][moment] = 0.5 + 0.1 * moment
+	_expect(MatchLook.save_values() == OK, "the look could not be saved")
+	MatchLook.load_values()
+	for moment: int in 6:
+		_expect(absf(MatchLook.values["exposure"][moment] - (0.5 + 0.1 * moment)) < 0.001, "the %s's exposure was not read as written" % MatchLook.MOMENTS[moment])
+	_expect(MatchLook.values["sun_energy"][2] == 1.3, "saving lost the noon's sun")
+
+	var wild: ConfigFile = ConfigFile.new()
+	wild.set_value("noon", "sun_energy", 99.0)
+	wild.set_value("dusk", "sun_energy", "bright")
+	wild.save(LOOK_PATH)
+	MatchLook.load_values()
+	_expect(MatchLook.values["sun_energy"][2] == MatchLook.RANGES["sun_energy"][1], "a number past the most was not held to it")
+	_expect(MatchLook.values["sun_energy"][4] == MatchLook.TUNABLES["sun_energy"][4], "nonsense in the file was taken for a number")
+
+	DirAccess.remove_absolute(LOOK_PATH)
+	MatchLook.file = kept
+	MatchLook.load_values()
 
 
 func _expect(ok: bool, what: String) -> void:

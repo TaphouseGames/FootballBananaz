@@ -1,129 +1,186 @@
 class_name MatchLook
 extends RefCounted
-## How a match is lit: by day under the sun, or at night under the stadium's
-## lights (Game.night). One place for what differs between the two: the light,
-## the sky, the air, how strongly bright things bloom, and the `night` value
-## the shaders of the crowd, the stands and the kits read. The match's scene
-## holds the day's values; both sets are written here every time, because the
-## scene's Environment and sky are one object shared by every match.
+## How a match is lit at the hour it is played (Game.conditions): from the dawn
+## through the day to the night under the stadium's lights. One place for what
+## differs with the hour: the light, the sky, the air, how strongly bright
+## things bloom, and the `night` value the shaders of the crowd, the stands and
+## the kits read. Six moments of the day are set down here, and an hour between
+## two of them gets the look between theirs. The match's scene holds noon's
+## values; all are written here every time, because the scene's Environment and
+## sky are one object shared by every match.
 ##
 ## Night is faked with the one light there is: a cool white key from steep
 ## overhead, one shadow a player, and no light of their own on the towers.
 
-## [day, night]
-const SUN_COLOR: Array[Color] = [Color(1.0, 0.96, 0.88), Color(0.8, 0.89, 1.0)]
-const AMBIENT_COLOR: Color = Color(0.3, 0.38, 0.6)
-const FOG_COLOR: Array[Color] = [Color(0.56, 0.8, 0.96), Color(0.03, 0.05, 0.12)]
-## The numbers that set the look, each by day and at night: what it is called
-## here, in the file and on the dev panel (LookPanel), then
-## [day, night, least, most, step]. `values` holds what is in use.
-const TUNABLES: Dictionary[String, Array] = {
-	"sun_energy": [1.15, 0.99, 0.0, 3.0, 0.01],
-	# Degrees the light comes down at, from level.
-	"sun_pitch": [60.0, 76.0, 20.0, 90.0, 1.0],
-	"ambient_energy": [0.7, 0.38, 0.0, 2.0, 0.01],
-	"glow_intensity": [0.5, 0.7, 0.0, 2.0, 0.01],
-	"glow_threshold": [2.3, 1.8, 0.0, 4.0, 0.05],
-	# Times the kits' own edge light (`rim` in the kit shaders).
-	"rim_scale": [1.0, 2.0, 0.0, 3.0, 0.05],
-	"exposure": [1.0, 1.0, 0.3, 2.0, 0.01],
-	"contrast": [1.06, 1.06, 0.5, 1.5, 0.01],
-	"saturation": [1.12, 1.12, 0.0, 2.0, 0.01],
-}
-## Where the numbers are kept once somebody has changed them on the dev panel
-## and saved: a section for the day and one for the night. Without the file,
-## or a number in it, TUNABLES says.
-const FILE: String = "res://assets/look/match_look.cfg"
-const SECTIONS: PackedStringArray = ["day", "night"]
+## The moments, as they are called in the file and on the dev panel, and the
+## hour of each. Every table below has one entry a moment, in this order.
+const MOMENTS: PackedStringArray = ["dawn", "morning", "noon", "afternoon", "dusk", "night"]
+const MOMENT_HOURS: PackedFloat32Array = [6.5, 9.0, 13.0, 16.5, 19.5, 22.0]
+const NOON: int = 2
+const NIGHT: int = 5
 
-## Per name in TUNABLES: [day, night]. Empty until first asked for.
+const SUN_COLOR: Array[Color] = [Color(1.0, 0.78, 0.6), Color(1.0, 0.94, 0.84), Color(1.0, 0.96, 0.88), Color(1.0, 0.9, 0.74), Color(1.0, 0.62, 0.4), Color(0.8, 0.89, 1.0)]
+const AMBIENT_COLOR: Color = Color(0.3, 0.38, 0.6)
+const FOG_COLOR: Array[Color] = [Color(0.8, 0.66, 0.62), Color(0.6, 0.82, 0.96), Color(0.56, 0.8, 0.96), Color(0.66, 0.8, 0.9), Color(0.6, 0.4, 0.42), Color(0.03, 0.05, 0.12)]
+## The numbers that set the look, one a moment: what each is called here, in
+## the file and on the dev panel (LookPanel). `values` holds what is in use.
+const TUNABLES: Dictionary[String, Array] = {
+	"sun_energy": [0.8, 1.1, 1.15, 1.1, 0.75, 0.99],
+	# Degrees the light comes down at, from level.
+	"sun_pitch": [24.0, 42.0, 60.0, 40.0, 22.0, 76.0],
+	# Degrees round from where the noon sun stands: the morning's on one side,
+	# the evening's on the other.
+	"sun_yaw": [-75.0, -50.0, 0.0, 50.0, 75.0, 0.0],
+	"ambient_energy": [0.5, 0.68, 0.7, 0.68, 0.45, 0.38],
+	"glow_intensity": [0.6, 0.5, 0.5, 0.5, 0.65, 0.7],
+	"glow_threshold": [2.1, 2.3, 2.3, 2.3, 2.0, 1.8],
+	# Times the kits' own edge light (`rim` in the kit shaders).
+	"rim_scale": [1.4, 1.0, 1.0, 1.1, 1.6, 2.0],
+	"exposure": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+	"contrast": [1.06, 1.06, 1.06, 1.06, 1.06, 1.06],
+	"saturation": [1.12, 1.12, 1.12, 1.12, 1.12, 1.12],
+}
+## Per name in TUNABLES: [least, most, step].
+const RANGES: Dictionary[String, Array] = {
+	"sun_energy": [0.0, 3.0, 0.01],
+	"sun_pitch": [10.0, 90.0, 1.0],
+	"sun_yaw": [-180.0, 180.0, 1.0],
+	"ambient_energy": [0.0, 2.0, 0.01],
+	"glow_intensity": [0.0, 2.0, 0.01],
+	"glow_threshold": [0.0, 4.0, 0.05],
+	"rim_scale": [0.0, 3.0, 0.05],
+	"exposure": [0.3, 2.0, 0.01],
+	"contrast": [0.5, 1.5, 0.01],
+	"saturation": [0.0, 2.0, 0.01],
+}
+## A file from when there was only a day and a night has these two sections:
+## the day's numbers are the morning's, noon's and the afternoon's.
+const OLD_DAY: String = "day"
+const OLD_DAY_MOMENTS: PackedInt32Array = [1, 2, 3]
+
+## Where the numbers are kept once somebody has changed them on the dev panel
+## and saved: a section a moment. Without the file, or a number in it, TUNABLES
+## says. (Changed only by a check, to keep the project's own file out of it.)
+static var file: String = "res://assets/look/match_look.cfg"
+
+## Per name in TUNABLES: one number a moment. Empty until first asked for.
 static var values: Dictionary[String, Array] = {}
 
 ## The sky shader's values (cartoon_sky.gdshader).
 const SKY: Dictionary[StringName, Array] = {
-	&"top_color": [Color(0.07, 0.42, 0.96), Color(0.01, 0.02, 0.07)],
-	&"horizon_color": [Color(0.56, 0.86, 1.0), Color(0.07, 0.1, 0.24)],
-	&"ground_color": [Color(0.3, 0.52, 0.34), Color(0.02, 0.04, 0.05)],
-	&"cloud_color": [Color(1.0, 1.0, 1.0), Color(0.2, 0.24, 0.38)],
-	&"cloud_shade_color": [Color(0.74, 0.86, 1.0), Color(0.1, 0.12, 0.22)],
-	&"sun_color": [Color(1.0, 0.93, 0.55), Color(0.93, 0.96, 1.0)],
-	&"sun_size": [0.06, 0.035],
-	&"stars": [0.0, 1.0],
+	&"top_color": [Color(0.16, 0.3, 0.7), Color(0.1, 0.45, 0.96), Color(0.07, 0.42, 0.96), Color(0.08, 0.4, 0.92), Color(0.1, 0.14, 0.45), Color(0.01, 0.02, 0.07)],
+	&"horizon_color": [Color(1.0, 0.7, 0.55), Color(0.66, 0.88, 1.0), Color(0.56, 0.86, 1.0), Color(0.7, 0.86, 0.96), Color(1.0, 0.52, 0.3), Color(0.07, 0.1, 0.24)],
+	&"ground_color": [Color(0.22, 0.32, 0.26), Color(0.3, 0.52, 0.34), Color(0.3, 0.52, 0.34), Color(0.3, 0.5, 0.33), Color(0.16, 0.22, 0.2), Color(0.02, 0.04, 0.05)],
+	&"cloud_color": [Color(1.0, 0.84, 0.76), Color(1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0), Color(1.0, 0.96, 0.88), Color(1.0, 0.66, 0.5), Color(0.2, 0.24, 0.38)],
+	&"cloud_shade_color": [Color(0.6, 0.56, 0.76), Color(0.74, 0.86, 1.0), Color(0.74, 0.86, 1.0), Color(0.76, 0.8, 0.92), Color(0.45, 0.34, 0.56), Color(0.1, 0.12, 0.22)],
+	&"sun_color": [Color(1.0, 0.75, 0.45), Color(1.0, 0.93, 0.6), Color(1.0, 0.93, 0.55), Color(1.0, 0.88, 0.5), Color(1.0, 0.55, 0.3), Color(0.93, 0.96, 1.0)],
+	&"sun_size": [0.075, 0.06, 0.06, 0.065, 0.08, 0.035],
+	&"stars": [0.2, 0.0, 0.0, 0.0, 0.3, 1.0],
 }
 
 
-## Lights `game`'s match for the day or the night, as Game.night says.
+## Lights `game`'s match for the hour it is.
 static func apply(game: Game) -> void:
-	var at: int = 1 if Game.night else 0
-	set_shaders(Game.night)
-	game.field.fx.night = Game.night
-	game.field.stadium.set_night(Game.night)
+	var time: float = game.conditions.time
+	var night: float = game.conditions.night_amount()
+	set_shaders(night)
+	game.field.fx.night = game.conditions.is_night()
+	game.field.stadium.set_night(night)
 
 	var sun: DirectionalLight3D = game.get_node(^"Sun") as DirectionalLight3D
-	sun.light_color = SUN_COLOR[at]
-	sun.light_energy = value("sun_energy", at)
-	sun.rotation = Vector3(deg_to_rad(-value("sun_pitch", at)), 0.0, 0.0)
+	sun.light_color = color(SUN_COLOR, time)
+	sun.light_energy = value("sun_energy", time)
+	sun.rotation = Vector3(deg_to_rad(-value("sun_pitch", time)), deg_to_rad(value("sun_yaw", time)), 0.0)
 
 	var environment: Environment = (game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
 	# By day the sky lights what the sun does not; a night sky has no light to
 	# give, and what fills the shadows is the stadium's own spill.
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if Game.night else Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_sky_contribution = 1.0 - night
 	environment.ambient_light_color = AMBIENT_COLOR
-	environment.ambient_light_energy = value("ambient_energy", at)
-	environment.fog_light_color = FOG_COLOR[at]
-	environment.glow_intensity = value("glow_intensity", at)
-	environment.glow_hdr_threshold = value("glow_threshold", at)
-	environment.tonemap_exposure = value("exposure", at)
-	environment.adjustment_contrast = value("contrast", at)
-	environment.adjustment_saturation = value("saturation", at)
-	RenderingServer.global_shader_parameter_set(&"rim_scale", value("rim_scale", at))
+	environment.ambient_light_energy = value("ambient_energy", time)
+	environment.fog_light_color = color(FOG_COLOR, time)
+	environment.glow_intensity = value("glow_intensity", time)
+	environment.glow_hdr_threshold = value("glow_threshold", time)
+	environment.tonemap_exposure = value("exposure", time)
+	environment.adjustment_contrast = value("contrast", time)
+	environment.adjustment_saturation = value("saturation", time)
+	RenderingServer.global_shader_parameter_set(&"rim_scale", value("rim_scale", time))
 	var sky: ShaderMaterial = environment.sky.sky_material as ShaderMaterial
 	if sky != null:
-		for value: StringName in SKY:
-			sky.set_shader_parameter(value, SKY[value][at])
+		var at: Array = blend(time)
+		for name: StringName in SKY:
+			sky.set_shader_parameter(name, lerp(SKY[name][at[0]], SKY[name][at[1]], at[2]))
 
 
-## The number called `name`, by day (`at` 0) or at night (1).
-static func value(name: String, at: int) -> float:
+## Where `time` (an hour of the day) lies among the moments: [the moment it
+## comes from, the one it goes to, how far along from 0 to 1]. After the night
+## comes the dawn, over midnight.
+static func blend(time: float) -> Array:
+	var count: int = MOMENT_HOURS.size()
+	for from: int in count:
+		var to: int = (from + 1) % count
+		var start: float = MOMENT_HOURS[from]
+		var span: float = fposmod(MOMENT_HOURS[to] - start, 24.0)
+		var along: float = fposmod(time - start, 24.0)
+		if along < span:
+			return [from, to, along / span]
+	return [NOON, NOON, 0.0]
+
+
+## The number called `name` at `time` o'clock.
+static func value(name: String, time: float) -> float:
 	if values.is_empty():
 		load_values()
-	return values[name][at]
+	var at: Array = blend(time)
+	return lerpf(values[name][at[0]], values[name][at[1]], at[2])
 
 
-## Reads the numbers: TUNABLES, and over that whatever FILE has.
+## The colour of `table` (one a moment) at `time` o'clock.
+static func color(table: Array, time: float) -> Color:
+	var at: Array = blend(time)
+	return (table[at[0]] as Color).lerp(table[at[1]], at[2])
+
+
+## Reads the numbers: TUNABLES, and over that whatever the file has.
 static func load_values() -> void:
-	var file: ConfigFile = ConfigFile.new()
-	var found: bool = file.load(FILE) == OK
+	var saved: ConfigFile = ConfigFile.new()
+	var found: bool = saved.load(file) == OK
+	var old: bool = found and saved.has_section(OLD_DAY) and not saved.has_section(MOMENTS[NOON])
 	values.clear()
 	for name: String in TUNABLES:
-		var pair: Array = [TUNABLES[name][0], TUNABLES[name][1]]
-		for at: int in 2:
-			if found:
-				var saved: Variant = file.get_value(SECTIONS[at], name, pair[at])
-				if saved is float or saved is int:
-					pair[at] = clampf(float(saved), TUNABLES[name][2], TUNABLES[name][3])
-		values[name] = pair
+		var row: Array = TUNABLES[name].duplicate()
+		for moment: int in MOMENTS.size():
+			if not found:
+				continue
+			var section: String = MOMENTS[moment]
+			if old:
+				if moment in OLD_DAY_MOMENTS:
+					section = OLD_DAY
+				elif moment != NIGHT:
+					continue
+			if not saved.has_section_key(section, name):
+				continue
+			var read: Variant = saved.get_value(section, name)
+			if read is float or read is int:
+				row[moment] = clampf(float(read), RANGES[name][0], RANGES[name][1])
+		values[name] = row
 
 
-## Writes the numbers in use to FILE. Only where the project's own files can
-## be written: a game run from the editor or from the project's folder.
+## Writes the numbers in use to the file. Only where the project's own files
+## can be written: a game run from the editor or from the project's folder.
 static func save_values() -> Error:
-	var file: ConfigFile = ConfigFile.new()
-	for name: String in TUNABLES:
-		for at: int in 2:
-			file.set_value(SECTIONS[at], name, snappedf(value(name, at), 0.001))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FILE.get_base_dir()))
-	return file.save(FILE)
+	if values.is_empty():
+		load_values()
+	var saved: ConfigFile = ConfigFile.new()
+	for moment: int in MOMENTS.size():
+		for name: String in TUNABLES:
+			saved.set_value(MOMENTS[moment], name, snappedf(values[name][moment], 0.001))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(file.get_base_dir()))
+	return saved.save(file)
 
 
-## A game of the season is played at night or not: the final always, and of
-## the others about one in three, the same ones however often it is asked
-## (`round` as Season counts them, the two teams as places in the league).
-static func season_night(round: int, home: int, away: int) -> bool:
-	return round >= Season.FINAL_ROUND or posmod(round * 7 + home * 3 + away * 5, 3) == 0
-
-
-## The `night` value the shaders read. The main menu, which is always by day,
-## sets it back.
-static func set_shaders(night: bool) -> void:
-	RenderingServer.global_shader_parameter_set(&"night", 1.0 if night else 0.0)
+## The `night` value the shaders read, from 0 by day to 1 at night. The main
+## menu, which is always by day, sets it back.
+static func set_shaders(night: float) -> void:
+	RenderingServer.global_shader_parameter_set(&"night", night)

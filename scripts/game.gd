@@ -35,6 +35,8 @@ static var team_picks: PackedInt32Array = PackedInt32Array([-1, -1])
 static var season_match: bool = false
 ## The match about to start is played at night, under the lights (MatchLook).
 static var night: bool = false
+## The time of day the match is played at (MatchLook lights it by this).
+var conditions: Conditions
 ## What this match is to the network. NetServer sets it.
 static var net_mode: NetMode = NetMode.OFFLINE
 ## On the server: the buttons of each person, by seat, as the network brings them.
@@ -148,6 +150,7 @@ func _ready() -> void:
 	away.setup(tuning, home)
 	stat_book.setup(home, away)
 	field.setup(tuning, home, away)
+	conditions = Conditions.at(22.0 if night else 13.0, true)
 	MatchLook.apply(self)
 	field.fx.bled.connect(_on_bled)
 	field.fx.sounded.connect(func(sound: StringName, volume: float) -> void: audio.play(sound, volume))

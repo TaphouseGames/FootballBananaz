@@ -4,7 +4,7 @@ extends CanvasLayer
 ## it only in a debug build): F4 opens it over a match. A slider for each of
 ## MatchLook's numbers, for the day or for the night, whichever the match is;
 ## moving one changes the match at once. DAY / NIGHT switches the match over.
-## SAVE writes all of them, both sets, to MatchLook.FILE, which is part of the
+## SAVE writes all of them, both sets, to MatchLook.file, which is part of the
 ## project and so becomes the look of every match; RELOAD goes back to what
 ## was last saved, DEFAULTS to the numbers in MatchLook.TUNABLES.
 
@@ -73,9 +73,9 @@ func _build() -> void:
 		label.add_theme_font_size_override(&"font_size", 14)
 		row.add_child(label)
 		var slider: HSlider = HSlider.new()
-		slider.min_value = MatchLook.TUNABLES[name][2]
-		slider.max_value = MatchLook.TUNABLES[name][3]
-		slider.step = MatchLook.TUNABLES[name][4]
+		slider.min_value = MatchLook.RANGES[name][0]
+		slider.max_value = MatchLook.RANGES[name][1]
+		slider.step = MatchLook.RANGES[name][2]
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		# The arrow keys and the gamepad stay the game's.
@@ -110,7 +110,7 @@ func _build() -> void:
 
 
 func _at() -> int:
-	return 1 if Game.night else 0
+	return MatchLook.NIGHT if Game.night else MatchLook.NOON
 
 
 ## Sets the sliders to the numbers in use for the match as it is.
@@ -118,14 +118,14 @@ func _fill() -> void:
 	_filling = true
 	_title.text = "LOOK (dev)  -  %s" % ("NIGHT" if Game.night else "DAY")
 	for name: String in _sliders:
-		var now: float = MatchLook.value(name, _at())
+		var now: float = MatchLook.values[name][_at()]
 		_sliders[name].value = now
 		_numbers[name].text = _text(name, now)
 	_filling = false
 
 
 func _text(name: String, number: float) -> String:
-	return ("%.0f" if float(MatchLook.TUNABLES[name][4]) >= 1.0 else "%.2f") % number
+	return ("%.0f" if float(MatchLook.RANGES[name][2]) >= 1.0 else "%.2f") % number
 
 
 func _on_changed(to: float, name: String) -> void:
@@ -139,13 +139,14 @@ func _on_changed(to: float, name: String) -> void:
 
 func _on_switch() -> void:
 	Game.night = not Game.night
+	_game.conditions = Conditions.at(22.0 if Game.night else 13.0, true)
 	MatchLook.apply(_game)
 	_fill()
 
 
 func _on_save() -> void:
 	var result: Error = MatchLook.save_values()
-	_note.text = "Saved day and night to %s" % MatchLook.FILE if result == OK else "Could not save (%s)" % error_string(result)
+	_note.text = "Saved day and night to %s" % MatchLook.file if result == OK else "Could not save (%s)" % error_string(result)
 
 
 func _on_reload() -> void:
@@ -157,7 +158,7 @@ func _on_reload() -> void:
 
 func _on_defaults() -> void:
 	for name: String in MatchLook.TUNABLES:
-		MatchLook.values[name] = [MatchLook.TUNABLES[name][0], MatchLook.TUNABLES[name][1]]
+		MatchLook.values[name] = MatchLook.TUNABLES[name].duplicate()
 	MatchLook.apply(_game)
 	_fill()
 	_note.text = "The built-in numbers. Not saved until SAVE."

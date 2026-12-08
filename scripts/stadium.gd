@@ -639,7 +639,8 @@ func surface_height(x: float, z: float) -> float:
 ## Night or day (MatchLook): at night the lamps of the four towers shine, each
 ## as one soft spot of light that blooms, and the jumbotrons' writing is
 ## brighter. The towers light nothing: the match's one light does that.
-func set_night(on: bool) -> void:
+func set_night(amount: float) -> void:
+	var on: bool = amount > 0.5
 	for label: Label3D in _score_labels:
 		label.modulate = Color(SCREEN_TEXT_COLOR.r, SCREEN_TEXT_COLOR.g, SCREEN_TEXT_COLOR.b) * (NIGHT_SCREEN_GAIN if on else 1.0)
 		label.modulate.a = 1.0
