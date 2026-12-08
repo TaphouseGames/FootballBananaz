@@ -18,6 +18,7 @@ func _initialize() -> void:
 	_expect(_check_factors(), "the check of the factors did not get to its end")
 	_expect(_check_file(), "the check of the file did not get to its end")
 	_expect(await _check_hands(), "the check of the hands did not get to its end")
+	_expect(await _check_feet(), "the check of the feet did not get to its end")
 	DirAccess.remove_absolute(FEEL_PATH)
 	WeatherFeel.file = kept
 	WeatherFeel.load_values()
@@ -145,6 +146,129 @@ func _check_hands() -> bool:
 	_expect(pc.lateral_risk(receiver, pc.qb) > pitch_clear * 1.5 or pitch_clear == 0.0, "a soaked ball is pitched as safely as a dry one")
 	game.free()
 	return true
+
+
+## Running, stopping, sliding and slipping over, one player stepped by hand.
+func _check_feet() -> bool:
+	var game: Game = await _match()
+	var pc: PlayController = game.play_controller
+	game.start_drive(game.home, 50.0)
+	pc.line_up(game.offense_playbook.plays[0], game.defense_playbook.plays[0])
+	await _frames(5)
+	pc.process_mode = Node.PROCESS_MODE_DISABLED
+	var runner: Player = pc.eligible[0]
+	var weather: Conditions = game.conditions
+	for other: Player in pc.offense.players + pc.defense.players:
+		if other != runner:
+			other.position = Vector3(50.0, 0.0, 200.0)
+
+	var dive_dry: float = _dive(runner)
+	var stop_dry: float = _stop(runner)
+	_expect(is_equal_approx(runner.slide_distance(8.0), 64.0 / (2.0 * game.tuning.knockdown_friction)), "a body at 8 yards a second slides %.2f on a dry field" % runner.slide_distance(8.0))
+	weather.set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	var dive_snow: float = _dive(runner)
+	var stop_snow: float = _stop(runner)
+	_expect(dive_snow > dive_dry * 1.4, "a dive goes %.1f yards on deep snow, %.1f on a dry field" % [dive_snow, dive_dry])
+	_expect(stop_snow > stop_dry * 1.4, "a runner stops in %.2f yards on deep snow, %.2f on a dry field" % [stop_snow, stop_dry])
+	_expect(is_equal_approx(runner.slide_distance(8.0), 64.0 / (2.0 * game.tuning.knockdown_friction * 0.5)), "a body at 8 yards a second slides %.2f on deep snow" % runner.slide_distance(8.0))
+
+	# A flooded field: the same dive goes farther for the puddle in its way.
+	weather.dry()
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 60.0)
+	var shapes: Array[Vector3] = weather.puddle_shapes()
+	var from: Vector3 = Vector3(shapes[0].x - 6.0, 0.0, shapes[0].y) if not shapes.is_empty() else Vector3(20.0, 0.0, 0.0)
+	var dive_puddle: float = _dive(runner, from)
+	weather.puddles = 0.0
+	var dive_wet: float = _dive(runner, from)
+	_expect(dive_puddle > dive_wet + 0.3, "a dive through a puddle goes %.2f yards, the same on wet turf %.2f" % [dive_puddle, dive_wet])
+	_expect(dive_wet > dive_dry and dive_wet < dive_snow, "a dive on wet turf goes %.1f yards: dry %.1f, snow %.1f" % [dive_wet, dive_dry, dive_snow])
+
+	# Slipping over: on slippery ground, at speed, and never otherwise.
+	WeatherFeel.values["slip_move"] = 1.0
+	WeatherFeel.values["slip_cut"] = 1.0
+	weather.dry()
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.velocity = Vector3.RIGHT * runner.max_speed()
+	runner.start_spin(1.0)
+	_expect(runner.state == Player.State.SPINNING, "a spin on a dry field ended as %s" % Player.State.keys()[runner.state])
+	weather.set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.velocity = Vector3.RIGHT * runner.max_speed() * 0.3
+	runner.start_spin(1.0)
+	_expect(runner.state == Player.State.SPINNING, "a spin at a walk on snow ended as %s" % Player.State.keys()[runner.state])
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.velocity = Vector3.RIGHT * runner.max_speed()
+	var slips_before: int = game.field.fx.fired.get(&"slip", 0)
+	# (The person's own player, so that it is his pad's to feel.)
+	game.human.team = runner.team
+	game.human.controlled = runner
+	runner.start_spin(1.0)
+	_expect(runner.state == Player.State.DOWN, "a spin at speed on deep snow, sure to slip, ended as %s" % Player.State.keys()[runner.state])
+	_expect(game.field.fx.fired.get(&"slip", 0) == slips_before + 1, "a slip threw nothing up")
+	_expect(game.rumble.play_counts.get(&"slip", 0) >= 1, "a slip did not rumble")
+	# A hard cut: running one way at speed, wanting the other.
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.velocity = Vector3.RIGHT * runner.max_speed()
+	runner.move_input = Vector3.LEFT
+	runner.integrate(1.0 / 60.0)
+	_expect(runner.state == Player.State.DOWN, "a hard cut at speed on deep snow, sure to slip, left him %s" % Player.State.keys()[runner.state])
+	weather.dry()
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.velocity = Vector3.RIGHT * runner.max_speed()
+	runner.move_input = Vector3.LEFT
+	runner.integrate(1.0 / 60.0)
+	_expect(runner.state == Player.State.NORMAL, "a hard cut on a dry field left him %s" % Player.State.keys()[runner.state])
+	WeatherFeel.load_values()
+
+	# Hail beats the wind out of a player.
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.turbo = 0.0
+	for i: int in 60:
+		runner.integrate(1.0 / 60.0)
+	var back_clear: float = runner.turbo
+	weather.set_weather(Conditions.Kind.HAIL, 1.0, 0.0)
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.turbo = 0.0
+	for i: int in 60:
+		runner.integrate(1.0 / 60.0)
+	_expect(runner.turbo < back_clear * 0.7 and runner.turbo > 0.0, "a second of rest gives back %.3f in hail, %.3f on a clear day" % [runner.turbo, back_clear])
+	game.free()
+	return true
+
+
+func _ready_to_run(runner: Player, at: Vector3) -> void:
+	runner.state = Player.State.NORMAL
+	runner.frozen = false
+	runner.position = at
+	runner.velocity = Vector3.ZERO
+	runner.move_input = Vector3.ZERO
+	runner.wants_turbo = false
+	runner.move_cooldown = 0.0
+	runner.dive_get_up_timer = 0.0
+	runner.turbo = 1.0
+
+
+## Yards a free dive carries him, flight and slide.
+func _dive(runner: Player, from: Vector3 = Vector3(20.0, 0.0, 0.0)) -> float:
+	_ready_to_run(runner, from)
+	runner.start_dive(Vector3.RIGHT, -1.0, true)
+	for i: int in 600:
+		runner.integrate(1.0 / 60.0)
+		if runner.state == Player.State.DOWN and runner.velocity.length() < 0.01:
+			break
+	return runner.position.x - from.x
+
+
+## Yards he needs to stop from his top speed once the stick is let go.
+func _stop(runner: Player) -> float:
+	var from: Vector3 = Vector3(20.0, 0.0, 0.0)
+	_ready_to_run(runner, from)
+	runner.velocity = Vector3.RIGHT * runner.max_speed()
+	for i: int in 600:
+		runner.integrate(1.0 / 60.0)
+		if runner.velocity.length() < 0.01:
+			break
+	return runner.position.x - from.x
 
 
 func _match() -> Game:

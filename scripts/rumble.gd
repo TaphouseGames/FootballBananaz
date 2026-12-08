@@ -26,6 +26,8 @@ const PRESETS: Dictionary[StringName, Array] = {
 	&"pancake": [[0.3, 0.5, 0.15, 0.0]],
 	&"stuffed": [[0.5, 0.7, 0.22, 0.0]],
 	&"shove": [[0.3, 0.0, 0.07, 0.0]],
+	# His feet went from under him on a slippery field.
+	&"slip": [[0.5, 0.4, 0.18, 0.0]],
 	# The ball.
 	&"snap": [[0.25, 0.0, 0.07, 0.0]],
 	&"audible": [[0.25, 0.0, 0.06, 0.0]],

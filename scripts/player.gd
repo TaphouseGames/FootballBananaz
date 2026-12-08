@@ -70,6 +70,10 @@ const DANCE_PROMPT_LINGER: float = 0.45
 const RING_RADIUS: float = 1.05
 const RING_EDGES: Vector2 = Vector2(0.7, 0.91)
 
+## Cosine of the turn between where he is going and where he wants to go,
+## under which it is a hard cut (about 100 degrees).
+const HARD_CUT: float = -0.17
+
 var team: Team
 ## The person controlling him right now (see HumanController.set_controlled), or
 ## null: he runs on his brain.
@@ -86,6 +90,8 @@ var fall: PlayerFall = PlayerFall.new()
 var stains: PlayerStains
 ## Set by PlayController; the animator reads the ball and the play from it.
 var play: PlayController
+## A hard cut can make him slip once; armed again when he runs the way he wants.
+var _cut_slip_armed: bool = true
 var index: int = 0
 
 var velocity: Vector3 = Vector3.ZERO
@@ -928,7 +934,71 @@ func max_speed() -> float:
 		speed *= lerpf(1.0, tuning.secure_speed_scale, secure_strength)
 	if burst_timer > 0.0 and has_ball:
 		speed *= tuning.hole_burst_speed
+	var conditions: Conditions = weather()
+	if conditions != null:
+		# A puddle and deep snow take a little off anybody.
+		speed *= conditions.speed_factor(position)
 	return speed
+
+
+## The match's weather and ground, or null when he is in no match.
+func weather() -> Conditions:
+	return play.game.conditions if play != null and play.game != null else null
+
+
+## What is left of his footing on the ground as it is (1 on a dry field).
+func grip_feet() -> float:
+	var conditions: Conditions = weather()
+	return conditions.grip_feet() if conditions != null else 1.0
+
+
+## What slows his body sliding on the turf where he is, in yards a second
+## each second: less on a slippery field, and less again in a puddle.
+func slide_friction() -> float:
+	var conditions: Conditions = weather()
+	return tuning.knockdown_friction * (conditions.grip_ground(position) if conditions != null else 1.0)
+
+
+## Yards his body slides on the turf where he is, going `speed` as it lands.
+func slide_distance(speed: float) -> float:
+	return speed * speed / (2.0 * maxf(slide_friction(), 0.01))
+
+
+## How fast his stamina comes back for each second of rest.
+func stamina_refill() -> float:
+	var conditions: Conditions = weather()
+	return tuning.turbo_refill * (conditions.refill_factor() if conditions != null else 1.0)
+
+
+## True, and he goes over, if his feet go from under him: only on slippery
+## ground, only going fast, and then by chance; at a hard `cut`, or at a spin
+## or a juke.
+func _slips(cut: bool) -> bool:
+	var conditions: Conditions = weather()
+	if conditions == null:
+		return false
+	var chance: float = conditions.slip_chance(cut)
+	if chance <= 0.0:
+		return false
+	var flat: float = Vector2(velocity.x, velocity.z).length()
+	if flat < max_speed() * WeatherFeel.get_value("slip_speed") or randf() >= chance:
+		return false
+	slip()
+	return true
+
+
+## His feet go from under him: he slides on the turf as he was going and gets
+## up again. With the ball he is no more down for it than for a dive: only if
+## somebody touches him there.
+func slip() -> void:
+	var going: Vector3 = velocity
+	knock_down(going * 0.8, WeatherFeel.get_value("slip_down_time"), PlayerFall.Kind.LOW)
+	if play == null or play.game == null:
+		return
+	if play.game.field != null and play.game.field.fx != null:
+		play.game.field.fx.pop(&"slip", position, going, 0.6, team)
+	if play.game.rumble != null:
+		play.game.rumble.play_mine(&"slip", self)
 
 
 ## `speed` below 0 means the full tuning.dive_speed. It spends
@@ -1032,6 +1102,9 @@ func start_jump() -> bool:
 ## With `juke` he also sidesteps to that side while he turns.
 func start_spin(side: float, juke: bool = false) -> bool:
 	if not can_act() or move_cooldown > 0.0:
+		return false
+	if _slips(false):
+		move_cooldown = tuning.move_cooldown
 		return false
 	# Short of stamina it is slower, sidesteps less and takes less off the tackle
 	# (PlayController._on_tackle_contact).
@@ -1251,8 +1324,8 @@ func _step(delta: float) -> void:
 			if state_timer <= 0.0:
 				state = State.NORMAL
 		State.DOWN:
-			turbo = minf(turbo + tuning.turbo_refill * delta, 1.0)
-			velocity = velocity.move_toward(Vector3.ZERO, tuning.knockdown_friction * delta)
+			turbo = minf(turbo + stamina_refill() * delta, 1.0)
+			velocity = velocity.move_toward(Vector3.ZERO, slide_friction() * delta)
 			state_timer -= delta
 			if state_timer <= 0.0:
 				state = State.NORMAL
@@ -1299,7 +1372,7 @@ func _move_normal(delta: float) -> void:
 		if turbo <= 0.0:
 			turbo_locked = true
 	else:
-		turbo = minf(turbo + tuning.turbo_refill * delta, 1.0)
+		turbo = minf(turbo + stamina_refill() * delta, 1.0)
 		if turbo_locked and turbo >= tuning.turbo_restart_threshold:
 			turbo_locked = false
 
@@ -1317,7 +1390,17 @@ func _move_normal(delta: float) -> void:
 	if block_slow_timer > 0.0:
 		speed *= tuning.block_slow_factor
 
-	var rate: float = tuning.acceleration if moving else tuning.deceleration
+	# On a slippery field his feet take longer over all of it, and a hard cut
+	# at speed (he wants to go back the way he came) can put him on the turf.
+	var rate: float = (tuning.acceleration if moving else tuning.deceleration) * grip_feet()
+	if moving and velocity.length_squared() > 1.0:
+		var turn: float = input.normalized().dot(velocity.normalized())
+		if turn > 0.5:
+			_cut_slip_armed = true
+		elif turn < HARD_CUT and _cut_slip_armed:
+			_cut_slip_armed = false
+			if _slips(true):
+				return
 	# Fresh up off the turf after a dive: legs come back slowly.
 	if moving and dive_get_up_timer > 0.0 and tuning.dive_get_up_time > 0.0:
 		var t: float = 1.0 - dive_get_up_timer / tuning.dive_get_up_time

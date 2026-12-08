@@ -421,6 +421,10 @@ func pop(kind: StringName, pos: Vector3, dir: Vector3, force: float, team: Team)
 			_bits_burst(ground, along, 1.2)
 		&"bounce":
 			_wisp(ground, Vector3.ZERO, 0.5 + 0.9 * force, tint)
+		&"slip":
+			# Snow or spray thrown up the way he was going.
+			_puff(ground, along, 0.7 + 0.6 * force, tint)
+			_wisp(ground, along, 0.9, tint)
 
 
 ## A score in the end zone beyond the far goal line (`far`) or the near one:

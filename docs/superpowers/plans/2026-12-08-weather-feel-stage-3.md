@@ -74,7 +74,7 @@ static func save_values() -> Error
 - `Player.slip() -> void`: `knock_down(velocity · 0.8, slip_down_time, LOW)`, `fx.pop(&"slip", ...)`, `rumble.play_mine(&"slip", self)`. Rolled in `start_spin` (chance `slip_chance(false)`, only above `slip_speed` of his top speed) and once per hard cut in `_move_normal` (wanted direction more than 100 degrees off his velocity, above `slip_speed`; armed again once he runs the way he wants).
 - `Player.slide_distance(speed: float) -> float`: how far a body going `speed` slides on the ground where he is.
 - Rumble presets: `slip` (weak 0.5, strong 0.4, 0.18 s), `splash` (weak 0.35, strong 0.15, 0.12 s; played in Task 4).
-- [ ] Tests first, in a match at `--fixed-fps 60`: a free dive on deep snow ends at least 1.5 times as far as on a dry field, and one through a puddle farther than beside it; a runner at full speed who lets go of the stick takes at least 1.4 times as far to stop on snow; with `slip_move` forced to 1 a spin at speed on snow puts him DOWN and the same spin on a dry field or at a walk does not; stamina refills slower in hail. Implement, pass, run `dive_check`, `stamina_check`, `rumble_check`, `move_fx_check`; commit.
+- [ ] Tests first, in a match at `--fixed-fps 60`: a free dive on deep snow ends at least 1.4 times as far as on a dry field (the flight is the same, the slide twice as long), and one through a puddle farther than beside it; a runner at full speed who lets go of the stick takes at least 1.4 times as far to stop on snow; with `slip_move` forced to 1 a spin at speed on snow puts him DOWN and the same spin on a dry field or at a walk does not; stamina refills slower in hail. Implement, pass, run `dive_check`, `stamina_check`, `rumble_check`, `move_fx_check`; commit.
 
 ### Task 4: The ball
 
