@@ -249,7 +249,7 @@ The moulded seats, the rails, the tunnel mouths, the facade, the roof and the pr
 
 ## The look, and what it costs
 
-Since 2026-12-08 the match has a warm sun, a colour grade, glow, ambient occlusion, a graphics setting (OPTIONS on the main menu: LOW, MEDIUM, HIGH; `scripts/settings.gd`) and night games (`Game.night`, applied by `scripts/look/match_look.gd`, which holds the day and the night values side by side). What a setting means:
+Since 2026-12-08 the match has a warm sun, a colour grade, glow, ambient occlusion, a graphics setting (OPTIONS on the main menu: LOW, MEDIUM, HIGH; `scripts/settings.gd`) and a time of day (see The time of day below). What a setting means:
 
 | | LOW | MEDIUM | HIGH (the default) |
 | --- | --- | --- | --- |
@@ -257,9 +257,19 @@ Since 2026-12-08 the match has a warm sun, a colour grade, glow, ambient occlusi
 | Ambient occlusion | off | half size, low quality | full size, medium quality |
 | Sun's shadow map | 2048, hardly softened | 4096, softened a little | 4096, softened well |
 
-Glow and the colour grade are on at every setting. At night the shaders read the global `night` (crowd darker, boards and jumbotrons brighter, more light on the players' edges), the sky gets stars, the light towers get halos and the fireworks are drawn additively.
+Glow and the colour grade are on at every setting.
 
-Measured 2026-12-08 on the RTX 4070 Ti, `tests/stadium_perf.gd -- stadium=on size=<WxH> quality=<level> [night]`, mean frame time (median), one run each (runs differ by up to 0.4 ms):
+### The time of day
+
+A match is played at an hour of the day (`Game.conditions`, a `Conditions` from `scripts/conditions.gd`), and the hour moves on while it is played (`Tuning.day_hours_per_minute`, 0.1: two hours of the sun's way in a match of twenty minutes; not while the match is paused).
+
+- An exhibition match rolls an hour from 7 to 23. A game of the season always gets the same one, worked out from its round and its two teams (`Conditions.for_fixture`); the final is at 21. An online match is at 13 with the clock stopped until the hour is sent between the machines. A check or a gallery sets `Game.start_conditions` before it adds the match.
+- `scripts/look/match_look.gd` (`MatchLook`) holds the look of six moments, dawn (6:30), morning (9), noon (13), afternoon (16:30), dusk (19:30) and night (22): the sun's strength, height and side, the ambient light, glow, the kits' edge light, the grade, and the colours of the sun, the air and the sky. An hour between two moments gets the look between theirs (`MatchLook.blend`); after the night comes the dawn, over midnight. The numbers are in `assets/look/match_look.cfg`, a section a moment; the colours are constants in the script.
+- The shaders read the global `night`, now anything from 0 to 1 (`Conditions.night_amount()`: it rises from 19 to 20:30 and falls from 5:30 to 7): crowd darker, boards and jumbotrons brighter, more light on the players' edges. With it the towers' halos fade in, the sky's own light fades out (`ambient_light_sky_contribution`) and the stars come out. Past half way the fireworks are drawn additively.
+- The match is lit again each time the clock has moved 0.005 hours (`Game.light()`), not every frame: a change to the sky has the engine work out its light anew.
+- F4 in a debug build opens the dev panel (`scripts/dev/look_panel.gd`). LOOK: choose a moment (the clock goes there and stops) and move its sliders; SAVE writes the file. TIME: the clock, how fast it goes, FREEZE / RUN and RE-ROLL.
+
+Measured 2026-12-08 on the RTX 4070 Ti, `tests/stadium_perf.gd -- stadium=on size=<WxH> quality=<level> [time=<hour>] [night]`, mean frame time (median), one run each (runs differ by up to 0.4 ms):
 
 | | before | LOW | MEDIUM | HIGH |
 | --- | --- | --- | --- | --- |
@@ -270,4 +280,4 @@ Measured 2026-12-08 on the RTX 4070 Ti, `tests/stadium_perf.gd -- stadium=on siz
 
 The ad screens came after these runs and changed nothing (4K by day with them: LOW 6.22 ms, HIGH 9.48 ms). So nothing is lost up to 1080p, and night costs the same as day. At 4K, MEDIUM costs about 2.5 ms and HIGH about 3.3 ms, nearly all of it ambient occlusion: with it on, the renderer draws every object's normals once more, under MSAA, before the picture itself. Glow is about 0.5 ms at 4K; the grade, the softer shadows and the blended shadow splits cost nothing that can be measured. `off=ssao,glow,grade,blend,soft` on the benchmark's command line switches each off to see.
 
-Pictures: `godot --path . --script res://tests/light_gallery.gd -- out=<dir> [quality=<level>] [night] [only=<text>] [home=<team>] [away=<team>]` (window): the game camera's views, a close-up, a pass, the red zone, the ad boards and a touchdown's fireworks.
+Pictures: `godot --path . --script res://tests/light_gallery.gd -- out=<dir> [quality=<level>] [time=<hour>] [night] [only=<text>] [home=<team>] [away=<team>]` (window): the game camera's views, a close-up, a pass, the red zone, the ad boards and a touchdown's fireworks.

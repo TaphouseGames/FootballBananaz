@@ -25,13 +25,15 @@ const FOG_COLOR: Array[Color] = [Color(0.8, 0.66, 0.62), Color(0.6, 0.82, 0.96),
 ## The numbers that set the look, one a moment: what each is called here, in
 ## the file and on the dev panel (LookPanel). `values` holds what is in use.
 const TUNABLES: Dictionary[String, Array] = {
-	"sun_energy": [0.8, 1.1, 1.15, 1.1, 0.75, 0.99],
+	# The low sun of the dawn and the dusk hardly lights flat turf: it is
+	# stronger than noon's to make up for that.
+	"sun_energy": [1.5, 1.15, 1.15, 1.2, 1.45, 0.99],
 	# Degrees the light comes down at, from level.
-	"sun_pitch": [24.0, 42.0, 60.0, 40.0, 22.0, 76.0],
+	"sun_pitch": [28.0, 44.0, 60.0, 42.0, 26.0, 76.0],
 	# Degrees round from where the noon sun stands: the morning's on one side,
 	# the evening's on the other.
 	"sun_yaw": [-75.0, -50.0, 0.0, 50.0, 75.0, 0.0],
-	"ambient_energy": [0.5, 0.68, 0.7, 0.68, 0.45, 0.38],
+	"ambient_energy": [0.75, 0.7, 0.7, 0.7, 0.72, 0.38],
 	"glow_intensity": [0.6, 0.5, 0.5, 0.5, 0.65, 0.7],
 	"glow_threshold": [2.1, 2.3, 2.3, 2.3, 2.0, 1.8],
 	# Times the kits' own edge light (`rim` in the kit shaders).
