@@ -4,7 +4,7 @@ extends SceneTree
 ## the stadium on and off. Needs a window (no --headless), since headless does
 ## not render. V-sync is switched off for the run.
 ##
-## Run:  godot --path . --resolution 1280x720 --script res://tests/stadium_perf.gd -- [stadium=on|off|both] [seconds=3] [stop=jumbotron] [size=1280x720] [quality=low|medium|high] [night] [off=ssao,glow,grade,blend,soft]
+## Run:  godot --path . --resolution 1280x720 --script res://tests/stadium_perf.gd -- [stadium=on|off|both] [seconds=3] [stop=jumbotron] [size=1280x720] [quality=low|medium|high] [night] [weather=rain|hail|snow] [off=ssao,glow,grade,blend,soft]
 ## off= switches passes of the Environment off, to see what each costs.
 ## A debug run opens full screen whatever --resolution says: size= makes it a
 ## window of that size.
@@ -28,6 +28,8 @@ var _all: PackedFloat32Array = PackedFloat32Array()
 var _results: PackedStringArray = PackedStringArray()
 ## The hour of the day the stadium is measured at.
 var _time: float = 13.0
+## The weather it is measured in (a Conditions.Kind), an hour old and at its hardest.
+var _weather: int = 0
 ## The busiest frame of the run.
 var _draws: int = 0
 var _primitives: int = 0
@@ -41,6 +43,8 @@ func _initialize() -> void:
 			Settings.use(maxi(Settings.QUALITY_NAMES.find(arg.trim_prefix("quality=").to_upper()), 0) as Settings.Quality)
 		elif arg == "night":
 			_time = 22.0
+		elif arg.begins_with("weather="):
+			_weather = maxi(Conditions.KIND_NAMES.find(arg.trim_prefix("weather=")), 0)
 		elif arg.begins_with("time="):
 			_time = arg.trim_prefix("time=").to_float()
 		elif arg.begins_with("off="):
@@ -76,6 +80,8 @@ func _open() -> void:
 	_game.tuning.stadium_enabled = _modes[0]
 	_game.tuning.audio_enabled = false
 	Game.start_conditions = Conditions.at(_time, true)
+	if _weather > 0:
+		Game.start_conditions.set_weather(_weather as Conditions.Kind, 1.0, 60.0)
 	root.add_child(_game)
 	var environment: Environment = (_game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
 	if _off.has("ssao"):

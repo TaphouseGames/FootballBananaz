@@ -269,6 +269,26 @@ A match is played at an hour of the day (`Game.conditions`, a `Conditions` from 
 - The match is lit again each time the clock has moved 0.005 hours (`Game.light()`), not every frame: a change to the sky has the engine work out its light anew.
 - F4 in a debug build opens the dev panel (`scripts/dev/look_panel.gd`). LOOK: choose a moment (the clock goes there and stops) and move its sliders; SAVE writes the file. TIME: the clock, how fast it goes, FREEZE / RUN and RE-ROLL.
 
+At halftime half an hour of the day goes by (`Tuning.halftime_day_hours`), over four seconds, so that the sun is seen to move.
+
+### The weather
+
+The same `Conditions` holds the weather: what falls (`kind`: clear, rain, hail, snow), how hard (`strength`, 0.3 to 1), what lies on the ground from what fell (`wetness`, `puddles`, `snow`, `hail_cover`, each 0 to 1), and the changes still to come (`changes`). The rules and their numbers are constants at the top of `scripts/conditions.gd`.
+
+- The roll (`roll_weather`): half the matches start clear, 28 % in rain, 16 % in snow, 6 % in a squall of hail. The weather has up to 90 minutes behind it, which the ground shows; three clear starts in ten come after rain or snow that ended up to half an hour ago, so the field can be wet under a clear sky. About a third of matches see a change (hail always passes; 30 % of the others), 45 to 600 seconds in or, for a third of those, at halftime (`Conditions.halftime`). After a change another follows 15 % of the time: two in a match is rare, and there is no limit. A squall of hail lasts 50 to 90 seconds and gives way to what was there before. A game of the season gets the same weather every time.
+- What falls comes in and goes over 20 seconds (`amount(kind)`), so two kinds cross. The ground takes it in real seconds: the hardest rain wets it through in a minute and floods it in ten more; snow covers it in fifteen; hail in under one, and melts in two. A clear sky dries a wet field in ten minutes, the puddles in twenty-five.
+- The puddles are 14 places chosen from `seed` (`lay_puddles`), which show one after the other as the field floods. `puddle_shapes()` gives them to the turf, `puddle_at(position)` will give them to the game (the weather changes nothing about how the game plays yet).
+- The turf (`assets/field/turf.gdshader`) reads the globals `wetness`, `snow_cover`, `hail_cover` and `rain` (`MatchLook.set_shaders`; the menu sets them back to 0) and the list of puddles (`Field.set_puddles`): darker and shinier when wet, water with a muddy edge and the rain's rings, snow that comes in by patches and is kept swept off the lines, the numbers, the mascots and (thinly) the end zones, and hailstones.
+- `MatchLook.apply` lays the weather over the hour's look by `Conditions.gloom()`: a weaker sun with fainter shadows, duller colours, thicker and greyer air, a grey sky full of cloud with no sun or stars in it. The numbers are `MatchLook.weather` (section `[weather]` of the same file). At night the light is the stadium's own and loses only 30 % as much (`NIGHT_DIM`), and snow on the ground makes the night lighter (`snow_glow`). On a clear day every value is what it was without weather.
+- `scripts/look/weather_fx.gd` (`WeatherFx`) draws what falls: for each kind four emitters in a box of air 46 by 34 yards over the place the camera looks at, lit one after the other as it falls harder, with splashes and hopping stones on the ground. LOW has 360 drops at the hardest, MEDIUM 800, HIGH 1400. An emitter that is not emitting is hidden: one that never has draws a white wall.
+- `FieldFx` takes `Game.conditions`: dust thrown up is spray on a wet field and snow on a white one, and steps in snow are blue-grey.
+- The match is lit again once the weather has moved a little (`Conditions.stale`, `Game.RELIGHT_STALE`).
+- F4, WEATHER: the kind, its strength, the ground's four values (moving one holds the weather, RUN lets it go), CHANGE NOW, RE-ROLL, DRY, what is to come, and the sliders of `MatchLook.weather`.
+
+Measured 2026-12-08, 1280x720 on LOW, an hour of the hardest weather (`weather=rain|hail|snow`): clear 5.22 ms, snow 5.43 ms, rain 5.46 ms.
+
+Pictures: `godot --path . --script res://tests/weather_gallery.gd -- out=<dir> [times=13,21] [quality=<level>] [only=<text>]` (window): every weather, fresh and an hour old, from the game's camera, from high up and from low down.
+
 Measured 2026-12-08 on the RTX 4070 Ti, `tests/stadium_perf.gd -- stadium=on size=<WxH> quality=<level> [time=<hour>] [night]`, mean frame time (median), one run each (runs differ by up to 0.4 ms):
 
 | | before | LOW | MEDIUM | HIGH |

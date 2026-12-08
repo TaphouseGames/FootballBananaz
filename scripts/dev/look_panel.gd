@@ -12,6 +12,11 @@ extends CanvasLayer
 ## what was last saved, DEFAULTS to the numbers in MatchLook.TUNABLES.
 ##
 ## TIME: the clock of day (Conditions), how fast it goes, and stopping it.
+##
+## WEATHER: what falls and how hard, and what lies on the ground. Moving one of
+## the ground's sliders holds the weather still, so that it does not undo what
+## was set (RUN lets it go again). Under those, the numbers for what the
+## weather does to the look (MatchLook.weather), which SAVE keeps as well.
 
 const TOGGLE_KEY: Key = KEY_F4
 const WIDTH: float = 420.0
@@ -41,6 +46,20 @@ var _clock_number: Label
 var _speed: HSlider
 var _speed_number: Label
 var _freeze: Button
+## The WEATHER tab: which kind, how hard, the ground (by Conditions' own names
+## for it), and MatchLook.weather's numbers.
+const GROUND: PackedStringArray = ["wetness", "puddles", "snow", "hail_cover"]
+var _kind_label: Label
+var _strength: HSlider
+var _strength_number: Label
+var _ground_sliders: Dictionary[String, HSlider] = {}
+var _ground_numbers: Dictionary[String, Label] = {}
+var _weather_sliders: Dictionary[String, HSlider] = {}
+var _weather_numbers: Dictionary[String, Label] = {}
+var _hold: Button
+var _coming: Label
+## Sliders of the WEATHER tab the person has hold of: they do not follow.
+var _weather_held: int = 0
 ## The person has hold of the clock's slider: it does not follow the clock.
 var _clock_held: bool = false
 ## While the sliders are being set from the numbers: not a change to act on.
@@ -92,6 +111,19 @@ func _process(_delta: float) -> void:
 		_filling = false
 	_clock_number.text = clock_text(time)
 	_freeze.text = "RUN" if _game.conditions.frozen else "FREEZE"
+	# The weather moves by itself: the tab follows it.
+	var weather: Conditions = _game.conditions
+	_kind_label.text = Conditions.KIND_NAMES[weather.kind].to_upper()
+	_hold.text = "RUN" if weather.held else "HOLD"
+	_coming.text = coming_text(weather)
+	if _weather_held == 0:
+		_filling = true
+		_strength.value = weather.amount(weather.kind) if weather.kind != Conditions.Kind.CLEAR else 0.0
+		for name: String in GROUND:
+			_ground_sliders[name].value = float(weather.get(name))
+			_ground_numbers[name].text = "%.2f" % float(weather.get(name))
+		_strength_number.text = "%.2f" % _strength.value
+		_filling = false
 
 
 ## Shows the tab called `tab` ("LOOK", "TIME").
@@ -99,6 +131,18 @@ func show_tab(tab: String) -> void:
 	for name: String in _tabs:
 		_tabs[name].visible = name == tab
 		_tab_buttons[name].modulate = TAB_ON if name == tab else TAB_OFF
+
+
+## What is to come of `weather`, in a line: "next: hail in 2:10".
+static func coming_text(weather: Conditions) -> String:
+	if weather.changes.is_empty():
+		return "no change to come"
+	var next: Array = weather.changes[0]
+	var what: String = Conditions.KIND_NAMES[next[1]]
+	if float(next[0]) >= Conditions.AT_HALF:
+		return "next: %s at halftime" % what
+	var left: int = maxi(int(round(float(next[0]) - weather.elapsed)), 0)
+	return "next: %s in %d:%02d" % [what, left / 60, left % 60]
 
 
 ## `hours` of the day as a clock shows them: 18.5 is 18:30.
@@ -147,6 +191,28 @@ func _build() -> void:
 	_speed = speed[0]
 	_speed_number = speed[1]
 	_freeze = _button_row(time, [["FREEZE", _on_freeze], ["RE-ROLL", _on_reroll]])[0]
+
+	var weather: VBoxContainer = _tab("WEATHER")
+	_kind_label = _choice_row(weather, "kind", _on_kind_step)
+	var strength: Array = _slider_row(weather, "strength", 0.0, 1.0, 0.01, _on_strength)
+	_strength = strength[0]
+	_strength_number = strength[1]
+	_hold_while_dragged(_strength)
+	for name: String in GROUND:
+		var made: Array = _slider_row(weather, name.replace("_", " "), 0.0, 1.0, 0.01, _on_ground.bind(name))
+		_ground_sliders[name] = made[0]
+		_ground_numbers[name] = made[1]
+		_hold_while_dragged(made[0])
+	_hold = _button_row(weather, [["HOLD", _on_hold], ["CHANGE NOW", _on_change_now], ["RE-ROLL", _on_weather_reroll], ["DRY", _on_dry]])[0]
+	_coming = _label("", 0.0)
+	_coming.modulate = TAB_OFF
+	weather.add_child(_coming)
+	for name: String in MatchLook.WEATHER:
+		var range: Array = MatchLook.WEATHER_RANGES[name]
+		var made: Array = _slider_row(weather, name.replace("_", " "), range[0], range[1], range[2], _on_weather_look.bind(name))
+		_weather_sliders[name] = made[0]
+		_weather_numbers[name] = made[1]
+	_button_row(weather, [["SAVE", _on_save], ["RELOAD", _on_reload]])
 
 	_note = Label.new()
 	_note.add_theme_font_size_override(&"font_size", 13)
@@ -244,6 +310,9 @@ func _fill() -> void:
 		var now: float = MatchLook.value_of(name, _moment)
 		_sliders[name].value = now
 		_numbers[name].text = _text(name, now)
+	for name: String in _weather_sliders:
+		_weather_sliders[name].value = MatchLook.weather[name]
+		_weather_numbers[name].text = _weather_text(name, MatchLook.weather[name])
 	_speed.value = _game.conditions.hours_per_minute
 	_speed_number.text = "%.2f" % _game.conditions.hours_per_minute
 	_filling = false
@@ -267,6 +336,77 @@ func _on_changed(to: float, name: String) -> void:
 	if _filling:
 		return
 	MatchLook.values[name][_moment] = to
+	_game.light()
+	_note.text = "Changed, not saved."
+
+
+## While the person drags `slider` the WEATHER tab does not follow the weather.
+func _hold_while_dragged(slider: HSlider) -> void:
+	slider.drag_started.connect(func() -> void: _weather_held += 1)
+	slider.drag_ended.connect(func(_changed: bool) -> void: _weather_held = maxi(_weather_held - 1, 0))
+
+
+func _weather_text(name: String, number: float) -> String:
+	return ("%.4f" if float(MatchLook.WEATHER_RANGES[name][2]) < 0.01 else "%.2f") % number
+
+
+## The next kind, or the one before: falling at once, at least fairly hard.
+func _on_kind_step(by: int) -> void:
+	var weather: Conditions = _game.conditions
+	var to: Conditions.Kind = posmod(int(weather.kind) + by, Conditions.KIND_NAMES.size()) as Conditions.Kind
+	weather.set_weather(to, maxf(weather.strength, 0.6), 0.0)
+	_game.light()
+	_note.text = "%s from now on, and no change to come." % Conditions.KIND_NAMES[to].capitalize()
+
+
+func _on_strength(to: float) -> void:
+	_strength_number.text = "%.2f" % to
+	if _filling or _game.conditions.kind == Conditions.Kind.CLEAR:
+		return
+	_game.conditions.set_weather(_game.conditions.kind, to, 0.0)
+	_game.light()
+
+
+func _on_ground(to: float, name: String) -> void:
+	_ground_numbers[name].text = "%.2f" % to
+	if _filling:
+		return
+	_game.conditions.set(name, to)
+	_game.conditions.held = true
+	_game.light()
+	_note.text = "The weather is held, so the ground stays as set. RUN lets it go."
+
+
+func _on_hold() -> void:
+	_game.conditions.held = not _game.conditions.held
+
+
+func _on_change_now() -> void:
+	_game.conditions.held = false
+	_game.conditions.change_now()
+	_note.text = "The weather turns: %s." % Conditions.KIND_NAMES[_game.conditions.kind]
+
+
+func _on_weather_reroll() -> void:
+	var weather: Conditions = _game.conditions
+	weather.held = false
+	weather.roll_weather(_rng)
+	weather.lay_puddles(_game.tuning.field_length, _game.tuning.field_width, _game.tuning.end_zone_depth)
+	_game.light()
+	_note.text = "A new roll: %s at %.2f. %s." % [Conditions.KIND_NAMES[weather.kind], weather.strength, coming_text(weather).capitalize()]
+
+
+func _on_dry() -> void:
+	_game.conditions.dry()
+	_game.light()
+	_note.text = "Clear and dry."
+
+
+func _on_weather_look(to: float, name: String) -> void:
+	_weather_numbers[name].text = _weather_text(name, to)
+	if _filling:
+		return
+	MatchLook.weather[name] = to
 	_game.light()
 	_note.text = "Changed, not saved."
 
@@ -312,6 +452,7 @@ func _on_reload() -> void:
 func _on_defaults() -> void:
 	for name: String in MatchLook.TUNABLES:
 		MatchLook.values[name] = MatchLook.TUNABLES[name].duplicate()
+	MatchLook.weather = MatchLook.WEATHER.duplicate()
 	_game.light()
 	_fill()
 	_note.text = "The built-in numbers. Not saved until SAVE."

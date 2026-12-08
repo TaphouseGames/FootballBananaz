@@ -359,7 +359,45 @@ func _check_match() -> void:
 	_expect(await _check_sky(), "the check of the sky did not get to its end")
 	_expect(await _check_halftime(), "the check of the halftime did not get to its end")
 	_expect(await _check_falling(), "the check of the falling did not get to its end")
+	_expect(await _check_panel(), "the check of the panel did not get to its end")
 	_match_checked = true
+
+
+## The dev panel's WEATHER tab sets the weather of the match it is open over.
+func _check_panel() -> bool:
+	var game: Game = await _match()
+	var panel: LookPanel = null
+	for child: Node in game.get_children():
+		if child is LookPanel:
+			panel = child as LookPanel
+	if panel == null:
+		panel = LookPanel.new()
+		panel.setup(game)
+		game.add_child(panel)
+		await process_frame
+	panel.show_tab("WEATHER")
+	_expect(panel._tabs["WEATHER"].visible and not panel._tabs["LOOK"].visible and not panel._tabs["TIME"].visible, "the WEATHER tab does not show alone")
+	panel._on_kind_step(1)
+	_expect(game.conditions.kind == Conditions.Kind.RAIN and game.conditions.amount(Conditions.Kind.RAIN) >= 0.6, "one step from clear is %s, falling %.2f" % [Conditions.KIND_NAMES[game.conditions.kind], game.conditions.amount(Conditions.Kind.RAIN)])
+	_expect(_global(&"rain") >= 0.6, "the match was not lit again for the panel's rain")
+	panel._on_kind_step(-1)
+	_expect(game.conditions.kind == Conditions.Kind.CLEAR and game.conditions.amount(Conditions.Kind.RAIN) == 0.0, "a step back is not clear")
+	panel._ground_sliders["snow"].value = 1.0
+	_expect(game.conditions.snow == 1.0 and game.conditions.held, "the snow slider at 1: snow %.2f, the weather %s" % [game.conditions.snow, "held" if game.conditions.held else "running"])
+	_expect(_global(&"snow_cover") == 1.0, "the match was not lit again for the panel's snow")
+	panel._weather_sliders["sun_cut"].value = 0.2
+	_expect(MatchLook.weather["sun_cut"] == 0.2, "the panel's slider did not set the weather's cut of the sun")
+	MatchLook.load_values()
+	panel._on_dry()
+	_expect(game.conditions.snow == 0.0 and game.conditions.kind == Conditions.Kind.CLEAR, "DRY left snow or weather")
+	var waiting: Conditions = Conditions.at(13.0)
+	_expect(LookPanel.coming_text(waiting) == "no change to come", "no change to come reads: %s" % LookPanel.coming_text(waiting))
+	waiting.changes = [[130.0, Conditions.Kind.HAIL, 1.0], [190.0, Conditions.Kind.CLEAR, 0.0]]
+	_expect(LookPanel.coming_text(waiting) == "next: hail in 2:10", "hail in 130 seconds reads: %s" % LookPanel.coming_text(waiting))
+	waiting.changes = [[Conditions.AT_HALF, Conditions.Kind.SNOW, 1.0]]
+	_expect(LookPanel.coming_text(waiting) == "next: snow at halftime", "snow at halftime reads: %s" % LookPanel.coming_text(waiting))
+	game.free()
+	return true
 
 
 ## What falls is drawn round the place the camera looks at, more of it at a
