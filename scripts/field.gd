@@ -84,6 +84,8 @@ func setup(tuning: Tuning, home: Team, away: Team) -> void:
 	_bake_paint(material, [left_team.short_name, right_team.short_name], plain)
 	_los_marker = _add_box(markers, Vector3(0.0, 0.03, 0.0), Vector3(0.22, 0.02, width + margin * 2.0), LOS_COLOR, false)
 	_first_down_marker = _add_box(markers, Vector3(0.0, 0.03, 0.0), Vector3(0.22, 0.02, width + margin * 2.0), FIRST_DOWN_COLOR, false)
+	fx.left_color = left_team.team_color
+	fx.right_color = right_team.team_color
 	fx.setup(tuning)
 	stadium.setup(tuning, home, away, left_team == home)
 

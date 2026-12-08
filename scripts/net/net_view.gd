@@ -517,6 +517,8 @@ func _call_score(server_place: Vector3) -> void:
 	swallow(NetEvents.Part.AUDIO, &"net_start", &"whistle")
 	game.impact(game.tuning.tackle_shake, 1.0)
 	swallow(NetEvents.Part.GAME, &"impact", null)
+	game.field.fx.pop(&"score", _own.position, Vector3.ZERO, 1.0, _own.team)
+	swallow(NetEvents.Part.FX, &"pop", &"score")
 	game.rumble.play_team(&"touchdown", _own.team)
 	swallow(NetEvents.Part.RUMBLE, &"play_team", &"touchdown")
 
@@ -560,7 +562,7 @@ func _swallowed(note: Variant) -> bool:
 			NetEvents.Part.AUDIO:
 				if args.size() < 2 or not game.audio.is_take_of(wait[3], str(args[1])):
 					continue
-			NetEvents.Part.RUMBLE:
+			NetEvents.Part.RUMBLE, NetEvents.Part.FX:
 				if args.is_empty() or StringName(str(args[0])) != wait[3]:
 					continue
 			NetEvents.Part.HUD:
@@ -592,3 +594,6 @@ func _draw() -> void:
 		if nodes[i].position.distance_to(_last_places[i]) > JUMP:
 			nodes[i].reset_physics_interpolation()
 		_last_places[i] = nodes[i].position
+	# Cleat prints, scuffs and what a move throws up: each machine's own, from
+	# what the players are doing (FieldFx.track).
+	game.field.fx.track(game.play_controller.players)

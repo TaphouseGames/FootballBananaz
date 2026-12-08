@@ -1,0 +1,8 @@
+task created 5eb87e36-d0b7-483c-83f1-b1d3413d384a (@uv-5)
+mesh_uv · queued
+mesh_uv · running 42% · 5eb87e36
+mesh_uv · success 100% · 5eb87e36
+[32m✓[39m mesh_uv · 5eb87e36-d0b7-483c-83f1-b1d3413d384a · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to assets\stadium\source\tripo\firework_tube\uv\tripo-out\uv-5-5eb87e36
+{"task_id":"5eb87e36-d0b7-483c-83f1-b1d3413d384a","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"assets\\stadium\\source\\tripo\\firework_tube\\uv\\tripo-out\\uv-5-5eb87e36","files":["model.glb","uv_render.webp"],"model_file":"assets\\stadium\\source\\tripo\\firework_tube\\uv\\tripo-out\\uv-5-5eb87e36\\model.glb"}

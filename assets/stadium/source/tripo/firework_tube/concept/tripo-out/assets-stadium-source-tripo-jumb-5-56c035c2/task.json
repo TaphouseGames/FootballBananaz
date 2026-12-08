@@ -1,0 +1,19 @@
+{
+  "task_id": "56c035c2-40ba-4a48-8d30-4048b03cd968",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A new object from the same stadium as the floodlight tower in image[1]: a fireworks mortar launcher that stands on top of a stadium wall. One short fat upright launch tube of dark grey riveted steel, about three times as tall as wide, open at the top with a scorched black rim, with two thick riveted steel bands round it and one band of yellow and black hazard stripes. It stands on a small square grey steel base plate with four big bolts and is held by two short angled steel bracing struts. A short black fuse cable runs from the bottom of the tube into a small steel junction box on the base plate. Chunky, simple, sturdy. Seen from the front and a little from above and from the side, so that the open top shows. Whole object in frame, single isolated object on a plain grey background, in exactly the stylized hand-painted game prop style, weathered concrete and grey riveted steel colours and lighting of image[1]. No people, no text, no logos.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-07T19:30:31.733650Z",
+  "completed_at": "2026-12-07T19:30:48.992175Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -950,6 +950,15 @@ extends Resource
 @export var kit_stains_enabled: bool = true
 @export var kit_dirt_rate: float = 1.0
 @export var kit_blood_rate: float = 1.0
+## What a move throws up for a moment (FieldFx.pop and _watch): dust, bits of
+## turf, streaks, rings and stars.
+@export var move_fx_enabled: bool = true
+## Dust behind a ball carrier and a person's own player on turbo.
+@export var turbo_trail_enabled: bool = true
+## A cut throws up dust when a player who was running at this speed or more
+## turns this many degrees off the way he was going.
+@export var move_fx_cut_speed: float = 4.0
+@export var move_fx_cut_angle: float = 55.0
 
 @export_group("Play Flow")
 @export var pre_snap_delay: float = 0.5

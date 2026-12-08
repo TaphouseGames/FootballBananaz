@@ -1,0 +1,9 @@
+task created 56c035c2-40ba-4a48-8d30-4048b03cd968 (@assets-stadium-source-tripo-jumb-5)
+generate_image · queued
+generate_image · running · 56c035c2
+generate_image · running · 56c035c2
+generate_image · success 100% · 56c035c2
+[32m✓[39m generate_image · 56c035c2-40ba-4a48-8d30-4048b03cd968 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to assets\stadium\source\tripo\firework_tube\concept\tripo-out\assets-stadium-source-tripo-jumb-5-56c035c2
+{"task_id":"56c035c2-40ba-4a48-8d30-4048b03cd968","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"assets\\stadium\\source\\tripo\\firework_tube\\concept\\tripo-out\\assets-stadium-source-tripo-jumb-5-56c035c2","files":["generated_image.png","preview.png"],"preview":"assets\\stadium\\source\\tripo\\firework_tube\\concept\\tripo-out\\assets-stadium-source-tripo-jumb-5-56c035c2\\preview.png"}

@@ -1,0 +1,21 @@
+{
+  "task_id": "5eb87e36-d0b7-483c-83f1-b1d3413d384a",
+  "type": "mesh_uv",
+  "status": "success",
+  "input": {
+    "bake": true,
+    "model_version": "default",
+    "original_model_id": "ad6e238b-4a19-469b-bde5-b7b0ce20325d"
+  },
+  "output_fields": [
+    "model_url",
+    "uv_render_url"
+  ],
+  "credits_consumed": 20,
+  "created_at": "2026-12-07T19:32:56.867370Z",
+  "completed_at": "2026-12-07T19:33:07.823114Z",
+  "files": [
+    "model.glb",
+    "uv_render.webp"
+  ]
+}

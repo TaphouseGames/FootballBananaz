@@ -1,0 +1,24 @@
+[1m── Plan ──────────────────────────[22m
+input: ./assets/stadium/source/tripo/firework_tube/concept/tripo-out/assets-stadium-source-tripo-jumb-5-56c035c2/generated_image.png
+model: P2-20260801[2m — explicit --model[22m
+steps:
+  1. image-to-model  [2mPOST /v3/generation/image-to-model[22m — generate a 3D model from one image
+[2m     face_limit=6000 pbr=true texture_quality="detailed" model="P2-20260801"[22m
+deliverables: GLB
+cost impact:
+  · estimated generation cost: 120 credits (official list price)
+  · texture_quality detailed: higher price tier
+[1m──────────────────────────────────[22m
+model: P2-20260801 (explicit --model)
+task created ad6e238b-4a19-469b-bde5-b7b0ce20325d (@generated-image-5)
+image_to_model · queued
+image_to_model · running 7% · ad6e238b
+image_to_model · running 21% · ad6e238b
+image_to_model · running 35% · ad6e238b
+image_to_model · running 54% · ad6e238b
+image_to_model · running 83% · ad6e238b
+image_to_model · success 100% · ad6e238b
+[32m✓[39m image_to_model · ad6e238b-4a19-469b-bde5-b7b0ce20325d · 120 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to assets\stadium\source\tripo\firework_tube\model\tripo-out\generated-image-5-ad6e238b
+{"task_id":"ad6e238b-4a19-469b-bde5-b7b0ce20325d","type":"image_to_model","status":"success","credits_consumed":120,"output_dir":"assets\\stadium\\source\\tripo\\firework_tube\\model\\tripo-out\\generated-image-5-ad6e238b","files":["model.glb","rendered_image.webp","preview.png"],"model_file":"assets\\stadium\\source\\tripo\\firework_tube\\model\\tripo-out\\generated-image-5-ad6e238b\\model.glb","preview":"assets\\stadium\\source\\tripo\\firework_tube\\model\\tripo-out\\generated-image-5-ad6e238b\\preview.png"}

@@ -1,8 +1,9 @@
 class_name FieldFx
 extends Node3D
 ## Everything the players leave on the turf: cleat prints, scuffs where someone
-## went down, and blood. Drops fly on simple arcs and turn into splats where they
-## land. Marks and splats stay for the whole game: each layer holds more than a
+## went down, and blood; and what a move throws up for a moment: dust, bits of
+## turf, streaks of air, rings and stars (see pop() and _watch()). Drops fly on
+## simple arcs and turn into splats where they land. Marks and splats stay for the whole game: each layer holds more than a
 ## game leaves (see Tuning.max_footprints and the two beside it). Only past
 ## that, in a long overtime, is the oldest of a layer reused. Cleat prints have
 ## a layer of their own, so they never push out a scuff.
@@ -10,6 +11,7 @@ extends Node3D
 
 const MARK_SHADER: Shader = preload("res://assets/field/ground_mark.gdshader")
 const SPLAT_SHADER: Shader = preload("res://assets/field/blood_splat.gdshader")
+const RING_SHADER: Shader = preload("res://assets/field/fx_ring.gdshader")
 const MAX_DROPS: int = 320
 const DROP_GRAVITY: float = 18.0
 const MARK_HEIGHT: float = 0.014
@@ -17,8 +19,60 @@ const SPLAT_HEIGHT: float = 0.02
 const PRINT_COLOR: Color = Color(0.06, 0.12, 0.04, 0.55)
 const DIRT_COLOR: Color = Color(0.25, 0.18, 0.09, 0.62)
 const BLOOD_COLOR: Color = Color(0.42, 0.015, 0.02, 0.93)
+## Dust off the grass, and off the worn strip between the hash marks.
+const DUST_COLOR: Color = Color(0.62, 0.52, 0.34)
+const STRIP_DUST_COLOR: Color = Color(0.5, 0.35, 0.19)
+const GRASS_BITS_COLOR: Color = Color(0.3, 0.55, 0.17)
+const DIRT_BITS_COLOR: Color = Color(0.27, 0.19, 0.1)
+const RING_COLOR: Color = Color(1.0, 0.97, 0.88, 0.6)
+const RING_HEIGHT: float = 0.03
 ## Jump dives that can land at nearly the same moment and each get their burst.
 const IMPACT_POOL: int = 4
+## How many of each can be in the picture at once: the oldest is used again.
+const PUFF_POOL: int = 24
+const CLOUD_POOL: int = 8
+const WISP_POOL: int = 16
+const BITS_POOL: int = 8
+const STREAK_POOL: int = 8
+const POP_POOL: int = 6
+const RING_POOL: int = 6
+## A score: the end zone lights up for this long, this strongly at most, and
+## the tubes on the wall behind it send up their shells.
+const FLASH_TIME: float = 1.1
+const FLASH_PEAK: float = 0.2
+## The tubes: the model, how many stand along the wall behind each end zone,
+## over what share of the field's width, how tall one is, and how far out from
+## the face of the wall its middle is (the wall's rail is behind it).
+const TUBE_FILE: String = "res://assets/stadium/firework_tube.glb"
+const TUBES: int = 5
+const TUBE_SPREAD: float = 0.8
+const TUBE_HEIGHT: float = 1.1
+const TUBE_OUT: float = 0.36
+const STEEL_COLOR: Color = Color(0.13, 0.14, 0.16)
+## Volleys for a touchdown and for a try that is good, how far apart they are,
+## how long the row of tubes takes to fire from one end to the other, how long
+## a shell climbs and how high above its tube it bursts.
+const VOLLEYS: int = 3
+const TRY_VOLLEYS: int = 2
+const VOLLEY_GAP: float = 0.75
+const VOLLEY_SWEEP: float = 0.4
+const SHELL_FLIGHT: float = 0.6
+const SHELL_HEIGHT: float = 9.0
+const FIREWORK_POOL: int = 12
+const COMET_POOL: int = 10
+const SMOKE_POOL: int = 16
+## The trail a shell leaves on its way up, and the smoke it leaves behind.
+const COMET_COLOR: Color = Color(1.0, 0.82, 0.45)
+const SMOKE_COLOR: Color = Color(0.8, 0.8, 0.83)
+## The second colour of the fireworks, beside the scoring team's: white-hot,
+## which shows against the crowd in daylight.
+const SPARK_COLOR: Color = Color(1.0, 0.98, 0.88)
+## Distance run on turbo between wisps of dust, and in a burst through the hole
+## between streaks.
+const TRAIL_STRIDE: float = 1.2
+const LINES_STRIDE: float = 1.4
+## A cut throws up dust at most this often.
+const CUT_WAIT: float = 0.4
 
 
 ## A MultiMesh of ground quads used as a ring buffer.
@@ -45,8 +99,17 @@ class Layer:
 ## Blood went up at `pos`, thrown along `dir`: Game puts some of it on the
 ## players standing in it.
 signal bled(pos: Vector3, dir: Vector3, drops: int)
+## A shell left its tube or burst: `sound` is to be heard, `volume` loud. Each
+## machine times its own fireworks, so each plays these itself.
+signal sounded(sound: StringName, volume: float)
 
 var tuning: Tuning
+## The paint of the end zones at x below 0 and beyond the far goal line: their
+## dust is that colour (Field.setup).
+var left_color: Color = DUST_COLOR
+var right_color: Color = DUST_COLOR
+## How often each move effect has been shown, by name: for the tests.
+var fired: Dictionary[StringName, int] = {}
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _prints: Layer
@@ -62,15 +125,51 @@ var _last_pos: PackedVector3Array = PackedVector3Array()
 var _travelled: PackedFloat32Array = PackedFloat32Array()
 var _foot_side: PackedFloat32Array = PackedFloat32Array()
 var _last_state: PackedInt32Array = PackedInt32Array()
+var _last_vel: PackedVector3Array = PackedVector3Array()
+var _last_burst: PackedFloat32Array = PackedFloat32Array()
+## His speed a moment behind: a cut is a turn away from it.
+var _heading: PackedVector3Array = PackedVector3Array()
+var _cut_wait: PackedFloat32Array = PackedFloat32Array()
+var _trail: PackedFloat32Array = PackedFloat32Array()
+var _lines: PackedFloat32Array = PackedFloat32Array()
 
 ## Emitters for jump-dive landings, made at the first one and used in turn.
 var _dust: Array[CPUParticles3D] = []
 var _star_bursts: Array[CPUParticles3D] = []
-## Small dust puffs (see dust_puff), used in turn.
-const PUFF_POOL: int = 6
-var _puffs: Array[CPUParticles3D] = []
-var _next_puff: int = 0
 var _next_impact: int = 0
+## Each made at its first use; the one at the front is the next to go.
+var _puffs: Array[CPUParticles3D] = []
+var _wisps: Array[CPUParticles3D] = []
+var _clouds: Array[CPUParticles3D] = []
+var _bits: Array[CPUParticles3D] = []
+var _streaks: Array[CPUParticles3D] = []
+var _pops: Array[CPUParticles3D] = []
+var _rings: Array[MeshInstance3D] = []
+var _next_ring: int = 0
+var _ring_age: PackedFloat32Array = PackedFloat32Array()
+var _ring_life: PackedFloat32Array = PackedFloat32Array()
+var _ring_from: PackedFloat32Array = PackedFloat32Array()
+var _ring_to: PackedFloat32Array = PackedFloat32Array()
+## The sheet of light over an end zone, and how long it has been on (below 0:
+## it is off).
+var _flash: MeshInstance3D
+var _flash_material: StandardMaterial3D
+var _flash_color: Color = Color.WHITE
+var _flash_age: float = -1.0
+## What sends a shell up out of each of the four tubes of the end zone scored
+## in, and the bursts overhead.
+var _comets: Array[CPUParticles3D] = []
+var _fireworks: Array[CPUParticles3D] = []
+var _rays: Array[CPUParticles3D] = []
+var _glitter: Array[CPUParticles3D] = []
+var _flashes: Array[CPUParticles3D] = []
+var _smokes: Array[CPUParticles3D] = []
+## Shells still in their tubes: [seconds until it leaves, the tube's mouth,
+## where it bursts, its colour]. And those on their way up: [its comet, from,
+## to, seconds in the air, its colour].
+var _shells: Array[Array] = []
+var _flights: Array[Array] = []
+var _bursts_heard: int = 0
 
 
 func setup(p_tuning: Tuning) -> void:
@@ -104,6 +203,7 @@ func setup(p_tuning: Tuning) -> void:
 	_drops.visible_instance_count = 0
 	_drops.custom_aabb = bounds
 	_add_instance(_drops, bead_material)
+	_add_tubes()
 
 
 ## Sprays `drops` of blood from chest height at `pos`, thrown mostly along `dir`.
@@ -145,10 +245,23 @@ func settle() -> void:
 	_drop_size.clear()
 	if _drops != null:
 		_drops.visible_instance_count = 0
-	for burst: CPUParticles3D in _dust + _star_bursts + _puffs:
+	for burst: CPUParticles3D in _bursts():
 		# Not restart(): that throws a first frame of the burst out again.
 		burst.emitting = false
 		burst.visible = false
+	for ring: MeshInstance3D in _rings:
+		ring.visible = false
+	_shells.clear()
+	_flights.clear()
+	_flash_age = -1.0
+	if _flash != null:
+		_flash.visible = false
+
+
+## How many shells of a score's fireworks are still in their tubes or on
+## their way up.
+func shells_waiting() -> int:
+	return _shells.size() + _flights.size()
 
 
 ## How many drops are still in the air.
@@ -156,13 +269,22 @@ func drops_in_flight() -> int:
 	return _drop_pos.size()
 
 
-## How many bursts of dust and stars are in the picture.
+## How many bursts of dust and stars, and rings, are in the picture.
 func dust_showing() -> int:
 	var showing: int = 0
-	for burst: CPUParticles3D in _dust + _star_bursts + _puffs:
+	for burst: CPUParticles3D in _bursts():
 		if burst.visible:
 			showing += 1
+	for ring: MeshInstance3D in _rings:
+		if ring.visible:
+			showing += 1
+	if _flash != null and _flash.visible:
+		showing += 1
 	return showing
+
+
+func _bursts() -> Array[CPUParticles3D]:
+	return _dust + _star_bursts + _puffs + _wisps + _clouds + _bits + _streaks + _pops + _comets + _fireworks + _rays + _glitter + _flashes + _smokes
 
 
 ## How many cleat prints, scuffs and splats have been left so far (each stops
@@ -210,26 +332,463 @@ func dust_puff(pos: Vector3, dir: Vector3, force: float) -> void:
 		NetEvents.tell(NetEvents.Part.FX, &"dust_puff", [pos, dir, force])
 	if tuning == null:
 		return
-	if _puffs.is_empty():
-		for i: int in PUFF_POOL:
-			var small: CPUParticles3D = _make_dust()
-			small.amount = 10
-			small.lifetime = 0.5
-			_puffs.append(small)
-	var along: Vector3 = Vector3(dir.x, 0.0, dir.z)
-	var puff: CPUParticles3D = _puffs[_next_puff]
-	_next_puff = (_next_puff + 1) % PUFF_POOL
-	puff.position = Vector3(pos.x, 0.1, pos.z)
-	if along.length_squared() > 0.01:
-		puff.direction = (along.normalized() + Vector3(0.0, 0.6, 0.0)).normalized()
-		puff.spread = 40.0
+	_puff(Vector3(pos.x, maxf(pos.y, 0.1), pos.z), dir, force, ground_tint(pos))
+
+
+## Something that happens once in a play and is not a move of one player (those
+## are seen for themselves: _watch()). `kind` says what: &"catch", &"pick",
+## &"hurdle", &"pancake", &"hit", &"score" (the end zone lights up and
+## fireworks go up at its corners), &"kick" or &"bounce". `dir` is the
+## way it goes (flat; zero for none), `force` of 1 the usual size, and `team`
+## whose colour a pick and a score are in.
+func pop(kind: StringName, pos: Vector3, dir: Vector3, force: float, team: Team) -> void:
+	if NetEvents.recording:
+		NetEvents.tell(NetEvents.Part.FX, &"pop", [kind, pos, dir, force, team])
+	if not _moves_on():
+		return
+	_count(kind)
+	var ground: Vector3 = Vector3(pos.x, 0.1, pos.z)
+	var along: Vector3 = _flat(dir)
+	var tint: Color = ground_tint(pos)
+	var team_ring: Color = Color(team.team_color.lightened(0.3), 0.75) if team != null else RING_COLOR
+	match kind:
+		&"catch":
+			_stars(pos, 0.7)
+		&"pick":
+			_stars(pos, 1.2)
+			_ring(pos, 0.6, 3.4, 0.45, team_ring, 0.0)
+		&"hurdle":
+			_streak(pos, along, 1.0)
+			_stars(pos + Vector3(0.0, 0.6, 0.0), 0.7)
+		&"pancake":
+			_puff(ground, Vector3.ZERO, 1.5, tint, true)
+			_bits_burst(ground, Vector3.ZERO, 1.0)
+			_ring(pos, 0.5, 3.0, 0.4, RING_COLOR, 0.0)
+		&"hit":
+			_puff(ground, along, 0.8 + 0.6 * force, tint)
+			_ring(pos, 0.5, lerpf(2.2, 4.4, clampf(force, 0.0, 1.0)), 0.4, RING_COLOR, 0.0)
+		&"score":
+			_puff(ground, Vector3.ZERO, 2.0, tint, true)
+			_puff(ground, Vector3.ZERO, 1.4, tint)
+			_bits_burst(ground, Vector3.ZERO, 1.4)
+			_stars(pos + Vector3(0.0, 1.0, 0.0), 1.4)
+			# A touchdown gets the whole show, a try that is good (a `force` under 1)
+			# a shorter one.
+			_celebrate(pos.x > tuning.field_length * 0.5, team.team_color if team != null else SPARK_COLOR, VOLLEYS if force >= 1.0 else TRY_VOLLEYS)
+		&"kick":
+			_puff(ground, along, 1.3, tint)
+			_bits_burst(ground, along, 1.2)
+		&"bounce":
+			_wisp(ground, Vector3.ZERO, 0.5 + 0.9 * force, tint)
+
+
+## A score in the end zone beyond the far goal line (`far`) or the near one:
+## the whole end zone lights up and dims, and the tubes on the wall behind it
+## send up `volleys` of fireworks in the scoring team's `color` and in white.
+func _celebrate(far: bool, color: Color, volleys: int) -> void:
+	var depth: float = tuning.end_zone_depth
+	var middle: float = tuning.field_length + depth * 0.5 if far else -depth * 0.5
+	if _flash == null:
+		var sheet: PlaneMesh = PlaneMesh.new()
+		sheet.size = Vector2(depth, tuning.field_width)
+		_flash_material = StandardMaterial3D.new()
+		_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_flash_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_flash_material.render_priority = 3
+		_flash = MeshInstance3D.new()
+		_flash.mesh = sheet
+		_flash.material_override = _flash_material
+		_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_flash)
+	_flash.position = Vector3(middle, RING_HEIGHT, 0.0)
+	_flash_color = color.lightened(0.6)
+	_flash_age = 0.0
+	_flash_material.albedo_color = Color(_flash_color, 0.0)
+	_flash.visible = true
+
+	_shells.clear()
+	var bright: Color = color.lightened(0.1)
+	var onto_field: float = -1.0 if far else 1.0
+	var feet: Array[Vector3] = _tube_feet(far)
+	for volley: int in volleys:
+		for tube: int in feet.size():
+			# A volley runs along the wall, and the next one back the other way.
+			var turn: int = tube if volley % 2 == 0 else feet.size() - 1 - tube
+			var leaves: float = float(volley) * VOLLEY_GAP + float(turn) / float(feet.size()) * VOLLEY_SWEEP + _rng.randf_range(0.0, 0.05)
+			# The two colours take turns, tube by tube and volley by volley.
+			var shade: Color = bright if (tube + volley) % 2 == 0 else SPARK_COLOR
+			var mouth: Vector3 = feet[tube] + Vector3(0.0, TUBE_HEIGHT, 0.0)
+			# It bursts out over the end zone, not over the seats.
+			var overhead: Vector3 = mouth + Vector3(onto_field * _rng.randf_range(1.5, 4.0), SHELL_HEIGHT * _rng.randf_range(0.8, 1.15), _rng.randf_range(-1.5, 1.5))
+			_shells.append([leaves, mouth, overhead, shade])
+
+
+func _run_celebration(delta: float) -> void:
+	if _flash_age >= 0.0:
+		_flash_age += delta
+		var progress: float = _flash_age / FLASH_TIME
+		if progress >= 1.0:
+			_flash_age = -1.0
+			_flash.visible = false
+		else:
+			# Up at once, then down in three beats that die away.
+			var beat: float = 0.6 + 0.4 * cos(progress * TAU * 3.0)
+			_flash_material.albedo_color = Color(_flash_color, FLASH_PEAK * (1.0 - progress) * beat)
+	var at: int = 0
+	while at < _shells.size():
+		var shell: Array = _shells[at]
+		shell[0] = float(shell[0]) - delta
+		if float(shell[0]) > 0.0:
+			at += 1
+			continue
+		_shells.remove_at(at)
+		_launch(shell[1], shell[2], shell[3])
+	at = 0
+	while at < _flights.size():
+		var flight: Array = _flights[at]
+		var age: float = float(flight[3]) + delta
+		flight[3] = age
+		var comet: CPUParticles3D = flight[0]
+		var from: Vector3 = flight[1]
+		var to: Vector3 = flight[2]
+		# Fast out of the tube and slowing toward the top.
+		var left: float = 1.0 - minf(age / SHELL_FLIGHT, 1.0)
+		comet.position = from.lerp(to, 1.0 - left * left)
+		if left > 0.0:
+			at += 1
+			continue
+		_flights.remove_at(at)
+		comet.emitting = false
+		(comet.get_child(0) as Node3D).visible = false
+		_burst(to, flight[4])
+
+
+## A shell leaves the tube whose mouth is at `mouth` for `overhead`: a lick of
+## flame and a cough of smoke at the tube, and a comet that climbs.
+func _launch(mouth: Vector3, overhead: Vector3, shade: Color) -> void:
+	var comet: CPUParticles3D = _take(_comets, COMET_POOL, _make_comet)
+	comet.position = mouth
+	comet.visible = true
+	(comet.get_child(0) as Node3D).visible = true
+	comet.restart()
+	comet.emitting = true
+	_flights.append([comet, mouth, overhead, 0.0, shade])
+	var flame: CPUParticles3D = _take(_flashes, FIREWORK_POOL, _make_flash)
+	flame.color = COMET_COLOR
+	flame.scale_amount_min = 0.25
+	flame.scale_amount_max = 0.25
+	_fire(flame, mouth + Vector3(0.0, 0.2, 0.0), Vector3.UP, 0.0, 0.0, 0.0)
+	_smoke(mouth + Vector3(0.0, 0.2, 0.0), 0.4, SMOKE_COLOR, 35.0, 3.0)
+	sounded.emit(&"firework_launch", 0.5)
+
+
+## A shell bursts at `where` in `shade`: a flash, a round shell of stars that
+## start white-hot, hang and droop, the rays they draw on the way out, slow
+## glitter falling out of the middle, and the smoke that is left.
+func _burst(where: Vector3, shade: Color) -> void:
+	var hot: Color = shade.lerp(Color.WHITE, 0.8)
+	var flash: CPUParticles3D = _take(_flashes, FIREWORK_POOL, _make_flash)
+	flash.color = hot
+	flash.scale_amount_min = 1.0
+	flash.scale_amount_max = 1.0
+	_fire(flash, where, Vector3.UP, 0.0, 0.0, 0.0)
+	var stars: CPUParticles3D = _take(_fireworks, FIREWORK_POOL, _make_firework)
+	_heat(stars, hot, shade)
+	_fire(stars, where, Vector3.UP, 180.0, 9.0, 10.5)
+	var rays: CPUParticles3D = _take(_rays, FIREWORK_POOL, _make_rays)
+	_heat(rays, hot, shade)
+	_fire(rays, where, Vector3.UP, 180.0, 10.0, 12.5)
+	var glitter: CPUParticles3D = _take(_glitter, FIREWORK_POOL, _make_glitter)
+	_fire(glitter, where, Vector3.UP, 180.0, 1.5, 6.5)
+	_smoke(where, 1.0, SMOKE_COLOR.lerp(shade, 0.2), 180.0, 1.6)
+	# Every other one is heard with its crackle; the rest only boom, or the
+	# crackles pile up into noise.
+	sounded.emit(&"firework_burst" if _bursts_heard % 2 == 0 else &"firework_pop", 0.8)
+	_bursts_heard += 1
+
+
+## `burst` starts out `hot` and cools to `shade` before it fades.
+func _heat(burst: CPUParticles3D, hot: Color, shade: Color) -> void:
+	var cooling: Gradient = burst.color_ramp
+	cooling.set_color(0, hot)
+	cooling.set_color(1, shade)
+	cooling.set_color(2, shade)
+	cooling.set_color(3, Color(shade, 0.0))
+
+
+func _smoke(where: Vector3, size: float, tint: Color, spread: float, speed: float) -> void:
+	var smoke: CPUParticles3D = _take(_smokes, SMOKE_POOL, _make_smoke)
+	smoke.color = tint
+	smoke.scale_amount_min = 0.7 * size
+	smoke.scale_amount_max = 1.3 * size
+	_fire(smoke, where, Vector3.UP, spread, speed * 0.3, speed)
+
+
+## Where the tubes behind the far end zone (`far`) or the near one stand: in a
+## row on brackets at the top of the wall, in front of its rail. With no
+## stadium, on the ground where the wall would be.
+func _tube_feet(far: bool) -> Array[Vector3]:
+	var face: float = tuning.end_zone_depth + tuning.wall_gap - TUBE_OUT
+	var x: float = tuning.field_length + face if far else -face
+	var y: float = Stadium.WALL_HEIGHT if tuning.stadium_enabled else 0.0
+	var feet: Array[Vector3] = []
+	for i: int in TUBES:
+		feet.append(Vector3(x, y, lerpf(-1.0, 1.0, float(i) / float(TUBES - 1)) * tuning.half_width() * TUBE_SPREAD))
+	return feet
+
+
+## The tubes the fireworks of a score come out of, each on a steel bracket
+## bolted to the face of the wall.
+func _add_tubes() -> void:
+	var steel: StandardMaterial3D = StandardMaterial3D.new()
+	steel.albedo_color = STEEL_COLOR
+	steel.metallic = 0.6
+	steel.roughness = 0.45
+	var shelf: BoxMesh = BoxMesh.new()
+	shelf.size = Vector3(TUBE_OUT * 2.0 + 0.1, 0.07, 0.8)
+	# A right-angled gusset under the shelf, its upright side on the wall.
+	var gusset: PrismMesh = PrismMesh.new()
+	gusset.size = Vector3(TUBE_OUT * 2.0, 0.55, 0.06)
+	gusset.left_to_right = 1.0
+	var scene: PackedScene = load(TUBE_FILE) as PackedScene if ResourceLoader.exists(TUBE_FILE) else null
+	for far: bool in [false, true]:
+		for foot: Vector3 in _tube_feet(far):
+			# +X of a tube's holder points onto the field.
+			var holder: Node3D = Node3D.new()
+			holder.position = foot
+			holder.rotation.y = PI if far else 0.0
+			add_child(holder)
+			if scene != null:
+				var model: Node3D = scene.instantiate() as Node3D
+				var bounds: AABB = _model_bounds(model, Transform3D.IDENTITY)
+				var scale_by: float = TUBE_HEIGHT / maxf(bounds.size.y, 0.001)
+				var centre: Vector3 = bounds.get_center()
+				# The model looks along -Z; its front goes toward the field.
+				var turned: Basis = Basis(Vector3.UP, -PI * 0.5) * Basis.from_scale(Vector3.ONE * scale_by)
+				model.transform = Transform3D(turned, turned * Vector3(-centre.x, -bounds.position.y, -centre.z))
+				holder.add_child(model)
+			else:
+				var barrel: CylinderMesh = CylinderMesh.new()
+				barrel.top_radius = 0.2
+				barrel.bottom_radius = 0.26
+				barrel.height = TUBE_HEIGHT
+				barrel.radial_segments = 12
+				holder.add_child(_part(barrel, steel, Vector3(0.0, TUBE_HEIGHT * 0.5, 0.0)))
+			if not tuning.stadium_enabled:
+				continue
+			holder.add_child(_part(shelf, steel, Vector3(0.05, -0.035, 0.0)))
+			for side: float in [-0.3, 0.3]:
+				var brace: MeshInstance3D = _part(gusset, steel, Vector3(0.0, -0.07 - 0.275, side))
+				brace.rotation.z = PI
+				holder.add_child(brace)
+
+
+func _part(mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
+	var part: MeshInstance3D = MeshInstance3D.new()
+	part.mesh = mesh
+	part.material_override = material
+	part.position = at
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return part
+
+
+## The box round every mesh under `node`, in the space `xform` leads from.
+func _model_bounds(node: Node, xform: Transform3D) -> AABB:
+	var here: Transform3D = xform
+	if node is Node3D:
+		here = xform * (node as Node3D).transform
+	var bounds: AABB = AABB()
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		bounds = here * (node as MeshInstance3D).mesh.get_aabb()
+	for child: Node in node.get_children():
+		var inner: AABB = _model_bounds(child, here)
+		if inner.size != Vector3.ZERO:
+			bounds = inner if bounds.size == Vector3.ZERO else bounds.merge(inner)
+	return bounds
+
+
+## A body knocked down has hit the turf at `pos`, `impact` hard (0..1). Each
+## machine shows its own (PlayController.on_body_landed).
+func body_landed(pos: Vector3, impact: float) -> void:
+	if not _moves_on():
+		return
+	_count(&"body")
+	var ground: Vector3 = Vector3(pos.x, 0.1, pos.z)
+	_puff(ground, Vector3.ZERO, 0.6 + impact, ground_tint(pos), true)
+	if impact > 0.5:
+		_bits_burst(ground, Vector3.ZERO, impact)
+
+
+## The colour of the dust at `pos`: the paint of an end zone, browner on the
+## worn strip between the hash marks (as turf.gdshader has them).
+func ground_tint(pos: Vector3) -> Color:
+	if tuning == null:
+		return DUST_COLOR
+	if pos.x < 0.0:
+		return DUST_COLOR.lerp(left_color.lightened(0.15), 0.65)
+	if pos.x > tuning.field_length:
+		return DUST_COLOR.lerp(right_color.lightened(0.15), 0.65)
+	return DUST_COLOR.lerp(STRIP_DUST_COLOR, 1.0 - smoothstep(2.0, 9.0, absf(pos.z)))
+
+
+## The colour of the bits of turf torn out at `pos`.
+func _bits_tint(pos: Vector3) -> Color:
+	if tuning == null:
+		return GRASS_BITS_COLOR
+	if pos.x < 0.0:
+		return left_color
+	if pos.x > tuning.field_length:
+		return right_color
+	return GRASS_BITS_COLOR.lerp(DIRT_BITS_COLOR, 1.0 - smoothstep(2.0, 9.0, absf(pos.z)))
+
+
+## Whether the effects of moves are shown here: not on a server, which has no
+## picture.
+func _moves_on() -> bool:
+	return tuning != null and tuning.move_fx_enabled and Game.net_mode != Game.NetMode.SERVER
+
+
+func _count(kind: StringName) -> void:
+	fired[kind] = fired.get(kind, 0) + 1
+
+
+func _flat(dir: Vector3) -> Vector3:
+	var flat: Vector3 = Vector3(dir.x, 0.0, dir.z)
+	return flat.normalized() if flat.length_squared() > 0.01 else Vector3.ZERO
+
+
+## The next of `pool` to use, which is made of `size` of what `maker` makes.
+func _take(pool: Array[CPUParticles3D], size: int, maker: Callable) -> CPUParticles3D:
+	if pool.is_empty():
+		for i: int in size:
+			pool.append(maker.call())
+	var burst: CPUParticles3D = pool.pop_front()
+	pool.append(burst)
+	return burst
+
+
+func _fire(burst: CPUParticles3D, pos: Vector3, dir: Vector3, spread: float, slowest: float, fastest: float) -> void:
+	burst.position = pos
+	burst.direction = dir
+	burst.spread = spread
+	burst.initial_velocity_min = slowest
+	burst.initial_velocity_max = fastest
+	burst.visible = true
+	burst.restart()
+
+
+## A puff of dust at `pos`, thrown along `dir` (flat; zero for all round) and
+## up. `low` keeps it along the ground: a ring of dust from under a landing.
+func _puff(pos: Vector3, dir: Vector3, force: float, tint: Color, low: bool = false) -> void:
+	var puff: CPUParticles3D = _take(_puffs, PUFF_POOL, _make_puff)
+	_throw_dust(puff, pos, dir, force, tint, low)
+
+
+## A cartoon cloud of dust from under the feet of a jump: round white balls
+## that pop out all round along the ground, swell and shrink away. `force` of
+## 1 is a take-off.
+func _cloud(pos: Vector3, force: float, tint: Color) -> void:
+	var cloud: CPUParticles3D = _take(_clouds, CLOUD_POOL, _make_cloud)
+	# Mostly white, with a little of the ground it comes off.
+	cloud.color = Color(0.97, 0.96, 0.93).lerp(tint, 0.22)
+	cloud.scale_amount_min = 0.7 * force
+	cloud.scale_amount_max = 1.25 * force
+	_fire(cloud, Vector3(pos.x, 0.2, pos.z), Vector3.RIGHT, 180.0, 4.5 * force, 7.0 * force)
+
+
+## A wisp: a few specks of dust, for what happens over and over.
+func _wisp(pos: Vector3, dir: Vector3, force: float, tint: Color) -> void:
+	var wisp: CPUParticles3D = _take(_wisps, WISP_POOL, _make_wisp)
+	_throw_dust(wisp, pos, dir, force, tint, false)
+
+
+func _throw_dust(dust: CPUParticles3D, pos: Vector3, dir: Vector3, force: float, tint: Color, low: bool) -> void:
+	var along: Vector3 = _flat(dir)
+	dust.color = tint
+	dust.flatness = 0.0
+	if low:
+		dust.flatness = 0.85
+		_fire(dust, pos, Vector3.RIGHT, 180.0, 1.2 * force, 3.2 * force)
+	elif along != Vector3.ZERO:
+		_fire(dust, pos, (along + Vector3(0.0, 0.6, 0.0)).normalized(), 40.0, 0.8 * force, 2.6 * force)
 	else:
-		puff.direction = Vector3.UP
-		puff.spread = 80.0
-	puff.initial_velocity_min = 0.8 * force
-	puff.initial_velocity_max = 2.6 * force
-	puff.visible = true
-	puff.restart()
+		_fire(dust, pos, Vector3.UP, 80.0, 0.8 * force, 2.6 * force)
+
+
+## Bits of turf torn out at `pos` and thrown along `dir` (zero for all round).
+func _bits_burst(pos: Vector3, dir: Vector3, force: float) -> void:
+	var bits: CPUParticles3D = _take(_bits, BITS_POOL, _make_bits)
+	var along: Vector3 = _flat(dir)
+	bits.color = _bits_tint(pos)
+	if along != Vector3.ZERO:
+		_fire(bits, pos, (along + Vector3(0.0, 0.9, 0.0)).normalized(), 35.0, 2.0 * force, 5.0 * force)
+	else:
+		_fire(bits, pos, Vector3.UP, 55.0, 2.0 * force, 4.5 * force)
+
+
+## Lines of air from `pos` along `dir`: an arm thrown out, a man going by fast.
+func _streak(pos: Vector3, dir: Vector3, force: float) -> void:
+	var streak: CPUParticles3D = _take(_streaks, STREAK_POOL, _make_streak)
+	_fire(streak, pos, dir if dir != Vector3.ZERO else Vector3.RIGHT, 7.0, 5.0 * force, 9.0 * force)
+
+
+## A few stars popping out at `pos`.
+func _stars(pos: Vector3, force: float) -> void:
+	var stars: CPUParticles3D = _take(_pops, POP_POOL, _make_pop)
+	_fire(stars, pos, Vector3.UP, 180.0, 1.5 * force, 3.5 * force)
+
+
+## A ring on the turf round `pos` that grows from `from` to `to` across in
+## `life` seconds and fades. `swirl` of +1 or -1 makes it arcs that turn (+1
+## the way a player turns over his left shoulder).
+func _ring(pos: Vector3, from: float, to: float, life: float, tint: Color, swirl: float) -> void:
+	if _rings.is_empty():
+		var quad: PlaneMesh = PlaneMesh.new()
+		quad.size = Vector2.ONE
+		var material: ShaderMaterial = _shader_material(RING_SHADER, 3)
+		for i: int in RING_POOL:
+			var made: MeshInstance3D = MeshInstance3D.new()
+			made.mesh = quad
+			made.material_override = material
+			made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			made.visible = false
+			add_child(made)
+			_rings.append(made)
+		_ring_age.resize(RING_POOL)
+		_ring_life.resize(RING_POOL)
+		_ring_from.resize(RING_POOL)
+		_ring_to.resize(RING_POOL)
+	var at: int = _next_ring
+	_next_ring = (_next_ring + 1) % RING_POOL
+	var ring: MeshInstance3D = _rings[at]
+	ring.position = Vector3(pos.x, RING_HEIGHT, pos.z)
+	ring.rotation.y = _rng.randf() * TAU
+	ring.scale = Vector3(from, 1.0, from)
+	ring.set_instance_shader_parameter(&"tint", tint)
+	ring.set_instance_shader_parameter(&"swirl", swirl)
+	ring.set_instance_shader_parameter(&"progress", 0.0)
+	ring.visible = true
+	_ring_age[at] = 0.0
+	_ring_life[at] = maxf(life, 0.05)
+	_ring_from[at] = from
+	_ring_to[at] = to
+
+
+func _run_rings(delta: float) -> void:
+	for at: int in _rings.size():
+		var ring: MeshInstance3D = _rings[at]
+		if not ring.visible:
+			continue
+		_ring_age[at] += delta
+		var progress: float = _ring_age[at] / _ring_life[at]
+		if progress >= 1.0:
+			ring.visible = false
+			continue
+		# Fast out and slowing, as a shock does.
+		var size: float = lerpf(_ring_from[at], _ring_to[at], 1.0 - (1.0 - progress) * (1.0 - progress))
+		ring.scale = Vector3(size, 1.0, size)
+		ring.set_instance_shader_parameter(&"progress", progress)
 
 
 func _make_dust() -> CPUParticles3D:
@@ -252,9 +811,11 @@ func _make_dust() -> CPUParticles3D:
 	material.albedo_texture = round_spot
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.billboard_keep_scale = true
+	# Times `color`, which each burst sets to the dust of where it is: it
+	# greens a little as it thins.
 	var fade: Gradient = Gradient.new()
-	fade.set_color(0, Color(0.62, 0.52, 0.34, 0.85))
-	fade.set_color(1, Color(0.45, 0.5, 0.3, 0.0))
+	fade.set_color(0, Color(1.0, 1.0, 1.0, 0.85))
+	fade.set_color(1, Color(0.73, 0.96, 0.88, 0.0))
 	var grow: Curve = Curve.new()
 	grow.add_point(Vector2(0.0, 0.4))
 	grow.add_point(Vector2(1.0, 1.6))
@@ -268,7 +829,300 @@ func _make_dust() -> CPUParticles3D:
 	dust.scale_amount_max = 1.2
 	dust.scale_amount_curve = grow
 	dust.color_ramp = fade
+	dust.color = DUST_COLOR
 	return dust
+
+
+func _make_puff() -> CPUParticles3D:
+	var puff: CPUParticles3D = _make_dust()
+	puff.amount = 10
+	puff.lifetime = 0.5
+	return puff
+
+
+func _make_cloud() -> CPUParticles3D:
+	var ball: QuadMesh = QuadMesh.new()
+	ball.size = Vector2(0.5, 0.5)
+	# A disc with a firm edge, a shade darker toward it: a ball, not a haze.
+	var fill: Gradient = Gradient.new()
+	fill.offsets = PackedFloat32Array([0.0, 0.55, 0.86, 1.0])
+	fill.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 1.0), Color(0.86, 0.86, 0.88, 1.0), Color(0.86, 0.86, 0.88, 0.0)])
+	var disc: GradientTexture2D = GradientTexture2D.new()
+	disc.gradient = fill
+	disc.fill = GradientTexture2D.FILL_RADIAL
+	disc.fill_from = Vector2(0.5, 0.5)
+	disc.fill_to = Vector2(1.0, 0.5)
+	disc.width = 64
+	disc.height = 64
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.albedo_texture = disc
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	# Out at once, then gone by shrinking, with no fading.
+	var swell: Curve = Curve.new()
+	swell.add_point(Vector2(0.0, 0.35))
+	swell.add_point(Vector2(0.22, 1.0))
+	swell.add_point(Vector2(0.6, 0.8))
+	swell.add_point(Vector2(1.0, 0.0))
+	var cloud: CPUParticles3D = _make_burst(ball, material, 9, 0.5)
+	cloud.flatness = 0.92
+	cloud.gravity = Vector3(0.0, 1.2, 0.0)
+	cloud.damping_min = 5.0
+	cloud.damping_max = 7.0
+	cloud.scale_amount_curve = swell
+	return cloud
+
+
+func _make_wisp() -> CPUParticles3D:
+	var wisp: CPUParticles3D = _make_dust()
+	wisp.amount = 4
+	wisp.lifetime = 0.4
+	wisp.scale_amount_min = 0.3
+	wisp.scale_amount_max = 0.7
+	return wisp
+
+
+func _make_bits() -> CPUParticles3D:
+	var fleck: QuadMesh = QuadMesh.new()
+	fleck.size = Vector2(0.075, 0.04)
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	# The colours are the ones of the turf, as they are seen.
+	material.vertex_color_is_srgb = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	var shrink: Curve = Curve.new()
+	shrink.add_point(Vector2(0.0, 1.0))
+	shrink.add_point(Vector2(0.7, 0.9))
+	shrink.add_point(Vector2(1.0, 0.0))
+	var bits: CPUParticles3D = _make_burst(fleck, material, 12, 0.7)
+	bits.gravity = Vector3(0.0, -14.0, 0.0)
+	bits.angle_min = 0.0
+	bits.angle_max = 360.0
+	bits.scale_amount_min = 0.5
+	bits.scale_amount_max = 1.3
+	bits.scale_amount_curve = shrink
+	return bits
+
+
+func _make_streak() -> CPUParticles3D:
+	# A thin bar, so it shows as a line from every side; its length lies along
+	# the way it flies.
+	var bar: BoxMesh = BoxMesh.new()
+	bar.size = Vector3(0.02, 0.7, 0.02)
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	var fade: Gradient = Gradient.new()
+	fade.set_color(0, Color(1.0, 1.0, 1.0, 0.6))
+	fade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	var streak: CPUParticles3D = _make_burst(bar, material, 6, 0.28)
+	streak.set_particle_flag(CPUParticles3D.PARTICLE_FLAG_ALIGN_Y_TO_VELOCITY, true)
+	streak.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	streak.emission_sphere_radius = 0.28
+	streak.gravity = Vector3.ZERO
+	streak.damping_min = 6.0
+	streak.damping_max = 10.0
+	streak.scale_amount_min = 0.6
+	streak.scale_amount_max = 1.2
+	streak.color_ramp = fade
+	return streak
+
+
+## Sparks for the fireworks of a touchdown. Not added to what is behind them:
+## in daylight, against a bright crowd, that shows as nothing.
+func _make_sparks(amount: int, lifetime: float, size: float) -> CPUParticles3D:
+	var spot: QuadMesh = QuadMesh.new()
+	spot.size = Vector2(size, size)
+	# A firm bright middle with a soft rim: it has to show from across the field.
+	var fill: Gradient = Gradient.new()
+	fill.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	fill.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.0)])
+	var glow: GradientTexture2D = GradientTexture2D.new()
+	glow.gradient = fill
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	glow.width = 32
+	glow.height = 32
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.albedo_texture = glow
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	material.render_priority = 2
+	var fade: Gradient = Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
+	fade.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.0)])
+	var shrink: Curve = Curve.new()
+	shrink.add_point(Vector2(0.0, 1.0))
+	shrink.add_point(Vector2(0.6, 0.8))
+	shrink.add_point(Vector2(1.0, 0.2))
+	var sparks: CPUParticles3D = _make_burst(spot, material, amount, lifetime)
+	sparks.scale_amount_min = 0.6
+	sparks.scale_amount_max = 1.4
+	sparks.scale_amount_curve = shrink
+	sparks.color_ramp = fade
+	return sparks
+
+
+## A round soft spot, solid out to `firm` of its radius.
+func _spot_texture(firm: float) -> GradientTexture2D:
+	var fill: Gradient = Gradient.new()
+	fill.offsets = PackedFloat32Array([0.0, firm, 1.0])
+	fill.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.0)])
+	var spot: GradientTexture2D = GradientTexture2D.new()
+	spot.gradient = fill
+	spot.fill = GradientTexture2D.FILL_RADIAL
+	spot.fill_from = Vector2(0.5, 0.5)
+	spot.fill_to = Vector2(1.0, 0.5)
+	spot.width = 32
+	spot.height = 32
+	return spot
+
+
+## A shell on its way up: a bright head, and the sparks it sheds, which stay
+## where they were shed and sink. _run_celebration() moves it.
+func _make_comet() -> CPUParticles3D:
+	var trail: CPUParticles3D = _make_sparks(48, 0.5, 0.2)
+	trail.one_shot = false
+	trail.explosiveness = 0.0
+	trail.color = COMET_COLOR
+	trail.spread = 180.0
+	trail.initial_velocity_min = 0.2
+	trail.initial_velocity_max = 1.2
+	trail.gravity = Vector3(0.0, -2.5, 0.0)
+	var glow: StandardMaterial3D = StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow.albedo_texture = _spot_texture(0.45)
+	glow.albedo_color = Color(1.0, 0.97, 0.85)
+	glow.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	glow.render_priority = 2
+	var dot: QuadMesh = QuadMesh.new()
+	dot.size = Vector2(0.42, 0.42)
+	var head: MeshInstance3D = _part(dot, glow, Vector3.ZERO)
+	head.visible = false
+	trail.add_child(head)
+	return trail
+
+
+## The stars of a shell bursting overhead: thrown out all round at nearly one
+## speed, so they make a ball, and stopped by the air to hang and droop.
+func _make_firework() -> CPUParticles3D:
+	var burst: CPUParticles3D = _make_sparks(90, 1.6, 0.4)
+	burst.gravity = Vector3(0.0, -3.5, 0.0)
+	burst.damping_min = 8.0
+	burst.damping_max = 8.5
+	burst.color_ramp = _cooling()
+	return burst
+
+
+## The colours of a burst over its life: _heat() fills them in.
+func _cooling() -> Gradient:
+	var cooling: Gradient = Gradient.new()
+	cooling.offsets = PackedFloat32Array([0.0, 0.2, 0.7, 1.0])
+	cooling.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color(1.0, 1.0, 1.0, 0.0)])
+	return cooling
+
+
+## The lines the stars draw on their way out: thin bars that lie along the way
+## they fly, so they show as lines from every side.
+func _make_rays() -> CPUParticles3D:
+	var bar: BoxMesh = BoxMesh.new()
+	bar.size = Vector3(0.1, 1.5, 0.1)
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.render_priority = 2
+	var thin: Curve = Curve.new()
+	thin.add_point(Vector2(0.0, 1.0))
+	thin.add_point(Vector2(1.0, 0.25))
+	var rays: CPUParticles3D = _make_burst(bar, material, 44, 0.6)
+	rays.set_particle_flag(CPUParticles3D.PARTICLE_FLAG_ALIGN_Y_TO_VELOCITY, true)
+	rays.gravity = Vector3(0.0, -2.0, 0.0)
+	rays.damping_min = 9.0
+	rays.damping_max = 10.0
+	rays.scale_amount_curve = thin
+	rays.color_ramp = _cooling()
+	return rays
+
+
+## Small sparks that fall out of the middle of a burst, not all at once: what
+## crackles.
+func _make_glitter() -> CPUParticles3D:
+	var glitter: CPUParticles3D = _make_sparks(48, 1.9, 0.2)
+	glitter.explosiveness = 0.55
+	glitter.color = SPARK_COLOR
+	glitter.gravity = Vector3(0.0, -5.0, 0.0)
+	glitter.damping_min = 2.0
+	glitter.damping_max = 3.0
+	glitter.scale_amount_min = 0.5
+	glitter.scale_amount_max = 1.8
+	return glitter
+
+
+## One big spot of light for a moment: the burst itself, and the flame at a
+## tube's mouth.
+func _make_flash() -> CPUParticles3D:
+	var flash: CPUParticles3D = _make_sparks(1, 0.16, 4.5)
+	flash.gravity = Vector3.ZERO
+	return flash
+
+
+## What a shell leaves hanging in the air: soft grey puffs that swell, drift
+## up and thin out. Drawn behind the sparks.
+func _make_smoke() -> CPUParticles3D:
+	var puff: QuadMesh = QuadMesh.new()
+	puff.size = Vector2(2.6, 2.6)
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.albedo_texture = _spot_texture(0.15)
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	material.render_priority = 1
+	var thin: Gradient = Gradient.new()
+	thin.offsets = PackedFloat32Array([0.0, 0.12, 0.5, 1.0])
+	thin.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.0), Color(1.0, 1.0, 1.0, 0.42), Color(1.0, 1.0, 1.0, 0.22), Color(1.0, 1.0, 1.0, 0.0)])
+	var swell: Curve = Curve.new()
+	swell.add_point(Vector2(0.0, 0.45))
+	swell.add_point(Vector2(0.3, 1.0))
+	swell.add_point(Vector2(1.0, 1.5))
+	var smoke: CPUParticles3D = _make_burst(puff, material, 9, 2.6)
+	smoke.gravity = Vector3(0.0, 0.35, 0.0)
+	smoke.damping_min = 1.2
+	smoke.damping_max = 2.0
+	smoke.scale_amount_curve = swell
+	smoke.color_ramp = thin
+	return smoke
+
+
+func _make_pop() -> CPUParticles3D:
+	var shrink: Curve = Curve.new()
+	shrink.add_point(Vector2(0.0, 1.0))
+	shrink.add_point(Vector2(1.0, 0.0))
+	var stars: CPUParticles3D = _make_burst(DazeFx.star_mesh(), DazeFx.star_material(true), 6, 0.5)
+	stars.gravity = Vector3(0.0, -5.0, 0.0)
+	stars.damping_min = 2.0
+	stars.damping_max = 4.0
+	stars.scale_amount_min = 0.07
+	stars.scale_amount_max = 0.13
+	stars.scale_amount_curve = shrink
+	return stars
 
 
 func _make_star_burst() -> CPUParticles3D:
@@ -313,26 +1167,46 @@ func track(players: Array[Player]) -> void:
 		_travelled.resize(players.size())
 		_foot_side.resize(players.size())
 		_last_state.resize(players.size())
+		_last_vel.resize(players.size())
+		_last_burst.resize(players.size())
+		_heading.resize(players.size())
+		_cut_wait.resize(players.size())
+		_trail.resize(players.size())
+		_lines.resize(players.size())
 		for i: int in players.size():
 			_last_pos[i] = players[i].position
 			_travelled[i] = 0.0
 			_foot_side[i] = 1.0
 			_last_state[i] = players[i].state
+			_last_vel[i] = players[i].velocity
+			_last_burst[i] = players[i].burst_timer
+			_heading[i] = Vector3.ZERO
+			_cut_wait[i] = 0.0
+			_trail[i] = 0.0
+			_lines[i] = 0.0
 		return
 
+	var moves: bool = _moves_on()
 	for i: int in players.size():
 		var player: Player = players[i]
 		var step: Vector3 = player.position - _last_pos[i]
 		step.y = 0.0
 		var moved: float = step.length()
 		_last_pos[i] = player.position
+		var was: int = _last_state[i]
 		var down: bool = player.state == Player.State.DOWN
-		if down and _last_state[i] != Player.State.DOWN:
+		if down and was != Player.State.DOWN:
 			# Hit the ground: tear up a patch of turf.
 			_mark(player.position, player.facing, _rng.randf_range(1.2, 1.7), _rng.randf_range(0.9, 1.3), DIRT_COLOR, 1.0)
 		_last_state[i] = player.state
 
 		# A big jump in position is the lineup, not running.
+		if moves and moved <= 2.0 and player.visible and not player.frozen:
+			_watch(i, player, was, moved)
+		else:
+			_heading[i] = Vector3.ZERO
+		_last_vel[i] = player.velocity
+		_last_burst[i] = player.burst_timer
 		if moved < 0.0005 or moved > 2.0:
 			continue
 		if player.state == Player.State.JUMPING or player.state == Player.State.DIVING:
@@ -351,7 +1225,107 @@ func track(players: Array[Player]) -> void:
 			_mark(player.position + side, dir, 0.38, 0.18, PRINT_COLOR, 0.0)
 
 
+## What `player` (number `i` of track()) throws up with the move he has just
+## started or ended: he was in state `was` a tick ago and has `moved` since.
+## Seen from what he is doing, so every machine of an online match shows it for
+## itself and nothing of it is sent.
+func _watch(i: int, player: Player, was: int, moved: float) -> void:
+	var now: int = player.state
+	var pos: Vector3 = Vector3(player.position.x, 0.1, player.position.z)
+	var vel: Vector3 = Vector3(player.velocity.x, 0.0, player.velocity.z)
+	var speed: float = vel.length()
+	var going: Vector3 = vel / speed if speed > 0.1 else _flat(player.facing)
+	var tint: Color = ground_tint(pos)
+	if now != was:
+		match now:
+			Player.State.JUMPING:
+				_count(&"jump")
+				_cloud(pos, 1.0, tint)
+			Player.State.SPINNING:
+				# A juke is a spin with a kick to one side in it: what his
+				# speed has gained across the line he was running on.
+				var before: Vector3 = _flat(_last_vel[i])
+				var kick: Vector3 = vel - Vector3(_last_vel[i].x, 0.0, _last_vel[i].z)
+				kick -= before * kick.dot(before)
+				var juke_speed: float = tuning.spin_juke_distance / maxf(tuning.spin_time, 0.05)
+				if before != Vector3.ZERO and kick.length() > juke_speed * 0.4:
+					_count(&"juke")
+					var side: Vector3 = kick.normalized()
+					_puff(pos - side * 0.3, -side, 1.1, tint)
+					_bits_burst(pos - side * 0.3, -side, 0.8)
+				else:
+					_count(&"spin")
+					_puff(pos, Vector3.ZERO, 0.5, tint, true)
+					_ring(pos, 1.0, 2.3, tuning.spin_time + 0.15, Color(tint.lightened(0.5), 0.95), player.move_side)
+			Player.State.DIVING:
+				_count(&"dive")
+				_puff(pos, -going, 0.9, tint)
+				_bits_burst(pos, -going, 0.7)
+			Player.State.STIFF_ARM:
+				_count(&"stiff_arm")
+				var forward: Vector3 = _flat(player.facing)
+				var arm: Vector3 = Vector3.UP.cross(forward) * player.move_side
+				_streak(pos + arm * 0.5 + Vector3(0.0, 1.2, 0.0), (arm + forward * 0.5).normalized(), 0.8)
+			Player.State.SHOVING:
+				_count(&"shove")
+				var front: Vector3 = _flat(player.facing)
+				_streak(pos + front * 0.5 + Vector3(0.0, 1.15, 0.0), front, 1.0)
+				_puff(pos, -front, 0.6, tint)
+			Player.State.NORMAL:
+				if was == Player.State.JUMPING or was == Player.State.WALL_KICK:
+					_count(&"land")
+					_cloud(pos, 0.75, tint)
+			Player.State.DOWN:
+				if was == Player.State.DIVING:
+					_count(&"dive_land")
+					_puff(pos + going * 0.4, going, 1.9, tint)
+					_puff(pos, Vector3.ZERO, 1.0, tint, true)
+					_bits_burst(pos + going * 0.4, going, 1.2)
+
+	# On turbo: dust behind the man with the ball and behind a person's own.
+	if now == Player.State.NORMAL and player.turbo_active and tuning.turbo_trail_enabled and speed > 3.0 \
+			and (player.has_ball or player.human != null):
+		_trail[i] += moved
+		if _trail[i] >= TRAIL_STRIDE:
+			_trail[i] = 0.0
+			_count(&"turbo")
+			_wisp(pos - going * 0.3, -going, 0.7, tint)
+	else:
+		_trail[i] = 0.0
+
+	# The burst through the hole: off the mark, then lines of air behind him.
+	if player.burst_timer > 0.0 and player.has_ball:
+		if _last_burst[i] <= 0.0:
+			_count(&"burst")
+			_puff(pos, -going, 1.2, tint)
+			_lines[i] = LINES_STRIDE
+		_lines[i] += moved
+		if _lines[i] >= LINES_STRIDE:
+			_lines[i] = 0.0
+			_streak(pos - going * 0.3 + Vector3(0.0, 0.9, 0.0), -going, 0.4)
+
+	# A hard cut at speed: the dust goes on the way he was going. `_heading`
+	# is his speed a third of a second behind, so a curve never gets far from
+	# it and a cut does.
+	_cut_wait[i] = maxf(_cut_wait[i] - 1.0 / float(Engine.physics_ticks_per_second), 0.0)
+	if now != Player.State.NORMAL or was != Player.State.NORMAL:
+		_heading[i] = vel if now == Player.State.NORMAL else Vector3.ZERO
+		return
+	var heading: Vector3 = _heading[i]
+	var pace: float = heading.length()
+	if pace >= tuning.move_fx_cut_speed and speed > 2.0 and _cut_wait[i] <= 0.0 \
+			and going.dot(heading / pace) < cos(deg_to_rad(tuning.move_fx_cut_angle)):
+		_count(&"cut")
+		_cut_wait[i] = CUT_WAIT
+		_heading[i] = vel
+		_puff(pos, heading, 0.8, tint)
+		return
+	_heading[i] = heading.lerp(vel, 0.05)
+
+
 func _process(delta: float) -> void:
+	_run_rings(delta)
+	_run_celebration(delta)
 	var count: int = _drop_pos.size()
 	if count == 0:
 		if _drops != null and _drops.visible_instance_count != 0:

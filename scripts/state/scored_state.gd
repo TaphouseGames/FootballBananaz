@@ -9,6 +9,7 @@ func enter() -> void:
 	_scorer = pc.final_team
 	game.award_touchdown(_scorer)
 	game.impact(game.tuning.tackle_shake, 1.0)
+	game.field.fx.pop(&"score", game.ball.position, Vector3.ZERO, 1.0, _scorer)
 	game.rumble.play_team(&"touchdown", _scorer)
 	game.rumble.play_team(&"touchdown_against", _scorer.opponent)
 	game.hud.set_hint("")

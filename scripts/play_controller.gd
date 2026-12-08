@@ -912,6 +912,7 @@ func kick_off() -> void:
 	throw_time = 0.0
 	game.add_stat(&"kickoffs")
 	game.audio.play(&"kick")
+	game.field.fx.pop(&"kick", kicker.position, point - kicker.position, 1.0, null)
 	game.rumble.play(&"kick")
 	game.audio.excite(0.45)
 	_update_markers()
@@ -2200,6 +2201,11 @@ func _score_touchdown(carrier: Player, spot_x: float) -> void:
 	if kickoff:
 		game.add_stat(&"kick_return_touchdowns")
 	touchdown_quip = _pick_touchdown_quip(carrier, spot_x)
+	if game.conversion:
+		# ScoredState does not come round for a try: its fireworks, a shorter
+		# show than a touchdown's, start here.
+		game.field.fx.pop(&"score", carrier.position, Vector3.ZERO, 0.6, carrier.team)
+		game.rumble.play_team(&"try_good", carrier.team)
 	end_play(Result.TOUCHDOWN, spot_x)
 
 
@@ -2332,6 +2338,10 @@ func plants_feet(player: Player) -> bool:
 
 ## The quarterback's feet have just come set (see Player.feet_planted).
 func on_feet_planted(player: Player) -> void:
+	# In the picture, like a body landing: each machine of an online match
+	# shows its own.
+	if Game.net_mode == Game.NetMode.SERVER:
+		return
 	game.field.fx.dust_puff(player.position, Vector3.ZERO, 1.0)
 
 
@@ -2342,6 +2352,7 @@ func on_body_landed(player: Player, impact: float) -> void:
 	if Game.net_mode == Game.NetMode.SERVER:
 		return
 	game.rumble.play_mine(&"land", player, null, impact)
+	game.field.fx.body_landed(player.position, impact)
 
 
 ## Pump fake: the arm goes as if he were throwing to the receiver he is looking
@@ -2731,6 +2742,7 @@ func _flatten_passer() -> void:
 	if hitter != null:
 		game.audio.hit(hitter, qb, false)
 	game.impact(tuning.tackle_shake * 0.7, 0.6)
+	game.field.fx.pop(&"hit", qb.position, dir, 0.7, null)
 	game.rumble.play_mine(&"qb_hit", qb, hitter)
 	game.audio.play(&"crowd_gasp", 0.6)
 	game.field.fx.blood_burst(qb.position, dir, tuning.blood_drops_knockdown, false)
@@ -2813,6 +2825,7 @@ func _resolve_pass_arrival() -> void:
 		phase = Phase.RUN
 		game.add_stat(&"kick_returns")
 		game.audio.play(&"catch")
+		game.field.fx.pop(&"catch", ball.position, Vector3.ZERO, 1.0, null)
 		game.rumble.play_team(&"catch", returner.team)
 		for person: HumanController in game.humans:
 			person.on_carrier_changed(returner)
@@ -2929,6 +2942,7 @@ func catch_chance(receiver: Player, point: Vector3) -> float:
 
 ## An offensive player has caught the pass, at its spot or off a tip.
 func _complete_pass(receiver: Player) -> void:
+	game.field.fx.pop(&"catch", ball.position, Vector3.ZERO, 1.0, null)
 	_take_pass(receiver)
 	_start_catch(receiver)
 	receiver.jolt(receiver.position - ball.thrower.position, 0.5)
@@ -3185,6 +3199,7 @@ func _guide_pass() -> void:
 
 func _intercept(defender: Player) -> void:
 	was_fumble = false
+	game.field.fx.pop(&"pick", ball.position, Vector3.ZERO, 1.0, defender.team)
 	_take_pass(defender)
 	_start_catch(defender)
 	interceptor = defender
@@ -3527,6 +3542,7 @@ func _check_hit(attacker: Player, victim: Player, offset: Vector3, dist: float) 
 					game.add_stat(&"hurdles")
 					game.audio.player_say(victim, &"beat", 0.6)
 					game.rumble.play_mine(&"hurdle", victim, attacker)
+					game.field.fx.pop(&"hurdle", victim.position + Vector3(0.0, maxf(victim.air_height() - 0.2, 0.2), 0.0), victim.velocity, 1.0, null)
 					game.audio.remark(&"announcer_hurdle", AudioDirector.REMARK_HURDLE)
 					game.audio.quip(&"color_hurdle", AudioDirector.QUIP_HURDLE)
 					return
@@ -3704,6 +3720,7 @@ func _finish_tackle(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, tackle
 		game.audio.remark(&"announcer_tackle", AudioDirector.REMARK_TACKLE)
 		game.audio.quip(&"color_tackle", AudioDirector.QUIP_TACKLE)
 	game.impact(tuning.tackle_shake, 1.0)
+	game.field.fx.pop(&"hit", carrier.position, dir, 1.0 if big else 0.5, null)
 	# A sack is felt a little more than a tackle.
 	var sacked: bool = phase == Phase.POCKET and carrier == qb
 	game.rumble.play_for(&"big_hit" if big else &"tackle", carrier, tackled_by, 1.15 if sacked else 1.0)
@@ -4036,6 +4053,7 @@ func _knock_over(attacker: Player, victim: Player, dir: Vector3) -> void:
 	# CPU-on-CPU scuffles just rattle the camera a little.
 	if attacker.human != null or victim.human != null:
 		game.impact(tuning.shove_shake, 0.5)
+		game.field.fx.pop(&"hit", victim.position, dir, 0.4, null)
 		game.rumble.play_mine(&"knockdown", attacker, victim)
 	else:
 		game.impact(tuning.shove_shake * 0.3, 0.0)
@@ -4088,6 +4106,7 @@ func _check_block(blocker: Player, rusher: Player, push_dir: Vector3, delta: flo
 		game.audio.play(&"big_hit", 0.6)
 		game.audio.play(&"body_fall", 0.6)
 		game.rumble.play_mine(&"pancake", blocker, rusher)
+		game.field.fx.pop(&"pancake", rusher.position, fall, 1.0, null)
 		game.audio.player_say(blocker, &"big", 0.6)
 		_offer_taunt(blocker, rusher)
 		return
