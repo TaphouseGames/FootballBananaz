@@ -241,6 +241,10 @@ seconds = 150
 default = "games=1"
 note = "About 2.5 minutes a game alone, far longer beside other Godot processes. Needs about games=6 before every event counter is non-zero."
 
+[check.conditions_check]
+seconds = 20
+note = "The time of day: the roll, the clock, the look between its moments, and a match that runs on it."
+
 [check.rumble_check]
 seconds = 300
 note = "Plays a whole game: about 5 minutes."

@@ -33,6 +33,11 @@ extends Resource
 ## window) before the teams line up for the kickoff.
 @export var conversion_linger: float = 5.0
 
+@export_group("Time of day")
+## Hours of the day that go by in a minute of a match (Conditions): at 0.1 a
+## match of twenty minutes sees two hours of the sun's way.
+@export var day_hours_per_minute: float = 0.1
+
 @export_group("Kickoff")
 ## Yard line (from the kicking team's own goal) the ball is kicked from.
 @export var kickoff_yard: float = 35.0
