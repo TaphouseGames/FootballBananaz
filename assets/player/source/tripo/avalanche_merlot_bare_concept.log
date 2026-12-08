@@ -1,0 +1,8 @@
+task created 5a31ee09-7630-4fc1-a64d-578fa0389815 (@player-avalanche-merlot-bare-con)
+generate_image · queued
+generate_image · running · 5a31ee09
+generate_image · success 100% · 5a31ee09
+[32m✓[39m generate_image · 5a31ee09-7630-4fc1-a64d-578fa0389815 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to avalanche_merlot_bare_concept\tripo-out\player-avalanche-merlot-bare-con-5a31ee09
+{"task_id":"5a31ee09-7630-4fc1-a64d-578fa0389815","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"avalanche_merlot_bare_concept\\tripo-out\\player-avalanche-merlot-bare-con-5a31ee09","files":["generated_image.png","preview.png"],"preview":"avalanche_merlot_bare_concept\\tripo-out\\player-avalanche-merlot-bare-con-5a31ee09\\preview.png"}

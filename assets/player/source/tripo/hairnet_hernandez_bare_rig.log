@@ -1,0 +1,8 @@
+task created 58f14165-9ec4-45f4-b54e-c7b9b15c4e2a (@player-hairnet-hernandez-bare-ri)
+animate_rig · queued
+animate_rig · running 4% · 58f14165
+animate_rig · success 100% · 58f14165
+[32m✓[39m animate_rig · 58f14165-9ec4-45f4-b54e-c7b9b15c4e2a · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to hairnet_hernandez_bare_rig\tripo-out\player-hairnet-hernandez-bare-ri-58f14165
+{"task_id":"58f14165-9ec4-45f4-b54e-c7b9b15c4e2a","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"hairnet_hernandez_bare_rig\\tripo-out\\player-hairnet-hernandez-bare-ri-58f14165","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"hairnet_hernandez_bare_rig\\tripo-out\\player-hairnet-hernandez-bare-ri-58f14165\\model.fbx","preview":"hairnet_hernandez_bare_rig\\tripo-out\\player-hairnet-hernandez-bare-ri-58f14165\\preview.png"}

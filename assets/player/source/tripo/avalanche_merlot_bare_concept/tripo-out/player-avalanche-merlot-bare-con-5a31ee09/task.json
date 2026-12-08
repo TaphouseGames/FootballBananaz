@@ -1,0 +1,19 @@
+{
+  "task_id": "5a31ee09-7630-4fc1-a64d-578fa0389815",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Exactly the same character: the same face, head, hair, skin colour, body shape and build, the same T-pose, the same shoes, the same clay art style, lighting and background. Change only the clothes: he wears nothing but plain light grey boxer briefs and his shoes. Bare chest, bare shoulders, bare belly, bare thighs, bare shins and ankles, no socks, no shirt, no shorts. A smooth simple cartoon torso in the same skin colour as the arms.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-07T23:39:06.478613Z",
+  "completed_at": "2026-12-07T23:39:22.102961Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

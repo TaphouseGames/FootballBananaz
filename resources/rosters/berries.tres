@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="look_scooter_huckleberry"]
 script = ExtResource("3_look")
 build = 0
-person = "scooter_huckleberry"
+person = "scooter_huckleberry_bare"
 height_in = 60
 
 [sub_resource type="Resource" id="player_0"]
@@ -32,7 +32,7 @@ accuracy = 95
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "shush_nguyen"
+person = "shush_nguyen_bare"
 height_in = 61
 
 [sub_resource type="Resource" id="player_1"]
@@ -50,7 +50,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_prickly_pete"]
 script = ExtResource("3_look")
 build = 0
-person = "prickly_pete"
+person = "prickly_pete_bare"
 height_in = 64
 
 [sub_resource type="Resource" id="player_2"]
@@ -68,7 +68,7 @@ get_open = 20
 [sub_resource type="Resource" id="look_mellow_briar"]
 script = ExtResource("3_look")
 build = 0
-person = "mellow_briar"
+person = "mellow_briar_bare"
 height_in = 74
 
 [sub_resource type="Resource" id="player_3"]
@@ -85,7 +85,7 @@ get_open = 25
 
 [sub_resource type="Resource" id="look_barbecue_silva"]
 script = ExtResource("3_look")
-person = "barbecue_silva"
+person = "barbecue_silva_bare"
 height_in = 69
 
 [sub_resource type="Resource" id="player_4"]
@@ -106,7 +106,7 @@ catching = 60
 [sub_resource type="Resource" id="look_whatever_currant"]
 script = ExtResource("3_look")
 build = 2
-person = "whatever_currant"
+person = "whatever_currant_bare"
 height_in = 68
 
 [sub_resource type="Resource" id="player_5"]
@@ -129,7 +129,7 @@ juke = 45
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "abuela_lightning"
+person = "abuela_lightning_bare"
 height_in = 62
 
 [sub_resource type="Resource" id="player_6"]
@@ -152,7 +152,7 @@ security = 32
 [sub_resource type="Resource" id="look_whistle_okafor"]
 script = ExtResource("3_look")
 gender = 1
-person = "whistle_okafor"
+person = "whistle_okafor_bare"
 height_in = 71
 
 [sub_resource type="Resource" id="player_7"]

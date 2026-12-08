@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 2bdf2bda-f327-41f1-9b8e-d2b98c7a6c86 (@player-avalanche-merlot-bare)
+image_to_model · queued
+image_to_model · running 8% · 2bdf2bda
+image_to_model · running 20% · 2bdf2bda
+image_to_model · running 32% · 2bdf2bda
+image_to_model · running 48% · 2bdf2bda
+image_to_model · running 73% · 2bdf2bda
+image_to_model · success 100% · 2bdf2bda
+[32m✓[39m image_to_model · 2bdf2bda-f327-41f1-9b8e-d2b98c7a6c86 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to avalanche_merlot_bare_model\tripo-out\player-avalanche-merlot-bare-2bdf2bda
+{"task_id":"2bdf2bda-f327-41f1-9b8e-d2b98c7a6c86","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"avalanche_merlot_bare_model\\tripo-out\\player-avalanche-merlot-bare-2bdf2bda","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"avalanche_merlot_bare_model\\tripo-out\\player-avalanche-merlot-bare-2bdf2bda\\model.fbx","preview":"avalanche_merlot_bare_model\\tripo-out\\player-avalanche-merlot-bare-2bdf2bda\\preview.png"}

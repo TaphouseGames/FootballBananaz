@@ -1,0 +1,8 @@
+task created cb105160-0a2e-4537-bb80-2e76d6ea6e94 (@player-el-toro-malbec-bare-conce)
+generate_image · queued
+generate_image · running · cb105160
+generate_image · success 100% · cb105160
+[32m✓[39m generate_image · cb105160-0a2e-4537-bb80-2e76d6ea6e94 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to el_toro_malbec_bare_concept\tripo-out\player-el-toro-malbec-bare-conce-cb105160
+{"task_id":"cb105160-0a2e-4537-bb80-2e76d6ea6e94","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"el_toro_malbec_bare_concept\\tripo-out\\player-el-toro-malbec-bare-conce-cb105160","files":["generated_image.png","preview.png"],"preview":"el_toro_malbec_bare_concept\\tripo-out\\player-el-toro-malbec-bare-conce-cb105160\\preview.png"}

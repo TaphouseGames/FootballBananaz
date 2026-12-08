@@ -1,0 +1,7 @@
+task created 13992ecc-fd7d-4012-b450-80b74bba0102 (@player-barbecue-silva-bare-rig)
+animate_rig · queued
+animate_rig · running 73% · 13992ecc
+[32m✓[39m animate_rig · 13992ecc-fd7d-4012-b450-80b74bba0102 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to barbecue_silva_bare_rig\tripo-out\player-barbecue-silva-bare-rig-13992ecc
+{"task_id":"13992ecc-fd7d-4012-b450-80b74bba0102","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"barbecue_silva_bare_rig\\tripo-out\\player-barbecue-silva-bare-rig-13992ecc","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"barbecue_silva_bare_rig\\tripo-out\\player-barbecue-silva-bare-rig-13992ecc\\model.fbx","preview":"barbecue_silva_bare_rig\\tripo-out\\player-barbecue-silva-bare-rig-13992ecc\\preview.png"}

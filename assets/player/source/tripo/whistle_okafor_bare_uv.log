@@ -1,0 +1,8 @@
+task created 57c07f41-19c5-46ee-b1d2-f12bb690b0d4 (@player-whistle-okafor-bare-uv)
+mesh_uv · queued
+mesh_uv · running 20% · 57c07f41
+mesh_uv · success 100% · 57c07f41
+[32m✓[39m mesh_uv · 57c07f41-19c5-46ee-b1d2-f12bb690b0d4 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to whistle_okafor_bare_uv\tripo-out\player-whistle-okafor-bare-uv-57c07f41
+{"task_id":"57c07f41-19c5-46ee-b1d2-f12bb690b0d4","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"whistle_okafor_bare_uv\\tripo-out\\player-whistle-okafor-bare-uv-57c07f41","files":["model.fbx","uv_render.webp"],"model_file":"whistle_okafor_bare_uv\\tripo-out\\player-whistle-okafor-bare-uv-57c07f41\\model.fbx"}

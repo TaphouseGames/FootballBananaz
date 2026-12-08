@@ -1,0 +1,8 @@
+task created 33619c5d-8e1c-41f7-80be-9dbecae41749 (@player-stretch-trellis-bare-uv)
+mesh_uv · queued
+mesh_uv · running 38% · 33619c5d
+mesh_uv · success 100% · 33619c5d
+[32m✓[39m mesh_uv · 33619c5d-8e1c-41f7-80be-9dbecae41749 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to stretch_trellis_bare_uv\tripo-out\player-stretch-trellis-bare-uv-33619c5d
+{"task_id":"33619c5d-8e1c-41f7-80be-9dbecae41749","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"stretch_trellis_bare_uv\\tripo-out\\player-stretch-trellis-bare-uv-33619c5d","files":["model.fbx","uv_render.webp"],"model_file":"stretch_trellis_bare_uv\\tripo-out\\player-stretch-trellis-bare-uv-33619c5d\\model.fbx"}

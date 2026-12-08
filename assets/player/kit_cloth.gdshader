@@ -10,6 +10,8 @@ shader_type spatial;
 // drawn here, the folds are the garment's own shape.
 //
 // Baked into the mesh, as for kit_person.gdshader:
+//   UV.y     on a garment: how free the cloth is to move (1 at a hem, a cuff
+//            or the end of a pant leg, 0 where it sits on the body)
 //   CUSTOM0  xyz = place at rest (x across, y back, z up), w = the y of the
 //            normal at rest (front is negative)
 render_mode cull_disabled;
@@ -44,12 +46,21 @@ uniform float mesh_holes = 260.0;
 uniform int leak_check = 0;
 uniform vec2 leak_span = vec2(0.3, 0.78);
 
+// The sway of what cloth is free to move (PlayerModel.sway), in the mesh's
+// own space: how far it lags behind the body, and how far it flutters.
+uniform vec3 cloth_lag = vec3(0.0);
+uniform float cloth_flutter = 0.0;
+
 #include "stains.gdshaderinc"
 
 varying vec4 rest;
 
 void vertex() {
 	rest = CUSTOM0;
+	if (UV.x > 0.999) {
+		float wave = sin(TIME * 19.0 + dot(rest.xyz, vec3(23.0, 17.0, 31.0)) / max(stain_top, 0.001));
+		VERTEX += (cloth_lag + NORMAL * (wave * cloth_flutter)) * UV.y;
+	}
 }
 
 float print_alpha(vec3 box, vec2 cell_from, vec2 cell_size, float side) {

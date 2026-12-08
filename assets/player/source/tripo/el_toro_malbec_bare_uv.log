@@ -1,0 +1,8 @@
+task created 4727ae29-d2e9-481e-8fb0-328d5f431052 (@player-el-toro-malbec-bare-uv)
+mesh_uv · queued
+mesh_uv · running 39% · 4727ae29
+mesh_uv · success 100% · 4727ae29
+[32m✓[39m mesh_uv · 4727ae29-d2e9-481e-8fb0-328d5f431052 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to el_toro_malbec_bare_uv\tripo-out\player-el-toro-malbec-bare-uv-4727ae29
+{"task_id":"4727ae29-d2e9-481e-8fb0-328d5f431052","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"el_toro_malbec_bare_uv\\tripo-out\\player-el-toro-malbec-bare-uv-4727ae29","files":["model.fbx","uv_render.webp"],"model_file":"el_toro_malbec_bare_uv\\tripo-out\\player-el-toro-malbec-bare-uv-4727ae29\\model.fbx"}

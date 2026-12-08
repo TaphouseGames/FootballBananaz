@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 3a3609ea-b94a-4a6f-9d36-ced16ac2991e (@player-stretch-trellis-bare)
+image_to_model · queued
+image_to_model · running 4% · 3a3609ea
+image_to_model · running 12% · 3a3609ea
+image_to_model · running 19% · 3a3609ea
+image_to_model · running 30% · 3a3609ea
+image_to_model · running 45% · 3a3609ea
+image_to_model · success 100% · 3a3609ea
+[32m✓[39m image_to_model · 3a3609ea-b94a-4a6f-9d36-ced16ac2991e · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to stretch_trellis_bare_model\tripo-out\player-stretch-trellis-bare-3a3609ea
+{"task_id":"3a3609ea-b94a-4a6f-9d36-ced16ac2991e","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"stretch_trellis_bare_model\\tripo-out\\player-stretch-trellis-bare-3a3609ea","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"stretch_trellis_bare_model\\tripo-out\\player-stretch-trellis-bare-3a3609ea\\model.fbx","preview":"stretch_trellis_bare_model\\tripo-out\\player-stretch-trellis-bare-3a3609ea\\preview.png"}

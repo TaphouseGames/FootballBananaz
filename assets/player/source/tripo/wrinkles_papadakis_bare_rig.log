@@ -1,0 +1,9 @@
+task created 56a8160f-3d20-477f-8e92-e1b466b7b95c (@player-wrinkles-papadakis-bare-r)
+animate_rig · queued
+animate_rig · running 13% · 56a8160f
+animate_rig · running 37% · 56a8160f
+animate_rig · success 100% · 56a8160f
+[32m✓[39m animate_rig · 56a8160f-3d20-477f-8e92-e1b466b7b95c · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to wrinkles_papadakis_bare_rig\tripo-out\player-wrinkles-papadakis-bare-r-56a8160f
+{"task_id":"56a8160f-3d20-477f-8e92-e1b466b7b95c","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"wrinkles_papadakis_bare_rig\\tripo-out\\player-wrinkles-papadakis-bare-r-56a8160f","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"wrinkles_papadakis_bare_rig\\tripo-out\\player-wrinkles-papadakis-bare-r-56a8160f\\model.fbx","preview":"wrinkles_papadakis_bare_rig\\tripo-out\\player-wrinkles-papadakis-bare-r-56a8160f\\preview.png"}

@@ -134,6 +134,14 @@ cloth bunched up).
 | Jersey bunched over a ponytail or long hair | `HAIR` line says 0 for that player: `HAIR_COLOUR`, `HAIR_MOST` |
 | Ragged hem, cuff or collar | `EDGE_SMOOTH` |
 
+## Sway
+
+Hems, cuffs and the ends of the pant legs move: they trail behind a runner, flutter with
+speed and are thrown by a hit (`PlayerModel.sway`, `cloth_lag` in the shader). The fit
+writes how free each bit of cloth is (`FREE_BAND`, `FREE_PANTS`). The gallery's
+`6_sway_*` pictures show it at its furthest: if body shows there, lower `FREE_PANTS` or
+`SWAY_MOST` in `scripts/look/player_model.gd`.
+
 ## Voices
 
 A dressed player keeps the character's recorded lines and the announcer's name for them:

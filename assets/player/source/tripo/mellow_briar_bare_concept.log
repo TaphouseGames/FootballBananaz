@@ -1,0 +1,10 @@
+task created f98a739f-5139-4057-942c-f64be699e775 (@player-mellow-briar-bare-concept-2)
+generate_image · queued
+generate_image · running · f98a739f
+generate_image · running · f98a739f
+generate_image · running · f98a739f
+generate_image · success 100% · f98a739f
+[32m✓[39m generate_image · f98a739f-5139-4057-942c-f64be699e775 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mellow_briar_bare_concept\tripo-out\player-mellow-briar-bare-concept-2-f98a739f
+{"task_id":"f98a739f-5139-4057-942c-f64be699e775","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"mellow_briar_bare_concept\\tripo-out\\player-mellow-briar-bare-concept-2-f98a739f","files":["generated_image.png","preview.png"],"preview":"mellow_briar_bare_concept\\tripo-out\\player-mellow-briar-bare-concept-2-f98a739f\\preview.png"}

@@ -1,0 +1,9 @@
+task created 0947cd1c-7dd2-4d04-8eb3-ced9024225fc (@player-mellow-briar-bare-uv)
+mesh_uv · queued
+mesh_uv · running 57% · 0947cd1c
+mesh_uv · running 99% · 0947cd1c
+mesh_uv · success 100% · 0947cd1c
+[32m✓[39m mesh_uv · 0947cd1c-7dd2-4d04-8eb3-ced9024225fc · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mellow_briar_bare_uv\tripo-out\player-mellow-briar-bare-uv-0947cd1c
+{"task_id":"0947cd1c-7dd2-4d04-8eb3-ced9024225fc","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"mellow_briar_bare_uv\\tripo-out\\player-mellow-briar-bare-uv-0947cd1c","files":["model.fbx","uv_render.webp"],"model_file":"mellow_briar_bare_uv\\tripo-out\\player-mellow-briar-bare-uv-0947cd1c\\model.fbx"}

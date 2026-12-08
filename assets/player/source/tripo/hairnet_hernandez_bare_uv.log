@@ -1,0 +1,8 @@
+task created fc1ebb42-2809-4c11-87dd-a2ab47f32e57 (@player-hairnet-hernandez-bare-uv)
+mesh_uv · queued
+mesh_uv · running 38% · fc1ebb42
+mesh_uv · success 100% · fc1ebb42
+[32m✓[39m mesh_uv · fc1ebb42-2809-4c11-87dd-a2ab47f32e57 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to hairnet_hernandez_bare_uv\tripo-out\player-hairnet-hernandez-bare-uv-fc1ebb42
+{"task_id":"fc1ebb42-2809-4c11-87dd-a2ab47f32e57","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"hairnet_hernandez_bare_uv\\tripo-out\\player-hairnet-hernandez-bare-uv-fc1ebb42","files":["model.fbx","uv_render.webp"],"model_file":"hairnet_hernandez_bare_uv\\tripo-out\\player-hairnet-hernandez-bare-uv-fc1ebb42\\model.fbx"}

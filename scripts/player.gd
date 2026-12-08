@@ -487,6 +487,8 @@ func _process(delta: float) -> void:
 		animator.present(Engine.get_physics_interpolation_fraction())
 	if stains != null:
 		stains.update(delta)
+	if model != null:
+		model.sway(delta, velocity)
 	_update_flash(delta)
 
 

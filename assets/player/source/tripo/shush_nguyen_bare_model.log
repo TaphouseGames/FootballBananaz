@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 12e52241-a744-4e59-baf0-c25164527c22 (@player-shush-nguyen-bare)
+image_to_model · queued
+image_to_model · running 7% · 12e52241
+image_to_model · running 20% · 12e52241
+image_to_model · running 31% · 12e52241
+image_to_model · running 49% · 12e52241
+image_to_model · running 75% · 12e52241
+image_to_model · success 100% · 12e52241
+[32m✓[39m image_to_model · 12e52241-a744-4e59-baf0-c25164527c22 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to shush_nguyen_bare_model\tripo-out\player-shush-nguyen-bare-12e52241
+{"task_id":"12e52241-a744-4e59-baf0-c25164527c22","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"shush_nguyen_bare_model\\tripo-out\\player-shush-nguyen-bare-12e52241","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"shush_nguyen_bare_model\\tripo-out\\player-shush-nguyen-bare-12e52241\\model.fbx","preview":"shush_nguyen_bare_model\\tripo-out\\player-shush-nguyen-bare-12e52241\\preview.png"}

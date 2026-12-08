@@ -1,0 +1,7 @@
+task created ce0530ad-cb10-4a5b-b568-00aa41a740de (@player-colonel-concord-bare-uv)
+mesh_uv · queued
+mesh_uv · running 38% · ce0530ad
+[32m✓[39m mesh_uv · ce0530ad-cb10-4a5b-b568-00aa41a740de · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to colonel_concord_bare_uv\tripo-out\player-colonel-concord-bare-uv-ce0530ad
+{"task_id":"ce0530ad-cb10-4a5b-b568-00aa41a740de","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"colonel_concord_bare_uv\\tripo-out\\player-colonel-concord-bare-uv-ce0530ad","files":["model.fbx","uv_render.webp"],"model_file":"colonel_concord_bare_uv\\tripo-out\\player-colonel-concord-bare-uv-ce0530ad\\model.fbx"}

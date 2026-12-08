@@ -1,0 +1,7 @@
+task created 2a78b850-ce66-4b30-b3b5-7af400b9a868 (@player-stretch-trellis-bare-rig)
+animate_rig · queued
+animate_rig · running 51% · 2a78b850
+[32m✓[39m animate_rig · 2a78b850-ce66-4b30-b3b5-7af400b9a868 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to stretch_trellis_bare_rig\tripo-out\player-stretch-trellis-bare-rig-2a78b850
+{"task_id":"2a78b850-ce66-4b30-b3b5-7af400b9a868","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"stretch_trellis_bare_rig\\tripo-out\\player-stretch-trellis-bare-rig-2a78b850","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"stretch_trellis_bare_rig\\tripo-out\\player-stretch-trellis-bare-rig-2a78b850\\model.fbx","preview":"stretch_trellis_bare_rig\\tripo-out\\player-stretch-trellis-bare-rig-2a78b850\\preview.png"}

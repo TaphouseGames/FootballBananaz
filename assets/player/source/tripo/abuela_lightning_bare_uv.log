@@ -1,0 +1,8 @@
+task created 7f0e0fd0-0657-4e6a-9f90-7ece46f4ea1f (@player-abuela-lightning-bare-uv)
+mesh_uv · queued
+mesh_uv · running 99% · 7f0e0fd0
+mesh_uv · success 100% · 7f0e0fd0
+[32m✓[39m mesh_uv · 7f0e0fd0-0657-4e6a-9f90-7ece46f4ea1f · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to abuela_lightning_bare_uv\tripo-out\player-abuela-lightning-bare-uv-7f0e0fd0
+{"task_id":"7f0e0fd0-0657-4e6a-9f90-7ece46f4ea1f","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"abuela_lightning_bare_uv\\tripo-out\\player-abuela-lightning-bare-uv-7f0e0fd0","files":["model.fbx","uv_render.webp"],"model_file":"abuela_lightning_bare_uv\\tripo-out\\player-abuela-lightning-bare-uv-7f0e0fd0\\model.fbx"}

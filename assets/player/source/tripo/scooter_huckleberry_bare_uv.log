@@ -1,0 +1,8 @@
+task created 85d13f3f-427b-4ca3-881b-7b692f636fc0 (@player-scooter-huckleberry-bare-3)
+mesh_uv · queued
+mesh_uv · running 39% · 85d13f3f
+mesh_uv · success 100% · 85d13f3f
+[32m✓[39m mesh_uv · 85d13f3f-427b-4ca3-881b-7b692f636fc0 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to scooter_huckleberry_bare_uv\tripo-out\player-scooter-huckleberry-bare-3-85d13f3f
+{"task_id":"85d13f3f-427b-4ca3-881b-7b692f636fc0","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"scooter_huckleberry_bare_uv\\tripo-out\\player-scooter-huckleberry-bare-3-85d13f3f","files":["model.fbx","uv_render.webp"],"model_file":"scooter_huckleberry_bare_uv\\tripo-out\\player-scooter-huckleberry-bare-3-85d13f3f\\model.fbx"}

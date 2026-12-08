@@ -1,0 +1,9 @@
+task created 9f6bfa83-d734-4ee0-91d0-40d2208e11f0 (@player-abuela-lightning-bare-con)
+generate_image · queued
+generate_image · running · 9f6bfa83
+generate_image · running · 9f6bfa83
+generate_image · success 100% · 9f6bfa83
+[32m✓[39m generate_image · 9f6bfa83-d734-4ee0-91d0-40d2208e11f0 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to abuela_lightning_bare_concept\tripo-out\player-abuela-lightning-bare-con-9f6bfa83
+{"task_id":"9f6bfa83-d734-4ee0-91d0-40d2208e11f0","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"abuela_lightning_bare_concept\\tripo-out\\player-abuela-lightning-bare-con-9f6bfa83","files":["generated_image.png","preview.png"],"preview":"abuela_lightning_bare_concept\\tripo-out\\player-abuela-lightning-bare-con-9f6bfa83\\preview.png"}

@@ -1,0 +1,8 @@
+task created bba55bc5-51b2-41b0-b5b2-ba271c8a44e5 (@player-mortar-fifita-bare-uv)
+mesh_uv · queued
+mesh_uv · running 57% · bba55bc5
+mesh_uv · success 100% · bba55bc5
+[32m✓[39m mesh_uv · bba55bc5-51b2-41b0-b5b2-ba271c8a44e5 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mortar_fifita_bare_uv\tripo-out\player-mortar-fifita-bare-uv-bba55bc5
+{"task_id":"bba55bc5-51b2-41b0-b5b2-ba271c8a44e5","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"mortar_fifita_bare_uv\\tripo-out\\player-mortar-fifita-bare-uv-bba55bc5","files":["model.fbx","uv_render.webp"],"model_file":"mortar_fifita_bare_uv\\tripo-out\\player-mortar-fifita-bare-uv-bba55bc5\\model.fbx"}

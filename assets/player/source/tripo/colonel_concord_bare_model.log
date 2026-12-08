@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created c41a9fd1-f27e-4879-b294-9c22c2d5e159 (@player-colonel-concord-bare)
+image_to_model · queued
+image_to_model · running 3% · c41a9fd1
+image_to_model · running 9% · c41a9fd1
+image_to_model · running 14% · c41a9fd1
+image_to_model · running 22% · c41a9fd1
+image_to_model · running 34% · c41a9fd1
+image_to_model · success 100% · c41a9fd1
+[32m✓[39m image_to_model · c41a9fd1-f27e-4879-b294-9c22c2d5e159 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to colonel_concord_bare_model\tripo-out\player-colonel-concord-bare-c41a9fd1
+{"task_id":"c41a9fd1-f27e-4879-b294-9c22c2d5e159","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"colonel_concord_bare_model\\tripo-out\\player-colonel-concord-bare-c41a9fd1","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"colonel_concord_bare_model\\tripo-out\\player-colonel-concord-bare-c41a9fd1\\model.fbx","preview":"colonel_concord_bare_model\\tripo-out\\player-colonel-concord-bare-c41a9fd1\\preview.png"}

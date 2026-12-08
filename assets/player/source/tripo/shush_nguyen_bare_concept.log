@@ -1,0 +1,9 @@
+task created c50f0b76-7513-4047-a888-65c7204278e2 (@player-shush-nguyen-bare-concept)
+generate_image · queued
+generate_image · running · c50f0b76
+generate_image · running · c50f0b76
+generate_image · success 100% · c50f0b76
+[32m✓[39m generate_image · c50f0b76-7513-4047-a888-65c7204278e2 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to shush_nguyen_bare_concept\tripo-out\player-shush-nguyen-bare-concept-c50f0b76
+{"task_id":"c50f0b76-7513-4047-a888-65c7204278e2","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"shush_nguyen_bare_concept\\tripo-out\\player-shush-nguyen-bare-concept-c50f0b76","files":["generated_image.png","preview.png"],"preview":"shush_nguyen_bare_concept\\tripo-out\\player-shush-nguyen-bare-concept-c50f0b76\\preview.png"}

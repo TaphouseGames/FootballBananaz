@@ -1,0 +1,8 @@
+task created 1c91b679-bbba-44c7-8a6e-c3cbd267a69a (@player-barbecue-silva-bare-conce)
+generate_image · queued
+generate_image · running · 1c91b679
+generate_image · success 100% · 1c91b679
+[32m✓[39m generate_image · 1c91b679-bbba-44c7-8a6e-c3cbd267a69a · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to barbecue_silva_bare_concept\tripo-out\player-barbecue-silva-bare-conce-1c91b679
+{"task_id":"1c91b679-bbba-44c7-8a6e-c3cbd267a69a","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"barbecue_silva_bare_concept\\tripo-out\\player-barbecue-silva-bare-conce-1c91b679","files":["generated_image.png","preview.png"],"preview":"barbecue_silva_bare_concept\\tripo-out\\player-barbecue-silva-bare-conce-1c91b679\\preview.png"}

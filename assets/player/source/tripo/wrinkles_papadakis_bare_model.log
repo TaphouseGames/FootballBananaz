@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 31315681-f1f8-4f68-a5b1-412b4719c507 (@player-wrinkles-papadakis-bare)
+image_to_model · queued
+image_to_model · running 5% · 31315681
+image_to_model · running 14% · 31315681
+image_to_model · running 24% · 31315681
+image_to_model · running 36% · 31315681
+image_to_model · running 56% · 31315681
+image_to_model · success 100% · 31315681
+[32m✓[39m image_to_model · 31315681-f1f8-4f68-a5b1-412b4719c507 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to wrinkles_papadakis_bare_model\tripo-out\player-wrinkles-papadakis-bare-31315681
+{"task_id":"31315681-f1f8-4f68-a5b1-412b4719c507","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"wrinkles_papadakis_bare_model\\tripo-out\\player-wrinkles-papadakis-bare-31315681","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"wrinkles_papadakis_bare_model\\tripo-out\\player-wrinkles-papadakis-bare-31315681\\model.fbx","preview":"wrinkles_papadakis_bare_model\\tripo-out\\player-wrinkles-papadakis-bare-31315681\\preview.png"}

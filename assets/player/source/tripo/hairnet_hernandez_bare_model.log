@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 301f9c29-350a-49b9-8bb3-ca59b4a2134b (@player-hairnet-hernandez-bare)
+image_to_model · queued
+image_to_model · running 4% · 301f9c29
+image_to_model · running 12% · 301f9c29
+image_to_model · running 19% · 301f9c29
+image_to_model · running 29% · 301f9c29
+image_to_model · running 44% · 301f9c29
+image_to_model · running 65% · 301f9c29
+image_to_model · success 100% · 301f9c29
+[32m✓[39m image_to_model · 301f9c29-350a-49b9-8bb3-ca59b4a2134b · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to hairnet_hernandez_bare_model\tripo-out\player-hairnet-hernandez-bare-301f9c29
+{"task_id":"301f9c29-350a-49b9-8bb3-ca59b4a2134b","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"hairnet_hernandez_bare_model\\tripo-out\\player-hairnet-hernandez-bare-301f9c29","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"hairnet_hernandez_bare_model\\tripo-out\\player-hairnet-hernandez-bare-301f9c29\\model.fbx","preview":"hairnet_hernandez_bare_model\\tripo-out\\player-hairnet-hernandez-bare-301f9c29\\preview.png"}

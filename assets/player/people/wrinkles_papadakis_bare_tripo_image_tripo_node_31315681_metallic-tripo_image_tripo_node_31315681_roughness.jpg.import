@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://b6fsm43as4uu4"
+path.s3tc="res://.godot/imported/wrinkles_papadakis_bare_tripo_image_tripo_node_31315681_metallic-tripo_image_tripo_node_31315681_roughness.jpg-ef315e1616a9860527dc7e49f22c4307.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "a1ab855f092e6fa49fbc8a9c6c0a0150"
+}
+
+[deps]
+
+source_file="res://assets/player/people/wrinkles_papadakis_bare_tripo_image_tripo_node_31315681_metallic-tripo_image_tripo_node_31315681_roughness.jpg"
+dest_files=["res://.godot/imported/wrinkles_papadakis_bare_tripo_image_tripo_node_31315681_metallic-tripo_image_tripo_node_31315681_roughness.jpg-ef315e1616a9860527dc7e49f22c4307.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

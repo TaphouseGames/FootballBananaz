@@ -1,0 +1,8 @@
+task created de2352cc-a9f8-4b60-8643-1e304aff4e3a (@player-stretch-trellis-bare-conc)
+generate_image · queued
+generate_image · running · de2352cc
+generate_image · success 100% · de2352cc
+[32m✓[39m generate_image · de2352cc-a9f8-4b60-8643-1e304aff4e3a · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to stretch_trellis_bare_concept\tripo-out\player-stretch-trellis-bare-conc-de2352cc
+{"task_id":"de2352cc-a9f8-4b60-8643-1e304aff4e3a","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"stretch_trellis_bare_concept\\tripo-out\\player-stretch-trellis-bare-conc-de2352cc","files":["generated_image.png","preview.png"],"preview":"stretch_trellis_bare_concept\\tripo-out\\player-stretch-trellis-bare-conc-de2352cc\\preview.png"}

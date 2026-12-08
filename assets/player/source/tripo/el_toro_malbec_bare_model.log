@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 5138a29c-c1fb-4dd0-8427-dc7d305d8265 (@player-el-toro-malbec-bare)
+image_to_model · queued
+image_to_model · running 6% · 5138a29c
+image_to_model · running 19% · 5138a29c
+image_to_model · running 30% · 5138a29c
+image_to_model · running 46% · 5138a29c
+image_to_model · running 71% · 5138a29c
+image_to_model · success 100% · 5138a29c
+[32m✓[39m image_to_model · 5138a29c-c1fb-4dd0-8427-dc7d305d8265 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to el_toro_malbec_bare_model\tripo-out\player-el-toro-malbec-bare-5138a29c
+{"task_id":"5138a29c-c1fb-4dd0-8427-dc7d305d8265","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"el_toro_malbec_bare_model\\tripo-out\\player-el-toro-malbec-bare-5138a29c","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"el_toro_malbec_bare_model\\tripo-out\\player-el-toro-malbec-bare-5138a29c\\model.fbx","preview":"el_toro_malbec_bare_model\\tripo-out\\player-el-toro-malbec-bare-5138a29c\\preview.png"}

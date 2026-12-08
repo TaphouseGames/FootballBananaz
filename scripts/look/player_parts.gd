@@ -75,6 +75,102 @@ const HEADS: Dictionary[String, Dictionary] = {
 ## tools/fit_uniform.py, kit_cloth.gdshader; added by tools/bare_into_game.py).
 ## The mask of such a player is empty.
 const PEOPLE: Dictionary[String, Dictionary] = {
+	"whistle_okafor_bare": {
+		"name": "Whistle Okafor",
+		"path": "res://assets/player/people/whistle_okafor_bare.glb",
+		"mask": "res://assets/player/people/whistle_okafor_bare_mask.png",
+		"garments": true,
+	},
+	"abuela_lightning_bare": {
+		"name": "Abuela Lightning",
+		"path": "res://assets/player/people/abuela_lightning_bare.glb",
+		"mask": "res://assets/player/people/abuela_lightning_bare_mask.png",
+		"garments": true,
+	},
+	"whatever_currant_bare": {
+		"name": "Whatever Currant",
+		"path": "res://assets/player/people/whatever_currant_bare.glb",
+		"mask": "res://assets/player/people/whatever_currant_bare_mask.png",
+		"garments": true,
+	},
+	"barbecue_silva_bare": {
+		"name": "Barbecue Silva",
+		"path": "res://assets/player/people/barbecue_silva_bare.glb",
+		"mask": "res://assets/player/people/barbecue_silva_bare_mask.png",
+		"garments": true,
+	},
+	"mellow_briar_bare": {
+		"name": "Mellow Briar",
+		"path": "res://assets/player/people/mellow_briar_bare.glb",
+		"mask": "res://assets/player/people/mellow_briar_bare_mask.png",
+		"garments": true,
+	},
+	"prickly_pete_bare": {
+		"name": "Prickly Pete",
+		"path": "res://assets/player/people/prickly_pete_bare.glb",
+		"mask": "res://assets/player/people/prickly_pete_bare_mask.png",
+		"garments": true,
+	},
+	"shush_nguyen_bare": {
+		"name": "Shush Nguyen",
+		"path": "res://assets/player/people/shush_nguyen_bare.glb",
+		"mask": "res://assets/player/people/shush_nguyen_bare_mask.png",
+		"garments": true,
+	},
+	"scooter_huckleberry_bare": {
+		"name": "Scooter Huckleberry",
+		"path": "res://assets/player/people/scooter_huckleberry_bare.glb",
+		"mask": "res://assets/player/people/scooter_huckleberry_bare_mask.png",
+		"garments": true,
+	},
+	"el_toro_malbec_bare": {
+		"name": "El Toro Malbec",
+		"path": "res://assets/player/people/el_toro_malbec_bare.glb",
+		"mask": "res://assets/player/people/el_toro_malbec_bare_mask.png",
+		"garments": true,
+	},
+	"avalanche_merlot_bare": {
+		"name": "Avalanche Merlot",
+		"path": "res://assets/player/people/avalanche_merlot_bare.glb",
+		"mask": "res://assets/player/people/avalanche_merlot_bare_mask.png",
+		"garments": true,
+	},
+	"hairnet_hernandez_bare": {
+		"name": "Hairnet Hernandez",
+		"path": "res://assets/player/people/hairnet_hernandez_bare.glb",
+		"mask": "res://assets/player/people/hairnet_hernandez_bare_mask.png",
+		"garments": true,
+	},
+	"stretch_trellis_bare": {
+		"name": "Stretch Trellis",
+		"path": "res://assets/player/people/stretch_trellis_bare.glb",
+		"mask": "res://assets/player/people/stretch_trellis_bare_mask.png",
+		"garments": true,
+	},
+	"mortar_fifita_bare": {
+		"name": "Mortar Fifita",
+		"path": "res://assets/player/people/mortar_fifita_bare.glb",
+		"mask": "res://assets/player/people/mortar_fifita_bare_mask.png",
+		"garments": true,
+	},
+	"wrinkles_papadakis_bare": {
+		"name": "Wrinkles Papadakis",
+		"path": "res://assets/player/people/wrinkles_papadakis_bare.glb",
+		"mask": "res://assets/player/people/wrinkles_papadakis_bare_mask.png",
+		"garments": true,
+	},
+	"mullet_mack_bare": {
+		"name": "Mullet Mack",
+		"path": "res://assets/player/people/mullet_mack_bare.glb",
+		"mask": "res://assets/player/people/mullet_mack_bare_mask.png",
+		"garments": true,
+	},
+	"colonel_concord_bare": {
+		"name": "Colonel Concord",
+		"path": "res://assets/player/people/colonel_concord_bare.glb",
+		"mask": "res://assets/player/people/colonel_concord_bare_mask.png",
+		"garments": true,
+	},
 	"clockwork_kim_bare": {
 		"name": "Clockwork Kim",
 		"path": "res://assets/player/people/clockwork_kim_bare.glb",

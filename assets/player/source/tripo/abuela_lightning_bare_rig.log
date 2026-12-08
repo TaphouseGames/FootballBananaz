@@ -1,0 +1,9 @@
+task created 1fbd215e-5458-4e13-afa5-77f8c604cc29 (@player-abuela-lightning-bare-rig)
+animate_rig · queued
+animate_rig · running 87% · 1fbd215e
+animate_rig · running 99% · 1fbd215e
+animate_rig · success 100% · 1fbd215e
+[32m✓[39m animate_rig · 1fbd215e-5458-4e13-afa5-77f8c604cc29 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to abuela_lightning_bare_rig\tripo-out\player-abuela-lightning-bare-rig-1fbd215e
+{"task_id":"1fbd215e-5458-4e13-afa5-77f8c604cc29","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"abuela_lightning_bare_rig\\tripo-out\\player-abuela-lightning-bare-rig-1fbd215e","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"abuela_lightning_bare_rig\\tripo-out\\player-abuela-lightning-bare-rig-1fbd215e\\model.fbx","preview":"abuela_lightning_bare_rig\\tripo-out\\player-abuela-lightning-bare-rig-1fbd215e\\preview.png"}

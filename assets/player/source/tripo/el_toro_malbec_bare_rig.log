@@ -1,0 +1,7 @@
+task created a355e0c0-699c-49cb-bd55-6c9a25be3431 (@player-el-toro-malbec-bare-rig)
+animate_rig · queued
+animate_rig · running 2% · a355e0c0
+[32m✓[39m animate_rig · a355e0c0-699c-49cb-bd55-6c9a25be3431 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to el_toro_malbec_bare_rig\tripo-out\player-el-toro-malbec-bare-rig-a355e0c0
+{"task_id":"a355e0c0-699c-49cb-bd55-6c9a25be3431","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"el_toro_malbec_bare_rig\\tripo-out\\player-el-toro-malbec-bare-rig-a355e0c0","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"el_toro_malbec_bare_rig\\tripo-out\\player-el-toro-malbec-bare-rig-a355e0c0\\model.fbx","preview":"el_toro_malbec_bare_rig\\tripo-out\\player-el-toro-malbec-bare-rig-a355e0c0\\preview.png"}

@@ -1,0 +1,8 @@
+task created 6ffb6f87-4af9-490c-a287-fe42552a154a (@player-wrinkles-papadakis-bare-u)
+mesh_uv · queued
+mesh_uv · running 45% · 6ffb6f87
+mesh_uv · success 100% · 6ffb6f87
+[32m✓[39m mesh_uv · 6ffb6f87-4af9-490c-a287-fe42552a154a · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to wrinkles_papadakis_bare_uv\tripo-out\player-wrinkles-papadakis-bare-u-6ffb6f87
+{"task_id":"6ffb6f87-4af9-490c-a287-fe42552a154a","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"wrinkles_papadakis_bare_uv\\tripo-out\\player-wrinkles-papadakis-bare-u-6ffb6f87","files":["model.fbx","uv_render.webp"],"model_file":"wrinkles_papadakis_bare_uv\\tripo-out\\player-wrinkles-papadakis-bare-u-6ffb6f87\\model.fbx"}

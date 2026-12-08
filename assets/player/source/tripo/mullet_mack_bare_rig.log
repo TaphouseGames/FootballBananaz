@@ -1,0 +1,9 @@
+task created 5b969f07-0aeb-4d17-aad2-06eed54269f4 (@player-mullet-mack-bare-rig)
+animate_rig · queued
+animate_rig · running 8% · 5b969f07
+animate_rig · running 23% · 5b969f07
+animate_rig · success 100% · 5b969f07
+[32m✓[39m animate_rig · 5b969f07-0aeb-4d17-aad2-06eed54269f4 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mullet_mack_bare_rig\tripo-out\player-mullet-mack-bare-rig-5b969f07
+{"task_id":"5b969f07-0aeb-4d17-aad2-06eed54269f4","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"mullet_mack_bare_rig\\tripo-out\\player-mullet-mack-bare-rig-5b969f07","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"mullet_mack_bare_rig\\tripo-out\\player-mullet-mack-bare-rig-5b969f07\\model.fbx","preview":"mullet_mack_bare_rig\\tripo-out\\player-mullet-mack-bare-rig-5b969f07\\preview.png"}

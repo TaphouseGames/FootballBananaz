@@ -1,0 +1,23 @@
+{
+  "task_id": "c54cadf3-72a3-4631-b698-fc8f2fddfce8",
+  "type": "animate_rig",
+  "status": "success",
+  "input": {
+    "spec": "actorcore",
+    "topology": "biped",
+    "out_format": "fbx",
+    "original_model_id": "73b8835e-7935-4f14-a831-d9e6e096766e"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url"
+  ],
+  "credits_consumed": 25,
+  "created_at": "2026-12-08T00:01:05.032829Z",
+  "completed_at": "2026-12-08T00:01:11.817056Z",
+  "files": [
+    "model.fbx",
+    "rendered_image.webp",
+    "preview.png"
+  ]
+}

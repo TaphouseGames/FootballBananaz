@@ -1,0 +1,8 @@
+task created 4917ffae-ba94-4efd-a6c8-81995a3da4d3 (@player-scooter-huckleberry-bare-4)
+animate_rig · queued
+animate_rig · running 4% · 4917ffae
+animate_rig · success 100% · 4917ffae
+[32m✓[39m animate_rig · 4917ffae-ba94-4efd-a6c8-81995a3da4d3 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to scooter_huckleberry_bare_rig\tripo-out\player-scooter-huckleberry-bare-4-4917ffae
+{"task_id":"4917ffae-ba94-4efd-a6c8-81995a3da4d3","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"scooter_huckleberry_bare_rig\\tripo-out\\player-scooter-huckleberry-bare-4-4917ffae","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"scooter_huckleberry_bare_rig\\tripo-out\\player-scooter-huckleberry-bare-4-4917ffae\\model.fbx","preview":"scooter_huckleberry_bare_rig\\tripo-out\\player-scooter-huckleberry-bare-4-4917ffae\\preview.png"}

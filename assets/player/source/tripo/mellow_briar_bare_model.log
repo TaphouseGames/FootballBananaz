@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 14f3ce1c-5ce9-4de9-ae53-52669fe3396b (@player-mellow-briar-bare)
+image_to_model · queued
+image_to_model · running 6% · 14f3ce1c
+image_to_model · running 17% · 14f3ce1c
+image_to_model · running 29% · 14f3ce1c
+image_to_model · running 44% · 14f3ce1c
+image_to_model · running 67% · 14f3ce1c
+image_to_model · success 100% · 14f3ce1c
+[32m✓[39m image_to_model · 14f3ce1c-5ce9-4de9-ae53-52669fe3396b · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mellow_briar_bare_model\tripo-out\player-mellow-briar-bare-14f3ce1c
+{"task_id":"14f3ce1c-5ce9-4de9-ae53-52669fe3396b","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"mellow_briar_bare_model\\tripo-out\\player-mellow-briar-bare-14f3ce1c","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"mellow_briar_bare_model\\tripo-out\\player-mellow-briar-bare-14f3ce1c\\model.fbx","preview":"mellow_briar_bare_model\\tripo-out\\player-mellow-briar-bare-14f3ce1c\\preview.png"}

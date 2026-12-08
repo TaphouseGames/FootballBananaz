@@ -1,0 +1,8 @@
+task created 6c4834a7-1a25-41b2-b0de-098181da482e (@player-mellow-briar-bare-rig)
+animate_rig · queued
+animate_rig · running 37% · 6c4834a7
+animate_rig · success 100% · 6c4834a7
+[32m✓[39m animate_rig · 6c4834a7-1a25-41b2-b0de-098181da482e · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mellow_briar_bare_rig\tripo-out\player-mellow-briar-bare-rig-6c4834a7
+{"task_id":"6c4834a7-1a25-41b2-b0de-098181da482e","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"mellow_briar_bare_rig\\tripo-out\\player-mellow-briar-bare-rig-6c4834a7","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"mellow_briar_bare_rig\\tripo-out\\player-mellow-briar-bare-rig-6c4834a7\\model.fbx","preview":"mellow_briar_bare_rig\\tripo-out\\player-mellow-briar-bare-rig-6c4834a7\\preview.png"}

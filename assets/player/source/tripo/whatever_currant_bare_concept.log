@@ -1,0 +1,8 @@
+task created f71da48f-6b01-4966-9912-c80230ffae6c (@player-whatever-currant-bare-con)
+generate_image · queued
+generate_image · running · f71da48f
+generate_image · success 100% · f71da48f
+[32m✓[39m generate_image · f71da48f-6b01-4966-9912-c80230ffae6c · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to whatever_currant_bare_concept\tripo-out\player-whatever-currant-bare-con-f71da48f
+{"task_id":"f71da48f-6b01-4966-9912-c80230ffae6c","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"whatever_currant_bare_concept\\tripo-out\\player-whatever-currant-bare-con-f71da48f","files":["generated_image.png","preview.png"],"preview":"whatever_currant_bare_concept\\tripo-out\\player-whatever-currant-bare-con-f71da48f\\preview.png"}

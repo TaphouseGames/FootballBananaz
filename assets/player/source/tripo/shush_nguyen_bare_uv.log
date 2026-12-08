@@ -1,0 +1,7 @@
+task created 73b8835e-7935-4f14-a831-d9e6e096766e (@player-shush-nguyen-bare-uv)
+mesh_uv · queued
+mesh_uv · running 75% · 73b8835e
+[32m✓[39m mesh_uv · 73b8835e-7935-4f14-a831-d9e6e096766e · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to shush_nguyen_bare_uv\tripo-out\player-shush-nguyen-bare-uv-73b8835e
+{"task_id":"73b8835e-7935-4f14-a831-d9e6e096766e","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"shush_nguyen_bare_uv\\tripo-out\\player-shush-nguyen-bare-uv-73b8835e","files":["model.fbx","uv_render.webp"],"model_file":"shush_nguyen_bare_uv\\tripo-out\\player-shush-nguyen-bare-uv-73b8835e\\model.fbx"}

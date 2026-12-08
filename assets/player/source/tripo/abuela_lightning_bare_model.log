@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 377fb1d9-9420-403b-948a-7c662857a698 (@player-abuela-lightning-bare)
+image_to_model · queued
+image_to_model · running 4% · 377fb1d9
+image_to_model · running 12% · 377fb1d9
+image_to_model · running 18% · 377fb1d9
+image_to_model · running 28% · 377fb1d9
+image_to_model · running 43% · 377fb1d9
+image_to_model · running 62% · 377fb1d9
+image_to_model · success 100% · 377fb1d9
+[32m✓[39m image_to_model · 377fb1d9-9420-403b-948a-7c662857a698 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to abuela_lightning_bare_model\tripo-out\player-abuela-lightning-bare-377fb1d9
+{"task_id":"377fb1d9-9420-403b-948a-7c662857a698","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"abuela_lightning_bare_model\\tripo-out\\player-abuela-lightning-bare-377fb1d9","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"abuela_lightning_bare_model\\tripo-out\\player-abuela-lightning-bare-377fb1d9\\model.fbx","preview":"abuela_lightning_bare_model\\tripo-out\\player-abuela-lightning-bare-377fb1d9\\preview.png"}

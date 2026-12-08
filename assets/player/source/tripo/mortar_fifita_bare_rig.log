@@ -1,0 +1,8 @@
+task created 2ffc8039-a8d3-4045-a31b-c9f42bd2ada8 (@player-mortar-fifita-bare-rig)
+animate_rig · queued
+animate_rig · running 43% · 2ffc8039
+animate_rig · success 100% · 2ffc8039
+[32m✓[39m animate_rig · 2ffc8039-a8d3-4045-a31b-c9f42bd2ada8 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mortar_fifita_bare_rig\tripo-out\player-mortar-fifita-bare-rig-2ffc8039
+{"task_id":"2ffc8039-a8d3-4045-a31b-c9f42bd2ada8","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"mortar_fifita_bare_rig\\tripo-out\\player-mortar-fifita-bare-rig-2ffc8039","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"mortar_fifita_bare_rig\\tripo-out\\player-mortar-fifita-bare-rig-2ffc8039\\model.fbx","preview":"mortar_fifita_bare_rig\\tripo-out\\player-mortar-fifita-bare-rig-2ffc8039\\preview.png"}

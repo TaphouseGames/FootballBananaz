@@ -1,0 +1,9 @@
+task created fc5b59e4-69e8-4109-a0b3-ff1f0196a753 (@player-mullet-mack-bare-uv)
+mesh_uv · queued
+mesh_uv · running 52% · fc5b59e4
+mesh_uv · running 99% · fc5b59e4
+mesh_uv · success 100% · fc5b59e4
+[32m✓[39m mesh_uv · fc5b59e4-69e8-4109-a0b3-ff1f0196a753 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mullet_mack_bare_uv\tripo-out\player-mullet-mack-bare-uv-fc5b59e4
+{"task_id":"fc5b59e4-69e8-4109-a0b3-ff1f0196a753","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"mullet_mack_bare_uv\\tripo-out\\player-mullet-mack-bare-uv-fc5b59e4","files":["model.fbx","uv_render.webp"],"model_file":"mullet_mack_bare_uv\\tripo-out\\player-mullet-mack-bare-uv-fc5b59e4\\model.fbx"}

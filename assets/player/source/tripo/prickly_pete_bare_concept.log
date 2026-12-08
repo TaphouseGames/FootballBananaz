@@ -1,0 +1,9 @@
+task created 3c927a9e-5eb2-4e91-9b22-f226a8750d22 (@player-prickly-pete-bare-concept)
+generate_image · queued
+generate_image · running · 3c927a9e
+generate_image · running · 3c927a9e
+generate_image · success 100% · 3c927a9e
+[32m✓[39m generate_image · 3c927a9e-5eb2-4e91-9b22-f226a8750d22 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to prickly_pete_bare_concept\tripo-out\player-prickly-pete-bare-concept-3c927a9e
+{"task_id":"3c927a9e-5eb2-4e91-9b22-f226a8750d22","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"prickly_pete_bare_concept\\tripo-out\\player-prickly-pete-bare-concept-3c927a9e","files":["generated_image.png","preview.png"],"preview":"prickly_pete_bare_concept\\tripo-out\\player-prickly-pete-bare-concept-3c927a9e\\preview.png"}

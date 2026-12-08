@@ -1,0 +1,8 @@
+task created f4ad1c18-a2a0-4ce2-a01c-4ec82b8ae9cb (@player-prickly-pete-bare-uv)
+mesh_uv · queued
+mesh_uv · running 74% · f4ad1c18
+mesh_uv · success 100% · f4ad1c18
+[32m✓[39m mesh_uv · f4ad1c18-a2a0-4ce2-a01c-4ec82b8ae9cb · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to prickly_pete_bare_uv\tripo-out\player-prickly-pete-bare-uv-f4ad1c18
+{"task_id":"f4ad1c18-a2a0-4ce2-a01c-4ec82b8ae9cb","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"prickly_pete_bare_uv\\tripo-out\\player-prickly-pete-bare-uv-f4ad1c18","files":["model.fbx","uv_render.webp"],"model_file":"prickly_pete_bare_uv\\tripo-out\\player-prickly-pete-bare-uv-f4ad1c18\\model.fbx"}

@@ -1,0 +1,9 @@
+task created dd01cc26-733f-46ba-a5b5-3fd1872f700f (@player-avalanche-merlot-bare-uv)
+mesh_uv · queued
+mesh_uv · running 36% · dd01cc26
+mesh_uv · running 99% · dd01cc26
+mesh_uv · success 100% · dd01cc26
+[32m✓[39m mesh_uv · dd01cc26-733f-46ba-a5b5-3fd1872f700f · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to avalanche_merlot_bare_uv\tripo-out\player-avalanche-merlot-bare-uv-dd01cc26
+{"task_id":"dd01cc26-733f-46ba-a5b5-3fd1872f700f","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"avalanche_merlot_bare_uv\\tripo-out\\player-avalanche-merlot-bare-uv-dd01cc26","files":["model.fbx","uv_render.webp"],"model_file":"avalanche_merlot_bare_uv\\tripo-out\\player-avalanche-merlot-bare-uv-dd01cc26\\model.fbx"}

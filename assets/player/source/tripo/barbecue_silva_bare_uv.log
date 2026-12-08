@@ -1,0 +1,7 @@
+task created f6962fda-e1d7-4d71-b373-555cf2e403be (@player-barbecue-silva-bare-uv)
+mesh_uv · queued
+mesh_uv · running 99% · f6962fda
+[32m✓[39m mesh_uv · f6962fda-e1d7-4d71-b373-555cf2e403be · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to barbecue_silva_bare_uv\tripo-out\player-barbecue-silva-bare-uv-f6962fda
+{"task_id":"f6962fda-e1d7-4d71-b373-555cf2e403be","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"barbecue_silva_bare_uv\\tripo-out\\player-barbecue-silva-bare-uv-f6962fda","files":["model.fbx","uv_render.webp"],"model_file":"barbecue_silva_bare_uv\\tripo-out\\player-barbecue-silva-bare-uv-f6962fda\\model.fbx"}

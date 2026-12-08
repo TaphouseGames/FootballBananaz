@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created a7d6f6ea-cce7-4688-9479-5de7cfba62c5 (@player-barbecue-silva-bare)
+image_to_model · queued
+image_to_model · running 4% · a7d6f6ea
+image_to_model · running 12% · a7d6f6ea
+image_to_model · running 18% · a7d6f6ea
+image_to_model · running 28% · a7d6f6ea
+image_to_model · running 43% · a7d6f6ea
+image_to_model · running 62% · a7d6f6ea
+image_to_model · success 100% · a7d6f6ea
+[32m✓[39m image_to_model · a7d6f6ea-cce7-4688-9479-5de7cfba62c5 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to barbecue_silva_bare_model\tripo-out\player-barbecue-silva-bare-a7d6f6ea
+{"task_id":"a7d6f6ea-cce7-4688-9479-5de7cfba62c5","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"barbecue_silva_bare_model\\tripo-out\\player-barbecue-silva-bare-a7d6f6ea","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"barbecue_silva_bare_model\\tripo-out\\player-barbecue-silva-bare-a7d6f6ea\\model.fbx","preview":"barbecue_silva_bare_model\\tripo-out\\player-barbecue-silva-bare-a7d6f6ea\\preview.png"}

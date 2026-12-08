@@ -1,0 +1,9 @@
+task created 2833cc83-06ee-4be5-b469-aa380878e385 (@player-colonel-concord-bare-rig)
+animate_rig · queued
+animate_rig · running 8% · 2833cc83
+animate_rig · running 22% · 2833cc83
+animate_rig · success 100% · 2833cc83
+[32m✓[39m animate_rig · 2833cc83-06ee-4be5-b469-aa380878e385 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to colonel_concord_bare_rig\tripo-out\player-colonel-concord-bare-rig-2833cc83
+{"task_id":"2833cc83-06ee-4be5-b469-aa380878e385","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"colonel_concord_bare_rig\\tripo-out\\player-colonel-concord-bare-rig-2833cc83","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"colonel_concord_bare_rig\\tripo-out\\player-colonel-concord-bare-rig-2833cc83\\model.fbx","preview":"colonel_concord_bare_rig\\tripo-out\\player-colonel-concord-bare-rig-2833cc83\\preview.png"}

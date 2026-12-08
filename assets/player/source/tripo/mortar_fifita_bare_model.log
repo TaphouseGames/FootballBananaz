@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 9d67c955-8d5e-4da5-8efc-fd6c6b304530 (@player-mortar-fifita-bare)
+image_to_model · queued
+image_to_model · running 5% · 9d67c955
+image_to_model · running 13% · 9d67c955
+image_to_model · running 22% · 9d67c955
+image_to_model · running 33% · 9d67c955
+image_to_model · running 51% · 9d67c955
+image_to_model · running 74% · 9d67c955
+image_to_model · success 100% · 9d67c955
+[32m✓[39m image_to_model · 9d67c955-8d5e-4da5-8efc-fd6c6b304530 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mortar_fifita_bare_model\tripo-out\player-mortar-fifita-bare-9d67c955
+{"task_id":"9d67c955-8d5e-4da5-8efc-fd6c6b304530","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"mortar_fifita_bare_model\\tripo-out\\player-mortar-fifita-bare-9d67c955","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"mortar_fifita_bare_model\\tripo-out\\player-mortar-fifita-bare-9d67c955\\model.fbx","preview":"mortar_fifita_bare_model\\tripo-out\\player-mortar-fifita-bare-9d67c955\\preview.png"}

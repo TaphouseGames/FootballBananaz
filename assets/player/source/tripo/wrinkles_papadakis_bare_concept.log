@@ -1,0 +1,8 @@
+task created aed03b79-81df-44d3-8f67-4dfb46470569 (@player-wrinkles-papadakis-bare-c)
+generate_image · queued
+generate_image · running · aed03b79
+generate_image · success 100% · aed03b79
+[32m✓[39m generate_image · aed03b79-81df-44d3-8f67-4dfb46470569 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to wrinkles_papadakis_bare_concept\tripo-out\player-wrinkles-papadakis-bare-c-aed03b79
+{"task_id":"aed03b79-81df-44d3-8f67-4dfb46470569","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"wrinkles_papadakis_bare_concept\\tripo-out\\player-wrinkles-papadakis-bare-c-aed03b79","files":["generated_image.png","preview.png"],"preview":"wrinkles_papadakis_bare_concept\\tripo-out\\player-wrinkles-papadakis-bare-c-aed03b79\\preview.png"}

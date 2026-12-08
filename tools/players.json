@@ -1231,6 +1231,102 @@
       "bare_of": "clockwork_kim",
       "kit": false,
       "source": "assets/player/source/tripo/clockwork_kim_bare_rig/tripo-out/player-clockwork-kim-bare-rig-d856c3ea/model.fbx"
+    },
+    "colonel_concord_bare": {
+      "name": "Colonel Concord",
+      "bare_of": "colonel_concord",
+      "kit": false,
+      "source": "assets/player/source/tripo/colonel_concord_bare_rig/tripo-out/player-colonel-concord-bare-rig-2833cc83/model.fbx"
+    },
+    "mullet_mack_bare": {
+      "name": "Mullet Mack",
+      "bare_of": "mullet_mack",
+      "kit": false,
+      "source": "assets/player/source/tripo/mullet_mack_bare_rig/tripo-out/player-mullet-mack-bare-rig-5b969f07/model.fbx"
+    },
+    "wrinkles_papadakis_bare": {
+      "name": "Wrinkles Papadakis",
+      "bare_of": "wrinkles_papadakis",
+      "kit": false,
+      "source": "assets/player/source/tripo/wrinkles_papadakis_bare_rig/tripo-out/player-wrinkles-papadakis-bare-r-56a8160f/model.fbx"
+    },
+    "mortar_fifita_bare": {
+      "name": "Mortar Fifita",
+      "bare_of": "mortar_fifita",
+      "kit": false,
+      "source": "assets/player/source/tripo/mortar_fifita_bare_rig/tripo-out/player-mortar-fifita-bare-rig-2ffc8039/model.fbx"
+    },
+    "stretch_trellis_bare": {
+      "name": "Stretch Trellis",
+      "bare_of": "stretch_trellis",
+      "kit": false,
+      "source": "assets/player/source/tripo/stretch_trellis_bare_rig/tripo-out/player-stretch-trellis-bare-rig-2a78b850/model.fbx"
+    },
+    "hairnet_hernandez_bare": {
+      "name": "Hairnet Hernandez",
+      "bare_of": "hairnet_hernandez",
+      "kit": false,
+      "source": "assets/player/source/tripo/hairnet_hernandez_bare_rig/tripo-out/player-hairnet-hernandez-bare-ri-58f14165/model.fbx"
+    },
+    "avalanche_merlot_bare": {
+      "name": "Avalanche Merlot",
+      "bare_of": "avalanche_merlot",
+      "kit": false,
+      "source": "assets/player/source/tripo/avalanche_merlot_bare_rig/tripo-out/player-avalanche-merlot-bare-rig-719795b6/model.fbx"
+    },
+    "el_toro_malbec_bare": {
+      "name": "El Toro Malbec",
+      "bare_of": "el_toro_malbec",
+      "kit": false,
+      "source": "assets/player/source/tripo/el_toro_malbec_bare_rig/tripo-out/player-el-toro-malbec-bare-rig-a355e0c0/model.fbx"
+    },
+    "scooter_huckleberry_bare": {
+      "name": "Scooter Huckleberry",
+      "bare_of": "scooter_huckleberry",
+      "kit": false,
+      "source": "assets/player/source/tripo/scooter_huckleberry_bare_rig/tripo-out/player-scooter-huckleberry-bare-4-4917ffae/model.fbx"
+    },
+    "shush_nguyen_bare": {
+      "name": "Shush Nguyen",
+      "bare_of": "shush_nguyen",
+      "kit": false,
+      "source": "assets/player/source/tripo/shush_nguyen_bare_rig/tripo-out/player-shush-nguyen-bare-rig-c54cadf3/model.fbx"
+    },
+    "prickly_pete_bare": {
+      "name": "Prickly Pete",
+      "bare_of": "prickly_pete",
+      "kit": false,
+      "source": "assets/player/source/tripo/prickly_pete_bare_rig/tripo-out/player-prickly-pete-bare-rig-f0aea369/model.fbx"
+    },
+    "mellow_briar_bare": {
+      "name": "Mellow Briar",
+      "bare_of": "mellow_briar",
+      "kit": false,
+      "source": "assets/player/source/tripo/mellow_briar_bare_rig/tripo-out/player-mellow-briar-bare-rig-6c4834a7/model.fbx"
+    },
+    "barbecue_silva_bare": {
+      "name": "Barbecue Silva",
+      "bare_of": "barbecue_silva",
+      "kit": false,
+      "source": "assets/player/source/tripo/barbecue_silva_bare_rig/tripo-out/player-barbecue-silva-bare-rig-13992ecc/model.fbx"
+    },
+    "whatever_currant_bare": {
+      "name": "Whatever Currant",
+      "bare_of": "whatever_currant",
+      "kit": false,
+      "source": "assets/player/source/tripo/whatever_currant_bare_rig/tripo-out/player-whatever-currant-bare-rig-ce10a7bc/model.fbx"
+    },
+    "abuela_lightning_bare": {
+      "name": "Abuela Lightning",
+      "bare_of": "abuela_lightning",
+      "kit": false,
+      "source": "assets/player/source/tripo/abuela_lightning_bare_rig/tripo-out/player-abuela-lightning-bare-rig-1fbd215e/model.fbx"
+    },
+    "whistle_okafor_bare": {
+      "name": "Whistle Okafor",
+      "bare_of": "whistle_okafor",
+      "kit": false,
+      "source": "assets/player/source/tripo/whistle_okafor_bare_rig/tripo-out/player-whistle-okafor-bare-rig-993efb6d/model.fbx"
     }
   }
 }

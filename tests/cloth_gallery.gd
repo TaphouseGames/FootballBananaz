@@ -6,6 +6,7 @@ extends SceneTree
 ##   1_lineup_<n>_*   each player in his stance before the snap, from in
 ##                    front, from behind and from low behind (bent over)
 ##   2_move_<n>_*     each in the air, diving, face down and on his back
+##   6_sway_<n>_*   each with the cloth thrown by a hit and trailing in a sprint
 ##   3_dance_<style>  the scorer in every dance, front and back
 ##   4_cheer_<n>, 5_sulk_<n>   each team mate cheering and each opponent
 ##                    sulking, front and back
@@ -101,6 +102,24 @@ func _run() -> void:
 		await _wait(0.5)
 		await _freeze("2_move_%d_on_back" % n, player.position + Vector3(0.0, 2.0, 2.8), player.position + Vector3(0.0, 0.2, 0.0), player)
 		await _wait(1.5)
+
+	# The sway of the cloth, as far as it goes: thrown to one side (a hit), and
+	# trailing behind a sprint.
+	for n: int in _game.away.players.size():
+		var player: Player = _game.away.players[n]
+		_stand(player)
+		await _wait(0.3)
+		paused = true
+		for throw: Array in [["hit", Vector3(12.0, 0.0, 0.0)], ["sprint", Vector3(0.0, 0.0, 8.0)]]:
+			player.model._lag = Vector3.ZERO
+			player.model._lag_speed = Vector3.ZERO
+			player.model._last_velocity = Vector3.ZERO
+			player.model.sway(0.016, throw[1])
+			for i: int in 4:
+				player.model.sway(0.016, throw[1])
+			await _round("6_sway_%d_%s" % [n, throw[0]], player, 0.9)
+		player.model.sway(0.016, Vector3.ZERO)
+		paused = false
 
 	# A touchdown: the scorer dances, his side cheers, the other sulks.
 	var team: Team = _game.home

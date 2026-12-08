@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="look_colonel_concord"]
 script = ExtResource("3_look")
 build = 2
-person = "colonel_concord"
+person = "colonel_concord_bare"
 height_in = 68
 
 [sub_resource type="Resource" id="player_0"]
@@ -32,7 +32,7 @@ accuracy = 55
 [sub_resource type="Resource" id="look_mullet_mack"]
 script = ExtResource("3_look")
 build = 2
-person = "mullet_mack"
+person = "mullet_mack_bare"
 height_in = 78
 
 [sub_resource type="Resource" id="player_1"]
@@ -51,7 +51,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_wrinkles_papadakis"]
 script = ExtResource("3_look")
 build = 2
-person = "wrinkles_papadakis"
+person = "wrinkles_papadakis_bare"
 height_in = 73
 
 [sub_resource type="Resource" id="player_2"]
@@ -71,7 +71,7 @@ get_open = 20
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "mortar_fifita"
+person = "mortar_fifita_bare"
 
 [sub_resource type="Resource" id="player_3"]
 script = ExtResource("1_ratings")
@@ -89,7 +89,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_stretch_trellis"]
 script = ExtResource("3_look")
 build = 0
-person = "stretch_trellis"
+person = "stretch_trellis_bare"
 height_in = 80
 
 [sub_resource type="Resource" id="player_4"]
@@ -113,7 +113,7 @@ security = 60
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "hairnet_hernandez"
+person = "hairnet_hernandez_bare"
 height_in = 66
 
 [sub_resource type="Resource" id="player_5"]
@@ -136,7 +136,7 @@ security = 60
 [sub_resource type="Resource" id="look_avalanche_merlot"]
 script = ExtResource("3_look")
 build = 2
-person = "avalanche_merlot"
+person = "avalanche_merlot_bare"
 height_in = 79
 
 [sub_resource type="Resource" id="player_6"]
@@ -159,7 +159,7 @@ security = 86
 [sub_resource type="Resource" id="look_el_toro_malbec"]
 script = ExtResource("3_look")
 build = 2
-person = "el_toro_malbec"
+person = "el_toro_malbec_bare"
 height_in = 66
 
 [sub_resource type="Resource" id="player_7"]

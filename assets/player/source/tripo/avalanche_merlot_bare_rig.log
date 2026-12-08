@@ -1,0 +1,8 @@
+task created 719795b6-a6c2-4ab0-8af0-2a7317558bfa (@player-avalanche-merlot-bare-rig)
+animate_rig · queued
+animate_rig · running 61% · 719795b6
+animate_rig · success 100% · 719795b6
+[32m✓[39m animate_rig · 719795b6-a6c2-4ab0-8af0-2a7317558bfa · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to avalanche_merlot_bare_rig\tripo-out\player-avalanche-merlot-bare-rig-719795b6
+{"task_id":"719795b6-a6c2-4ab0-8af0-2a7317558bfa","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"avalanche_merlot_bare_rig\\tripo-out\\player-avalanche-merlot-bare-rig-719795b6","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"avalanche_merlot_bare_rig\\tripo-out\\player-avalanche-merlot-bare-rig-719795b6\\model.fbx","preview":"avalanche_merlot_bare_rig\\tripo-out\\player-avalanche-merlot-bare-rig-719795b6\\preview.png"}

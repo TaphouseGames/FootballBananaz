@@ -1,0 +1,8 @@
+task created 9fbb74ba-cdcf-4dd5-befd-ae87da80265d (@player-scooter-huckleberry-bare)
+generate_image · queued
+generate_image · running · 9fbb74ba
+generate_image · success 100% · 9fbb74ba
+[32m✓[39m generate_image · 9fbb74ba-cdcf-4dd5-befd-ae87da80265d · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to scooter_huckleberry_bare_concept\tripo-out\player-scooter-huckleberry-bare-9fbb74ba
+{"task_id":"9fbb74ba-cdcf-4dd5-befd-ae87da80265d","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"scooter_huckleberry_bare_concept\\tripo-out\\player-scooter-huckleberry-bare-9fbb74ba","files":["generated_image.png","preview.png"],"preview":"scooter_huckleberry_bare_concept\\tripo-out\\player-scooter-huckleberry-bare-9fbb74ba\\preview.png"}

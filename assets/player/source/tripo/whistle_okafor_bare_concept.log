@@ -1,0 +1,9 @@
+task created 416c41bd-55dc-4738-9bf4-e7c271bf5b72 (@player-whistle-okafor-bare-conce)
+generate_image · queued
+generate_image · running · 416c41bd
+generate_image · running · 416c41bd
+generate_image · success 100% · 416c41bd
+[32m✓[39m generate_image · 416c41bd-55dc-4738-9bf4-e7c271bf5b72 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to whistle_okafor_bare_concept\tripo-out\player-whistle-okafor-bare-conce-416c41bd
+{"task_id":"416c41bd-55dc-4738-9bf4-e7c271bf5b72","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"whistle_okafor_bare_concept\\tripo-out\\player-whistle-okafor-bare-conce-416c41bd","files":["generated_image.png","preview.png"],"preview":"whistle_okafor_bare_concept\\tripo-out\\player-whistle-okafor-bare-conce-416c41bd\\preview.png"}

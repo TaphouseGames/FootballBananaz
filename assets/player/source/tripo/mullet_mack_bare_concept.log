@@ -1,0 +1,8 @@
+task created 1fea3a6b-bbe0-4aa0-aa13-d75cb10f4066 (@player-mullet-mack-bare-concept)
+generate_image · queued
+generate_image · running · 1fea3a6b
+generate_image · success 100% · 1fea3a6b
+[32m✓[39m generate_image · 1fea3a6b-bbe0-4aa0-aa13-d75cb10f4066 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mullet_mack_bare_concept\tripo-out\player-mullet-mack-bare-concept-1fea3a6b
+{"task_id":"1fea3a6b-bbe0-4aa0-aa13-d75cb10f4066","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"mullet_mack_bare_concept\\tripo-out\\player-mullet-mack-bare-concept-1fea3a6b","files":["generated_image.png","preview.png"],"preview":"mullet_mack_bare_concept\\tripo-out\\player-mullet-mack-bare-concept-1fea3a6b\\preview.png"}

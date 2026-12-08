@@ -82,6 +82,8 @@ SHOE_COLOUR = 0.22     # how far from the skin's colour (0..1 a channel) the leg
 SOCK_ON_SHOE = 0.006   # how far a sock goes into a shoe whose top was found
 SOCK_LEAST = 0.05      # the least of a sock that shows above the shoe
 SHOE_BULGE = 1.3       # how many times thicker than the leg above it a shoe is where it begins
+FREE_PANTS = 0.35      # how much of that the pants have
+FREE_BAND = 0.09       # cloth this far in from a hem or cuff sways with it, less the further in
 BASE_COLOUR = 0.22     # the base layer is what is this near the colour of the seat
 BASE_NEAR = 0.12       # base layer this near cloth is taken out
 HAIR_COLOUR = 0.15     # hair is told from skin when their colours are this far apart
@@ -110,6 +112,7 @@ class Garment:
         self.co = co              # (n, 3)
         self.faces = faces        # lists of indices into co
         self.trim = np.zeros(len(co))
+        self.free = np.zeros(len(co))  # how free to sway each vertex is (see finish)
         self.weights = []
 
     def bmesh(self):
@@ -140,6 +143,7 @@ class Garment:
         new = {old: k for k, old in enumerate(used)}
         self.co = self.co[used]
         self.trim = self.trim[used]
+        self.free = self.free[used]
         self.faces = [[new[i] for i in f] for f in self.faces]
 
     def smooth_edges(self, rounds=6):
@@ -865,7 +869,8 @@ def make_object(garment, body, uv_name):
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
     layer = mesh.uv_layers.new(name=uv_name)
     for loop in mesh.loops:
-        layer.data[loop.index].uv = (garment.part + 0.25 + 0.5 * float(garment.trim[loop.vertex_index]), 0.5)
+        # (v is turned over on the way into the game: there it is `free`)
+        layer.data[loop.index].uv = (garment.part + 0.25 + 0.5 * float(garment.trim[loop.vertex_index]), 1.0 - float(garment.free[loop.vertex_index]))
     groups = {}
     for i, weights in enumerate(garment.weights):
         for name, weight in weights.items():
@@ -1055,6 +1060,24 @@ def finish(garments, body, mesh, armature, neck_rim):
     rim = jersey.co[jersey.boundary()]
     neck_rim = rim[(np.linalg.norm(rim[:, :2] - neck[:2], axis=1) < 0.12 * h) & (rim[:, 2] > neck[2] - 0.06 * h)]
     second_colour(jersey, neck_rim, body)
+    # How free the cloth is to move (the shader sways what is): all at a hem,
+    # a cuff or the end of a pant leg, none FREE_BAND in from it. Not at the
+    # collar or the waistband, which sit on the body.
+    for garment in garments[:2]:
+        edge = garment.co[garment.boundary()]
+        if garment is jersey:
+            edge = edge[~((np.linalg.norm(edge[:, :2] - neck[:2], axis=1) < 0.12 * h) & (edge[:, 2] > neck[2] - 0.06 * h))]
+        else:
+            edge = edge[edge[:, 2] < (garment.co[:, 2].min() + garment.co[:, 2].max()) / 2.0]
+        if not len(edge):
+            continue
+        tree = KDTree(len(edge))
+        for k, point in enumerate(edge):
+            tree.insert(Vector(point), k)
+        tree.balance()
+        away = np.array([tree.find(Vector(point))[2] for point in garment.co])
+        # (the ends of the pant legs less: a thigh fills them, and is soon through)
+        garment.free = (1.0 - smoothstep(0.0, FREE_BAND * h, away)) * (1.0 if garment is jersey else FREE_PANTS)
 
     gone = hide_skin(body, garments)
     print("HIDDEN %s: %d of %d faces of the body are under the cloth" % (player_id, len(gone), len(body.bm.faces)))

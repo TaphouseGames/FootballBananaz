@@ -1,0 +1,9 @@
+task created 8f58a1e7-7f19-4882-842c-43cd88cbb0d5 (@player-hairnet-hernandez-bare-co)
+generate_image · queued
+generate_image · running · 8f58a1e7
+generate_image · running · 8f58a1e7
+generate_image · success 100% · 8f58a1e7
+[32m✓[39m generate_image · 8f58a1e7-7f19-4882-842c-43cd88cbb0d5 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to hairnet_hernandez_bare_concept\tripo-out\player-hairnet-hernandez-bare-co-8f58a1e7
+{"task_id":"8f58a1e7-7f19-4882-842c-43cd88cbb0d5","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"hairnet_hernandez_bare_concept\\tripo-out\\player-hairnet-hernandez-bare-co-8f58a1e7","files":["generated_image.png","preview.png"],"preview":"hairnet_hernandez_bare_concept\\tripo-out\\player-hairnet-hernandez-bare-co-8f58a1e7\\preview.png"}

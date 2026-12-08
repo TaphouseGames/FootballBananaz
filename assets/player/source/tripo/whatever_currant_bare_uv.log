@@ -1,0 +1,8 @@
+task created ba19951c-7431-4cdb-a661-0fc2eee78cab (@player-whatever-currant-bare-uv)
+mesh_uv · queued
+mesh_uv · running 99% · ba19951c
+mesh_uv · success 100% · ba19951c
+[32m✓[39m mesh_uv · ba19951c-7431-4cdb-a661-0fc2eee78cab · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to whatever_currant_bare_uv\tripo-out\player-whatever-currant-bare-uv-ba19951c
+{"task_id":"ba19951c-7431-4cdb-a661-0fc2eee78cab","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"whatever_currant_bare_uv\\tripo-out\\player-whatever-currant-bare-uv-ba19951c","files":["model.fbx","uv_render.webp"],"model_file":"whatever_currant_bare_uv\\tripo-out\\player-whatever-currant-bare-uv-ba19951c\\model.fbx"}

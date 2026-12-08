@@ -68,6 +68,23 @@ var _body_id: String = ""
 var _head_id: String = ""
 var _person_id: String = ""
 var _material: ShaderMaterial
+## The sway of his cloth (see sway()): whether he wears any, how far it lags
+## behind him and how fast that changes (metres), and how he moved last frame.
+var _cloth: bool = false
+var _lag: Vector3 = Vector3.ZERO
+var _lag_speed: Vector3 = Vector3.ZERO
+var _last_velocity: Vector3 = Vector3.ZERO
+## A change of speed throws the cloth this far per m/s; it comes back like a
+## spring this stiff, this damped; it trails this far behind per m/s; and it
+## never hangs further off him than SWAY_MOST. It flutters SWAY_FLUTTER at
+## SWAY_FULL_SPEED and faster.
+const SWAY_THROW: float = 0.1
+const SWAY_STIFF: float = 180.0
+const SWAY_DAMP: float = 14.0
+const SWAY_TRAIL: float = 0.004
+const SWAY_MOST: float = 0.05
+const SWAY_FLUTTER: float = 0.012
+const SWAY_FULL_SPEED: float = 8.0
 var _kit_view: SubViewport
 var _name_label: Label
 ## The layers of the number, from the back: outline, gap, figure.
@@ -213,6 +230,23 @@ func joint_share(bone: String) -> Vector3:
 	return _info.joints[bone] / kit_top()
 
 
+## Moves what of his cloth is free (hems, cuffs, the ends of the pant legs):
+## it trails behind him as he runs, flutters with his speed, and is thrown and
+## swings back when he is hit, stops or cuts. `velocity` is his, in the world.
+## Only for somebody who wears garments (kit_cloth.gdshader).
+func sway(delta: float, velocity: Vector3) -> void:
+	if not _cloth or body_mesh == null or delta <= 0.0:
+		return
+	var change: Vector3 = (velocity - _last_velocity).limit_length(12.0)
+	_last_velocity = velocity
+	_lag_speed += -change * SWAY_THROW + (-_lag * SWAY_STIFF - _lag_speed * SWAY_DAMP) * delta
+	_lag = (_lag + _lag_speed * delta).limit_length(SWAY_MOST)
+	var into_mesh: Basis = body_mesh.global_transform.basis.inverse()
+	var hang: Vector3 = (_lag - velocity * SWAY_TRAIL).limit_length(SWAY_MOST)
+	_material.set_shader_parameter(&"cloth_lag", into_mesh * hang)
+	_material.set_shader_parameter(&"cloth_flutter", into_mesh.x.length() * SWAY_FLUTTER * clampf(velocity.length() / SWAY_FULL_SPEED, 0.0, 1.0))
+
+
 ## The shape of his trunk for PlayerAnimator, in the skeleton's own units as it
 ## stands at rest, from the crotch up to the neck: per ring its height, half
 ## its width, and how far the body reaches in front of (+z) and behind the
@@ -253,7 +287,8 @@ func _build_rig() -> void:
 	head = null
 	_info = KitBase.of(_body_id) if _person_id == "" else KitBase.of_person(_person_id)
 	_material.shader = PERSON_SHADER if _info.is_person else BODY_SHADER
-	if _info.is_person and PlayerParts.PEOPLE[_person_id].get("garments", false):
+	_cloth = _info.is_person and PlayerParts.PEOPLE[_person_id].get("garments", false)
+	if _cloth:
 		_material.shader = CLOTH_SHADER
 	rig = _info.scene.instantiate() as Node3D
 	rig.name = "Rig"

@@ -1,0 +1,9 @@
+task created 5da7ba22-5eda-4776-9ff9-5612d921f3ad (@player-mortar-fifita-bare-concep)
+generate_image · queued
+generate_image · running · 5da7ba22
+generate_image · running · 5da7ba22
+generate_image · success 100% · 5da7ba22
+[32m✓[39m generate_image · 5da7ba22-5eda-4776-9ff9-5612d921f3ad · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mortar_fifita_bare_concept\tripo-out\player-mortar-fifita-bare-concep-5da7ba22
+{"task_id":"5da7ba22-5eda-4776-9ff9-5612d921f3ad","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"mortar_fifita_bare_concept\\tripo-out\\player-mortar-fifita-bare-concep-5da7ba22","files":["generated_image.png","preview.png"],"preview":"mortar_fifita_bare_concept\\tripo-out\\player-mortar-fifita-bare-concep-5da7ba22\\preview.png"}

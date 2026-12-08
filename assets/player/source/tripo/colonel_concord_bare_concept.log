@@ -1,0 +1,8 @@
+task created 6a1e8e62-d174-430d-bf1f-2b0e1c455b93 (@player-colonel-concord-bare-conc)
+generate_image · queued
+generate_image · running · 6a1e8e62
+generate_image · success 100% · 6a1e8e62
+[32m✓[39m generate_image · 6a1e8e62-d174-430d-bf1f-2b0e1c455b93 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to colonel_concord_bare_concept\tripo-out\player-colonel-concord-bare-conc-6a1e8e62
+{"task_id":"6a1e8e62-d174-430d-bf1f-2b0e1c455b93","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"colonel_concord_bare_concept\\tripo-out\\player-colonel-concord-bare-conc-6a1e8e62","files":["generated_image.png","preview.png"],"preview":"colonel_concord_bare_concept\\tripo-out\\player-colonel-concord-bare-conc-6a1e8e62\\preview.png"}

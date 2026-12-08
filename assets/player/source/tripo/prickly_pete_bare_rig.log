@@ -1,0 +1,8 @@
+task created f0aea369-fcac-4437-8393-8f7b3d9fa505 (@player-prickly-pete-bare-rig)
+animate_rig · queued
+animate_rig · running 4% · f0aea369
+animate_rig · success 100% · f0aea369
+[32m✓[39m animate_rig · f0aea369-fcac-4437-8393-8f7b3d9fa505 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to prickly_pete_bare_rig\tripo-out\player-prickly-pete-bare-rig-f0aea369
+{"task_id":"f0aea369-fcac-4437-8393-8f7b3d9fa505","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"prickly_pete_bare_rig\\tripo-out\\player-prickly-pete-bare-rig-f0aea369","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"prickly_pete_bare_rig\\tripo-out\\player-prickly-pete-bare-rig-f0aea369\\model.fbx","preview":"prickly_pete_bare_rig\\tripo-out\\player-prickly-pete-bare-rig-f0aea369\\preview.png"}
