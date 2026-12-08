@@ -367,11 +367,11 @@ extends Resource
 @export var catch_guide_time: float = 0.3
 ## Seconds the hands take to bring a caught ball in.
 @export var catch_blend_time: float = 0.18
-@export var catch_base_chance: float = 0.96
+@export var catch_base_chance: float = 0.97
 ## Defenders closer than this to the receiver reduce the catch chance.
 @export var cover_radius: float = 3.5
 ## Chance removed by one defender standing right on the receiver.
-@export var cover_penalty: float = 0.95
+@export var cover_penalty: float = 0.85
 ## How fast that penalty falls away with distance: 1 = evenly out to
 ## cover_radius, more = a man right on him costs far more than one a step off.
 @export var cover_penalty_curve: float = 1.2
@@ -381,7 +381,7 @@ extends Resource
 ## Share added to that penalty for a defender who has got in front of such a
 ## receiver, between him and the ball.
 @export var cover_front: float = 0.25
-@export var catch_min_chance: float = 0.12
+@export var catch_min_chance: float = 0.18
 ## A pass that comes down off the spot the quarterback aimed at (his accuracy:
 ## see accuracy_error_low) is harder to hold on to, even for a man who gets to
 ## it: catch chance lost per yard it missed by, beyond the first pass_miss_free.

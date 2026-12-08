@@ -17,6 +17,7 @@ func _initialize() -> void:
 	WeatherFeel.load_values()
 	_expect(_check_factors(), "the check of the factors did not get to its end")
 	_expect(_check_file(), "the check of the file did not get to its end")
+	_expect(await _check_hands(), "the check of the hands did not get to its end")
 	DirAccess.remove_absolute(FEEL_PATH)
 	WeatherFeel.file = kept
 	WeatherFeel.load_values()
@@ -112,6 +113,54 @@ func _check_file() -> bool:
 	DirAccess.remove_absolute(FEEL_PATH)
 	WeatherFeel.load_values()
 	return true
+
+
+## Catching and holding on to the ball, in a match.
+func _check_hands() -> bool:
+	await process_frame
+	var game: Game = await _match()
+	var t: Tuning = game.tuning
+	_expect(is_equal_approx(t.catch_base_chance, 0.97) and is_equal_approx(t.cover_penalty, 0.85) and is_equal_approx(t.catch_min_chance, 0.18), "coverage is not eased: base %.2f, cover %.2f, floor %.2f" % [t.catch_base_chance, t.cover_penalty, t.catch_min_chance])
+	var pc: PlayController = game.play_controller
+	game.start_drive(game.home, 50.0)
+	pc.line_up(game.offense_playbook.plays[0], game.defense_playbook.plays[0])
+	await _frames(5)
+	pc.process_mode = Node.PROCESS_MODE_DISABLED
+	var receiver: Player = pc.eligible[0]
+	game.ball.thrower = pc.qb
+	# Nobody near him, and the pass on the spot.
+	for defender: Player in pc.defense.players:
+		defender.position = receiver.position + Vector3(0.0, 0.0, 60.0)
+	pc.pass_miss = 0.0
+	var open_clear: float = pc.catch_chance(receiver, receiver.position)
+	var hold_clear: float = pc.fumble_chance(receiver, PlayerFall.Kind.HIGH, 0.0)
+	var pitch_clear: float = pc.lateral_risk(receiver, pc.qb)
+	_expect(open_clear >= 0.8, "an open man catches %.2f of the passes on a clear day" % open_clear)
+	game.conditions.set_weather(Conditions.Kind.RAIN, 1.0, 60.0)
+	game.conditions.set_weather(Conditions.Kind.HAIL, 1.0, 2.0)
+	var cap: float = WeatherFeel.get_value("catch_cap")
+	var open_storm: float = pc.catch_chance(receiver, receiver.position)
+	_expect(is_equal_approx(open_storm, open_clear * (1.0 - cap)), "an open man catches %.3f in the worst weather, a clear day's %.3f less the cap is %.3f" % [open_storm, open_clear, open_clear * (1.0 - cap)])
+	_expect(pc.fumble_chance(receiver, PlayerFall.Kind.HIGH, 0.0) > hold_clear * 1.5, "a soaked ball in hail is fumbled %.3f, a dry one %.3f" % [pc.fumble_chance(receiver, PlayerFall.Kind.HIGH, 0.0), hold_clear])
+	_expect(pc.lateral_risk(receiver, pc.qb) > pitch_clear * 1.5 or pitch_clear == 0.0, "a soaked ball is pitched as safely as a dry one")
+	game.free()
+	return true
+
+
+func _match() -> Game:
+	Settings.use(Settings.Quality.LOW)
+	var game: Game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as Game
+	game.tuning = game.tuning.duplicate() as Tuning
+	game.tuning.audio_enabled = false
+	game.autoplay = true
+	root.add_child(game)
+	await process_frame
+	return game
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await process_frame
 
 
 func _expect(ok: bool, what: String) -> void:

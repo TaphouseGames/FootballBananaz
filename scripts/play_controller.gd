@@ -1988,7 +1988,8 @@ func lateral_risk(carrier: Player, target: Player) -> float:
 		var at: Vector2 = Vector2(opponent.position.x, opponent.position.z)
 		if at.distance_to(Geometry2D.get_closest_point_to_segment(at, from, to)) < tuning.lateral_pressure_radius:
 			chance += tuning.lateral_pressure_fumble_add
-	return clampf(chance * RubberBand.bad(carrier.team, game), 0.0, 1.0)
+	# A wet ball slips out of a pitch as out of anything.
+	return clampf(chance * RubberBand.bad(carrier.team, game) * game.conditions.fumble_factor(), 0.0, 1.0)
 
 
 ## `carrier` pitches the ball to lateral_target(). False if he cannot, or has
@@ -2676,6 +2677,10 @@ func throw_ball(target: Player, power: float = 0.5, placement: Placement = Place
 		var deep: float = lerpf(1.0, tuning.accuracy_deep_scale, smoothstep(tuning.accuracy_deep_from, tuning.accuracy_deep_full, far))
 		var miss: float = far * error * deep
 		point += Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * miss * sqrt(randf())
+	# A wet ball comes out of the hand anyhow.
+	var spray: float = game.conditions.spray()
+	if spray > 0.0:
+		point += Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * spray * sqrt(randf())
 	var limit_z: float = tuning.half_width() - 0.5
 	var back: float = tuning.end_zone_depth - 1.0
 	point.x = clampf(point.x, -back, tuning.field_length + back)
@@ -2851,7 +2856,7 @@ func _resolve_pass_arrival() -> void:
 			var front: float = in_front(receiver, defender)
 			if front > 0.0:
 				game.add_stat(&"undercuts")
-			if randf() < tuning.interception_chance_front * front * _catch_scale(defender) * RubberBand.bad(offense, game):
+			if randf() < tuning.interception_chance_front * front * _catch_scale(defender) * RubberBand.bad(offense, game) * game.conditions.catch_factor():
 				game.add_stat(&"undercut_interceptions")
 				_intercept(defender)
 				return
@@ -2862,10 +2867,10 @@ func _resolve_pass_arrival() -> void:
 				game.add_stat(&"dive_catches")
 			_complete_pass(receiver)
 			return
-		if defender != null and randf() < tuning.interception_chance * _catch_scale(defender) * RubberBand.bad(offense, game):
+		if defender != null and randf() < tuning.interception_chance * _catch_scale(defender) * RubberBand.bad(offense, game) * game.conditions.catch_factor():
 			_intercept(defender)
 			return
-	elif defender != null and randf() < tuning.interception_chance_open * _catch_scale(defender) * RubberBand.bad(offense, game):
+	elif defender != null and randf() < tuning.interception_chance_open * _catch_scale(defender) * RubberBand.bad(offense, game) * game.conditions.catch_factor():
 		_intercept(defender)
 		return
 
@@ -2937,6 +2942,8 @@ func catch_chance(receiver: Player, point: Vector3) -> float:
 	chance -= maxf(pass_miss - tuning.pass_miss_free, 0.0) * tuning.pass_miss_penalty
 	chance *= _catch_scale(receiver)
 	chance *= RubberBand.good(receiver.team, game)
+	# Rain, hail, snow and a wet ball each take a share, never more than their cap.
+	chance *= game.conditions.catch_factor()
 	return clampf(chance, tuning.catch_min_chance, 1.0)
 
 
@@ -3058,6 +3065,7 @@ func _check_tipped_ball() -> void:
 	var chance: float = (tuning.tip_catch_chance if player.team == offense else tuning.tip_intercept_chance) * _catch_scale(player)
 	# Comeback assist, on the offense's side either way: its catch, or a pick it throws.
 	chance *= RubberBand.good(offense, game) if player.team == offense else RubberBand.bad(offense, game)
+	chance *= game.conditions.catch_factor()
 	if randf() < clampf(chance, 0.0, 0.95):
 		if player.team == offense:
 			game.add_stat(&"tip_catches")
@@ -3768,7 +3776,7 @@ func _try_break_up(carrier: Player, dir: Vector3, kind: PlayerFall.Kind) -> bool
 	var chance: float = tuning.catch_breakup_chance / maxf(_catch_scale(carrier), 0.1)
 	if kind != PlayerFall.Kind.WRAP:
 		chance *= tuning.fumble_big_hit_scale
-	chance *= RubberBand.bad(carrier.team, game)
+	chance *= RubberBand.bad(carrier.team, game) * game.conditions.fumble_factor()
 	if randf() >= chance:
 		game.add_stat(&"catches_held")
 		return false
@@ -3808,14 +3816,9 @@ func _try_break_up(carrier: Player, dir: Vector3, kind: PlayerFall.Kind) -> bool
 ## `carried` is how fast the carrier was moving when he was hit, `secured`
 ## how well he had the ball in both arms (Player.secure_power: 0 not at all).
 func _try_fumble(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, carried: Vector3, secured: float = 0.0) -> bool:
-	var chance: float = PlayerRatings.blend(carrier.ratings.security, tuning.fumble_chance_low, tuning.fumble_chance_high)
-	if kind != PlayerFall.Kind.WRAP:
-		chance *= tuning.fumble_big_hit_scale
 	if secured > 0.0:
-		chance *= lerpf(1.0, tuning.secure_fumble_scale, secured)
 		game.add_stat(&"secured_tackles")
-	chance *= RubberBand.bad(carrier.team, game)
-	if randf() >= chance:
+	if randf() >= fumble_chance(carrier, kind, secured):
 		return false
 	# A standing big hit pops it up, a dive at his legs squirts it out low and
 	# fast, and wrestled down it just dribbles out, anywhere.
@@ -3838,6 +3841,18 @@ func _try_fumble(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, carried: 
 	ball.fumble(pop)
 	_ball_out(carrier, tackled_by)
 	return true
+
+
+## The chance that `carrier`, brought down by a hit of `kind` while covering
+## the ball up by `secured` (0 to 1), loses it: less for sure hands, more for a
+## big hit, a team that is far ahead, a wet ball, hail and cold.
+func fumble_chance(carrier: Player, kind: PlayerFall.Kind, secured: float) -> float:
+	var chance: float = PlayerRatings.blend(carrier.ratings.security, tuning.fumble_chance_low, tuning.fumble_chance_high)
+	if kind != PlayerFall.Kind.WRAP:
+		chance *= tuning.fumble_big_hit_scale
+	if secured > 0.0:
+		chance *= lerpf(1.0, tuning.secure_fumble_scale, secured)
+	return chance * RubberBand.bad(carrier.team, game) * game.conditions.fumble_factor()
 
 
 ## The ball has just left `carrier`'s hands for the turf (Ball.fumble): the
@@ -3926,7 +3941,7 @@ func _grab_loose_ball(player: Player) -> void:
 	var chance: float = tuning.fumble_dive_chance
 	if not diving:
 		chance = tuning.fumble_scoop_chance - ball.loose_velocity().length() * tuning.fumble_scoop_speed_penalty
-	chance = clampf(chance * _catch_scale(player), 0.05, 0.95)
+	chance = clampf(chance * _catch_scale(player) * game.conditions.catch_factor(), 0.05, 0.95)
 	if randf() >= chance:
 		# Off his hands: away from him, more or less, and on it goes.
 		var away: Vector3 = ball.flat_position() - player.position
