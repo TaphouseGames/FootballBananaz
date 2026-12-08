@@ -344,6 +344,26 @@ void fragment() {
 		rough = mix(rough, 0.3, white);
 	}
 
+	// Where the rain lands: a ring that opens and fades, in a share of the
+	// cells of a grid, each at a place and a moment of its own, all over the
+	// ground. From too far to tell them apart, a faint shimmer.
+	if (rain > 0.0) {
+		vec2 land = p / 0.42;
+		vec2 land_cell = floor(land);
+		float beat = TIME * 2.6 + chance(land_cell) * 9.0;
+		float turn = floor(beat);
+		float opened = fract(beat);
+		vec2 where = 0.25 + 0.5 * vec2(chance(land_cell + turn * 1.37), chance(land_cell + turn * 2.11 + 4.0));
+		float hit = step(chance(land_cell + turn * 0.73 + 8.0), rain * 0.3);
+		float width = max(0.03, aa_n * 1.6);
+		float ring = band(length(fract(land) - where) - opened * 0.24, width, max(aa_n * 2.4, 0.02)) * (1.0 - opened) * (1.0 - opened);
+		// The drop itself, for an instant.
+		float drop = (1.0 - smoothstep(0.0, 0.09, length(fract(land) - where))) * (1.0 - smoothstep(0.0, 0.2, opened));
+		float near = 1.0 - smoothstep(0.06, 0.2, aa_n);
+		float splash = max(ring, drop) * hit * near + rain * 0.05 * (1.0 - near) * n_fine;
+		color = mix(color, vec3(0.86, 0.9, 0.96), splash * 0.4 * (1.0 - snow_cover * 0.5));
+	}
+
 	// Puddles: still water that shows the sky, ringed by the rain, and grey
 	// slush where snow lies.
 	float water = 0.0;

@@ -1,8 +1,9 @@
 class_name WeatherFx
 extends Node3D
 ## What falls in a match (Game.conditions): rain, hail and snow, drawn in a box
-## of air over the place the camera looks at and nowhere else, with the rain's
-## splashes and the hailstones hopping on the ground under it. How much falls
+## of air over the place the camera looks at, wide enough to take in the field
+## from the game's camera, with the hailstones hopping on the ground under it.
+## (Where the rain lands is the turf's own drawing: turf.gdshader.) How much falls
 ## goes with how hard the weather is and with the GRAPHICS quality.
 ##
 ## Each kind is several emitters of the same size, lit one after the other as
@@ -12,15 +13,15 @@ extends Node3D
 ## Drops of the hardest rain in the air, per quality; hail and snow are shares
 ## of that (SHARES, by Conditions.Kind).
 const COUNTS: Dictionary[int, int] = {
-	Settings.Quality.LOW: 360,
-	Settings.Quality.MEDIUM: 800,
-	Settings.Quality.HIGH: 1400,
+	Settings.Quality.LOW: 600,
+	Settings.Quality.MEDIUM: 1300,
+	Settings.Quality.HIGH: 2200,
 }
 const SHARES: PackedFloat32Array = [0.0, 1.0, 0.3, 1.0]
 ## Emitters a kind: how hard it must fall for each to be lit.
 const TIERS: PackedFloat32Array = [0.02, 0.3, 0.55, 0.8]
 ## The box of air, in yards: across, along, and how high it starts.
-const BOX: Vector2 = Vector2(46.0, 34.0)
+const BOX: Vector2 = Vector2(84.0, 60.0)
 const HEIGHT: float = 16.0
 ## The camera looks at the ground no farther off than this, for placing the box.
 const REACH: float = 45.0
@@ -28,10 +29,9 @@ const REACH: float = 45.0
 const CUT: float = 15.0
 ## Yards a second each kind falls at.
 const FALL_SPEED: PackedFloat32Array = [0.0, 26.0, 30.0, 2.4]
-const RAIN_COLOR: Color = Color(0.82, 0.88, 1.0, 0.3)
+const RAIN_COLOR: Color = Color(0.85, 0.9, 1.0, 0.55)
 const HAIL_COLOR: Color = Color(0.96, 0.97, 1.0, 0.95)
 const SNOW_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
-const SPLASH_COLOR: Color = Color(0.85, 0.9, 1.0, 0.5)
 
 ## The middle of the box, on the ground.
 var centre: Vector3 = Vector3.ZERO
@@ -40,7 +40,6 @@ var _game: Game
 var _quality: int = -1
 ## Per Conditions.Kind: its emitters (none for CLEAR).
 var _falls: Array[Array] = [[], [], [], []]
-var _splashes: CPUParticles3D
 var _hops: CPUParticles3D
 
 
@@ -80,9 +79,6 @@ func _process(delta: float) -> void:
 			elif not on:
 				fall.emitting = false
 			_show(fall, delta)
-	_splashes.position = centre + Vector3(0.0, 0.04, 0.0)
-	_splashes.emitting = weather.amount(Conditions.Kind.RAIN) >= 0.15
-	_show(_splashes, delta)
 	_hops.position = centre + Vector3(0.0, 0.05, 0.0)
 	_hops.emitting = weather.amount(Conditions.Kind.HAIL) >= 0.15
 	_show(_hops, delta)
@@ -121,8 +117,7 @@ func _build() -> void:
 			var fall: CPUParticles3D = _make_fall(kind, maxi(int(float(full) * SHARES[kind] / float(TIERS.size())), 1))
 			add_child(fall)
 			_falls[kind].append(fall)
-	_splashes = _make_ground(maxi(full / 5, 1), 0.22, Vector2(0.16, 0.1), SPLASH_COLOR, 0.9)
-	_hops = _make_ground(maxi(full / 8, 1), 0.3, Vector2(0.07, 0.07), HAIL_COLOR, 2.6)
+	_hops = _make_ground(maxi(full / 6, 1), 0.3, Vector2(0.09, 0.09), HAIL_COLOR, 2.6)
 
 
 func _make_fall(kind: int, count: int) -> CPUParticles3D:
@@ -138,13 +133,15 @@ func _make_fall(kind: int, count: int) -> CPUParticles3D:
 	match kind:
 		Conditions.Kind.RAIN:
 			fall.spread = 1.5
-			quad.size = Vector2(0.022, 0.9)
+			quad.size = Vector2(0.03, 1.0)
+			material.albedo_texture = _streak()
 			material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 			material.billboard_keep_scale = true
 		Conditions.Kind.HAIL:
 			fall.spread = 3.0
-			quad.size = Vector2(0.09, 0.2)
+			quad.size = Vector2(0.1, 0.24)
 			material.albedo_color = HAIL_COLOR
+			material.albedo_texture = _soft_dot()
 			material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 			material.billboard_keep_scale = true
 		_:
@@ -177,6 +174,7 @@ func _make_ground(count: int, life: float, size: Vector2, tint: Color, hop: floa
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = size
 	var material: StandardMaterial3D = _material(tint)
+	material.albedo_texture = _soft_dot()
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	quad.material = material
 	ground.mesh = quad
@@ -206,6 +204,21 @@ func _material(tint: Color) -> StandardMaterial3D:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.disable_receive_shadows = true
 	return material
+
+
+## A streak that fades out toward both its ends and its sides.
+func _streak() -> GradientTexture2D:
+	var fade: Gradient = Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	var streak: GradientTexture2D = GradientTexture2D.new()
+	streak.gradient = fade
+	streak.fill = GradientTexture2D.FILL_RADIAL
+	streak.fill_from = Vector2(0.5, 0.35)
+	streak.fill_to = Vector2(0.5, 1.0)
+	streak.width = 8
+	streak.height = 64
+	return streak
 
 
 ## A round dot that fades toward its edge.
