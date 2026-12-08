@@ -246,3 +246,19 @@ rim_scale={
 "type": "float",
 "value": 1.0
 }
+wetness={
+"type": "float",
+"value": 0.0
+}
+snow_cover={
+"type": "float",
+"value": 0.0
+}
+hail_cover={
+"type": "float",
+"value": 0.0
+}
+rain={
+"type": "float",
+"value": 0.0
+}

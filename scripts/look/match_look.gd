@@ -68,6 +68,9 @@ static var file: String = "res://assets/look/match_look.cfg"
 ## Per name in TUNABLES: one number a moment. Empty until first asked for.
 static var values: Dictionary[String, Array] = {}
 
+## What the shaders were last told (set_shaders), by the name they read it by.
+static var shown: Dictionary[StringName, float] = {}
+
 ## The sky shader's values (cartoon_sky.gdshader).
 const SKY: Dictionary[StringName, Array] = {
 	&"top_color": [Color(0.16, 0.3, 0.7), Color(0.1, 0.45, 0.96), Color(0.07, 0.42, 0.96), Color(0.08, 0.4, 0.92), Color(0.1, 0.14, 0.45), Color(0.01, 0.02, 0.07)],
@@ -85,7 +88,8 @@ const SKY: Dictionary[StringName, Array] = {
 static func apply(game: Game) -> void:
 	var time: float = game.conditions.time
 	var night: float = game.conditions.night_amount()
-	set_shaders(night)
+	set_shaders(night, game.conditions)
+	game.field.set_puddles(game.conditions.puddle_shapes())
 	game.field.fx.night = game.conditions.is_night()
 	game.field.stadium.set_night(night)
 
@@ -115,6 +119,8 @@ static func apply(game: Game) -> void:
 		var at: Array = blend(time)
 		for name: StringName in SKY:
 			sky.set_shader_parameter(name, lerp(SKY[name][at[0]], SKY[name][at[1]], at[2]))
+		# Standing water shows the sky.
+		game.field.turf_material.set_shader_parameter(&"puddle_color", sky.get_shader_parameter(&"horizon_color"))
 
 
 ## Where `time` (an hour of the day) lies among the moments: [the moment it
@@ -197,7 +203,17 @@ static func save_values() -> Error:
 	return saved.save(file)
 
 
-## The `night` value the shaders read, from 0 by day to 1 at night. The main
-## menu, which is always by day, sets it back.
-static func set_shaders(night: float) -> void:
-	RenderingServer.global_shader_parameter_set(&"night", night)
+## The `night` value the shaders read, from 0 by day to 1 at night, and what
+## they read of the weather: how wet the ground is, how much snow and hail lie
+## on it, how hard it rains. The main menu, which is always by day and dry,
+## sets them back (no `conditions`).
+static func set_shaders(night: float, conditions: Conditions = null) -> void:
+	shown = {
+		&"night": night,
+		&"wetness": conditions.wetness if conditions != null else 0.0,
+		&"snow_cover": conditions.snow if conditions != null else 0.0,
+		&"hail_cover": conditions.hail_cover if conditions != null else 0.0,
+		&"rain": conditions.amount(Conditions.Kind.RAIN) if conditions != null else 0.0,
+	}
+	for name: StringName in shown:
+		RenderingServer.global_shader_parameter_set(name, shown[name])

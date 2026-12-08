@@ -210,6 +210,15 @@ func set_weather(to: Kind, hard: float, minutes: float) -> Conditions:
 	return self
 
 
+## A clear sky over a dry field, and no change to come.
+func dry() -> void:
+	wetness = 0.0
+	puddles = 0.0
+	snow = 0.0
+	hail_cover = 0.0
+	set_weather(Kind.CLEAR, 0.0, 0.0)
+
+
 ## The change that is to come, now. With none to come, one is made up.
 func change_now() -> void:
 	if changes.is_empty():

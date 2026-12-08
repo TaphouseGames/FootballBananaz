@@ -33,6 +33,8 @@ const NAME_FONTS: PackedStringArray = ["Impact", "Haettenschweiler", "Arial Blac
 ## How deep a name's row is, as a share of the end zone's depth.
 const NAME_DEPTH: float = 0.62
 
+## The turf's own material: MatchLook tells it where the puddles are.
+var turf_material: ShaderMaterial
 var _los_marker: MeshInstance3D
 var _first_down_marker: MeshInstance3D
 
@@ -40,6 +42,17 @@ var _first_down_marker: MeshInstance3D
 @onready var markers: Node3D = $Markers
 @onready var fx: FieldFx = $Fx
 @onready var stadium: Stadium = $Stadium
+
+
+## The puddles on the turf, each (x, z, radius) in yards (Conditions.puddle_shapes).
+func set_puddles(shapes: Array[Vector3]) -> void:
+	var discs: PackedVector4Array = PackedVector4Array()
+	discs.resize(Conditions.MAX_PUDDLES)
+	var count: int = mini(shapes.size(), Conditions.MAX_PUDDLES)
+	for i: int in count:
+		discs[i] = Vector4(shapes[i].x, shapes[i].y, shapes[i].z, 0.0)
+	turf_material.set_shader_parameter(&"puddle_discs", discs)
+	turf_material.set_shader_parameter(&"puddle_count", count)
 
 
 func setup(tuning: Tuning, home: Team, away: Team) -> void:
@@ -74,6 +87,7 @@ func setup(tuning: Tuning, home: Team, away: Team) -> void:
 	var turf: MeshInstance3D = MeshInstance3D.new()
 	turf.mesh = plane
 	turf.material_override = material
+	turf_material = material
 	turf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	turf.position = Vector3(length * 0.5, 0.0, 0.0)
 	geometry.add_child(turf)

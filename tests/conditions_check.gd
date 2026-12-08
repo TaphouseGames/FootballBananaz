@@ -155,6 +155,10 @@ func _check_weather() -> void:
 	held.held = true
 	held.step(60.0)
 	_expect(held.wetness == 0.0 and held.time > 13.0, "held weather moved, or held the clock")
+	held.held = false
+	held.snow = 0.5
+	held.dry()
+	_expect(held.kind == Conditions.Kind.CLEAR and held.amount(Conditions.Kind.RAIN) == 0.0 and held.wetness == 0.0 and held.snow == 0.0, "dried, the field is not dry under a clear sky")
 	var made: Conditions = Conditions.at(13.0)
 	made.change_now()
 	_expect(made.kind != Conditions.Kind.CLEAR, "a change asked for on a clear day brought nothing")
@@ -295,7 +299,51 @@ func _check_match() -> void:
 	var lamp: MeshInstance3D = game.field.stadium.find_child("Halo", true, false) as MeshInstance3D
 	_expect(lamp != null and lamp.visible, "the towers' lamps are not lit after midnight")
 	game.free()
+	await _check_ground()
 	_match_checked = true
+
+
+## The ground of a match shows its weather, and goes on showing it as it moves.
+func _check_ground() -> void:
+	Game.start_conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.RAIN, 1.0, 60.0)
+	var game: Game = await _match()
+	_expect(_global(&"wetness") > 0.9, "an hour of rain left the turf %.2f wet" % _global(&"wetness"))
+	_expect(_global(&"rain") == 1.0, "the turf is not told it rains")
+	_expect(int(game.field.turf_material.get_shader_parameter(&"puddle_count")) >= 8, "an hour of rain left %s puddles on the turf" % game.field.turf_material.get_shader_parameter(&"puddle_count"))
+	game.free()
+
+	Game.start_conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	game = await _match()
+	_expect(_global(&"snow_cover") > 0.9, "an hour of snow left the turf %.2f white" % _global(&"snow_cover"))
+	game.free()
+
+	game = await _match()
+	_expect(_global(&"wetness") == 0.0 and _global(&"snow_cover") == 0.0 and _global(&"hail_cover") == 0.0 and _global(&"rain") == 0.0, "a match given no weather is not dry")
+	_expect(int(game.field.turf_material.get_shader_parameter(&"puddle_count")) == 0, "a match given no weather has puddles")
+	game.free()
+
+	# The weather turns: the match shows it without being asked.
+	var turning: Conditions = Conditions.at(13.0, true)
+	turning.changes = [[0.5, Conditions.Kind.RAIN, 1.0]]
+	Game.start_conditions = turning
+	game = await _match()
+	await _frames(180)
+	_expect(_global(&"rain") > 0.05, "three seconds on, the turf has not heard of the rain (%.3f)" % _global(&"rain"))
+	_expect(_global(&"wetness") > 0.0, "three seconds on, the turf is as dry as before")
+	game.free()
+
+	Game.start_conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.HAIL, 1.0, 1.0)
+	game = await _match()
+	_expect(_global(&"hail_cover") > 0.5, "a minute of hail left %.2f of the turf under stones" % _global(&"hail_cover"))
+	game.free()
+	# The main menu is dry.
+	MatchLook.set_shaders(0.0)
+	_expect(_global(&"wetness") == 0.0 and _global(&"snow_cover") == 0.0 and _global(&"hail_cover") == 0.0 and _global(&"rain") == 0.0, "the menu's shaders kept the last match's weather")
+
+
+## What the shaders were last told for `name` (nothing drawn can be asked).
+func _global(name: StringName) -> float:
+	return MatchLook.shown.get(name, -1.0)
 
 
 func _match() -> Game:

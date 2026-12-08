@@ -57,6 +57,20 @@ uniform float parking_width = 34.0;
 uniform vec3 paving_color : source_color = vec3(0.46, 0.45, 0.43);
 uniform vec3 asphalt_color : source_color = vec3(0.1, 0.1, 0.11);
 
+// The weather (MatchLook.set_shaders), each from 0 to 1: how wet the ground
+// is, how much of it lies under snow and under hailstones, how hard it rains.
+global uniform float wetness;
+global uniform float snow_cover;
+global uniform float hail_cover;
+global uniform float rain;
+// The puddles (Field.set_puddles): x, z and radius of each, in yards.
+uniform vec4 puddle_discs[16];
+uniform int puddle_count = 0;
+// What standing water shows of the sky.
+uniform vec3 puddle_color : source_color = vec3(0.56, 0.86, 1.0);
+uniform vec3 snow_color : source_color = vec3(0.9, 0.93, 0.97);
+uniform vec3 snow_shade_color : source_color = vec3(0.74, 0.8, 0.92);
+
 varying vec3 world_pos;
 
 void vertex() {
@@ -282,10 +296,84 @@ void fragment() {
 	color = mix(color, mascot.rgb * (0.72 + 0.28 * n_blade) * mix(0.9, 1.05, stripe), mascot.a * (0.5 + 0.5 * soak) * 0.92);
 	paint = max(paint, mascot.a);
 
-	ALBEDO = color;
-	ROUGHNESS = rough - 0.12 * paint;
+	rough -= 0.12 * paint;
 	// Nearly matte: sky reflections at a shallow angle wash the grass out.
-	SPECULAR = 0.03;
+	float shine = 0.03;
+	float blades = 0.9;
+
+	// Wet ground is darker and has a sheen.
+	color *= mix(1.0, 0.64, wetness);
+	rough = mix(rough, 0.5, wetness * 0.85);
+	shine = mix(shine, 0.16, wetness);
+
+	// Snow comes in by patches. What is painted is kept swept: a strip along
+	// every line and row of hash marks, a box round every number, the mascots
+	// and the names. The end zones are swept thin, so their colour shows.
+	if (snow_cover > 0.0) {
+		// The broom's edge is ragged.
+		float ragged = (n_mid - 0.5) * 0.22 + (n_fine - 0.5) * 0.08;
+		float soft = 0.1 + max(aa_x, aa_z);
+		float swept = max(band(x - nearest5, 0.38 + ragged, soft), max(band(az - hash_z, 0.42 + ragged, soft), band(az - (half_w - 0.75), 0.42 + ragged, soft))) * in_play;
+		float number_box = (1.0 - smoothstep(0.0, 0.3, box(q, vec2(0.0), vec2(digit_gap + digit_half.x * 2.0 + 1.2, digit_half.y + 0.3)) - ragged)) * numbered;
+		swept = max(max(swept, number_box), max(paint, mascot.a));
+		// A dusting stays where the broom went.
+		float keep = min(1.0 - 0.9 * swept, 1.0 - 0.68 * (in_left + in_right));
+		float lie_at = n_patch * 0.5 + n_clump * 0.5;
+		float lie = smoothstep(lie_at - 0.18, lie_at + 0.18, snow_cover * 1.36 - 0.18) * keep;
+		// Drifts: lighter and bluer by turns, and a hint of the mowing under it.
+		vec3 fallen = mix(snow_shade_color, snow_color, clamp(0.35 + 0.5 * n_patch + 0.2 * stripe * in_field + 0.25 * (n_mid - 0.5), 0.0, 1.0)) * (0.9 + 0.1 * n_fine);
+		color = mix(color, fallen, lie);
+		rough = mix(rough, 0.85, lie);
+		shine = mix(shine, 0.1, lie);
+		blades = mix(blades, 0.3, lie);
+	}
+
+	// Hailstones: one in a share of the cells of a fine grid, and from too far
+	// to tell them apart a white haze.
+	if (hail_cover > 0.0) {
+		vec2 grid = p / 0.075;
+		vec2 cell = floor(grid);
+		vec2 off = (vec2(chance(cell + 3.1), chance(cell + 7.7)) - 0.5) * 0.5;
+		float size = 0.12 + 0.16 * chance(cell + 1.7);
+		// More of them where they gather: in the hollows of the ground.
+		float share = hail_cover * (0.12 + 0.3 * n_mid);
+		float stone = step(chance(cell), share) * (1.0 - smoothstep(size, size + 0.1, length(fract(grid) - 0.5 - off)));
+		float far = smoothstep(0.02, 0.07, aa_n);
+		float white = mix(stone, share * 0.3, far);
+		color = mix(color, vec3(0.93, 0.95, 0.98), white);
+		rough = mix(rough, 0.3, white);
+	}
+
+	// Puddles: still water that shows the sky, ringed by the rain, and grey
+	// slush where snow lies.
+	float water = 0.0;
+	float mud = 0.0;
+	for (int i = 0; i < puddle_count; i++) {
+		vec4 disc = puddle_discs[i];
+		float reach = disc.z * (0.9 + 0.1 * clamp(texture(patch_noise, p / 5.0 + disc.xy * 0.13).r * 1.6 - 0.3 + (n_fine - 0.5) * 0.3, 0.0, 1.0));
+		float out_by = distance(p, disc.xy) - reach;
+		water = max(water, 1.0 - smoothstep(-0.1 - aa_n, 0.0, out_by));
+		// Sodden, trodden ground round the water.
+		mud = max(mud, 1.0 - smoothstep(0.0, 0.5, out_by));
+	}
+	color = mix(color, color * vec3(0.5, 0.46, 0.4), mud * (1.0 - water) * (1.0 - snow_cover * 0.7));
+	if (water > 0.0) {
+		vec3 pool = mix(color * 0.5, puddle_color * 0.5, 0.3);
+		pool = mix(pool, vec3(0.6, 0.66, 0.74), snow_cover * 0.6);
+		vec2 drops = p / 0.7;
+		vec2 drop_cell = floor(drops);
+		float age = fract(TIME * 1.7 + chance(drop_cell));
+		float ring = band(length(fract(drops) - 0.5) - age * 0.45, 0.035, max(aa_n, 0.02)) * (1.0 - age) * rain;
+		pool += ring * 0.12;
+		color = mix(color, pool, water);
+		rough = mix(rough, 0.1, water);
+		shine = mix(shine, 0.22, water);
+		blades = mix(blades, 0.0, water);
+	}
+
+	ALBEDO = color;
+	ROUGHNESS = clamp(rough, 0.02, 1.0);
+	SPECULAR = shine;
 	NORMAL_MAP = texture(blade_normal, blade_uv).rgb;
-	NORMAL_MAP_DEPTH = 0.9;
+	NORMAL_MAP_DEPTH = blades;
 }

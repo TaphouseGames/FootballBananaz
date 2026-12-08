@@ -35,6 +35,8 @@ static var team_picks: PackedInt32Array = PackedInt32Array([-1, -1])
 static var season_match: bool = false
 ## How far the clock of day moves before the match is lit again, in hours.
 const RELIGHT_HOURS: float = 0.005
+## And once the weather has moved this far (Conditions.stale).
+const RELIGHT_STALE: float = 0.004
 ## The hour of a match nobody gave one: a check's or a gallery's, by day.
 const PLAIN_TIME: float = 13.0
 
@@ -165,6 +167,7 @@ func _ready() -> void:
 	if conditions == null:
 		conditions = Conditions.at(PLAIN_TIME, true)
 	conditions.hours_per_minute = tuning.day_hours_per_minute
+	conditions.lay_puddles(tuning.field_length, tuning.field_width, tuning.end_zone_depth)
 	light()
 	field.fx.bled.connect(_on_bled)
 	field.fx.sounded.connect(func(sound: StringName, volume: float) -> void: audio.play(sound, volume))
@@ -284,15 +287,16 @@ func _physics_process(delta: float) -> void:
 ## Lights the match for the hour it is (MatchLook).
 func light() -> void:
 	_lit_at = conditions.time
+	conditions.stale = 0.0
 	MatchLook.apply(self)
 
 
 func _process(delta: float) -> void:
-	# The sun moves on. Lit again only once that shows: every change to the sky
+	# The sun moves on, and the weather. Lit again only once that shows: every change to the sky
 	# has what it lights worked out anew. A client is told the hour.
 	if net_mode != NetMode.CLIENT:
 		conditions.step(delta)
-	if absf(conditions.time - _lit_at) >= RELIGHT_HOURS:
+	if absf(conditions.time - _lit_at) >= RELIGHT_HOURS or conditions.stale >= RELIGHT_STALE:
 		light()
 	if _hit_stop_left > 0.0:
 		# delta is scaled by the hit-stop itself; count down in real time.
