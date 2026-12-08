@@ -37,6 +37,17 @@ const AFTERMATH_AGO: Vector2 = Vector2(2.0, 30.0)
 ## many seconds in. (One that starts in hail always sees it pass.)
 const CHANGE_SHARE: float = 0.3
 const CHANGE_AT: Vector2 = Vector2(45.0, 600.0)
+## After a change another follows this often, so many seconds later: a match
+## with two is rare, one with three a story to tell.
+const MORE_SHARE: float = 0.15
+const MORE_AFTER: Vector2 = Vector2(90.0, 400.0)
+## This share of those changes waits for halftime, and comes in as the teams
+## come back out. Such a change's second is AT_HALF, or later by its place in
+## a squall, until halftime() gives it its real one.
+const HALF_SHARE: float = 0.35
+const AT_HALF: float = 1.0e9
+## Seconds over which the day moves on at halftime.
+const HALFTIME_OVER: float = 4.0
 ## How long a squall of hail lasts, in seconds, and how soon one a match
 ## starts in is over.
 const SQUALL: Vector2 = Vector2(50.0, 90.0)
@@ -94,7 +105,8 @@ var hail_cover: float = 0.0
 ## Where the puddles lie comes from this.
 var seed: int = 0
 ## Still to come, soonest first, each [the second of `elapsed` it starts at,
-## the Kind, its strength]: one change, or a squall of hail and its passing.
+## the Kind, its strength]. Mostly none or one change (a squall of hail and
+## its passing are two entries); now and then more.
 var changes: Array[Array] = []
 ## Seconds of the match gone by.
 var elapsed: float = 0.0
@@ -103,6 +115,9 @@ var held: bool = false
 ## How far what shows has moved since somebody set this to 0 (Game.light).
 var stale: float = 0.0
 
+## Hours the clock has still to run ahead (halftime), and how many a second.
+var _ahead: float = 0.0
+var _ahead_rate: float = 0.0
 ## Per Kind: how hard it falls this moment.
 var _amounts: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]
 ## Every place for a puddle: (x, z, its radius at its largest).
@@ -139,7 +154,9 @@ static func for_fixture(round: int, home: int, away: int) -> Conditions:
 ## `delta` seconds of the match go by.
 func step(delta: float) -> void:
 	if not frozen:
-		time = fposmod(time + delta / 60.0 * hours_per_minute, 24.0)
+		var ahead: float = minf(_ahead, _ahead_rate * delta)
+		_ahead -= ahead
+		time = fposmod(time + delta / 60.0 * hours_per_minute + ahead, 24.0)
 	if held:
 		return
 	elapsed += delta
@@ -195,9 +212,11 @@ func roll_weather(rng: RandomNumberGenerator) -> void:
 		_fall(Kind.HAIL, rng.randf_range(0.6, 1.0))
 		_age(rng.randf_range(0.2, 1.0))
 		changes = [[rng.randf_range(SQUALL_LEFT.x, SQUALL_LEFT.y), after, hard if after == Kind.RAIN else 0.0]]
-		return
-	if rng.randf() < CHANGE_SHARE:
-		_plan_change(rng, rng.randf_range(CHANGE_AT.x, CHANGE_AT.y))
+	if kind != Kind.HAIL and rng.randf() < CHANGE_SHARE:
+		var at: float = rng.randf_range(CHANGE_AT.x, CHANGE_AT.y)
+		_plan_change(rng, AT_HALF if rng.randf() < HALF_SHARE else at)
+	while not changes.is_empty() and rng.randf() < MORE_SHARE:
+		_plan_change(rng, float(changes[-1][0]) + rng.randf_range(MORE_AFTER.x, MORE_AFTER.y))
 
 
 ## This weather from now on, in full at once, as it is after `minutes` of it.
@@ -208,6 +227,19 @@ func set_weather(to: Kind, hard: float, minutes: float) -> Conditions:
 	_age(minutes)
 	stale += 1.0
 	return self
+
+
+## The half is over and the teams go in: `hours` of the day go by while they
+## are, over a few seconds so that the sun is seen to move, and a change of
+## the weather that waited for halftime starts. (A stopped clock stays.)
+func halftime(hours: float) -> void:
+	if not frozen:
+		_ahead += hours
+		_ahead_rate = _ahead / HALFTIME_OVER
+	if not changes.is_empty() and float(changes[0][0]) >= AT_HALF:
+		var early: float = float(changes[0][0]) - elapsed
+		for change: Array in changes:
+			change[0] = float(change[0]) - early
 
 
 ## A clear sky over a dry field, and no change to come.
@@ -315,29 +347,32 @@ func _settle(delta: float) -> void:
 	wetness = maxf(wetness, minf(least, 1.0))
 
 
-## A change of the weather `at` seconds into the match, as `rng` has it: to
-## what goes with what falls now. A squall of hail comes and passes.
+## One more change of the weather, `at` seconds into the match, as `rng` has
+## it: to what goes with what falls by then. A squall of hail comes and passes.
 func _plan_change(rng: RandomNumberGenerator, at: float) -> void:
+	var from: Kind = kind if changes.is_empty() else changes[-1][1] as Kind
+	var from_strength: float = strength if changes.is_empty() else float(changes[-1][2])
 	var pick: float = rng.randf()
 	var hard: float = rng.randf_range(LEAST_STRENGTH, 1.0)
 	var squall: bool = false
-	match kind:
+	match from:
 		Kind.CLEAR:
 			if pick < 0.6:
-				changes = [[at, Kind.RAIN, hard]]
+				changes.append([at, Kind.RAIN, hard])
 			elif pick < 0.85:
-				changes = [[at, Kind.SNOW, hard]]
+				changes.append([at, Kind.SNOW, hard])
 			else:
 				squall = true
 		Kind.RAIN:
 			if pick < 0.7:
-				changes = [[at, Kind.CLEAR, 0.0]]
+				changes.append([at, Kind.CLEAR, 0.0])
 			else:
 				squall = true
 		_:
-			changes = [[at, Kind.CLEAR, 0.0]]
+			changes.append([at, Kind.CLEAR, 0.0])
 	if squall:
-		changes = [[at, Kind.HAIL, rng.randf_range(0.6, 1.0)], [at + rng.randf_range(SQUALL.x, SQUALL.y), kind, strength]]
+		changes.append([at, Kind.HAIL, rng.randf_range(0.6, 1.0)])
+		changes.append([at + rng.randf_range(SQUALL.x, SQUALL.y), from, from_strength])
 
 
 ## One number for all that shows on the ground.

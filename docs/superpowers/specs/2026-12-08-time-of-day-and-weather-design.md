@@ -16,7 +16,8 @@ dev panel.
   (a game covers an hour or two). Season fixtures get the same time and weather every
   time they are played. Exhibition loses its (Y) day/night toggle. Only F4 overrides.
 - **Weather**: clear, rain, hail, snow. About half of matches start clear; about one in
-  three sees a change, never more than one. Changes drift in gradually at any time and
+  three sees a change; more than one in a match is rare but possible (decided 2026-12-08).
+  A change can start at halftime, and half an hour of the day goes by then. Changes drift in gradually at any time and
   are called out: comic burst + booth line. The booth also mentions conditions pregame.
 - **History**: the roll includes how long the weather has lasted, which sets starting
   wetness, puddles, snow depth. A clear sky can follow rain: wet ball, wet field.

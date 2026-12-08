@@ -73,6 +73,9 @@ func _check_weather() -> void:
 	var clear: int = 0
 	var clear_wet: int = 0
 	var changing: int = 0
+	var at_half: int = 0
+	var several: int = 0
+	var most: int = 0
 	var started: Dictionary[int, int] = {}
 	for i: int in rolls:
 		var rolled: Conditions = Conditions.roll(rng)
@@ -81,11 +84,20 @@ func _check_weather() -> void:
 			clear += 1
 			clear_wet += int(rolled.wetness > 0.05)
 		changing += int(not rolled.changes.is_empty())
-		if rolled.changes.size() > 2 or (rolled.changes.size() == 2 and rolled.changes[0][1] != Conditions.Kind.HAIL):
-			_failures.append("a match has more than one change to come: %s" % [rolled.changes])
+		at_half += int(not rolled.changes.is_empty() and float(rolled.changes[0][0]) >= Conditions.AT_HALF)
+		if rolled.kind == Conditions.Kind.HAIL and float(rolled.changes[0][0]) >= Conditions.AT_HALF:
+			_failures.append("a squall a match starts in lasts until halftime")
 			break
-		if rolled.kind == Conditions.Kind.HAIL and rolled.changes.size() != 1:
-			_failures.append("a match that starts in hail has %d changes to come" % rolled.changes.size())
+		# A squall coming and passing is one change.
+		var events: int = 0
+		for at: int in rolled.changes.size():
+			events += int(at == 0 or rolled.changes[at - 1][1] != Conditions.Kind.HAIL)
+			if at > 0 and float(rolled.changes[at][0]) <= float(rolled.changes[at - 1][0]):
+				_failures.append("a match's changes are out of order: %s" % [rolled.changes])
+		several += int(events > 1)
+		most = maxi(most, events)
+		if rolled.kind == Conditions.Kind.HAIL and rolled.changes.is_empty():
+			_failures.append("a match that starts in hail never sees it pass")
 			break
 		var all: Array[float] = [rolled.strength, rolled.wetness, rolled.puddles, rolled.snow, rolled.hail_cover, rolled.gloom()]
 		if all.min() < 0.0 or all.max() > 1.0:
@@ -95,6 +107,9 @@ func _check_weather() -> void:
 	for kind: int in [Conditions.Kind.RAIN, Conditions.Kind.HAIL, Conditions.Kind.SNOW]:
 		_expect(started.get(kind, 0) > 0, "no match starts in %s" % Conditions.KIND_NAMES[kind])
 	_expect(changing >= rolls * 0.28 and changing <= rolls * 0.42, "%d of %d matches have a change to come" % [changing, rolls])
+	_expect(several >= rolls * 0.02 and several <= rolls * 0.09, "%d of %d matches have more than one change to come" % [several, rolls])
+	_expect(most >= 2 and most <= 5, "the most changes a match has to come is %d" % most)
+	_expect(at_half >= changing * 0.15 and at_half <= changing * 0.5, "%d of %d changes come at halftime" % [at_half, changing])
 	_expect(clear_wet >= clear * 0.05 and clear_wet <= clear * 0.45, "%d of %d clear matches start on a wet field" % [clear_wet, clear])
 
 	var once: Conditions = Conditions.for_fixture(3, 1, 4)
@@ -162,6 +177,29 @@ func _check_weather() -> void:
 	var made: Conditions = Conditions.at(13.0)
 	made.change_now()
 	_expect(made.kind != Conditions.Kind.CLEAR, "a change asked for on a clear day brought nothing")
+
+	# Halftime: the day moves on while the teams are in, over a few seconds
+	# and not at a jump, and a change that waited for it starts.
+	var half: Conditions = Conditions.at(10.0)
+	half.hours_per_minute = 0.0
+	half.changes = [[Conditions.AT_HALF, Conditions.Kind.HAIL, 1.0], [Conditions.AT_HALF + 60.0, Conditions.Kind.CLEAR, 0.0]]
+	for i: int in 700:
+		half.step(1.0)
+	_expect(half.kind == Conditions.Kind.CLEAR and half.time == 10.0, "a change waiting for halftime came without it")
+	half.halftime(0.5)
+	half.step(1.0)
+	_expect(half.time > 10.0 and half.time < 10.4, "a second into halftime it is %.2f o'clock" % half.time)
+	_expect(half.kind == Conditions.Kind.HAIL, "the change that waited for halftime did not start at it")
+	for i: int in 30:
+		half.step(1.0)
+	_expect(absf(half.time - 10.5) < 0.0001, "after halftime it is %.3f o'clock, not half past ten" % half.time)
+	for i: int in 40:
+		half.step(1.0)
+	_expect(half.kind == Conditions.Kind.CLEAR, "the squall that came at halftime did not pass a minute later")
+	var still: Conditions = Conditions.at(10.0, true)
+	still.halftime(0.5)
+	still.step(10.0)
+	_expect(still.time == 10.0, "halftime moved a stopped clock")
 
 	# The puddles.
 	var ground: Conditions = Conditions.at(13.0)
@@ -241,6 +279,24 @@ func _check_look() -> void:
 	_expect(MatchLook.values["sun_energy"][2] == MatchLook.RANGES["sun_energy"][1], "a number past the most was not held to it")
 	_expect(MatchLook.values["sun_energy"][4] == MatchLook.TUNABLES["sun_energy"][4], "nonsense in the file was taken for a number")
 
+	# What the weather does to the look is kept in the same file.
+	DirAccess.remove_absolute(LOOK_PATH)
+	MatchLook.load_values()
+	_expect(MatchLook.weather == MatchLook.WEATHER, "without a file the weather's numbers are not the built-in ones")
+	MatchLook.weather["sun_cut"] = 0.33
+	_expect(MatchLook.save_values() == OK, "the weather's look could not be saved")
+	MatchLook.weather["sun_cut"] = 0.9
+	MatchLook.load_values()
+	_expect(absf(MatchLook.weather["sun_cut"] - 0.33) < 0.001, "the weather's sun was not read as written")
+	_expect(MatchLook.values["sun_energy"][2] == MatchLook.TUNABLES["sun_energy"][2], "saving the weather's look changed noon's")
+	wild = ConfigFile.new()
+	wild.set_value("weather", "fog_density", 5.0)
+	wild.set_value("weather", "sun_cut", "dark")
+	wild.save(LOOK_PATH)
+	MatchLook.load_values()
+	_expect(MatchLook.weather["fog_density"] == MatchLook.WEATHER_RANGES["fog_density"][1], "the weather's fog past the most was not held to it")
+	_expect(MatchLook.weather["sun_cut"] == MatchLook.WEATHER["sun_cut"], "nonsense in the file was taken for the weather's sun")
+
 	DirAccess.remove_absolute(LOOK_PATH)
 	MatchLook.file = kept
 	MatchLook.load_values()
@@ -300,7 +356,62 @@ func _check_match() -> void:
 	_expect(lamp != null and lamp.visible, "the towers' lamps are not lit after midnight")
 	game.free()
 	await _check_ground()
+	await _check_sky()
+	await _check_halftime()
 	_match_checked = true
+
+
+## The teams go in: when they come out it is later in the day.
+func _check_halftime() -> void:
+	Game.start_conditions = Conditions.at(15.0)
+	var game: Game = await _match()
+	game.tuning.halftime_day_hours = 0.5
+	await _frames(30)
+	game.play_controller.state_machine.transition(&"Halftime")
+	await _frames(420)
+	_expect(game.conditions.time > 15.5 and game.conditions.time < 15.6, "seven seconds into halftime from three o'clock it is %.2f" % game.conditions.time)
+	game.free()
+
+
+## The weather draws the clouds in, dims the sun and thickens the air; a
+## clear day is lit as it was before there was any weather.
+func _check_sky() -> void:
+	var game: Game = await _match()
+	var sun: DirectionalLight3D = game.get_node(^"Sun") as DirectionalLight3D
+	var environment: Environment = (game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
+	var sky: ShaderMaterial = environment.sky.sky_material as ShaderMaterial
+	var clear_sun: float = sun.light_energy
+	_expect(is_equal_approx(clear_sun, MatchLook.value("sun_energy", 13.0)), "a clear noon's sun is %.3f, not the look's own %.3f" % [clear_sun, MatchLook.value("sun_energy", 13.0)])
+	_expect(is_equal_approx(environment.fog_density, 0.0008), "a clear day's air is %.4f thick" % environment.fog_density)
+	_expect(is_equal_approx(sun.shadow_opacity, 1.0), "a clear day's shadows are %.2f deep" % sun.shadow_opacity)
+	_expect(environment.fog_light_color.is_equal_approx(MatchLook.FOG_COLOR[2]), "a clear noon's air is not noon's colour")
+	_expect(is_equal_approx(float(sky.get_shader_parameter(&"sun_size")), 0.06) and is_equal_approx(float(sky.get_shader_parameter(&"cloud_cover")), 0.65), "a clear noon's sky has another sun or other clouds")
+	_expect((sky.get_shader_parameter(&"top_color") as Color).is_equal_approx(MatchLook.SKY[&"top_color"][2]), "a clear noon's sky is not noon's blue")
+
+	game.conditions.set_weather(Conditions.Kind.RAIN, 1.0, 5.0)
+	game.light()
+	var rain_fog: float = environment.fog_density
+	_expect(sun.light_energy < clear_sun * 0.5, "in heavy rain the sun still shines at %.2f of a clear day's" % (sun.light_energy / clear_sun))
+	_expect(rain_fog > 0.002 and rain_fog < 0.005, "in heavy rain the air is %.4f thick" % rain_fog)
+	_expect(sun.shadow_opacity < 0.5, "in heavy rain the shadows are %.2f deep" % sun.shadow_opacity)
+	_expect(absf(float(sky.get_shader_parameter(&"sun_size"))) < 0.001, "in heavy rain the sun shows in the sky")
+	_expect(float(sky.get_shader_parameter(&"cloud_cover")) > 0.99, "in heavy rain the sky is not full of cloud")
+	var top: Color = sky.get_shader_parameter(&"top_color") as Color
+	_expect(top.s < 0.35, "in heavy rain the sky is still blue (%s)" % top)
+	_expect(environment.adjustment_saturation < MatchLook.value("saturation", 13.0), "in heavy rain the colours are as strong as ever")
+
+	game.conditions.set_weather(Conditions.Kind.SNOW, 1.0, 5.0)
+	game.light()
+	_expect(environment.fog_density > rain_fog, "heavy snow hides no more than heavy rain (%.4f)" % environment.fog_density)
+	# At night the light is the stadium's own: cloud takes little of it.
+	game.conditions.dry()
+	game.conditions.time = 22.0
+	game.light()
+	var night_sun: float = sun.light_energy
+	game.conditions.set_weather(Conditions.Kind.RAIN, 1.0, 5.0)
+	game.light()
+	_expect(sun.light_energy > night_sun * 0.75 and sun.light_energy < night_sun, "in heavy rain at night the lamps give %.2f of their light" % (sun.light_energy / night_sun))
+	game.free()
 
 
 ## The ground of a match shows its weather, and goes on showing it as it moves.

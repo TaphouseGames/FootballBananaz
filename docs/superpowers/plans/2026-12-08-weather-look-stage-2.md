@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- About half of matches start clear; about one in three sees a change, never more than one. A hail squall arriving and passing counts as one change.
+- About half of matches start clear; about one in three sees a change; a second change in one match is rare (each change is followed by another 15 % of the time), with no hard limit. A hail squall arriving and passing counts as one change. A change can wait for halftime; half an hour of the day goes by at halftime.
 - Hail is short squalls only. No wind.
 - A clear sky can follow rain: the field can start wet under a clear sky.
 - Snow turns the field white; lines, numbers and end zones stay readable.
@@ -136,7 +136,7 @@ func puddle_at(position: Vector3) -> float           # 0 outside, up to 1 at a p
 - Test: `tests/conditions_check.gd`
 
 **Interfaces:**
-- Produces: `MatchLook.WEATHER: Dictionary[String, float]` = `{"sun_cut": 0.6, "shadow_cut": 0.65, "ambient_cut": 0.2, "saturation_cut": 0.25, "fog_density": 0.006, "snow_fog": 0.006}`; `MatchLook.WEATHER_RANGES` ([least, most, step]: cuts 0..1 by 0.01, fog 0..0.03 by 0.0005); `static var weather: Dictionary[String, float]` (in use; loaded from and saved to the `[weather]` section of `MatchLook.file` by `load_values`/`save_values`); `const CLEAR_FOG: float = 0.0008`.
+- Produces: `MatchLook.WEATHER: Dictionary[String, float]` = `{"sun_cut": 0.6, "shadow_cut": 0.65, "ambient_cut": 0.2, "saturation_cut": 0.25, "fog_density": 0.0025, "snow_fog": 0.002}`; `MatchLook.WEATHER_RANGES` ([least, most, step]: cuts 0..1 by 0.01, fog 0..0.03 by 0.0005); `static var weather: Dictionary[String, float]` (in use; loaded from and saved to the `[weather]` section of `MatchLook.file` by `load_values`/`save_values`); `const CLEAR_FOG: float = 0.0008`.
 
 **The layer, with `g = conditions.gloom()`, applied after the hour's values:**
 - sun energy `× (1 - sun_cut·g)`, `sun.shadow_opacity = 1 - shadow_cut·g`, ambient energy `× (1 - ambient_cut·g)`, saturation `× (1 - saturation_cut·g)`.
@@ -145,7 +145,7 @@ func puddle_at(position: Vector3) -> float           # 0 outside, up to 1 at a p
 - With `g == 0` every value written is exactly what stage 1 wrote.
 
 - [ ] **Step 1: Write the failing tests:**
-  - Two matches at 13:00, one clear and one in heavy rain: the rain's sun energy is under 0.5 of the clear one's, its `fog_density` over 0.004, its `shadow_opacity` under 0.5, its sky `sun_size` 0 within 0.001.
+  - Two matches at 13:00, one clear and one in heavy rain: the rain's sun energy is under 0.5 of the clear one's, its `fog_density` over 0.002, its `shadow_opacity` under 0.5, its sky `sun_size` 0 within 0.001.
   - The clear one: `fog_density == 0.0008`, `shadow_opacity == 1.0`, sun energy equals `MatchLook.value("sun_energy", 13.0)`.
   - Heavy snow: `fog_density` over the heavy rain's.
   - `weather` round trip through `LOOK_PATH`: change `sun_cut`, save, load: kept; a value outside its range in the file is clamped; a file with no `[weather]` section gives `WEATHER`.

@@ -55,6 +55,41 @@ const RANGES: Dictionary[String, Array] = {
 	"contrast": [0.5, 1.5, 0.01],
 	"saturation": [0.0, 2.0, 0.01],
 }
+## What the weather does to the hour's look, at its worst (Conditions.gloom
+## at 1): the share it takes off the sun, off the depth of the shadows, off
+## the light in them and off the strength of the colours, and how much thicker
+## it makes the air, with as much again for the heaviest snow. `weather` holds
+## what is in use; the file keeps it in a section of its own.
+const WEATHER: Dictionary[String, float] = {
+	"sun_cut": 0.6,
+	"shadow_cut": 0.65,
+	"ambient_cut": 0.2,
+	"saturation_cut": 0.25,
+	"fog_density": 0.0025,
+	"snow_fog": 0.002,
+}
+## Per name in WEATHER: [least, most, step].
+const WEATHER_RANGES: Dictionary[String, Array] = {
+	"sun_cut": [0.0, 1.0, 0.01],
+	"shadow_cut": [0.0, 1.0, 0.01],
+	"ambient_cut": [0.0, 1.0, 0.01],
+	"saturation_cut": [0.0, 1.0, 0.01],
+	"fog_density": [0.0, 0.03, 0.0005],
+	"snow_fog": [0.0, 0.03, 0.0005],
+}
+const WEATHER_SECTION: String = "weather"
+## How thick the air is on a clear day (the match's scene says the same).
+const CLEAR_FOG: float = 0.0008
+## The share of the weather's cuts to the light that counts at night.
+const NIGHT_DIM: float = 0.3
+## What an overcast sky's top, its horizon and the air under it turn toward by
+## day; by night a tenth as bright.
+## The share of the sky's places for a cloud that hold one on a clear day.
+const CLEAR_CLOUDS: float = 0.65
+const OVERCAST_TOP: Color = Color(0.46, 0.5, 0.56)
+const OVERCAST_HORIZON: Color = Color(0.66, 0.69, 0.73)
+const OVERCAST_AIR: Color = Color(0.62, 0.65, 0.7)
+
 ## A file from when there was only a day and a night has these two sections:
 ## the day's numbers are the morning's, noon's and the afternoon's.
 const OLD_DAY: String = "day"
@@ -67,6 +102,8 @@ static var file: String = "res://assets/look/match_look.cfg"
 
 ## Per name in TUNABLES: one number a moment. Empty until first asked for.
 static var values: Dictionary[String, Array] = {}
+## Per name in WEATHER. Read together with `values`.
+static var weather: Dictionary[String, float] = WEATHER.duplicate()
 
 ## What the shaders were last told (set_shaders), by the name they read it by.
 static var shown: Dictionary[StringName, float] = {}
@@ -95,7 +132,16 @@ static func apply(game: Game) -> void:
 
 	var sun: DirectionalLight3D = game.get_node(^"Sun") as DirectionalLight3D
 	sun.light_color = color(SUN_COLOR, time)
-	sun.light_energy = value("sun_energy", time)
+	if values.is_empty():
+		load_values()
+	# The weather, over the hour's look: under cloud the sun is weak and
+	# throws hardly a shadow, the colours are dull and the air is thick.
+	var gloom: float = game.conditions.gloom()
+	var overcast: float = lerpf(1.0, 0.1, night)
+	# At night the light is the stadium's own, which cloud takes little of.
+	var dim: float = gloom * lerpf(1.0, NIGHT_DIM, night)
+	sun.light_energy = value("sun_energy", time) * (1.0 - weather["sun_cut"] * dim)
+	sun.shadow_opacity = 1.0 - weather["shadow_cut"] * dim
 	sun.rotation = Vector3(deg_to_rad(-value("sun_pitch", time)), deg_to_rad(value("sun_yaw", time)), 0.0)
 
 	var environment: Environment = (game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
@@ -106,19 +152,29 @@ static func apply(game: Game) -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_sky_contribution = 1.0 - night
 	environment.ambient_light_color = AMBIENT_COLOR
-	environment.ambient_light_energy = value("ambient_energy", time)
-	environment.fog_light_color = color(FOG_COLOR, time)
+	environment.ambient_light_energy = value("ambient_energy", time) * (1.0 - weather["ambient_cut"] * dim)
+	environment.fog_light_color = color(FOG_COLOR, time).lerp(OVERCAST_AIR * overcast, 0.8 * gloom)
+	environment.fog_density = CLEAR_FOG + weather["fog_density"] * gloom + weather["snow_fog"] * game.conditions.amount(Conditions.Kind.SNOW)
 	environment.glow_intensity = value("glow_intensity", time)
 	environment.glow_hdr_threshold = value("glow_threshold", time)
 	environment.tonemap_exposure = value("exposure", time)
 	environment.adjustment_contrast = value("contrast", time)
-	environment.adjustment_saturation = value("saturation", time)
+	environment.adjustment_saturation = value("saturation", time) * (1.0 - weather["saturation_cut"] * gloom)
 	RenderingServer.global_shader_parameter_set(&"rim_scale", value("rim_scale", time))
 	var sky: ShaderMaterial = environment.sky.sky_material as ShaderMaterial
 	if sky != null:
 		var at: Array = blend(time)
+		var drawn: Dictionary[StringName, Variant] = {}
 		for name: StringName in SKY:
-			sky.set_shader_parameter(name, lerp(SKY[name][at[0]], SKY[name][at[1]], at[2]))
+			drawn[name] = lerp(SKY[name][at[0]], SKY[name][at[1]], at[2])
+		drawn[&"top_color"] = (drawn[&"top_color"] as Color).lerp(OVERCAST_TOP * overcast, 0.9 * gloom)
+		drawn[&"horizon_color"] = (drawn[&"horizon_color"] as Color).lerp(OVERCAST_HORIZON * overcast, 0.9 * gloom)
+		drawn[&"cloud_color"] = (drawn[&"cloud_color"] as Color).lerp(drawn[&"cloud_shade_color"], 0.6 * gloom)
+		drawn[&"sun_size"] = float(drawn[&"sun_size"]) * (1.0 - gloom)
+		drawn[&"stars"] = float(drawn[&"stars"]) * (1.0 - gloom)
+		drawn[&"cloud_cover"] = lerpf(CLEAR_CLOUDS, 1.0, gloom)
+		for name: StringName in drawn:
+			sky.set_shader_parameter(name, drawn[name])
 		# Standing water shows the sky.
 		game.field.turf_material.set_shader_parameter(&"puddle_color", sky.get_shader_parameter(&"horizon_color"))
 
@@ -188,6 +244,13 @@ static func load_values() -> void:
 			if read is float or read is int:
 				row[moment] = clampf(float(read), RANGES[name][0], RANGES[name][1])
 		values[name] = row
+	weather = WEATHER.duplicate()
+	for name: String in WEATHER:
+		if not found or not saved.has_section_key(WEATHER_SECTION, name):
+			continue
+		var read: Variant = saved.get_value(WEATHER_SECTION, name)
+		if read is float or read is int:
+			weather[name] = clampf(float(read), WEATHER_RANGES[name][0], WEATHER_RANGES[name][1])
 
 
 ## Writes the numbers in use to the file. Only where the project's own files
@@ -199,6 +262,8 @@ static func save_values() -> Error:
 	for moment: int in MOMENTS.size():
 		for name: String in TUNABLES:
 			saved.set_value(MOMENTS[moment], name, snappedf(values[name][moment], 0.001))
+	for name: String in WEATHER:
+		saved.set_value(WEATHER_SECTION, name, snappedf(weather[name], 0.0001))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(file.get_base_dir()))
 	return saved.save(file)
 

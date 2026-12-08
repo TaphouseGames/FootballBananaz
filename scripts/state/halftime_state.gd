@@ -23,6 +23,9 @@ func enter() -> void:
 	_asked = false
 	skip_reset()
 	game.add_stat(&"halftimes")
+	# The day moves on while the teams are in. A client is told the hour.
+	if game.net_mode != Game.NetMode.CLIENT:
+		game.conditions.halftime(game.tuning.halftime_day_hours)
 	game.audio.play_music(&"music_halftime")
 	game.hud.set_hint("")
 	if not game.has_halftime_show():
