@@ -148,7 +148,14 @@ func _run() -> void:
 		press.pressed = true
 		Input.parse_input_event(press)
 		await _wait(0.3)
-		await _shoot("look_panel", Vector3(t.field_length * 0.5 - 18.0, 14.0, 0.0), Vector3(t.field_length * 0.5 + 6.0, 0.0, 0.0), 50.0, 0.0)
+		for child: Node in _game.get_children():
+			var panel: LookPanel = child as LookPanel
+			if panel == null:
+				continue
+			for tab: String in ["LOOK", "TIME"]:
+				panel.show_tab(tab)
+				await _wait(0.2)
+				await _shoot("look_panel_" + tab.to_lower(), Vector3(t.field_length * 0.5 - 18.0, 14.0, 0.0), Vector3(t.field_length * 0.5 + 6.0, 0.0, 0.0), 50.0, 0.0)
 	# A touchdown's fireworks over the far end zone.
 	if _only == "" or "fireworks".contains(_only):
 		var end: Vector3 = Vector3(t.field_length + t.end_zone_depth * 0.5, 0.0, 0.0)

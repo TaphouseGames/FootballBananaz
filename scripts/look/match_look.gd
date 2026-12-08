@@ -136,6 +136,13 @@ static func value(name: String, time: float) -> float:
 	return lerpf(values[name][at[0]], values[name][at[1]], at[2])
 
 
+## The number called `name` at the moment `moment` itself (as MOMENTS).
+static func value_of(name: String, moment: int) -> float:
+	if values.is_empty():
+		load_values()
+	return values[name][moment]
+
+
 ## The colour of `table` (one a moment) at `time` o'clock.
 static func color(table: Array, time: float) -> Color:
 	var at: Array = blend(time)
