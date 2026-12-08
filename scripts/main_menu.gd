@@ -347,8 +347,10 @@ func _start_match(team: int) -> void:
 	if _starting:
 		return
 	Game.season_match = false
-	# The match rolls its own time of day.
-	Game.start_conditions = null
+	# Any time of day, from morning to night.
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.randomize()
+	Game.start_conditions = Conditions.roll(rng)
 	_launch(team, PackedInt32Array(team_select.picks), team_select.versus)
 
 

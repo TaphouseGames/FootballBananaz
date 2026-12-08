@@ -26,9 +26,9 @@ var _times: PackedFloat32Array = PackedFloat32Array()
 var _last: int = 0
 var _all: PackedFloat32Array = PackedFloat32Array()
 var _results: PackedStringArray = PackedStringArray()
-## The busiest frame of the run.
 ## The hour of the day the stadium is measured at.
 var _time: float = 13.0
+## The busiest frame of the run.
 var _draws: int = 0
 var _primitives: int = 0
 

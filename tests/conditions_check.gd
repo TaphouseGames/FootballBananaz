@@ -73,8 +73,12 @@ func _check_look() -> void:
 	_expect(at[0] == 2 and at[1] == 3 and at[2] == 0.0, "one o'clock is not noon itself: %s" % [at])
 	at = MatchLook.blend(14.75)
 	_expect(at[0] == 2 and at[1] == 3 and absf(at[2] - 0.5) < 0.001, "a quarter to three is not half way from noon to the afternoon: %s" % [at])
+	# The night stays the night until the morning comes (Conditions.DAWN_FROM).
 	at = MatchLook.blend(2.0)
-	_expect(at[0] == 5 and at[1] == 0 and absf(at[2] - 4.0 / 8.5) < 0.001, "two in the morning is not between the night and the dawn: %s" % [at])
+	_expect(at[0] == 5 and at[1] == 0 and at[2] == 0.0, "two in the morning is not the night itself: %s" % [at])
+	at = MatchLook.blend(6.0)
+	_expect(at[0] == 5 and at[1] == 0 and absf(at[2] - 0.5) < 0.001, "six in the morning is not half way from the night to the dawn: %s" % [at])
+	_expect(MatchLook.color(MatchLook.FOG_COLOR, 1.0) == MatchLook.FOG_COLOR[5], "the air at one in the morning is not the night's")
 	_expect(MatchLook.blend(22.0)[0] == 5, "ten in the evening is not the night")
 
 	_expect(MatchLook.value("sun_pitch", 13.0) == 60.0, "the sun at noon stands at %.1f" % MatchLook.value("sun_pitch", 13.0))
@@ -134,8 +138,28 @@ func _check_match() -> void:
 	paused = false
 	game.free()
 
+	# A match nobody gave a time (a check, a gallery) is at one in the afternoon
+	# and stays there: only the menu has a match roll.
 	game = await _match()
-	_expect(game.conditions.time >= 7.0 and game.conditions.time < 23.0, "a match given no time rolled %.2f" % game.conditions.time)
+	_expect(game.conditions.time == 13.0 and game.conditions.frozen, "a match given no time is at %.2f, the clock %s" % [game.conditions.time, "stopped" if game.conditions.frozen else "running"])
+	var environment: Environment = (game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
+	_expect(environment.ambient_light_source == Environment.AMBIENT_SOURCE_SKY, "by day the sky does not light what the sun does not")
+	game.free()
+
+	# Through the dusk: the sun goes round and down, and the lamps come on.
+	Game.start_conditions = Conditions.at(18.9)
+	game = await _match()
+	var sun: DirectionalLight3D = game.get_node(^"Sun") as DirectionalLight3D
+	var before: Vector3 = sun.rotation
+	_expect(game.field.stadium.find_child("Halo", true, false) == null, "the lamps are lit before seven in the evening")
+	game.conditions.hours_per_minute = 30.0
+	await _frames(90)
+	_expect(game.conditions.time > 19.5 and game.conditions.time < 20.0, "a second and a half at thirty hours a minute from 18.9 is %.2f" % game.conditions.time)
+	_expect(not sun.rotation.is_equal_approx(before), "the sun did not move through the dusk")
+	var dusk_lamp: MeshInstance3D = game.field.stadium.find_child("Halo", true, false) as MeshInstance3D
+	_expect(dusk_lamp != null and dusk_lamp.visible, "the lamps did not come on through the dusk")
+	environment = (game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
+	_expect(environment.ambient_light_sky_contribution < 1.0 and environment.ambient_light_sky_contribution > 0.0, "the sky's light is not on its way out in the dusk")
 	game.free()
 
 	# Over midnight: still night, and no jump.

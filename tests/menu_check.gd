@@ -170,7 +170,7 @@ func _wait_for_match() -> void:
 			_failures.append("Game.human_side is %d, not 1" % Game.human_side)
 		if Game.start_conditions != null:
 			_failures.append("the match left its time of day for the next one")
-		if game.conditions == null or game.conditions.time < 7.0 or game.conditions.time >= 23.0:
+		if game.conditions == null or game.conditions.frozen or game.conditions.time < 7.0 or game.conditions.time >= 23.0:
 			_failures.append("the exhibition match did not roll a time of day from morning to night")
 		if game.human.team != game.away:
 			_failures.append("the person is not on the away team")

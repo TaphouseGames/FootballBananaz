@@ -96,8 +96,10 @@ static func apply(game: Game) -> void:
 
 	var environment: Environment = (game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
 	# By day the sky lights what the sun does not; a night sky has no light to
-	# give, and what fills the shadows is the stadium's own spill.
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# give, and what fills the shadows is the stadium's own spill: the ambient
+	# colour, which the sky's share gives way to as the night comes. (The share
+	# counts only while the source is the sky.)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_sky_contribution = 1.0 - night
 	environment.ambient_light_color = AMBIENT_COLOR
 	environment.ambient_light_energy = value("ambient_energy", time)
@@ -117,7 +119,7 @@ static func apply(game: Game) -> void:
 
 ## Where `time` (an hour of the day) lies among the moments: [the moment it
 ## comes from, the one it goes to, how far along from 0 to 1]. After the night
-## comes the dawn, over midnight.
+## comes the dawn, over midnight, and not before the night is over.
 static func blend(time: float) -> Array:
 	var count: int = MOMENT_HOURS.size()
 	for from: int in count:
@@ -125,8 +127,14 @@ static func blend(time: float) -> Array:
 		var start: float = MOMENT_HOURS[from]
 		var span: float = fposmod(MOMENT_HOURS[to] - start, 24.0)
 		var along: float = fposmod(time - start, 24.0)
-		if along < span:
-			return [from, to, along / span]
+		if along >= span:
+			continue
+		if from == NIGHT:
+			# The night stays as it is until the morning comes, and only then
+			# turns into the dawn.
+			var held: float = fposmod(Conditions.DAWN_FROM - start, 24.0)
+			return [from, to, clampf((along - held) / (span - held), 0.0, 1.0)]
+		return [from, to, along / span]
 	return [NOON, NOON, 0.0]
 
 
