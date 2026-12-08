@@ -396,7 +396,8 @@ func flash(color: Color, strength: float) -> void:
 	_flash_strength = strength
 	_flash_left = tuning.flash_time
 	for mesh_instance: MeshInstance3D in _meshes:
-		mesh_instance.material_overlay = _flash_material
+		if not _flashes_itself(mesh_instance):
+			mesh_instance.material_overlay = _flash_material
 	_update_flash(0.0)
 
 
@@ -501,10 +502,22 @@ func _update_flash(delta: float) -> void:
 		return
 	_flash_left -= delta
 	var share: float = clampf(_flash_left / maxf(tuning.flash_time, 0.01), 0.0, 1.0)
-	_flash_material.albedo_color = Color(_flash_color, _flash_strength * share)
+	var tint: Color = Color(_flash_color, _flash_strength * share)
+	_flash_material.albedo_color = tint
+	for mesh_instance: MeshInstance3D in _meshes:
+		if _flashes_itself(mesh_instance):
+			mesh_instance.set_instance_shader_parameter(&"flash", tint)
 	if _flash_left <= 0.0:
 		for mesh_instance: MeshInstance3D in _meshes:
 			mesh_instance.material_overlay = null
+
+
+## The kit shaders flash by themselves (their `flash`), which takes in the
+## cloth where it sways away from the body; a material laid over the mesh
+## would stay behind it there. Anything else gets the material laid over it.
+func _flashes_itself(mesh_instance: MeshInstance3D) -> bool:
+	var material: ShaderMaterial = mesh_instance.material_override as ShaderMaterial
+	return material != null and material.shader != null and material.shader.resource_path.begins_with("res://assets/player/kit_")
 
 
 ## Before anything in a tick reads his bones: they are where the last tick

@@ -43,7 +43,12 @@ uniform vec3 back_name = vec3(0.672, 0.095, 0.026);
 // behind it: stronger at night, under the lights (the `night` global, see
 // MatchLook).
 uniform float rim = 0.3;
+// The flash laid over the whole player for a moment (Player.flash): its
+// colour, and in a how much of it.
+instance uniform vec4 flash = vec4(0.0);
 global uniform float night;
+// How much of the edge light there is in this match (MatchLook): more at night.
+global uniform float rim_scale;
 
 #include "stains.gdshaderinc"
 
@@ -100,6 +105,9 @@ void fragment() {
 	ROUGHNESS = rough;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = 0.6;
-	RIM = rim * (1.0 + night);
+	RIM = min(rim * rim_scale, 1.0);
 	RIM_TINT = 0.5;
+	// Over everything, cloth and skin alike, and not lit.
+	ALBEDO *= 1.0 - flash.a;
+	EMISSION += flash.rgb * flash.a;
 }

@@ -117,6 +117,35 @@ func _run() -> void:
 		boards.set_shader_parameter(&"takeover_color", _game.home.team_color)
 		await _shoot("ads_touchdown", back + Vector3(-22.0, 9.0, 0.0), back + Vector3(6.0, 1.0, 0.0), 55.0, 0.0)
 		boards.set_shader_parameter(&"takeover", 0.0)
+	# A headline over the game, and a player flashing as at a catch.
+	if _only == "" or "banner".contains(_only):
+		_game.hud.visible = true
+		_game.hud.show_banner("30 SECOND WARNING", "%s 14  -  7 %s      0:28 LEFT" % [_game.home.short_name, _game.away.short_name])
+		await _wait(0.5)
+		await _shoot("banner", Vector3(t.field_length * 0.5 - 18.0, 14.0, 0.0), Vector3(t.field_length * 0.5 + 6.0, 0.0, 0.0), 50.0, 0.0)
+		_game.hud.show_banner("KICKOFF", "%s to receive" % _game.home.team_name)
+		await _wait(0.5)
+		await _shoot("banner_kickoff", Vector3(t.field_length * 0.5 - 18.0, 14.0, 0.0), Vector3(t.field_length * 0.5 + 6.0, 0.0, 0.0), 50.0, 0.0)
+		_game.hud.show_banner("OVERTIME!", "")
+		await _wait(0.5)
+		await _shoot("banner_overtime", Vector3(t.field_length * 0.5 - 18.0, 14.0, 0.0), Vector3(t.field_length * 0.5 + 6.0, 0.0, 0.0), 50.0, 0.0)
+		_game.hud.hide_banner()
+		_game.hud.visible = false
+	if _only == "" or "flash".contains(_only):
+		var who: Player = _game.human.controlled
+		_game.tuning.flash_time = 600.0
+		who.flash(Color.WHITE, 0.7)
+		await _shoot("flash", who.position + Vector3(-2.6, 1.6, 2.0), who.position + Vector3(0.0, 0.9, 0.0), 50.0, 0.2)
+		_game.tuning.flash_time = 0.4
+		who.flash(Color.WHITE, 0.0)
+	# The dev panel for the look (F4 in a debug build).
+	if _only != "" and "look_panel".contains(_only):
+		var press: InputEventKey = InputEventKey.new()
+		press.keycode = LookPanel.TOGGLE_KEY
+		press.pressed = true
+		Input.parse_input_event(press)
+		await _wait(0.3)
+		await _shoot("look_panel", Vector3(t.field_length * 0.5 - 18.0, 14.0, 0.0), Vector3(t.field_length * 0.5 + 6.0, 0.0, 0.0), 50.0, 0.0)
 	# A touchdown's fireworks over the far end zone.
 	if _only == "" or "fireworks".contains(_only):
 		var end: Vector3 = Vector3(t.field_length + t.end_zone_depth * 0.5, 0.0, 0.0)

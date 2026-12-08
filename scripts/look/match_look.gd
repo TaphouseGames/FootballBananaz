@@ -12,14 +12,33 @@ extends RefCounted
 
 ## [day, night]
 const SUN_COLOR: Array[Color] = [Color(1.0, 0.96, 0.88), Color(0.8, 0.89, 1.0)]
-const SUN_ENERGY: Array[float] = [1.15, 0.95]
-## Degrees the light comes down at, from level.
-const SUN_PITCH: Array[float] = [60.0, 76.0]
 const AMBIENT_COLOR: Color = Color(0.3, 0.38, 0.6)
-const AMBIENT_ENERGY: Array[float] = [0.7, 0.38]
 const FOG_COLOR: Array[Color] = [Color(0.56, 0.8, 0.96), Color(0.03, 0.05, 0.12)]
-const GLOW_INTENSITY: Array[float] = [0.7, 0.9]
-const GLOW_THRESHOLD: Array[float] = [2.0, 1.5]
+## The numbers that set the look, each by day and at night: what it is called
+## here, in the file and on the dev panel (LookPanel), then
+## [day, night, least, most, step]. `values` holds what is in use.
+const TUNABLES: Dictionary[String, Array] = {
+	"sun_energy": [1.15, 0.99, 0.0, 3.0, 0.01],
+	# Degrees the light comes down at, from level.
+	"sun_pitch": [60.0, 76.0, 20.0, 90.0, 1.0],
+	"ambient_energy": [0.7, 0.38, 0.0, 2.0, 0.01],
+	"glow_intensity": [0.5, 0.7, 0.0, 2.0, 0.01],
+	"glow_threshold": [2.3, 1.8, 0.0, 4.0, 0.05],
+	# Times the kits' own edge light (`rim` in the kit shaders).
+	"rim_scale": [1.0, 2.0, 0.0, 3.0, 0.05],
+	"exposure": [1.0, 1.0, 0.3, 2.0, 0.01],
+	"contrast": [1.06, 1.06, 0.5, 1.5, 0.01],
+	"saturation": [1.12, 1.12, 0.0, 2.0, 0.01],
+}
+## Where the numbers are kept once somebody has changed them on the dev panel
+## and saved: a section for the day and one for the night. Without the file,
+## or a number in it, TUNABLES says.
+const FILE: String = "res://assets/look/match_look.cfg"
+const SECTIONS: PackedStringArray = ["day", "night"]
+
+## Per name in TUNABLES: [day, night]. Empty until first asked for.
+static var values: Dictionary[String, Array] = {}
+
 ## The sky shader's values (cartoon_sky.gdshader).
 const SKY: Dictionary[StringName, Array] = {
 	&"top_color": [Color(0.07, 0.42, 0.96), Color(0.01, 0.02, 0.07)],
@@ -42,22 +61,59 @@ static func apply(game: Game) -> void:
 
 	var sun: DirectionalLight3D = game.get_node(^"Sun") as DirectionalLight3D
 	sun.light_color = SUN_COLOR[at]
-	sun.light_energy = SUN_ENERGY[at]
-	sun.rotation = Vector3(deg_to_rad(-SUN_PITCH[at]), 0.0, 0.0)
+	sun.light_energy = value("sun_energy", at)
+	sun.rotation = Vector3(deg_to_rad(-value("sun_pitch", at)), 0.0, 0.0)
 
 	var environment: Environment = (game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
 	# By day the sky lights what the sun does not; a night sky has no light to
 	# give, and what fills the shadows is the stadium's own spill.
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if Game.night else Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = AMBIENT_COLOR
-	environment.ambient_light_energy = AMBIENT_ENERGY[at]
+	environment.ambient_light_energy = value("ambient_energy", at)
 	environment.fog_light_color = FOG_COLOR[at]
-	environment.glow_intensity = GLOW_INTENSITY[at]
-	environment.glow_hdr_threshold = GLOW_THRESHOLD[at]
+	environment.glow_intensity = value("glow_intensity", at)
+	environment.glow_hdr_threshold = value("glow_threshold", at)
+	environment.tonemap_exposure = value("exposure", at)
+	environment.adjustment_contrast = value("contrast", at)
+	environment.adjustment_saturation = value("saturation", at)
+	RenderingServer.global_shader_parameter_set(&"rim_scale", value("rim_scale", at))
 	var sky: ShaderMaterial = environment.sky.sky_material as ShaderMaterial
 	if sky != null:
 		for value: StringName in SKY:
 			sky.set_shader_parameter(value, SKY[value][at])
+
+
+## The number called `name`, by day (`at` 0) or at night (1).
+static func value(name: String, at: int) -> float:
+	if values.is_empty():
+		load_values()
+	return values[name][at]
+
+
+## Reads the numbers: TUNABLES, and over that whatever FILE has.
+static func load_values() -> void:
+	var file: ConfigFile = ConfigFile.new()
+	var found: bool = file.load(FILE) == OK
+	values.clear()
+	for name: String in TUNABLES:
+		var pair: Array = [TUNABLES[name][0], TUNABLES[name][1]]
+		for at: int in 2:
+			if found:
+				var saved: Variant = file.get_value(SECTIONS[at], name, pair[at])
+				if saved is float or saved is int:
+					pair[at] = clampf(float(saved), TUNABLES[name][2], TUNABLES[name][3])
+		values[name] = pair
+
+
+## Writes the numbers in use to FILE. Only where the project's own files can
+## be written: a game run from the editor or from the project's folder.
+static func save_values() -> Error:
+	var file: ConfigFile = ConfigFile.new()
+	for name: String in TUNABLES:
+		for at: int in 2:
+			file.set_value(SECTIONS[at], name, snappedf(value(name, at), 0.001))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FILE.get_base_dir()))
+	return file.save(FILE)
 
 
 ## A game of the season is played at night or not: the final always, and of

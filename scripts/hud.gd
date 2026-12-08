@@ -49,8 +49,11 @@ var _turbo_bars: Array[ProgressBar] = []
 @onready var scoreboard: Scoreboard = $Scoreboard
 ## The play clock and the play-select timer: the number in the scoreboard's box.
 @onready var countdown: Label = scoreboard.play_clock
+## The headline and the line under it. The two labels hold the words and say
+## whether they are up; what is seen is drawn by `_comic` in their place.
 @onready var banner: Label = $Banner
 @onready var sub_banner: Label = $SubBanner
+var _comic: ComicBanner
 @onready var hint: Label = $Hint
 @onready var turbo_box: Control = $TurboBox
 @onready var turbo_bar: ProgressBar = $TurboBox/TurboBar
@@ -112,6 +115,12 @@ func setup(p_game: Game) -> void:
 	_play_panels = [_play_panel(play_select)]
 	if game.humans.size() > 1:
 		_split_play_select()
+	_comic = ComicBanner.new()
+	_comic.name = "ComicBanner"
+	add_child(_comic)
+	move_child(_comic, sub_banner.get_index() + 1)
+	banner.self_modulate.a = 0.0
+	sub_banner.self_modulate.a = 0.0
 	hide_banner()
 	hide_play_select()
 	hide_countdown()
@@ -196,6 +205,7 @@ func show_banner(text: String, sub_text: String = "") -> void:
 	banner.visible = text != ""
 	sub_banner.text = sub_text
 	sub_banner.visible = sub_text != ""
+	_comic.show_text(text, sub_text)
 
 
 ## The television graphics of the pregame intro, in place of the scoreboard.
@@ -261,6 +271,7 @@ func hide_banner() -> void:
 		NetEvents.tell(NetEvents.Part.HUD, &"hide_banner", [])
 	banner.visible = false
 	sub_banner.visible = false
+	_comic.hide_text()
 
 
 func set_hint(text: String) -> void:

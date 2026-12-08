@@ -172,6 +172,9 @@ func _ready() -> void:
 		net_feel = NetFeel.new()
 		add_child(net_feel)
 		net_feel.setup(self)
+		var look_panel: LookPanel = LookPanel.new()
+		look_panel.setup(self)
+		add_child(look_panel)
 
 	clock = tuning.game_length * 0.5
 	opening_receiver = home if randf() < 0.5 else away
