@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_expect(await _check_hands(), "the check of the hands did not get to its end")
 	_expect(await _check_feet(), "the check of the feet did not get to its end")
 	_expect(await _check_ball(), "the check of the ball did not get to its end")
+	_expect(await _check_cpu(), "the check of the CPU did not get to its end")
 	DirAccess.remove_absolute(FEEL_PATH)
 	WeatherFeel.file = kept
 	WeatherFeel.load_values()
@@ -38,7 +39,7 @@ func _check_factors() -> bool:
 	snow.lay_puddles(100.0, 53.33, 10.0)
 	_expect(is_equal_approx(snow.slick(), 1.0), "deep snow is %.2f slick" % snow.slick())
 	_expect(is_equal_approx(snow.grip_feet(), 0.55) and is_equal_approx(snow.grip_ground(spot), 0.5), "on deep snow: feet %.2f, ground %.2f" % [snow.grip_feet(), snow.grip_ground(spot)])
-	_expect(is_equal_approx(snow.slip_chance(false), 0.25) and is_equal_approx(snow.slip_chance(true), 0.12), "on deep snow a move slips %.2f, a cut %.2f" % [snow.slip_chance(false), snow.slip_chance(true)])
+	_expect(is_equal_approx(snow.slip_chance(false), 0.15) and is_equal_approx(snow.slip_chance(true), 0.04), "on deep snow a move slips %.2f, a cut %.2f" % [snow.slip_chance(false), snow.slip_chance(true)])
 	_expect(snow.speed_factor(spot) < 1.0 and snow.speed_factor(spot) > 0.9, "deep snow leaves %.2f of the speed" % snow.speed_factor(spot))
 
 	var wet: Conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.RAIN, 1.0, 60.0)
@@ -93,6 +94,11 @@ func _check_factors() -> bool:
 	_expect(ball.catch_factor() < 1.0 and ball.catch_factor() > 0.9, "a wet ball under a clear sky: %.2f of a catch" % ball.catch_factor())
 	ball.dry()
 	_expect(ball.ball_wet == 0.0, "dried, the ball is still wet")
+	# Snow wets it only a little, however long it falls.
+	var cold: Conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.SNOW, 1.0, 0.0)
+	for i: int in 600:
+		cold.step(1.0)
+	_expect(is_equal_approx(cold.ball_wet, Conditions.SNOW_WETS_BALL), "ten minutes of the hardest snow left the ball %.2f wet" % cold.ball_wet)
 	return true
 
 
@@ -350,6 +356,50 @@ func _turns(game: Game, count: int) -> float:
 		var after: Vector3 = ball.loose_velocity()
 		sum += absf(Vector2(after.x, after.z).angle())
 	return sum / float(count)
+
+
+## The CPU knows what the field is like: how far a body slides, what to call.
+func _check_cpu() -> bool:
+	var game: Game = await _match()
+	var pc: PlayController = game.play_controller
+	game.start_drive(game.home, 50.0)
+	pc.line_up(game.offense_playbook.plays[0], game.defense_playbook.plays[0])
+	await _frames(5)
+	pc.process_mode = Node.PROCESS_MODE_DISABLED
+	var weather: Conditions = game.conditions
+	var diver: Player = pc.defense.players[0]
+	var victim: Player = pc.eligible[0]
+	victim.position = Vector3(40.0, 0.0, 0.0)
+	victim.state = Player.State.DOWN
+	victim.state_timer = 5.0
+	victim.velocity = Vector3(8.0, 0.0, 0.0)
+	pc.pile_target = victim
+	diver.position = Vector3(30.0, 0.0, 0.0)
+	var spot_dry: float = pc.pile_spot().x
+	var speed_dry: float = pc.pile_dive_speed(6.0, diver)
+	var runs_dry: int = _runs_called(game, 600)
+	weather.set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	_expect(is_equal_approx(pc.pile_spot().x - 40.0, (spot_dry - 40.0) * 2.0), "a man sliding at 8 is expected %.2f yards on in deep snow, %.2f on a dry field" % [pc.pile_spot().x - 40.0, spot_dry - 40.0])
+	_expect(pc.pile_dive_speed(6.0, diver) < speed_dry - 0.5, "a dive to end six yards off leaves at %.2f in deep snow, %.2f on a dry field" % [pc.pile_dive_speed(6.0, diver), speed_dry])
+	var runs_snow: int = _runs_called(game, 600)
+	_expect(runs_snow > runs_dry + 60, "of 600 calls %d are runs in deep snow, %d on a clear day" % [runs_snow, runs_dry])
+	weather.dry()
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 5.0)
+	weather.set_weather(Conditions.Kind.HAIL, 1.0, 2.0)
+	var deep_storm: int = _runs_called(game, 600, OffensePlay.Category.DEEP)
+	weather.dry()
+	_expect(deep_storm < _runs_called(game, 600, OffensePlay.Category.DEEP) - 30, "the CPU throws deep as often in a hailstorm (%d of 600)" % deep_storm)
+	game.free()
+	return true
+
+
+## How many of `count` calls on first and ten at midfield are of `category`.
+func _runs_called(game: Game, count: int, category: OffensePlay.Category = OffensePlay.Category.RUN) -> int:
+	var found: int = 0
+	for i: int in count:
+		if game.play_caller.pick_offense(game.offense_playbook.plays, game).category == category:
+			found += 1
+	return found
 
 
 func _match() -> Game:

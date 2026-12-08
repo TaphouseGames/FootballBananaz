@@ -995,6 +995,7 @@ func slip() -> void:
 	knock_down(going * 0.8, WeatherFeel.get_value("slip_down_time"), PlayerFall.Kind.LOW)
 	if play == null or play.game == null:
 		return
+	play.game.add_stat(&"slips")
 	if play.game.field != null and play.game.field.fx != null:
 		play.game.field.fx.pop(&"slip", position, going, 0.6, team)
 	if play.game.rumble != null:

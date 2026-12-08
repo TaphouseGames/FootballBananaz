@@ -33,14 +33,14 @@ const DEFAULTS: Dictionary[String, float] = {
 	"catch_cap": 0.3,
 	# Added to 1 for how much likelier a fumble is: a soaked ball, the hardest
 	# hail, the hardest snow.
-	"fumble_wet_ball": 0.6,
-	"fumble_hail": 0.8,
-	"fumble_cold": 0.3,
+	"fumble_wet_ball": 0.4,
+	"fumble_hail": 0.5,
+	"fumble_cold": 0.2,
 	# On the slipperiest ground: the chance that a spin or a juke ends on the
 	# turf, and that a hard cut at speed does. Nobody slips going slower than
 	# this share of his top speed. Seconds he is down for.
-	"slip_move": 0.25,
-	"slip_cut": 0.12,
+	"slip_move": 0.15,
+	"slip_cut": 0.04,
 	"slip_speed": 0.7,
 	"slip_down_time": 0.7,
 	# The share of the stamina's refill lost in the hardest hail.
@@ -56,7 +56,7 @@ const DEFAULTS: Dictionary[String, float] = {
 	"puddle_wets": 0.5,
 	# How far the CPU's calls shift toward runs and short throws in the worst
 	# weather.
-	"cpu_run_shift": 0.3,
+	"cpu_run_shift": 0.5,
 }
 ## Per name in DEFAULTS: [least, most, step].
 const RANGES: Dictionary[String, Array] = {

@@ -17,6 +17,8 @@ const CATEGORIES: int = 3
 const HURRY_MIX: Array[float] = [0.0, 0.25, 0.75]
 const KILL_MIX: Array[float] = [0.8, 0.18, 0.02]
 ## ...and the ones a defense expects of an offense that lives on the deep ball.
+## What the worst weather asks for: the ball kept on the ground and thrown short.
+const WEATHER_MIX: Array[float] = [0.68, 0.3, 0.02]
 const DEEP_MIX: Array[float] = [0.1, 0.3, 0.6]
 ## Plays the starting guess of a play's length is worth. See situation().
 const TIME_PRIOR: float = 4.0
@@ -455,6 +457,11 @@ func _situation(game: Game) -> PackedFloat32Array:
 			lean *= tuning.comeback_max_penalty / maxf(tuning.comeback_max_boost, 0.001)
 		for i: int in CATEGORIES:
 			result[i] = lerpf(result[i], mix[i], lean)
+	# A wet ball and a slippery field: more runs and short throws, less so the
+	# more the clock asks for something else.
+	var weather: float = WeatherFeel.get_value("cpu_run_shift") * game.conditions.severity() * (1.0 - 0.5 * now.urgency)
+	for i: int in CATEGORIES:
+		result[i] = lerpf(result[i], WEATHER_MIX[i], weather)
 	return result
 
 

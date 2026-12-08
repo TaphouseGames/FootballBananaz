@@ -5,6 +5,7 @@ extends SceneTree
 ## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/smoke_test.gd
 ## Optional user args after "--":
 ##   games=<n>   play n games (default 1)
+##   weather=rain|hail|snow   an hour of the hardest of it, all game long
 ##   set=<name>:<value>[,<name>:<value>...]   override Tuning values for this run
 ##   monkey      random button presses play the human team (exercises input code)
 ##   home=<short name>, away=<short name>   the league teams that play (e.g.
@@ -27,6 +28,7 @@ var _state_frames: int = 0
 var _games_left: int = 1
 ## The person's team is driven by random button presses instead of the CPU.
 var _monkey: bool = false
+var _weather: int = 0
 ## "home" or "away": only that team gets the CPU edge (see Tuning.cpu_skill).
 var _edge: String = ""
 ## Short names of the league teams to play as home and away, "" for the scene's.
@@ -64,6 +66,8 @@ func _initialize() -> void:
 			_games_left = maxi(int(arg.trim_prefix("games=")), 1)
 		elif arg == "monkey":
 			_monkey = true
+		elif arg.begins_with("weather="):
+			_weather = maxi(Conditions.KIND_NAMES.find(arg.trim_prefix("weather=")), 0)
 		elif arg.begins_with("edge="):
 			_edge = arg.trim_prefix("edge=")
 		elif arg.begins_with("home="):
@@ -87,6 +91,8 @@ func _initialize() -> void:
 
 func _start_game() -> void:
 	var scene: PackedScene = load("res://scenes/main.tscn")
+	if _weather != 0:
+		Game.start_conditions = Conditions.at(13.0, true).set_weather(_weather as Conditions.Kind, 1.0, 60.0)
 	_game = scene.instantiate() as Game
 	_game.autoplay = not _monkey
 	for key: String in _overrides:

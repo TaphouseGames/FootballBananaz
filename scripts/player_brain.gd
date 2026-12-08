@@ -2616,7 +2616,7 @@ func _pile_on(pc: PlayController) -> bool:
 		return true
 	_piles_answered = pc.pile_count
 	_at_party = false
-	pc.do_dive(player, dir, pc.pile_dive_speed(dist))
+	pc.do_dive(player, dir, pc.pile_dive_speed(dist, player))
 	return true
 
 

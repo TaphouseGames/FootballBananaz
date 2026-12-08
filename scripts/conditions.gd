@@ -85,6 +85,8 @@ const MAX_PUDDLES: int = 16
 const PUDDLE_RADIUS: Vector2 = Vector2(1.5, 4.0)
 const PUDDLES_LAST: float = 0.7
 const PUDDLE_GROWS: float = 0.3
+## How wet the hardest snow makes the ball.
+const SNOW_WETS_BALL: float = 0.3
 
 ## The hour of the day, from 0 up to 24.
 var time: float = 13.0
@@ -418,11 +420,13 @@ func _settle(delta: float) -> void:
 	else:
 		snow = maxf(snow - delta / SNOW_MELTS_IN, 0.0)
 		wetness = maxf(wetness - delta / DRY_IN, 0.0)
-	var soaking: float = rain + hail + flakes * 0.3
-	if soaking > 0.0:
-		ball_wet = minf(ball_wet + soaking / WeatherFeel.get_value("ball_wets_in") * delta, 1.0)
+	# The ball gets as wet as what falls is wet (snow only a little), and no
+	# wetter; above that it dries, as it does under a clear sky.
+	var soaking: float = minf(rain + hail + flakes * SNOW_WETS_BALL, 1.0)
+	if ball_wet < soaking:
+		ball_wet = minf(ball_wet + soaking / WeatherFeel.get_value("ball_wets_in") * delta, soaking)
 	else:
-		ball_wet = maxf(ball_wet - delta / WeatherFeel.get_value("ball_dries_in"), 0.0)
+		ball_wet = maxf(ball_wet - delta / WeatherFeel.get_value("ball_dries_in"), soaking)
 	var least: float = maxf(puddles * WET_OF_PUDDLES, WET_UNDER_SNOW if snow > 0.0 else 0.0)
 	wetness = maxf(wetness, minf(least, 1.0))
 

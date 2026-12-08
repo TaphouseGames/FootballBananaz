@@ -1712,16 +1712,18 @@ func pile_spot() -> Vector3:
 	if pile_target.state == Player.State.DIVING:
 		spot += flat * maxf(pile_target.state_timer, 0.0)
 	if pile_target.state == Player.State.DIVING or pile_target.is_down():
-		spot += flat.normalized() * flat.length_squared() / (2.0 * tuning.knockdown_friction)
+		# (Farther on a slippery field: Player.slide_distance.)
+		spot += flat.normalized() * pile_target.slide_distance(flat.length())
 	# The wall stops his slide (see Player.keep_on_field).
 	spot = Stadium.keep_inside(tuning, spot, tuning.wall_standoff)
 	spot.y = 0.0
 	return spot
 
 
-## The speed to leave his feet at for a dive, slide and all, to end `dist` away.
-func pile_dive_speed(dist: float) -> float:
-	var rub: float = tuning.knockdown_friction
+## The speed for `diver` to leave his feet at for a dive, slide and all, to end
+## `dist` away: less on a slippery field, where he slides farther.
+func pile_dive_speed(dist: float, diver: Player = null) -> float:
+	var rub: float = diver.slide_friction() if diver != null else tuning.knockdown_friction
 	var air: float = tuning.dive_time
 	var speed: float = rub * (sqrt(air * air + 2.0 * dist / rub) - air)
 	return clampf(speed, tuning.dive_speed * 0.35, tuning.dive_speed)
