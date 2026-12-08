@@ -102,6 +102,9 @@ var wetness: float = 0.0
 var puddles: float = 0.0
 var snow: float = 0.0
 var hail_cover: float = 0.0
+## How wet the ball is, from 0 to 1: it soaks while rain or hail falls and in
+## a puddle (wet_ball), and dries in about a minute.
+var ball_wet: float = 0.0
 ## Where the puddles lie comes from this.
 var seed: int = 0
 ## Still to come, soonest first, each [the second of `elapsed` it starts at,
@@ -182,6 +185,7 @@ func roll_weather(rng: RandomNumberGenerator) -> void:
 	seed = int(rng.randi())
 	changes = []
 	elapsed = 0.0
+	ball_wet = 0.0
 	wetness = 0.0
 	puddles = 0.0
 	snow = 0.0
@@ -215,6 +219,9 @@ func roll_weather(rng: RandomNumberGenerator) -> void:
 	if kind != Kind.HAIL and rng.randf() < CHANGE_SHARE:
 		var at: float = rng.randf_range(CHANGE_AT.x, CHANGE_AT.y)
 		_plan_change(rng, AT_HALF if rng.randf() < HALF_SHARE else at)
+	if kind == Kind.CLEAR:
+		# The sky has cleared, but the ball has been on the wet field.
+		ball_wet = maxf(ball_wet, wetness * 0.5)
 	while not changes.is_empty() and rng.randf() < MORE_SHARE:
 		_plan_change(rng, float(changes[-1][0]) + rng.randf_range(MORE_AFTER.x, MORE_AFTER.y))
 
@@ -244,6 +251,7 @@ func halftime(hours: float) -> void:
 
 ## A clear sky over a dry field, and no change to come.
 func dry() -> void:
+	ball_wet = 0.0
 	wetness = 0.0
 	puddles = 0.0
 	snow = 0.0
@@ -272,6 +280,73 @@ func amount(of: Kind) -> float:
 func gloom() -> float:
 	var most: float = maxf(_amounts[Kind.RAIN], maxf(_amounts[Kind.HAIL], _amounts[Kind.SNOW]))
 	return smoothstep(0.0, 0.25, most) * (0.6 + 0.4 * most)
+
+
+## How slippery the ground is, from 0 on a dry field to 1 under deep snow.
+func slick() -> float:
+	return clampf(maxf(snow * WeatherFeel.get_value("snow_slick"), maxf(wetness * WeatherFeel.get_value("wet_slick"), hail_cover * WeatherFeel.get_value("hail_slick"))), 0.0, 1.0)
+
+
+## What is left of a runner's acceleration and of his stopping (1 on a dry field).
+func grip_feet() -> float:
+	return 1.0 - WeatherFeel.get_value("feet_loss") * slick()
+
+
+## What is left of what slows a body sliding on the turf at `position`: less
+## on slippery ground, and less again in a puddle.
+func grip_ground(position: Vector3) -> float:
+	return (1.0 - WeatherFeel.get_value("ground_loss") * slick()) * (1.0 - WeatherFeel.get_value("puddle_slide") * puddle_at(position))
+
+
+## What is left of a runner's top speed at `position`: a puddle and deep snow
+## take a little.
+func speed_factor(position: Vector3) -> float:
+	return (1.0 - WeatherFeel.get_value("puddle_slow") * puddle_at(position)) * (1.0 - WeatherFeel.get_value("snow_slow") * snow)
+
+
+## What is left of the chance of a catch: what falls and a wet ball each take
+## a share, together never more than the cap.
+func catch_factor() -> float:
+	var off: float = _amounts[Kind.RAIN] * WeatherFeel.get_value("catch_rain") + _amounts[Kind.HAIL] * WeatherFeel.get_value("catch_hail") + _amounts[Kind.SNOW] * WeatherFeel.get_value("catch_snow") + ball_wet * WeatherFeel.get_value("catch_wet_ball")
+	return 1.0 - minf(off, WeatherFeel.get_value("catch_cap"))
+
+
+## Times the chance of a fumble (1 on a clear day with a dry ball).
+func fumble_factor() -> float:
+	return 1.0 + ball_wet * WeatherFeel.get_value("fumble_wet_ball") + _amounts[Kind.HAIL] * WeatherFeel.get_value("fumble_hail") + _amounts[Kind.SNOW] * WeatherFeel.get_value("fumble_cold")
+
+
+## The chance that a player going fast slips over: at a hard `cut`, or at a
+## spin or a juke.
+func slip_chance(cut: bool) -> float:
+	return slick() * WeatherFeel.get_value("slip_cut" if cut else "slip_move")
+
+
+## What is left of how fast stamina comes back: hail beats it out of a player.
+func refill_factor() -> float:
+	return 1.0 - WeatherFeel.get_value("hail_refill") * _amounts[Kind.HAIL]
+
+
+## Times how wildly a loose ball bounces: off hailstones, anywhere.
+func bounce_wildness() -> float:
+	return 1.0 + WeatherFeel.get_value("hail_bounce") * maxf(_amounts[Kind.HAIL], hail_cover)
+
+
+## Yards a throw strays for the ball being wet.
+func spray() -> float:
+	return ball_wet * WeatherFeel.get_value("wet_spray")
+
+
+## How bad it is out there, from 0 to 1, for a CPU deciding what to call.
+func severity() -> float:
+	var cap: float = WeatherFeel.get_value("catch_cap")
+	var hands: float = (1.0 - catch_factor()) / cap if cap > 0.0 else 0.0
+	return clampf(maxf(hands, slick()), 0.0, 1.0)
+
+
+## The ball has been in the water: `by` wetter.
+func wet_ball(by: float) -> void:
+	ball_wet = clampf(ball_wet + by, 0.0, 1.0)
 
 
 ## Chooses the places for the puddles on a field `length` long and `width`
@@ -343,6 +418,11 @@ func _settle(delta: float) -> void:
 	else:
 		snow = maxf(snow - delta / SNOW_MELTS_IN, 0.0)
 		wetness = maxf(wetness - delta / DRY_IN, 0.0)
+	var soaking: float = rain + hail + flakes * 0.3
+	if soaking > 0.0:
+		ball_wet = minf(ball_wet + soaking / WeatherFeel.get_value("ball_wets_in") * delta, 1.0)
+	else:
+		ball_wet = maxf(ball_wet - delta / WeatherFeel.get_value("ball_dries_in"), 0.0)
 	var least: float = maxf(puddles * WET_OF_PUDDLES, WET_UNDER_SNOW if snow > 0.0 else 0.0)
 	wetness = maxf(wetness, minf(least, 1.0))
 

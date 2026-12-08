@@ -245,6 +245,10 @@ note = "About 2.5 minutes a game alone, far longer beside other Godot processes.
 seconds = 60
 note = "The time of day and the weather: the rolls, the clock, the ground, the changes, the look, what falls, the dev panel, and matches that run on it."
 
+[check.weather_feel_check]
+seconds = 60
+note = "What the weather does to the game: the numbers and their file, hands, feet, slides, slips, the ball and the CPU's calls."
+
 [check.rumble_check]
 seconds = 300
 note = "Plays a whole game: about 5 minutes."
