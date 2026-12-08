@@ -84,6 +84,9 @@ var _kicked: bool = false
 ## not a spiral. Looks only. Set after throw_to(), which clears it.
 var wobbly: bool = false
 
+## The streak behind a pass or a kick. Null where nothing is drawn.
+var trail: BallTrail
+
 @onready var landing_marker: MeshInstance3D = $LandingMarker
 @onready var visual: Node3D = $Visual
 @onready var model: Node3D = $Visual/Model
@@ -91,6 +94,11 @@ var wobbly: bool = false
 
 func _ready() -> void:
 	model.scale = Vector3.ONE * BALL_LENGTH
+	if DisplayServer.get_name() != "headless":
+		trail = BallTrail.new()
+		trail.name = "Trail"
+		trail.ball = self
+		add_child(trail)
 	var grain: FastNoiseLite = FastNoiseLite.new()
 	grain.noise_type = FastNoiseLite.TYPE_CELLULAR
 	grain.frequency = 0.09
@@ -109,6 +117,12 @@ func _ready() -> void:
 		if source != null:
 			material.set_shader_parameter(&"albedo_tex", source.albedo_texture)
 		mesh_instance.material_override = material
+
+
+## The ball is thrown or kicked and on its way: what the streak behind it is
+## drawn for (BallTrail). Not a toss, which is in the hand again at once.
+func throws_a_streak() -> bool:
+	return state == State.FLIGHT and not _tossed
 
 
 ## Time until something moving at `speed` from `from` can meet a target moving at
@@ -184,6 +198,8 @@ func place_on_ground(spot: Vector3) -> void:
 	_wild = false
 	landing_marker.visible = false
 	position = Vector3(spot.x, GROUND_HEIGHT, spot.z)
+	if trail != null:
+		trail.clear()
 	visual.basis = Basis.IDENTITY
 	reset_physics_interpolation()
 

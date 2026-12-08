@@ -6,7 +6,7 @@ The bowl round the field: wall, tiered stands with aisles and tunnel mouths, abo
 
 - `scripts/stadium.gd` (`Stadium`) builds everything in code when `Field.setup()` runs, from the field's size in `Tuning` (100 yards by 53.33, the NFL's 160 feet, with 10-yard end zones), so a change to `field_width` or `field_length` moves the wall, the stands and the props with it. The plays do not follow by themselves: `tools/stretch_plays.py` rewrites their lateral spacing for a new width. It is the `Stadium` node in `scenes/field.tscn`, so the match and the main menu both get it.
 - The outline is a rectangle with tight corners: eight "runs" (four straights, four quarter circles of `CORNER_RADIUS`, 1.5 yards; any rounder and the wall would cut across the corners of the end zones). Every row is that outline pushed `ROW_DEPTH` (1.05) further out and `ROW_RISE` (0.525) higher. The sizes are the constants at the top of the script (`ROW_DEPTH`, `SEAT_PITCH`, ...) and `Tuning.wall_gap`.
-- Everything built in code (wall, rows, steps, rails, seats, ad boards) is drawn with one shader, `assets/stadium/stands.gdshader`. A surface's colour is its vertex colour and the alpha says what it is made of (`Stadium.Finish`: concrete, padding, metal, plastic, a lit board); the shader adds the blotches and joints of concrete, the seams of the wall's padding, the gloss of metal and plastic, the glow of a board, and darkens the foot of a wall and the back of a floor (`UV2.x`, set by `_strip()`). The helpers are `_strip()` (a face along a run), `_slab()` (a bar along a run), `_tube()` and `_rail()` (rails), `_box()` and `_quad()`.
+- Everything built in code (wall, rows, steps, rails, seats, ad boards) is drawn with one shader, `assets/stadium/stands.gdshader`. A surface's colour is its vertex colour and the alpha says what it is made of (`Stadium.Finish`: concrete, padding, metal, plastic, a lit board, which nothing uses any more); the shader adds the blotches and joints of concrete, the seams of the wall's padding, the gloss of metal and plastic, the glow of a board, and darkens the foot of a wall and the back of a floor (`UV2.x`, set by `_strip()`). The helpers are `_strip()` (a face along a run), `_slab()` (a bar along a run), `_tube()` and `_rail()` (rails), `_box()` and `_quad()`.
 - The wall has a padded face in panels, a kick plate, a cap and a rail; every ad board a frame; every aisle a painted edge on its steps and a handrail in flights; the walkway a rail in front and, on the back wall, a band in the colour of that part's fans and a pilaster behind each aisle. The sizes are the `RAIL_*`, `CAP_OVERHANG`, `KICK_HEIGHT` and `BOARD_FRAME*` constants.
 - Every place a fan can sit has a seat: a moulded shell on a leg (`Stadium._seat_mesh()`, about 70 triangles), drawn as a `MultiMesh` for each piece of the stands under `Seats`, in the colour of that part of the crowd; beyond `crowd_lod_far` a piece shows two plain boxes a seat instead. The seats and the fans take their places from the same list (`_seat_spots()`), so they cannot come apart; the sizes are the `SEAT_*` constants, set to fit the sitting pose `tools/prep_crowd.py` bakes. Empty seats show where `crowd_density` leaves one free.
 - The fans are 0.7 of the players' size (`FAN_SCALE`): at the players' size they looked like giants behind a player at the wall. The seats and rows are sized to fit them: 19 rows, about 7,900 seats, about 6,750 fans. Each is put together from a **head**, a **torso** (the outfit: jersey, hoodie, tank top) and **legs** out of a kit of parts, `assets/stadium/crowd_kit.glb`. `tools/prep_crowd.py` cuts the kit from whole Tripo characters, fits the parts to each other, and bakes them sitting, because a `MultiMesh` cannot have a skeleton. `Stadium._seat()` gives every seat a gender, a head, an outfit and legs at random; the three parts are `MultiMesh` instances with the same transform, so they move as one. The crowd is cut into 40 pieces (one per bay of a straight, three per corner). Each piece holds its fans three times, at three levels of detail, and shows the one that fits its distance from the camera: parts in full detail (about 1,000 triangles a fan) up to `crowd_lod_near` yards, plainer parts (about 360) up to `crowd_lod_far`, and one whole plain fan per gender (about 140) beyond. The levels blend over `LOD_BLEND` yards.
@@ -46,9 +46,19 @@ The wall is 2.3 yards high (`WALL_HEIGHT`), a little taller than a player (1.95)
 | How the concrete, the padding and the boards look | The uniforms of `assets/stadium/stands.gdshader`: `corner_shade`, `pad_panel`, `joint`, `board_glow`. |
 | The typeface of the yard numbers and the end zone names | `NUMBER_FONTS` and `NAME_FONTS` in `scripts/field.gd` (the first one installed is used); `NAME_DEPTH` for how big the names are. |
 | What lies round the bowl | `plaza_width`, `parking_width`, `paving_color` and `asphalt_color` in `assets/field/turf.gdshader`. |
-| Ad board texts | `BOARD_TEXTS` in `scripts/stadium.gd`. |
+| Ad boards | `ADS` in `scripts/stadium.gd`: per sponsor its name, small print, the initials in its badge, colours, background (`AdArt.Style`), badge shape (`AdArt.Badge`) and what moves (`AdArt.Motion`). `AD_STAY` is how long a board shows one before the next rolls in. How bright they are: `day_light` and `night_light` in `assets/stadium/ad_board.gdshader`. |
 | Signs in the crowd | `SIGN_TEXTS` in `scripts/stadium.gd` (16 of them, one per cell of `SIGN_GRID`); paper and ink colours in `SIGN_PAPER` and `SIGN_INK`. The lettering is sized to fit. How big a board is: `SIGN_WIDTH`. |
 | Mix of fans | In `scripts/stadium.gd`: `SIGN_SHARE` (fans holding a sign), `SIGN_SPACING_SEATS` (seats between two signs at least), `HAIR_COLORS`, `PANTS_COLORS`, `TEAM_PANTS_SHARE`, and the ranges for height and width in `_fan()`. |
+
+## The ad boards
+
+The boards on the wall are screens. Their frames are part of the stands' mesh; the screens are one mesh of their own (`Boards/Screens`) with `assets/stadium/ad_board.gdshader`.
+
+- Every advertisement is drawn once, when the stadium is built, by `scripts/look/ad_art.gd` (`AdArt`: a background in the sponsor's colours, a badge with its initials, the name, the small print) into one picture, a cell each (`Stadium._bake_ads()`, a viewport that is thrown away, like the crowd's signs). The home team gets one of its own in its colour (`_home_ad()`). Headless, and for the first frames, the boards are dark.
+- A board shows two advertisements in turn; the next rolls down over the last, one board after another along the wall. Which two, how each moves and where in the turn it starts are in the mesh (`_screen()`), so all boards are one draw call and nothing is set per frame.
+- Each advertisement moves in one way (`AdArt.Motion`): a shine crossing it, the whole of it running sideways (the `TICKER` ones, drawn to meet themselves at the edge), a slow beat, or arrows running along its edges. Close to, a board shows its rows of lamps.
+- After a touchdown all of them show TOUCHDOWN! running along the wall in the scorers' colour for as long as the jumbotrons flash (`FLASH_TIME`; the `takeover` uniforms, set in `_follow_score()`).
+- They are lit from inside: brighter than their surroundings by day, and bright enough at night to bloom (see The look below).
 
 ## Where the objects are
 
@@ -236,3 +246,28 @@ The moulded seats, the rails, the tunnel mouths, the facade, the roof and the pr
 - No props besides the signs yet (foam finger, hat, hot dog).
 - The fans sit with their legs bent even when they are up in a cheer; only the arms and the height change.
 - The lineup render's colours are flatter than the game's.
+
+## The look, and what it costs
+
+Since 2026-12-08 the match has a warm sun, a colour grade, glow, ambient occlusion, a graphics setting (OPTIONS on the main menu: LOW, MEDIUM, HIGH; `scripts/settings.gd`) and night games (`Game.night`, applied by `scripts/look/match_look.gd`, which holds the day and the night values side by side). What a setting means:
+
+| | LOW | MEDIUM | HIGH (the default) |
+| --- | --- | --- | --- |
+| MSAA | 2x | 4x | 4x |
+| Ambient occlusion | off | half size, low quality | full size, medium quality |
+| Sun's shadow map | 2048, hardly softened | 4096, softened a little | 4096, softened well |
+
+Glow and the colour grade are on at every setting. At night the shaders read the global `night` (crowd darker, boards and jumbotrons brighter, more light on the players' edges), the sky gets stars, the light towers get halos and the fireworks are drawn additively.
+
+Measured 2026-12-08 on the RTX 4070 Ti, `tests/stadium_perf.gd -- stadium=on size=<WxH> quality=<level> [night]`, mean frame time (median), one run each (runs differ by up to 0.4 ms):
+
+| | before | LOW | MEDIUM | HIGH |
+| --- | --- | --- | --- | --- |
+| 1280x720, day | 5.1 ms (3.3) | 5.04 ms | 5.14 ms | 5.12 ms |
+| 1920x1080, day | | 5.07 ms (3.31) | 5.22 ms (3.40) | |
+| 3840x2160, day | 6.1 ms (4.15) | 6.19 ms (4.24) | 8.62 ms (6.57) | 9.44 ms (7.46) |
+| 3840x2160, night | | 6.27 ms (4.15) | 8.39 ms (6.43) | 9.40 ms (7.25) |
+
+The ad screens came after these runs and changed nothing (4K by day with them: LOW 6.22 ms, HIGH 9.48 ms). So nothing is lost up to 1080p, and night costs the same as day. At 4K, MEDIUM costs about 2.5 ms and HIGH about 3.3 ms, nearly all of it ambient occlusion: with it on, the renderer draws every object's normals once more, under MSAA, before the picture itself. Glow is about 0.5 ms at 4K; the grade, the softer shadows and the blended shadow splits cost nothing that can be measured. `off=ssao,glow,grade,blend,soft` on the benchmark's command line switches each off to see.
+
+Pictures: `godot --path . --script res://tests/light_gallery.gd -- out=<dir> [quality=<level>] [night] [only=<text>] [home=<team>] [away=<team>]` (window): the game camera's views, a close-up, a pass, the red zone, the ad boards and a touchdown's fireworks.

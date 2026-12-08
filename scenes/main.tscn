@@ -42,10 +42,25 @@ sky = SubResource("sky")
 ambient_light_source = 3
 ambient_light_energy = 0.7
 tonemap_mode = 2
+tonemap_white = 1.4
+ssao_enabled = true
+ssao_radius = 0.7
+ssao_intensity = 1.6
+ssao_power = 1.4
+ssao_light_affect = 0.3
+glow_enabled = true
+glow_intensity = 0.7
+glow_strength = 1.0
+glow_blend_mode = 0
+glow_hdr_threshold = 2.0
+glow_hdr_scale = 1.0
 fog_enabled = true
 fog_light_color = Color(0.56, 0.8, 0.96, 1)
 fog_density = 0.0008
 fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.12
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -122,8 +137,11 @@ fov = 40.0
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 30, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.15
 shadow_enabled = true
-directional_shadow_max_distance = 140.0
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 110.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")

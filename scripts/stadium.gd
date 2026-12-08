@@ -182,21 +182,73 @@ const RAIL_COLOR: Color = Color(0.62, 0.64, 0.68)
 const KICK_COLOR: Color = Color(0.05, 0.05, 0.06)
 const FRAME_COLOR: Color = Color(0.16, 0.17, 0.2)
 const NOSING_COLOR: Color = Color(0.85, 0.7, 0.18)
-const BOARD_TEXT_COLOR: Color = Color(0.86, 0.84, 0.76)
-const BOARD_COLORS: Array[Color] = [
-	Color(0.36, 0.12, 0.12), Color(0.12, 0.26, 0.36), Color(0.14, 0.3, 0.18),
-	Color(0.38, 0.28, 0.08), Color(0.26, 0.14, 0.34), Color(0.1, 0.1, 0.12)]
 const BOARD_WIDTH: float = 8.0
 const BOARD_GAP: float = 0.5
-## The sponsors on the wall: the booth's world (see docs/booth.md).
-const BOARD_TEXTS: PackedStringArray = [
-	"CAROL'S FANTASY LEAGUE", "NACHO LINE THIS WAY", "MAYO-FREE ZONE", "JIM & TONY LIVE!",
-	"HEADSET GUYS LLC", "MISSING: 1 COMMISSIONER", "LAWN CHAIR DEPOT", "HOT DOGS! HOT DOGS!",
-	"FOAM FINGER EMPORIUM", "DOG-ON-FIELD INSURANCE", "GO BANANAZ", "4TH & 20 CLUB",
-	"BIG AL'S USED PYLONS", "EAT MORE NACHOS"]
+## The boards are screens (ad_board.gdshader) that show advertisements out of
+## one picture, a cell each, drawn by AdArt and baked once (_bake_ads): pixels
+## of a cell, cells across and down the picture, and the seconds a board shows
+## one advertisement before the next rolls in.
+const AD_SHADER: Shader = preload("res://assets/stadium/ad_board.gdshader")
+const AD_CELL: Vector2i = Vector2i(768, 192)
+const AD_GRID: Vector2i = Vector2i(2, 9)
+const AD_STAY: float = 9.0
+## What every board says for a few seconds after a touchdown.
+const AD_TAKEOVER: String = "TOUCHDOWN!"
+## The sponsors on the wall: the booth's world (see docs/booth.md). One more is
+## made for the home team (_home_ad). See AdArt for what the words mean.
+const ADS: Array[Dictionary] = [
+	{"name": "CAROL'S FANTASY LEAGUE", "tag": "COMMISSIONER FOR LIFE", "mono": "CF",
+		"bg": Color(0.33, 0.13, 0.45), "bg2": Color(0.16, 0.06, 0.24), "ink": Color.WHITE, "accent": Color(1.0, 0.78, 0.25),
+		"style": AdArt.Style.STRIPES, "badge": AdArt.Badge.SHIELD, "motion": AdArt.Motion.SHINE},
+	{"name": "NACHO LINE THIS WAY",
+		"bg": Color(0.72, 0.31, 0.05), "bg2": Color(0.5, 0.18, 0.03), "ink": Color(1.0, 0.95, 0.7), "accent": Color(1.0, 0.85, 0.2),
+		"style": AdArt.Style.TICKER, "motion": AdArt.Motion.MARQUEE},
+	{"name": "MAYO-FREE ZONE", "tag": "SINCE THE INCIDENT", "mono": "MF",
+		"bg": Color(0.08, 0.36, 0.2), "bg2": Color(0.03, 0.18, 0.1), "ink": Color.WHITE, "accent": Color(0.95, 0.93, 0.78),
+		"style": AdArt.Style.SPLIT, "badge": AdArt.Badge.CIRCLE, "motion": AdArt.Motion.PULSE},
+	{"name": "JIM & TONY LIVE!", "tag": "EVERY GAME. SADLY.", "mono": "JT",
+		"bg": Color(0.68, 0.1, 0.12), "bg2": Color(0.36, 0.04, 0.07), "ink": Color.WHITE, "accent": Color(1.0, 0.85, 0.3),
+		"style": AdArt.Style.BURST, "badge": AdArt.Badge.STAR, "motion": AdArt.Motion.SHINE},
+	{"name": "HEADSET GUYS LLC", "tag": "WE HEAR YOU. MOSTLY.", "mono": "HG",
+		"bg": Color(0.1, 0.2, 0.42), "bg2": Color(0.04, 0.08, 0.2), "ink": Color.WHITE, "accent": Color(0.4, 0.85, 1.0),
+		"style": AdArt.Style.STRIPES, "badge": AdArt.Badge.HEXAGON, "motion": AdArt.Motion.CHEVRONS},
+	{"name": "MISSING: 1 COMMISSIONER", "tag": "IF FOUND, KEEP", "mono": "?",
+		"bg": Color(0.13, 0.13, 0.15), "bg2": Color(0.04, 0.04, 0.05), "ink": Color.WHITE, "accent": Color(1.0, 0.32, 0.26),
+		"style": AdArt.Style.PLAIN, "badge": AdArt.Badge.DIAMOND, "motion": AdArt.Motion.PULSE},
+	{"name": "LAWN CHAIR DEPOT", "tag": "SIT DOWN. STAY DOWN.", "mono": "LC",
+		"bg": Color(0.14, 0.4, 0.48), "bg2": Color(0.06, 0.2, 0.26), "ink": Color.WHITE, "accent": Color(1.0, 0.9, 0.5),
+		"style": AdArt.Style.SPLIT, "badge": AdArt.Badge.SHIELD, "motion": AdArt.Motion.SHINE},
+	{"name": "HOT DOGS! HOT DOGS!",
+		"bg": Color(0.74, 0.12, 0.1), "bg2": Color(0.5, 0.05, 0.05), "ink": Color(1.0, 0.9, 0.3), "accent": Color.WHITE,
+		"style": AdArt.Style.TICKER, "motion": AdArt.Motion.MARQUEE},
+	{"name": "FOAM FINGER EMPORIUM", "tag": "WE'RE NUMBER 1 (IN FOAM)", "mono": "#1",
+		"bg": Color(0.8, 0.46, 0.05), "bg2": Color(0.52, 0.25, 0.02), "ink": Color.WHITE, "accent": Color(0.16, 0.1, 0.36),
+		"style": AdArt.Style.BURST, "badge": AdArt.Badge.CIRCLE, "motion": AdArt.Motion.SHINE},
+	{"name": "DOG-ON-FIELD INSURANCE", "tag": "IT HAPPENS", "mono": "DF",
+		"bg": Color(0.1, 0.3, 0.55), "bg2": Color(0.04, 0.14, 0.3), "ink": Color.WHITE, "accent": Color(1.0, 0.75, 0.2),
+		"style": AdArt.Style.STRIPES, "badge": AdArt.Badge.SHIELD, "motion": AdArt.Motion.CHEVRONS},
+	{"name": "4TH & 20 CLUB", "tag": "MEMBERS PUNT FREE", "mono": "20",
+		"bg": Color(0.3, 0.24, 0.06), "bg2": Color(0.14, 0.1, 0.02), "ink": Color.WHITE, "accent": Color(1.0, 0.82, 0.3),
+		"style": AdArt.Style.PLAIN, "badge": AdArt.Badge.DIAMOND, "motion": AdArt.Motion.SHINE},
+	{"name": "BIG AL'S USED PYLONS", "tag": "GENTLY KICKED", "mono": "BA",
+		"bg": Color(0.2, 0.2, 0.24), "bg2": Color(0.08, 0.08, 0.1), "ink": Color.WHITE, "accent": Color(1.0, 0.5, 0.1),
+		"style": AdArt.Style.SPLIT, "badge": AdArt.Badge.HEXAGON, "motion": AdArt.Motion.PULSE},
+	{"name": "EAT MORE NACHOS",
+		"bg": Color(0.4, 0.55, 0.05), "bg2": Color(0.24, 0.34, 0.02), "ink": Color.WHITE, "accent": Color(1.0, 0.9, 0.3),
+		"style": AdArt.Style.TICKER, "motion": AdArt.Motion.MARQUEE},
+]
 const FONT_NAMES: PackedStringArray = ["Impact", "Haettenschweiler", "Arial Black"]
 const SCREEN_COLOR: Color = Color(0.03, 0.04, 0.07)
 const SCREEN_TEXT_COLOR: Color = Color(1.0, 0.86, 0.3)
+## At night (set_night): how many times brighter a jumbotron's writing is, and
+## the light at the head of a tower: its colour, how many times brighter than
+## white it is drawn, how many yards across its glow is, and how far up the
+## tower its lamps are, as a share of its height.
+const NIGHT_SCREEN_GAIN: float = 1.7
+const LAMP_COLOR: Color = Color(1.0, 0.97, 0.88)
+const LAMP_GAIN: float = 1.7
+const LAMP_HALO: float = 20.0
+const LAMP_HEIGHT: float = 0.92
 ## The screen of jumbotron.glb, as shares of the model's width and height: its
 ## middle and its size. SCREEN_DEPTH is how far in front of the model's middle
 ## it is, as a share of the model's depth (the housing's rim, the lamps and the
@@ -368,6 +420,13 @@ var _stands: ShaderMaterial
 var _clock: float = 0.0
 ## The picture of the signs, once it has been drawn (never when headless).
 var sign_atlas: Texture2D
+## The advertisements' picture, once it has been baked (see _bake_ads).
+var ad_atlas: Texture2D
+## The boards' one material, the advertisements of this match (ADS and the
+## home team's) and the two teams' colours, home first.
+var _ad_material: ShaderMaterial
+var _ads: Array[Dictionary] = []
+var _team_colors: PackedColorArray = PackedColorArray([Color.WHITE, Color.WHITE])
 
 ## Where things are, for whoever wants to move them.
 var props: Node3D
@@ -393,6 +452,9 @@ func setup(p_tuning: Tuning, home: Team, away: Team, left_is_home: bool) -> void
 	_home_color = home.team_color
 	_away_color = away.team_color
 	_names = PackedStringArray([home.short_name, away.short_name])
+	_team_colors = PackedColorArray([home.team_color, away.team_color])
+	_ads = ADS.duplicate()
+	_ads.append(_home_ad(home))
 	# Moved every rendered frame, never by physics.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_rng.seed = tuning.crowd_seed
@@ -410,6 +472,7 @@ func setup(p_tuning: Tuning, home: Team, away: Team, left_is_home: bool) -> void
 	_build_boards()
 	_build_crowd()
 	_bake_signs()
+	_bake_ads()
 	_build_props()
 	_wave_in = _rng.randf_range(tuning.wave_min_gap, tuning.wave_max_gap) * 0.5
 	_last_tick = Time.get_ticks_usec()
@@ -571,6 +634,56 @@ func surface_height(x: float, z: float) -> float:
 	if d < depth() + BACK_WALL_THICKNESS:
 		return top_height() + BACK_WALL_HEIGHT
 	return 0.0
+
+
+## Night or day (MatchLook): at night the lamps of the four towers shine, each
+## as one soft spot of light that blooms, and the jumbotrons' writing is
+## brighter. The towers light nothing: the match's one light does that.
+func set_night(on: bool) -> void:
+	for label: Label3D in _score_labels:
+		label.modulate = Color(SCREEN_TEXT_COLOR.r, SCREEN_TEXT_COLOR.g, SCREEN_TEXT_COLOR.b) * (NIGHT_SCREEN_GAIN if on else 1.0)
+		label.modulate.a = 1.0
+	var towers: Node = find_child("LightTowers", true, false)
+	if towers == null:
+		return
+	for tower: Node in towers.get_children():
+		var halo: MeshInstance3D = tower.get_node_or_null(^"Halo") as MeshInstance3D
+		if halo == null and on:
+			halo = _lamp_halo((tower.get_meta(&"size", Vector3(3.0, 36.0, 3.0)) as Vector3).y)
+			tower.add_child(halo)
+		if halo != null:
+			halo.visible = on
+
+
+## The light of a tower `height` yards tall, at its head.
+func _lamp_halo(height: float) -> MeshInstance3D:
+	var fill: Gradient = Gradient.new()
+	fill.offsets = PackedFloat32Array([0.0, 0.15, 0.45, 1.0])
+	fill.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.9), Color(1.0, 1.0, 1.0, 0.45), Color(1.0, 1.0, 1.0, 0.14), Color(1.0, 1.0, 1.0, 0.0)])
+	var spot: GradientTexture2D = GradientTexture2D.new()
+	spot.gradient = fill
+	spot.fill = GradientTexture2D.FILL_RADIAL
+	spot.fill_from = Vector2(0.5, 0.5)
+	spot.fill_to = Vector2(1.0, 0.5)
+	spot.width = 64
+	spot.height = 64
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.albedo_texture = spot
+	material.albedo_color = Color(LAMP_COLOR.r, LAMP_COLOR.g, LAMP_COLOR.b) * LAMP_GAIN
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.billboard_keep_scale = true
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2(LAMP_HALO, LAMP_HALO)
+	var halo: MeshInstance3D = MeshInstance3D.new()
+	halo.name = "Halo"
+	halo.mesh = quad
+	halo.material_override = material
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	halo.position = Vector3(0.0, height * LAMP_HEIGHT, 1.5)
+	return halo
 
 
 func _process(_delta: float) -> void:
@@ -1062,8 +1175,19 @@ func _build_boards() -> void:
 	var boards: Node3D = Node3D.new()
 	boards.name = "Boards"
 	add_child(boards)
+	_ad_material = ShaderMaterial.new()
+	_ad_material.shader = AD_SHADER
+	_ad_material.set_shader_parameter(&"grid", Vector2(AD_GRID))
+	_ad_material.set_shader_parameter(&"stay", AD_STAY)
+	_ad_material.set_shader_parameter(&"takeover_cell", float(_ads.size()))
+	var low: float = KICK_HEIGHT
+	var high: float = WALL_HEIGHT - 0.15
+	_ad_material.set_shader_parameter(&"board_height", high - low - BOARD_FRAME * 2.0)
+	# The frames, of the stands' steel; and the screens, a mesh of their own.
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var screens: SurfaceTool = SurfaceTool.new()
+	screens.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var next: int = 0
 	for run: Run in runs:
 		if run.arc:
@@ -1074,23 +1198,13 @@ func _build_boards() -> void:
 			var s0: float = float(i) * room + BOARD_GAP * 0.5
 			var s1: float = float(i + 1) * room - BOARD_GAP * 0.5
 			var out: float = -WALL_THICKNESS - 0.03
-			var low: float = KICK_HEIGHT
-			var high: float = WALL_HEIGHT - 0.15
-			_strip(st, run, s0, s1, out, low, out, high, BOARD_COLORS[next % BOARD_COLORS.size()], -1.0, Finish.BOARD, false)
 			# The frame round it.
 			var front: float = out - BOARD_FRAME_DEPTH
 			_slab(st, run, s0, s1, front, out, low, low + BOARD_FRAME, FRAME_COLOR, Finish.METAL, false, true)
 			_slab(st, run, s0, s1, front, out, high - BOARD_FRAME, high, FRAME_COLOR, Finish.METAL, true, true)
 			_slab(st, run, s0, s0 + BOARD_FRAME, front, out, low + BOARD_FRAME, high - BOARD_FRAME, FRAME_COLOR, Finish.METAL, false, true)
 			_slab(st, run, s1 - BOARD_FRAME, s1, front, out, low + BOARD_FRAME, high - BOARD_FRAME, FRAME_COLOR, Finish.METAL, false, true)
-			var text: String = BOARD_TEXTS[next % BOARD_TEXTS.size()]
-			var label: Label3D = _label(text, 96, BOARD_TEXT_COLOR)
-			# As big as fits the board, in height and in width.
-			var size: Vector2 = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1.0, 96)
-			label.pixel_size = minf((WALL_HEIGHT - 0.75) / size.y, (s1 - s0 - 0.6) / size.x)
-			label.position = run.point((s0 + s1) * 0.5, out - 0.03) + Vector3(0.0, WALL_HEIGHT * 0.5 + 0.02, 0.0)
-			label.basis = _facing_field(run, (s0 + s1) * 0.5)
-			boards.add_child(label)
+			_screen(screens, run, s0 + BOARD_FRAME, s1 - BOARD_FRAME, out - 0.01, low + BOARD_FRAME, high - BOARD_FRAME, next)
 			next += 1
 	st.generate_tangents()
 	var panels: MeshInstance3D = MeshInstance3D.new()
@@ -1099,6 +1213,89 @@ func _build_boards() -> void:
 	panels.material_override = _stands
 	panels.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	boards.add_child(panels)
+	screens.generate_tangents()
+	var faces: MeshInstance3D = MeshInstance3D.new()
+	faces.name = "Screens"
+	faces.mesh = screens.commit()
+	faces.material_override = _ad_material
+	faces.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	boards.add_child(faces)
+
+
+## The screen of board number `number`, on `run` from `s0` to `s1` and from
+## `low` to `high`, `out` from the run's line. Which two advertisements it
+## shows, how each moves and where in its turn it starts go into the mesh
+## (see ad_board.gdshader).
+func _screen(st: SurfaceTool, run: Run, s0: float, s1: float, out: float, low: float, high: float, number: int) -> void:
+	var first: int = number % _ads.size()
+	# Half the list on: never its own first, nor what a neighbour shows. The
+	# boards change one after another along the wall.
+	@warning_ignore("integer_division")
+	var second: int = (first + _ads.size() / 2) % _ads.size()
+	var data: Color = Color(float(first) / 255.0, float(second) / 255.0, fposmod(float(number) * 0.012, 1.0), (s1 - s0) / 16.0)
+	var motions: Vector2 = Vector2(float(_ads[first].get("motion", 0)), float(_ads[second].get("motion", 0)))
+	var middle: float = (s0 + s1) * 0.5
+	var facing: Basis = _facing_field(run, middle)
+	# Left and right as seen from the field.
+	var half: Vector3 = facing.x * (s1 - s0) * 0.5
+	var centre: Vector3 = run.point(middle, out)
+	var corners: Array[Vector3] = [
+		centre - half + Vector3(0.0, high, 0.0), centre + half + Vector3(0.0, high, 0.0),
+		centre + half + Vector3(0.0, low, 0.0), centre - half + Vector3(0.0, low, 0.0)]
+	var uvs: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
+	for corner: int in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(facing.z)
+		st.set_color(data)
+		st.set_uv(uvs[corner])
+		st.set_uv2(motions)
+		st.add_vertex(corners[corner])
+
+
+## The home team's own advertisement.
+func _home_ad(home: Team) -> Dictionary:
+	return {"name": "GO %s!" % home.short_name, "tag": "THIS IS OUR HOUSE", "mono": home.short_name.left(1),
+		"bg": home.team_color.darkened(0.2), "bg2": home.team_color.darkened(0.6), "ink": Color.WHITE, "accent": Color.WHITE,
+		"style": AdArt.Style.BURST, "badge": AdArt.Badge.STAR, "motion": AdArt.Motion.PULSE}
+
+
+## Draws every advertisement into one picture, a cell each and the word of a
+## touchdown in the cell after the last, by a viewport that is thrown away
+## afterwards, and hands it to the boards' shader. Until then, and for good
+## with nothing drawn (headless), the boards are dark.
+func _bake_ads() -> void:
+	if _ad_material == null or DisplayServer.get_name() == "headless":
+		return
+	var material: ShaderMaterial = _ad_material
+	var viewport: SubViewport = SubViewport.new()
+	viewport.name = "AdBake"
+	viewport.size = AD_GRID * AD_CELL
+	viewport.disable_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var arts: Array[Dictionary] = _ads.duplicate()
+	arts.append({"name": AD_TAKEOVER, "bg": Color.BLACK, "bg2": Color.BLACK, "ink": Color.WHITE, "accent": Color.BLACK, "style": AdArt.Style.TICKER, "bare": true})
+	for i: int in arts.size():
+		var art: AdArt = AdArt.new()
+		art.ad = arts[i]
+		art.font = _font
+		@warning_ignore("integer_division")
+		art.position = Vector2(i % AD_GRID.x, i / AD_GRID.x) * Vector2(AD_CELL)
+		art.size = Vector2(AD_CELL)
+		art.clip_contents = true
+		viewport.add_child(art)
+	add_child(viewport)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	# setup() may have run again, or the stadium may be gone.
+	if not is_instance_valid(viewport):
+		return
+	var image: Image = viewport.get_texture().get_image()
+	viewport.queue_free()
+	if image == null or image.is_empty():
+		return
+	image.generate_mipmaps()
+	ad_atlas = ImageTexture.create_from_image(image)
+	material.set_shader_parameter(&"atlas", ad_atlas)
+	material.set_shader_parameter(&"baked", true)
 
 
 func _label(text: String, font_size: int, color: Color) -> Label3D:
@@ -2086,6 +2283,7 @@ func _follow_score(delta: float) -> void:
 	if now != _scores:
 		var first: bool = _scores.x < 0
 		var gain: int = now.x + now.y - _scores.x - _scores.y
+		var home_scored: bool = now.x > _scores.x
 		_scores = now
 		var text: String = "%s  %d
 %s  %d" % [_names[0], now.x, _names[1], now.y]
@@ -2098,9 +2296,15 @@ func _follow_score(delta: float) -> void:
 			label.pixel_size = minf(room.y * 0.8 / maxf(size.y, 1.0), room.x * 0.86 / maxf(size.x, 1.0))
 		if not first and gain >= _game.tuning.touchdown_points:
 			_flash = FLASH_TIME
+			# The boards go over to it too, in the scorers' colour.
+			if _ad_material != null:
+				_ad_material.set_shader_parameter(&"takeover_color", _team_colors[0 if home_scored else 1])
 	if _flash > 0.0 or (not _flash_labels.is_empty() and _flash_labels[0].visible):
 		_flash = maxf(_flash - delta, 0.0)
 		var lit: bool = _flash > 0.0 and fmod(_flash, 0.5) > 0.2
+		if _ad_material != null:
+			# In over a quarter of a second, and out the same way.
+			_ad_material.set_shader_parameter(&"takeover", clampf(minf(_flash, FLASH_TIME - _flash) * 4.0, 0.0, 1.0))
 		for i: int in _flash_labels.size():
 			_flash_labels[i].visible = lit
 			_score_labels[i].visible = not lit

@@ -36,6 +36,9 @@ uniform float dim = 0.62;
 uniform float saturation = 0.7;
 // Share of a fan's colour that shows whatever the light does.
 uniform float self_lit = 0.4;
+// 1 at night (MatchLook): the stands are darker than the field under the
+// lights, and what light of its own the crowd has is less.
+global uniform float night;
 // How far the sun's light reaches round to the side that faces away from it
 // (0 = a hard edge), and a glow along the outline: both make a body look round.
 uniform float wrap = 0.5;
@@ -108,7 +111,7 @@ void fragment() {
 	float sky = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.5 + 0.5;
 	float outline = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = colour * (1.0 - self_lit);
-	EMISSION = colour * (self_lit * mix(0.72, 1.1, sky) + rim * outline * (0.4 + 0.6 * sky));
+	EMISSION = colour * (self_lit * mix(0.72, 1.1, sky) + rim * outline * (0.4 + 0.6 * sky)) * mix(1.0, 0.22, night);
 	ROUGHNESS = 1.0;
 }
 
@@ -116,5 +119,6 @@ void fragment() {
 void light() {
 	// Lambert, but with the light carried on past the edge of the shadow.
 	float lit = clamp((dot(NORMAL, LIGHT) + wrap) / (1.0 + wrap), 0.0, 1.0);
-	DIFFUSE_LIGHT += lit * ATTENUATION * LIGHT_COLOR / PI;
+	// The lights are aimed at the field: less of them reaches the seats.
+	DIFFUSE_LIGHT += lit * ATTENUATION * LIGHT_COLOR / PI * mix(1.0, 0.4, night);
 }

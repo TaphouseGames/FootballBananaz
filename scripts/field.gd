@@ -8,6 +8,11 @@ extends Node3D
 ## Playing field runs x = 0..field_length, z = -width/2..width/2.
 
 const TURF_SHADER: Shader = preload("res://assets/field/turf.gdshader")
+## The lines and rings of light on the turf (see glow_material()).
+const GLOW_SHADER: Shader = preload("res://assets/field/ground_glow.gdshader")
+## Yards across a marker line's strip: the line is the middle of it, the rest
+## its glow.
+const MARKER_WIDTH: float = 0.6
 ## Flat pictures of the mascots (tools/mascot_decal.py), by the team's short name.
 const MASCOT_DECAL: String = "res://assets/field/mascot_%s.png"
 const MASCOT_DECAL_FALLBACK: String = "res://assets/field/mascot_bananaz.png"
@@ -82,8 +87,8 @@ func setup(tuning: Tuning, home: Team, away: Team) -> void:
 	material.set_shader_parameter(&"atlas_rows", Vector2(float(PAINT_CELL.y) / float(rows), float(PAINT_NAME.y) / float(rows)))
 	material.set_shader_parameter(&"name_size", Vector2(ez * NAME_DEPTH * float(PAINT_NAME.x) / float(PAINT_NAME.y), ez * NAME_DEPTH))
 	_bake_paint(material, [left_team.short_name, right_team.short_name], plain)
-	_los_marker = _add_box(markers, Vector3(0.0, 0.03, 0.0), Vector3(0.22, 0.02, width + margin * 2.0), LOS_COLOR, false)
-	_first_down_marker = _add_box(markers, Vector3(0.0, 0.03, 0.0), Vector3(0.22, 0.02, width + margin * 2.0), FIRST_DOWN_COLOR, false)
+	_los_marker = _add_line(markers, width + margin * 2.0, LOS_COLOR)
+	_first_down_marker = _add_line(markers, width + margin * 2.0, FIRST_DOWN_COLOR)
 	fx.left_color = left_team.team_color
 	fx.right_color = right_team.team_color
 	fx.setup(tuning)
@@ -108,19 +113,31 @@ func set_markers(los_x: float, first_down_x: float, show_first_down: bool) -> vo
 	_first_down_marker.reset_physics_interpolation()
 
 
-func _add_box(parent: Node3D, center: Vector3, size: Vector3, color: Color, lit: bool) -> MeshInstance3D:
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = size
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 1.0
-	if not lit:
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+## The material of a line (`ring` false) or a ring of light on the turf in
+## `color`: the two lines here, the ring under a person's player and the one
+## where a pass comes down.
+static func glow_material(ring: bool, color: Color) -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = GLOW_SHADER
+	material.render_priority = 2
+	material.set_shader_parameter(&"shape", 1 if ring else 0)
+	material.set_shader_parameter(&"tint", color)
+	return material
+
+
+## A line of light across the field, `length` yards from wall to wall.
+func _add_line(parent: Node3D, length: float, color: Color) -> MeshInstance3D:
+	var strip: PlaneMesh = PlaneMesh.new()
+	strip.size = Vector2(MARKER_WIDTH, length)
+	var material: ShaderMaterial = glow_material(false, color)
+	material.set_shader_parameter(&"length_yards", length)
+	material.set_shader_parameter(&"pulse_speed", 2.5)
+	material.set_shader_parameter(&"pulse_depth", 0.12)
 	var instance: MeshInstance3D = MeshInstance3D.new()
-	instance.mesh = mesh
+	instance.mesh = strip
 	instance.material_override = material
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	instance.position = center
+	instance.position = Vector3(0.0, 0.03, 0.0)
 	parent.add_child(instance)
 	return instance
 

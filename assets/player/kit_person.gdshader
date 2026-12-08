@@ -37,6 +37,12 @@ uniform vec3 front_number = vec3(0.6, 0.06, 0.045);
 uniform vec3 back_number = vec3(0.585, 0.07, 0.052);
 uniform vec3 back_name = vec3(0.672, 0.095, 0.026);
 
+// The light a body catches along its edge, which lifts it off the crowd
+// behind it: stronger at night, under the lights (the `night` global, see
+// MatchLook).
+uniform float rim = 0.3;
+global uniform float night;
+
 #include "stains.gdshaderinc"
 
 varying vec4 rest;
@@ -85,4 +91,6 @@ void fragment() {
 	ROUGHNESS = rough;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = 0.8;
+	RIM = rim * (1.0 + night);
+	RIM_TINT = 0.5;
 }

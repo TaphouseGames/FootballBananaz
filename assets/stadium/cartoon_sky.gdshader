@@ -19,6 +19,8 @@ uniform float cloud_columns = 20.0;
 uniform float cloud_speed = 0.02;
 /// Width of the sun, as a share of the sky.
 uniform float sun_size : hint_range(0.0, 0.3) = 0.06;
+/// How strongly the stars show (0 by day, 1 at night: see MatchLook).
+uniform float stars : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
@@ -80,6 +82,15 @@ void sky() {
 	color = mix(color, ground_color, smoothstep(0.0, -0.06, up));
 
 	if (!AT_CUBEMAP_PASS && up > 0.0) {
+		if (stars > 0.0) {
+			// A star in one cell in a few hundred of a grid laid over the sky,
+			// each with a brightness of its own, fainter toward the horizon.
+			vec3 at = EYEDIR * 90.0;
+			vec3 cell = floor(at);
+			float seed = hash(cell.xy + cell.z * 17.3);
+			float spot = 1.0 - smoothstep(0.0, 0.35, length(fract(at) - 0.5));
+			color += vec3(0.85, 0.9, 1.0) * step(0.994, seed) * spot * stars * smoothstep(0.05, 0.4, up) * (0.4 + 0.6 * hash(cell.yz + 3.1));
+		}
 		if (LIGHT0_ENABLED) {
 			float to_sun = distance(EYEDIR, LIGHT0_DIRECTION);
 			color = mix(color, sun_color, 0.35 * smoothstep(sun_size * 3.0, sun_size, to_sun));

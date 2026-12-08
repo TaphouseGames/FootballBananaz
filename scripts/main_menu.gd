@@ -7,8 +7,8 @@ extends Node3D
 ## the stats and the way into the person's next game. Exhibition brings up the
 ## team select, where the person picks the two teams of the league and their
 ## own side, and which fades to a match that counts for nothing and its intro;
-## Exit quits, Options does nothing yet. Back from a game of the season the
-## scene comes up on the season's screen.
+## Options brings up the options screen (OptionsScreen), Exit quits. Back from
+## a game of the season the scene comes up on the season's screen.
 ## Jim and Tony talk over all of it (MenuBooth).
 ## The buttons take the D-pad or stick and (A), the arrow keys and Enter, or
 ## the mouse, all through Godot's own ui_* actions.
@@ -61,6 +61,8 @@ var _warm_stage: int = 0
 var season_hub: SeasonHub
 ## Made the first time ONLINE is pressed.
 var online_lobby: OnlineLobby
+## Made the first time OPTIONS is pressed.
+var options_screen: OptionsScreen
 
 var _buttons: Control
 ## Held so the match does not have to be loaded a second time.
@@ -98,6 +100,11 @@ func _ready() -> void:
 		return
 	# From the first button on: whose gamepad is whose.
 	Controllers.of(get_tree())
+	Settings.load_saved()
+	Settings.apply_window()
+	Settings.apply_quality(get_viewport(), null)
+	# The menu's stadium stands in daylight, whatever the last match was.
+	MatchLook.set_shaders(false)
 	_build_field()
 	# The camera moves every frame, not every physics tick.
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -195,6 +202,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if online_lobby != null and online_lobby.visible:
 		return
+	if options_screen != null and options_screen.visible:
+		return
 	var focused: Button = get_viewport().gui_get_focus_owner() as Button
 	if focused != null:
 		get_viewport().set_input_as_handled()
@@ -251,6 +260,7 @@ func _start_season_match() -> void:
 	if _starting or fixture.is_empty():
 		return
 	Game.season_match = true
+	Game.night = MatchLook.season_night(season.current_round(), season.league_index(fixture[0]), season.league_index(fixture[1]))
 	_launch(0 if fixture[0] == season.user_team else 1, PackedInt32Array([season.league_index(fixture[0]), season.league_index(fixture[1])]))
 
 
@@ -337,6 +347,7 @@ func _start_match(team: int) -> void:
 	if _starting:
 		return
 	Game.season_match = false
+	Game.night = team_select.night
 	_launch(team, PackedInt32Array(team_select.picks), team_select.versus)
 
 
@@ -390,17 +401,36 @@ func _start_online(address: String, port: int, match_pass: String, team: int) ->
 	_starting = true
 	_play(CONFIRM_SOUND)
 	Game.season_match = false
+	# Both machines of an online match show it by day.
+	Game.night = false
 	NetPlay.next = {"address": address, "port": port, "pass": match_pass, "team": team}
 	_fade_music()
 	ScreenFade.of(get_tree()).change_scene(ONLINE_SCENE)
 
 
-## Nothing to set yet.
+## On to the options screen, in place of the buttons.
 func _on_options() -> void:
-	if _leaving:
+	if _starting or _leaving:
 		return
 	_play(CONFIRM_SOUND)
 	booth.react(&"options_pick")
+	if options_screen == null:
+		options_screen = OptionsScreen.new()
+		options_screen.setup(_font)
+		options_screen.closed.connect(_on_options_closed)
+		options_screen.moved.connect(_play.bind(MOVE_SOUND))
+		ui.add_child(options_screen)
+	ScreenFade.pop(_buttons, false)
+	options_screen.open()
+	ScreenFade.pop(options_screen, true)
+
+
+## Back to the buttons. OPTIONS taking the focus makes the sound.
+func _on_options_closed() -> void:
+	booth.react(&"back")
+	options_screen.close()
+	ScreenFade.pop(_buttons, true)
+	options_button.grab_focus()
 
 
 ## The booth signs off, briefly, and the game quits. A second press quits at once.

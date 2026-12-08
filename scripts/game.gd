@@ -33,6 +33,8 @@ static var team_picks: PackedInt32Array = PackedInt32Array([-1, -1])
 ## the final whistle, the booth tells its stories and talks about the table,
 ## and the way out leads back to the season. The season's screen sets it.
 static var season_match: bool = false
+## The match about to start is played at night, under the lights (MatchLook).
+static var night: bool = false
 ## What this match is to the network. NetServer sets it.
 static var net_mode: NetMode = NetMode.OFFLINE
 ## On the server: the buttons of each person, by seat, as the network brings them.
@@ -127,6 +129,8 @@ var hold_camera_side: bool = false
 func _ready() -> void:
 	# Done already when the match was started from the menu.
 	SpeechBubble.warm()
+	Settings.load_saved()
+	Settings.apply_quality(get_viewport(), ($WorldEnvironment as WorldEnvironment).environment)
 	if season() != null:
 		season_round = season().current_round()
 	if two_players:
@@ -144,6 +148,7 @@ func _ready() -> void:
 	away.setup(tuning, home)
 	stat_book.setup(home, away)
 	field.setup(tuning, home, away)
+	MatchLook.apply(self)
 	field.fx.bled.connect(_on_bled)
 	field.fx.sounded.connect(func(sound: StringName, volume: float) -> void: audio.play(sound, volume))
 	ball.bounced.connect(func(strength: float) -> void: field.fx.pop(&"bounce", ball.position, Vector3.ZERO, strength, null))

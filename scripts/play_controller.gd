@@ -3643,6 +3643,7 @@ func _attempt_tackle(tackler: Player, carrier: Player, big_hit: bool) -> void:
 		game.add_stat(&"drags")
 		game.audio.play(&"tackle", 0.7)
 		game.impact(tuning.shove_shake * 0.6, 0.4)
+		game.field.fx.pop(&"hit", carrier.position, dir, 0.3, null)
 		game.rumble.play_for(&"drag", carrier, tackler)
 	else:
 		_finish_tackle(carrier, dir, kind, tackler, big_hit)
@@ -3969,6 +3970,7 @@ func _break_tackle(tackler: Player, carrier: Player, dir: Vector3, move: StringN
 	game.audio.play(&"body_fall", 0.6)
 	game.audio.crowd_react(carrier.team, 0.3)
 	game.impact(tuning.shove_shake * 0.6, 0.4)
+	game.field.fx.pop(&"break", carrier.position, carrier.velocity, 1.0, null)
 	# Running a man over is the hardest of them.
 	var trucked: bool = move == &"truck"
 	game.rumble.play_for(&"broken_tackle", carrier, tackler, 1.4 if trucked else 1.0)
@@ -4029,6 +4031,7 @@ func _stuff_dive(diver: Player, blocker: Player, dir: Vector3) -> void:
 	game.audio.play(&"body_fall", 0.6)
 	if diver.human != null or blocker.human != null:
 		game.impact(tuning.shove_shake * 0.6, 0.4)
+	game.field.fx.pop(&"hit", diver.position, dir, 0.5, null)
 	game.rumble.play_mine(&"stuffed", diver, blocker)
 
 
@@ -4057,6 +4060,7 @@ func _knock_over(attacker: Player, victim: Player, dir: Vector3) -> void:
 		game.rumble.play_mine(&"knockdown", attacker, victim)
 	else:
 		game.impact(tuning.shove_shake * 0.3, 0.0)
+		game.field.fx.pop(&"scuffle", victim.position, dir, 1.0, null)
 
 
 ## A blocker in contact with an opponent slows him down until he sheds the block.

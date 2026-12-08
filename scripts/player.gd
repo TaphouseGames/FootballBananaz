@@ -64,6 +64,12 @@ const DANCE_PROMPT_LINGER: float = 0.45
 ## cloth (true) or the green jersey (false). Set per model in the player scene.
 @export var grey_kit: bool = false
 
+## The ring of light under a person's player: its outer radius in yards, and
+## its inner and outer edge as shares of half its quad (see the ControlRing of
+## player.tscn and ground_glow.gdshader).
+const RING_RADIUS: float = 1.05
+const RING_EDGES: Vector2 = Vector2(0.7, 0.91)
+
 var team: Team
 ## The person controlling him right now (see HumanController.set_controlled), or
 ## null: he runs on his brain.
@@ -269,9 +275,8 @@ func setup(p_team: Team, p_index: int, p_tuning: Tuning, p_ratings: PlayerRating
 	_setup_model()
 	# The ring under a person's player is in their team's colour. A material of
 	# his own: the scene's is shared by every player.
-	var ring: StandardMaterial3D = StandardMaterial3D.new()
-	ring.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring.albedo_color = team.marker_color()
+	var ring: ShaderMaterial = Field.glow_material(true, team.marker_color())
+	ring.set_shader_parameter(&"ring_edges", RING_EDGES)
 	control_ring.set_surface_override_material(0, ring)
 	set_controlled(false)
 	set_pass_icon("", Color.WHITE)
@@ -458,8 +463,7 @@ func _place_name_tag() -> void:
 	if flat.length_squared() < 0.0001 or absf(look.y) < 0.15:
 		_name_tag.position = control_ring.position
 		return
-	var ring: TorusMesh = control_ring.mesh as TorusMesh
-	var ahead: float = (ring.outer_radius if ring != null else 1.05) + (NAME_TAG_DROP + NAME_TAG_HEIGHT) / absf(look.y)
+	var ahead: float = RING_RADIUS + (NAME_TAG_DROP + NAME_TAG_HEIGHT) / absf(look.y)
 	var centre: Vector3 = global_position + control_ring.position
 	var spot: Vector3 = centre - flat.normalized() * ahead
 	# Toward the camera's own line of sight is only straight down the screen in

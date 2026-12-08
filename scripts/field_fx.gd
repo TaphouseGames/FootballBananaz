@@ -36,6 +36,13 @@ const BITS_POOL: int = 8
 const STREAK_POOL: int = 8
 const POP_POOL: int = 6
 const RING_POOL: int = 6
+## A hit this hard or harder (pop()'s `force`) also shows a burst of light
+## where the bodies meet: how many of those there can be at once, how long one
+## lasts and how wide it is, in yards.
+const SPARK_FORCE: float = 0.9
+const SPARK_POOL: int = 4
+const SPARK_TIME: float = 0.12
+const SPARK_SIZE: float = 1.3
 ## A score: the end zone lights up for this long, this strongly at most, and
 ## the tubes on the wall behind it send up their shells.
 const FLASH_TIME: float = 1.1
@@ -67,6 +74,9 @@ const SMOKE_COLOR: Color = Color(0.8, 0.8, 0.83)
 ## The second colour of the fireworks, beside the scoring team's: white-hot,
 ## which shows against the crowd in daylight.
 const SPARK_COLOR: Color = Color(1.0, 0.98, 0.88)
+## How many times brighter than white paper a firework's light is drawn: over
+## the match's glow threshold (see the Environment in main.tscn), so it blooms.
+const SPARK_GAIN: float = 2.2
 ## Distance run on turbo between wisps of dust, and in a burst through the hole
 ## between streaks.
 const TRAIL_STRIDE: float = 1.2
@@ -106,6 +116,8 @@ signal sounded(sound: StringName, volume: float)
 var tuning: Tuning
 ## The paint of the end zones at x below 0 and beyond the far goal line: their
 ## dust is that colour (Field.setup).
+## The match is played at night (MatchLook): set before the first effect is made.
+var night: bool = false
 var left_color: Color = DUST_COLOR
 var right_color: Color = DUST_COLOR
 ## How often each move effect has been shown, by name: for the tests.
@@ -144,6 +156,7 @@ var _clouds: Array[CPUParticles3D] = []
 var _bits: Array[CPUParticles3D] = []
 var _streaks: Array[CPUParticles3D] = []
 var _pops: Array[CPUParticles3D] = []
+var _hit_sparks: Array[CPUParticles3D] = []
 var _rings: Array[MeshInstance3D] = []
 var _next_ring: int = 0
 var _ring_age: PackedFloat32Array = PackedFloat32Array()
@@ -284,7 +297,7 @@ func dust_showing() -> int:
 
 
 func _bursts() -> Array[CPUParticles3D]:
-	return _dust + _star_bursts + _puffs + _wisps + _clouds + _bits + _streaks + _pops + _comets + _fireworks + _rays + _glitter + _flashes + _smokes
+	return _dust + _star_bursts + _puffs + _wisps + _clouds + _bits + _streaks + _pops + _hit_sparks + _comets + _fireworks + _rays + _glitter + _flashes + _smokes
 
 
 ## How many cleat prints, scuffs and splats have been left so far (each stops
@@ -337,8 +350,9 @@ func dust_puff(pos: Vector3, dir: Vector3, force: float) -> void:
 
 ## Something that happens once in a play and is not a move of one player (those
 ## are seen for themselves: _watch()). `kind` says what: &"catch", &"pick",
-## &"hurdle", &"pancake", &"hit", &"score" (the end zone lights up and
-## fireworks go up at its corners), &"kick" or &"bounce". `dir` is the
+## &"hurdle", &"pancake", &"hit", &"break" (a tackle broken), &"scuffle" (two
+## of the CPU's men knocking each other about), &"score" (the end zone lights
+## up and fireworks go up at its corners), &"kick" or &"bounce". `dir` is the
 ## way it goes (flat; zero for none), `force` of 1 the usual size, and `team`
 ## whose colour a pick and a score are in.
 func pop(kind: StringName, pos: Vector3, dir: Vector3, force: float, team: Team) -> void:
@@ -364,9 +378,19 @@ func pop(kind: StringName, pos: Vector3, dir: Vector3, force: float, team: Team)
 			_puff(ground, Vector3.ZERO, 1.5, tint, true)
 			_bits_burst(ground, Vector3.ZERO, 1.0)
 			_ring(pos, 0.5, 3.0, 0.4, RING_COLOR, 0.0)
+			_spark(pos)
 		&"hit":
 			_puff(ground, along, 0.8 + 0.6 * force, tint)
 			_ring(pos, 0.5, lerpf(2.2, 4.4, clampf(force, 0.0, 1.0)), 0.4, RING_COLOR, 0.0)
+			if force >= SPARK_FORCE:
+				_spark(pos)
+		&"break":
+			# He is through: stars off the tackler, and air behind the carrier.
+			_stars(pos + Vector3(0.0, 1.1, 0.0), 1.0)
+			_streak(pos + Vector3(0.0, 1.0, 0.0), -along, 0.9)
+			_puff(ground, -along, 0.7, tint)
+		&"scuffle":
+			_wisp(ground, along, 0.9, tint)
 		&"score":
 			_puff(ground, Vector3.ZERO, 2.0, tint, true)
 			_puff(ground, Vector3.ZERO, 1.4, tint)
@@ -734,6 +758,12 @@ func _streak(pos: Vector3, dir: Vector3, force: float) -> void:
 
 
 ## A few stars popping out at `pos`.
+## The burst of light of a hard hit, at the height of a chest over `pos`.
+func _spark(pos: Vector3) -> void:
+	var spark: CPUParticles3D = _take(_hit_sparks, SPARK_POOL, _make_hit_spark)
+	_fire(spark, Vector3(pos.x, maxf(pos.y, 0.0) + 1.1, pos.z), Vector3.UP, 0.0, 0.0, 0.0)
+
+
 func _stars(pos: Vector3, force: float) -> void:
 	var stars: CPUParticles3D = _take(_pops, POP_POOL, _make_pop)
 	_fire(stars, pos, Vector3.UP, 180.0, 1.5 * force, 3.5 * force)
@@ -935,8 +965,9 @@ func _make_streak() -> CPUParticles3D:
 	return streak
 
 
-## Sparks for the fireworks of a touchdown. Not added to what is behind them:
-## in daylight, against a bright crowd, that shows as nothing.
+## Sparks for the fireworks of a touchdown. Not added to what is behind them
+## by day: in daylight, against a bright crowd, that shows as nothing. At
+## `night` they are, as light is against the dark.
 func _make_sparks(amount: int, lifetime: float, size: float) -> CPUParticles3D:
 	var spot: QuadMesh = QuadMesh.new()
 	spot.size = Vector2(size, size)
@@ -957,6 +988,9 @@ func _make_sparks(amount: int, lifetime: float, size: float) -> CPUParticles3D:
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.albedo_texture = glow
+	material.albedo_color = Color(SPARK_GAIN, SPARK_GAIN, SPARK_GAIN)
+	if night:
+		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.billboard_keep_scale = true
 	material.render_priority = 2
@@ -1005,7 +1039,8 @@ func _make_comet() -> CPUParticles3D:
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glow.albedo_texture = _spot_texture(0.45)
-	glow.albedo_color = Color(1.0, 0.97, 0.85)
+	glow.albedo_color = Color(1.0, 0.97, 0.85) * SPARK_GAIN
+	glow.albedo_color.a = 1.0
 	glow.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	glow.render_priority = 2
 	var dot: QuadMesh = QuadMesh.new()
@@ -1045,6 +1080,9 @@ func _make_rays() -> CPUParticles3D:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
+	material.albedo_color = Color(SPARK_GAIN, SPARK_GAIN, SPARK_GAIN)
+	if night:
+		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	material.render_priority = 2
 	var thin: Curve = Curve.new()
 	thin.add_point(Vector2(0.0, 1.0))
@@ -1079,6 +1117,36 @@ func _make_flash() -> CPUParticles3D:
 	var flash: CPUParticles3D = _make_sparks(1, 0.16, 4.5)
 	flash.gravity = Vector3.ZERO
 	return flash
+
+
+## The burst of light of a hard hit: one spot, bright enough to bloom, that
+## is there and gone.
+func _make_hit_spark() -> CPUParticles3D:
+	var spot: QuadMesh = QuadMesh.new()
+	spot.size = Vector2(SPARK_SIZE, SPARK_SIZE)
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.vertex_color_use_as_albedo = true
+	material.albedo_texture = _spot_texture(0.08)
+	material.albedo_color = Color(SPARK_GAIN, SPARK_GAIN, SPARK_GAIN)
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	material.no_depth_test = true
+	material.render_priority = 2
+	var fade: Gradient = Gradient.new()
+	fade.set_color(0, Color(1.0, 1.0, 1.0, 0.36))
+	fade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	var swell: Curve = Curve.new()
+	swell.add_point(Vector2(0.0, 0.5))
+	swell.add_point(Vector2(1.0, 1.0))
+	var spark: CPUParticles3D = _make_burst(spot, material, 1, SPARK_TIME)
+	spark.gravity = Vector3.ZERO
+	spark.scale_amount_curve = swell
+	spark.color_ramp = fade
+	spark.color = SPARK_COLOR
+	return spark
 
 
 ## What a shell leaves hanging in the air: soft grey puffs that swell, drift

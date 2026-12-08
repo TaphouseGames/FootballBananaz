@@ -13,6 +13,8 @@ uniform vec2 sign_grid = vec2(4.0, 4.0);
 // A sign is paper in the sun: brighter than the people round it.
 uniform float sign_dim = 0.9;
 uniform float self_lit = 0.4;
+// 1 at night (MatchLook): as for the fans who hold them.
+global uniform float night;
 uniform vec3 back_color : source_color = vec3(0.55, 0.5, 0.42);
 
 varying vec2 cell_uv;
@@ -34,6 +36,6 @@ void vertex() {
 void fragment() {
 	vec3 colour = FRONT_FACING ? texture(sign_atlas, cell_uv).rgb * sign_dim : back_color * 0.6;
 	ALBEDO = colour * (1.0 - self_lit);
-	EMISSION = colour * self_lit;
+	EMISSION = colour * self_lit * mix(1.0, 0.3, night);
 	ROUGHNESS = 1.0;
 }

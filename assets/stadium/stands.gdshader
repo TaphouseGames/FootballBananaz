@@ -15,6 +15,8 @@ uniform float joint = 3.5;
 // How dark the corners are, and how much an ad board glows.
 uniform float corner_shade = 0.4;
 uniform float board_glow = 0.3;
+// 1 at night (MatchLook): the boards are lit from inside and shine.
+global uniform float night;
 
 varying vec3 world_pos;
 varying float lying;
@@ -70,7 +72,7 @@ void fragment() {
 		spec = 0.5;
 	} else if (finish == 4) {
 		color *= 0.9 + 0.12 * big;
-		glow = color * board_glow;
+		glow = color * board_glow * (1.0 + 5.0 * night);
 		rough = 0.22;
 		spec = 0.6;
 	} else {

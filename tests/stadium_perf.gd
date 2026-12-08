@@ -4,7 +4,10 @@ extends SceneTree
 ## the stadium on and off. Needs a window (no --headless), since headless does
 ## not render. V-sync is switched off for the run.
 ##
-## Run:  godot --path . --resolution 1280x720 --script res://tests/stadium_perf.gd -- [stadium=on|off|both] [seconds=3] [stop=jumbotron]
+## Run:  godot --path . --resolution 1280x720 --script res://tests/stadium_perf.gd -- [stadium=on|off|both] [seconds=3] [stop=jumbotron] [size=1280x720] [quality=low|medium|high] [night] [off=ssao,glow,grade,blend,soft]
+## off= switches passes of the Environment off, to see what each costs.
+## A debug run opens full screen whatever --resolution says: size= makes it a
+## window of that size.
 
 ## Seconds at each stop before measuring starts (shaders, streaming).
 const SETTLE: float = 0.7
@@ -14,6 +17,7 @@ var _seconds: float = 3.0
 ## Measure one stop only, looking straight at a jumbotron (stop=jumbotron).
 var _only_jumbotron: bool = false
 var _settle: float = SETTLE
+var _off: PackedStringArray = PackedStringArray()
 var _game: Game
 var _stops: Array = []
 var _stop: int = -1
@@ -28,7 +32,16 @@ var _primitives: int = 0
 
 
 func _initialize() -> void:
+	# Not the person's own setting: MEDIUM unless quality= says otherwise.
+	Settings.use(Settings.Quality.MEDIUM)
+	Game.night = false
 	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("quality="):
+			Settings.use(maxi(Settings.QUALITY_NAMES.find(arg.trim_prefix("quality=").to_upper()), 0) as Settings.Quality)
+		elif arg == "night":
+			Game.night = true
+		elif arg.begins_with("off="):
+			_off = arg.trim_prefix("off=").split(",")
 		if arg == "stadium=on":
 			_modes = [true]
 		elif arg == "stadium=off":
@@ -38,6 +51,11 @@ func _initialize() -> void:
 			# the first seconds of a match (shaders, the signs' bake).
 			_only_jumbotron = true
 			_settle = 6.0
+		elif arg.begins_with("size="):
+			var parts: PackedStringArray = arg.trim_prefix("size=").split("x")
+			if parts.size() == 2:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+				DisplayServer.window_set_size(Vector2i(int(parts[0]), int(parts[1])))
 		elif arg.begins_with("seconds="):
 			_seconds = float(arg.trim_prefix("seconds="))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -55,6 +73,17 @@ func _open() -> void:
 	_game.tuning.stadium_enabled = _modes[0]
 	_game.tuning.audio_enabled = false
 	root.add_child(_game)
+	var environment: Environment = (_game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
+	if _off.has("ssao"):
+		environment.ssao_enabled = false
+	if _off.has("glow"):
+		environment.glow_enabled = false
+	if _off.has("grade"):
+		environment.adjustment_enabled = false
+	if _off.has("blend"):
+		(_game.get_node(^"Sun") as DirectionalLight3D).directional_shadow_blend_splits = false
+	if _off.has("soft"):
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	var t: Tuning = _game.tuning
 	var length: float = t.field_length
 	# [eye, aim]: the game camera's own height and distance, from behind a
@@ -116,8 +145,8 @@ func _finish_mode() -> bool:
 	if _game.field.stadium != null:
 		fans = _game.field.stadium.fan_count
 	var median: float = sorted[sorted.size() / 2] if not sorted.is_empty() else 0.0
-	_results.append("stadium %s  %dx%d  mean %.2f ms (%.0f fps)  median %.2f ms  99th %.2f ms  most draw calls %d  most primitives %d  fans %d" % [
-		"on " if _modes[0] else "off", size.x, size.y, mean, 1000.0 / maxf(mean, 0.001), median, worst,
+	_results.append("%s %s  stadium %s  %dx%d  mean %.2f ms (%.0f fps)  median %.2f ms  99th %.2f ms  most draw calls %d  most primitives %d  fans %d" % [
+		Settings.QUALITY_NAMES[Settings.quality], "night" if Game.night else "day", "on " if _modes[0] else "off", size.x, size.y, mean, 1000.0 / maxf(mean, 0.001), median, worst,
 		_draws, _primitives, fans])
 	_modes.remove_at(0)
 	if not _modes.is_empty():

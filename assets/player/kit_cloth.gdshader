@@ -52,6 +52,12 @@ uniform vec2 leak_span = vec2(0.3, 0.78);
 uniform vec3 cloth_lag = vec3(0.0);
 uniform float cloth_flutter = 0.0;
 
+// The light a body catches along its edge, which lifts it off the crowd
+// behind it: stronger at night, under the lights (the `night` global, see
+// MatchLook).
+uniform float rim = 0.3;
+global uniform float night;
+
 #include "stains.gdshaderinc"
 
 varying vec4 rest;
@@ -102,6 +108,8 @@ void fragment() {
 		ROUGHNESS = rough;
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 		NORMAL_MAP_DEPTH = 0.8;
+		RIM = rim * (1.0 + night);
+		RIM_TINT = 0.5;
 		if (leak_check > 0 && rest.z > leak_span.x && rest.z < leak_span.y) {
 			float most = max(base.r, max(base.g, base.b));
 			float least = min(base.r, min(base.g, base.b));
@@ -156,7 +164,7 @@ void fragment() {
 		ALBEDO = color;
 		ROUGHNESS = rough;
 		// The soft light cloth catches at its edges.
-		RIM = 0.1;
+		RIM = rim * (1.0 + night);
 		RIM_TINT = 0.8;
 		if (!FRONT_FACING) {
 			// The inside of a sleeve or a leg: in shadow.

@@ -202,8 +202,8 @@ func _plan_match() -> void:
 			if person.controlled == null:
 				continue
 			var ring: MeshInstance3D = person.controlled.control_ring
-			var paint: StandardMaterial3D = ring.get_surface_override_material(0) as StandardMaterial3D
-			_expect(ring.visible and paint != null and paint.albedo_color.is_equal_approx(person.team.marker_color()), "the ring under %s's player is not in their colour" % person.team.short_name)
+			var paint: ShaderMaterial = ring.get_surface_override_material(0) as ShaderMaterial
+			_expect(ring.visible and paint != null and (paint.get_shader_parameter(&"tint") as Color).is_equal_approx(person.team.marker_color()), "the ring under %s's player is not in their colour" % person.team.short_name)
 		_expect(not _game.home.marker_color().is_equal_approx(_game.away.marker_color()), "both teams have the same colour: the rings cannot be told apart")
 		# Both hold the left trigger and push up: both plays are on the field.
 		for action: StringName in [&"p1_reveal_play", &"p1_move_up", &"p2_reveal_play", &"p2_move_up"]:

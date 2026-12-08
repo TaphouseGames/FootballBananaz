@@ -65,12 +65,24 @@ func _setup_model() -> void:
 	pass_icon.position.y = size.y + 1.0
 	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		_meshes.append(node as MeshInstance3D)
+		_light_edges(node as MeshInstance3D)
 	var found: Array[Node] = holder.find_children("*", "AnimationPlayer", true, false)
 	if found.is_empty():
 		return
 	_clips = found[0] as AnimationPlayer
 	for clip: StringName in _clips.get_animation_list():
 		_clips.get_animation(clip).loop_mode = Animation.LOOP_NONE if ONE_SHOT.has(String(clip)) else Animation.LOOP_LINEAR
+
+
+## The light along its edge that the footballers have too (the kit shaders'
+## `rim`), on the model's own materials.
+func _light_edges(mesh: MeshInstance3D) -> void:
+	for surface: int in mesh.get_surface_override_material_count():
+		var material: BaseMaterial3D = mesh.get_active_material(surface) as BaseMaterial3D
+		if material != null:
+			material.rim_enabled = true
+			material.rim = 0.3
+			material.rim_tint = 0.5
 
 
 func ball_anchor() -> Vector3:

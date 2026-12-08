@@ -1,6 +1,7 @@
 extends SceneTree
 ## Check of the main menu and the team select behind EXHIBITION: the four
-## buttons are there with Season chosen, Options leaves the menu up, Start brings
+## buttons are there with Season chosen, Options brings up the options screen
+## (a line changes, back writes it down and returns to the buttons), Start brings
 ## up the team select, (B) goes back, the D-pad slides the controller from side
 ## to side, up and down change the team on the controller's side without ever
 ## showing the other side's, and (A) on a team loads the match with the person
@@ -30,6 +31,10 @@ func _initialize() -> void:
 	# No season of the person's own gets in the way, or is touched.
 	Season.save_path = "user://menu_check_season.cfg"
 	Season.clear()
+	# Nor the person's own settings.
+	Settings.save_path = "user://menu_check_settings.cfg"
+	DirAccess.remove_absolute(Settings.save_path)
+	Settings.read()
 	var scene: PackedScene = load("res://scenes/main_menu.tscn")
 	_menu = scene.instantiate() as MainMenu
 	root.add_child(_menu)
@@ -59,6 +64,20 @@ func _tick() -> void:
 			_menu.options_button.pressed.emit()
 			if current_scene != _menu or (_menu.team_select != null and _menu.team_select.visible):
 				_failures.append("OPTIONS left the menu")
+			if _menu.options_screen == null or not _menu.options_screen.is_open:
+				_failures.append("OPTIONS did not bring up the options screen")
+			else:
+				var before: Settings.Quality = Settings.quality
+				_menu.options_screen.change(1)
+				if Settings.quality == before:
+					_failures.append("changing GRAPHICS on the options screen changed nothing")
+				_menu.options_screen.closed.emit()
+				if _menu.options_screen.is_open:
+					_failures.append("back did not close the options screen")
+				var kept: Settings.Quality = Settings.quality
+				Settings.read()
+				if Settings.quality != kept:
+					_failures.append("the options screen did not write the setting down")
 			# The real thing: (A) on the gamepad with EXHIBITION in focus.
 			_menu.start_button.grab_focus()
 			_press(JOY_BUTTON_A)
@@ -132,6 +151,10 @@ func _tick() -> void:
 			_expect_select(1, "back on the right")
 			_expect_mascots("back on the right")
 			_save("_select")
+			# (Y) makes it a night game, and the match is told.
+			if _menu.team_select.night:
+				_failures.append("the team select opens on a night game")
+			_press(JOY_BUTTON_Y)
 			_press(JOY_BUTTON_A)
 			_pressed_at = _frame
 
@@ -146,6 +169,8 @@ func _wait_for_match() -> void:
 		var game: Game = current_scene as Game
 		if Game.human_side != 1:
 			_failures.append("Game.human_side is %d, not 1" % Game.human_side)
+		if not Game.night:
+			_failures.append("(Y) on the team select did not make it a night game")
 		if game.human.team != game.away:
 			_failures.append("the person is not on the away team")
 		var league: League = game.league
@@ -160,6 +185,7 @@ func _wait_for_match() -> void:
 	if loaded and (current_scene as Game).audio.story_on:
 		_failures.append("the booth tells its story in an exhibition match")
 	Game.human_side = -1
+	Game.night = false
 	Game.team_picks = PackedInt32Array([-1, -1])
 	process_frame.disconnect(_tick)
 	for failure: String in _failures:

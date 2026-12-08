@@ -151,7 +151,7 @@ func _check_pops() -> void:
 	_stage()
 	_fx.settle()
 	_fx.fired.clear()
-	var kinds: Array[StringName] = [&"catch", &"pick", &"hurdle", &"pancake", &"hit", &"score", &"kick", &"bounce"]
+	var kinds: Array[StringName] = [&"catch", &"pick", &"hurdle", &"pancake", &"hit", &"break", &"scuffle", &"score", &"kick", &"bounce"]
 	for kind: StringName in kinds:
 		var before: int = _fx.dust_showing()
 		_fx.pop(kind, SPOT + Vector3(0.0, 1.2, 0.0), Vector3.RIGHT, 1.0, _game.home)

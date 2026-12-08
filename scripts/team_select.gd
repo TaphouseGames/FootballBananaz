@@ -24,6 +24,7 @@ signal side_changed
 signal team_changed
 
 const SCRIM_COLOR: Color = Color(0.02, 0.04, 0.1, 0.72)
+const NIGHT_COLOR: Color = Color(0.62, 0.78, 1.0)
 const PANEL_COLOR: Color = Color(0.04, 0.08, 0.2, 0.94)
 const SLOT_COLOR: Color = Color(1.0, 1.0, 1.0, 0.07)
 const CPU_COLOR: Color = Color(0.5, 0.54, 0.62)
@@ -95,6 +96,9 @@ var mascot_names: PackedStringArray = PackedStringArray()
 var mascot_clips: PackedStringArray = PackedStringArray()
 ## Per panel: the names of the players standing on it, from the left.
 var cast_names: Array[PackedStringArray] = []
+## The match is to be played at night, under the lights ((Y) changes it). Kept
+## from one visit to the screen to the next.
+var night: bool = false
 
 var _font: SystemFont
 var _teams: Array[TeamData] = []
@@ -120,6 +124,8 @@ var _cast_teams: Array[TeamData] = []
 ## Player one's controller and player two's.
 var _icons: Array[ControllerIcon] = []
 var _choose_hint: Label
+## DAY GAME or NIGHT GAME, under the VS.
+var _time_label: Label
 var _start_hint: PromptLine
 var _join_hint: PromptLine
 var _slides: Array[Tween] = [null, null]
@@ -210,6 +216,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cycle(seat, -1)
 	elif _pressed(event, &"ui_down"):
 		_cycle(seat, 1)
+	elif _is_time_button(event):
+		toggle_night()
 	elif event.is_action_pressed(&"confirm") or event.is_action_pressed(&"ui_accept"):
 		_confirm(seat)
 	elif event.is_action_pressed(&"back") or event.is_action_pressed(&"ui_cancel"):
@@ -307,6 +315,27 @@ func _move_to(seat: int, to: int) -> void:
 	_refresh(true)
 	moved.emit()
 	side_changed.emit()
+
+
+## (Y) on a gamepad, or N on the keyboard: day or night.
+func _is_time_button(event: InputEvent) -> bool:
+	var button: InputEventJoypadButton = event as InputEventJoypadButton
+	if button != null:
+		return button.pressed and button.button_index == JOY_BUTTON_Y
+	var key: InputEventKey = event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_N
+
+
+## From a day game to a night game, or back. Either person may.
+func toggle_night() -> void:
+	night = not night
+	_show_time()
+	moved.emit()
+
+
+func _show_time() -> void:
+	_time_label.text = "NIGHT GAME" if night else "DAY GAME"
+	_time_label.add_theme_color_override(&"font_color", NIGHT_COLOR if night else MainMenu.GOLD)
 
 
 ## The next team (`by` +1) or the one before (-1) on the side the controller
@@ -437,6 +466,11 @@ func _build_board() -> Control:
 	versus.position = Vector2(PANEL_SIZE.x, 30.0)
 	versus.size = Vector2(BOARD_SIZE.x - PANEL_SIZE.x * 2.0, 100.0)
 	board.add_child(versus)
+	_time_label = _label("", 26, MainMenu.GOLD, 8)
+	_time_label.position = Vector2(PANEL_SIZE.x, 122.0)
+	_time_label.size = Vector2(BOARD_SIZE.x - PANEL_SIZE.x * 2.0, 34.0)
+	board.add_child(_time_label)
+	_show_time()
 
 	# A place for each controller under each team and in the middle.
 	for x: float in SLOT_X:
@@ -679,6 +713,7 @@ func _build_hints() -> Control:
 	_start_hint = _prompt("(A)  START", 22, Color.WHITE)
 	row.add_child(_choose_hint)
 	row.add_child(_label("UP / DOWN  CHANGE TEAM", 22, Color.WHITE, 6))
+	row.add_child(_prompt("(Y)  DAY / NIGHT", 22, Color.WHITE))
 	row.add_child(_start_hint)
 	row.add_child(_prompt("(B)  BACK", 22, Color.WHITE))
 	var column: VBoxContainer = VBoxContainer.new()

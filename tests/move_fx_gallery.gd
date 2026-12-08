@@ -16,7 +16,7 @@ const GROUNDS: Dictionary[String, Vector3] = {
 const EVERYWHERE: Array[String] = ["land", "spin", "dive_land", "score", "pancake", "flash", "launch", "fireworks", "smoke", "try", "tubes"]
 const SHOTS: Array[String] = [
 	"jump", "land", "spin", "juke", "cut", "dive", "dive_land", "stiff_arm", "shove", "turbo", "burst", "body",
-	"catch", "pick", "hurdle", "pancake", "hit", "score", "kick", "bounce", "flash", "launch", "fireworks", "smoke", "try", "tubes",
+	"catch", "pick", "hurdle", "pancake", "hit", "break", "scuffle", "score", "kick", "bounce", "flash", "launch", "fireworks", "smoke", "try", "tubes",
 ]
 
 var _out_dir: String = "user://move_fx_gallery"
