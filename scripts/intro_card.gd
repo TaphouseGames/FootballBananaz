@@ -168,7 +168,7 @@ func _build_lower_third() -> void:
 	strip.add_theme_stylebox_override(&"panel", _flat(MainMenu.GOLD, MainMenu.GOLD, 0, 14.0, 2.0))
 	strip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var season: Season = game.season()
-	strip.add_child(_label(("TONIGHT'S MATCHUP" if Game.night else "TODAY'S MATCHUP") if season == null else season.round_name(game.season_round), 20, MainMenu.OUTLINE))
+	strip.add_child(_label(("TONIGHT'S MATCHUP" if game.conditions.is_night() else "TODAY'S MATCHUP") if season == null else season.round_name(game.season_round), 20, MainMenu.OUTLINE))
 	column.add_child(strip)
 
 	var panel: PanelContainer = PanelContainer.new()
@@ -194,7 +194,7 @@ func _build_lower_third() -> void:
 		pick = (pick + 1) % taglines.size()
 	_last_tagline = pick
 	# The lines are written for a night game.
-	var tagline: String = taglines[pick] if Game.night else taglines[pick].replace("TONIGHT", "TODAY")
+	var tagline: String = taglines[pick] if game.conditions.is_night() else taglines[pick].replace("TONIGHT", "TODAY")
 	body.add_child(_label(tagline, 22, Color(0.86, 0.9, 1.0)))
 	column.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
 	column.position += Vector2(MARGIN, -(BAR_HEIGHT + 22.0))

@@ -27,6 +27,8 @@ var _last: int = 0
 var _all: PackedFloat32Array = PackedFloat32Array()
 var _results: PackedStringArray = PackedStringArray()
 ## The busiest frame of the run.
+## The hour of the day the stadium is measured at.
+var _time: float = 13.0
 var _draws: int = 0
 var _primitives: int = 0
 
@@ -34,12 +36,13 @@ var _primitives: int = 0
 func _initialize() -> void:
 	# Not the person's own setting: MEDIUM unless quality= says otherwise.
 	Settings.use(Settings.Quality.MEDIUM)
-	Game.night = false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("quality="):
 			Settings.use(maxi(Settings.QUALITY_NAMES.find(arg.trim_prefix("quality=").to_upper()), 0) as Settings.Quality)
 		elif arg == "night":
-			Game.night = true
+			_time = 22.0
+		elif arg.begins_with("time="):
+			_time = arg.trim_prefix("time=").to_float()
 		elif arg.begins_with("off="):
 			_off = arg.trim_prefix("off=").split(",")
 		if arg == "stadium=on":
@@ -72,6 +75,7 @@ func _open() -> void:
 	_game.tuning = _game.tuning.duplicate() as Tuning
 	_game.tuning.stadium_enabled = _modes[0]
 	_game.tuning.audio_enabled = false
+	Game.start_conditions = Conditions.at(_time, true)
 	root.add_child(_game)
 	var environment: Environment = (_game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
 	if _off.has("ssao"):
@@ -146,7 +150,7 @@ func _finish_mode() -> bool:
 		fans = _game.field.stadium.fan_count
 	var median: float = sorted[sorted.size() / 2] if not sorted.is_empty() else 0.0
 	_results.append("%s %s  stadium %s  %dx%d  mean %.2f ms (%.0f fps)  median %.2f ms  99th %.2f ms  most draw calls %d  most primitives %d  fans %d" % [
-		Settings.QUALITY_NAMES[Settings.quality], "night" if Game.night else "day", "on " if _modes[0] else "off", size.x, size.y, mean, 1000.0 / maxf(mean, 0.001), median, worst,
+		Settings.QUALITY_NAMES[Settings.quality], "%04.1fh" % _time, "on " if _modes[0] else "off", size.x, size.y, mean, 1000.0 / maxf(mean, 0.001), median, worst,
 		_draws, _primitives, fans])
 	_modes.remove_at(0)
 	if not _modes.is_empty():

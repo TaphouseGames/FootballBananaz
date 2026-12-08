@@ -260,7 +260,7 @@ func _start_season_match() -> void:
 	if _starting or fixture.is_empty():
 		return
 	Game.season_match = true
-	Game.night = Conditions.for_fixture(season.current_round(), season.league_index(fixture[0]), season.league_index(fixture[1])).is_night()
+	Game.start_conditions = Conditions.for_fixture(season.current_round(), season.league_index(fixture[0]), season.league_index(fixture[1]))
 	_launch(0 if fixture[0] == season.user_team else 1, PackedInt32Array([season.league_index(fixture[0]), season.league_index(fixture[1])]))
 
 
@@ -347,7 +347,8 @@ func _start_match(team: int) -> void:
 	if _starting:
 		return
 	Game.season_match = false
-	Game.night = team_select.night
+	# The match rolls its own time of day.
+	Game.start_conditions = null
 	_launch(team, PackedInt32Array(team_select.picks), team_select.versus)
 
 
@@ -401,8 +402,6 @@ func _start_online(address: String, port: int, match_pass: String, team: int) ->
 	_starting = true
 	_play(CONFIRM_SOUND)
 	Game.season_match = false
-	# Both machines of an online match show it by day.
-	Game.night = false
 	NetPlay.next = {"address": address, "port": port, "pass": match_pass, "team": team}
 	_fade_music()
 	ScreenFade.of(get_tree()).change_scene(ONLINE_SCENE)

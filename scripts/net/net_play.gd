@@ -287,6 +287,9 @@ func _on_started(home_pick: int, away_pick: int) -> void:
 		_waiting.get_parent().queue_free()
 		_waiting = null
 	game = _scene.instantiate() as Game
+	# Both machines of an online match show it at one in the afternoon, the
+	# clock stopped, until the hour is sent from one to the other.
+	Game.start_conditions = Conditions.at(13.0, true)
 	add_child(game)
 	view = NetView.new()
 	add_child(view)

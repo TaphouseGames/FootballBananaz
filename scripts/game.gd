@@ -33,10 +33,17 @@ static var team_picks: PackedInt32Array = PackedInt32Array([-1, -1])
 ## the final whistle, the booth tells its stories and talks about the table,
 ## and the way out leads back to the season. The season's screen sets it.
 static var season_match: bool = false
-## The match about to start is played at night, under the lights (MatchLook).
-static var night: bool = false
-## The time of day the match is played at (MatchLook lights it by this).
+## What the match about to start is played in: its time of day. Nothing, and
+## the match rolls its own. Taken by the match as it starts, so that it does
+## not stay for the one after.
+## How far the clock of day moves before the match is lit again, in hours.
+const RELIGHT_HOURS: float = 0.005
+
+static var start_conditions: Conditions = null
+## The time of day as the match goes on (MatchLook lights it by this).
 var conditions: Conditions
+## The hour the match was last lit for.
+var _lit_at: float = -1.0
 ## What this match is to the network. NetServer sets it.
 static var net_mode: NetMode = NetMode.OFFLINE
 ## On the server: the buttons of each person, by seat, as the network brings them.
@@ -150,8 +157,14 @@ func _ready() -> void:
 	away.setup(tuning, home)
 	stat_book.setup(home, away)
 	field.setup(tuning, home, away)
-	conditions = Conditions.at(22.0 if night else 13.0, true)
-	MatchLook.apply(self)
+	conditions = start_conditions
+	start_conditions = null
+	if conditions == null:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.randomize()
+		conditions = Conditions.roll(rng)
+	conditions.hours_per_minute = tuning.day_hours_per_minute
+	light()
 	field.fx.bled.connect(_on_bled)
 	field.fx.sounded.connect(func(sound: StringName, volume: float) -> void: audio.play(sound, volume))
 	ball.bounced.connect(func(strength: float) -> void: field.fx.pop(&"bounce", ball.position, Vector3.ZERO, strength, null))
@@ -267,7 +280,19 @@ func _physics_process(delta: float) -> void:
 	camera_rig.follow(_camera_target(), _camera_facing(), delta, not play_controller.ball_dead)
 
 
+## Lights the match for the hour it is (MatchLook).
+func light() -> void:
+	_lit_at = conditions.time
+	MatchLook.apply(self)
+
+
 func _process(delta: float) -> void:
+	# The sun moves on. Lit again only once that shows: every change to the sky
+	# has what it lights worked out anew. A client is told the hour.
+	if net_mode != NetMode.CLIENT:
+		conditions.step(delta)
+	if absf(conditions.time - _lit_at) >= RELIGHT_HOURS:
+		light()
 	if _hit_stop_left > 0.0:
 		# delta is scaled by the hit-stop itself; count down in real time.
 		_hit_stop_left -= delta / maxf(Engine.time_scale, 0.0001) * base_time_scale

@@ -116,8 +116,18 @@ signal sounded(sound: StringName, volume: float)
 var tuning: Tuning
 ## The paint of the end zones at x below 0 and beyond the far goal line: their
 ## dust is that colour (Field.setup).
-## The match is played at night (MatchLook): set before the first effect is made.
-var night: bool = false
+## The match is played at night (MatchLook). It may become one while it is
+## played: the fireworks made by day are changed over.
+var night: bool = false:
+	set(to):
+		if to == night:
+			return
+		night = to
+		for material: StandardMaterial3D in _firework_materials:
+			material.blend_mode = _firework_blend()
+## The materials of the fireworks' sparks and rays, which are added to what is
+## behind them at night and not by day.
+var _firework_materials: Array[StandardMaterial3D] = []
 var left_color: Color = DUST_COLOR
 var right_color: Color = DUST_COLOR
 ## How often each move effect has been shown, by name: for the tests.
@@ -965,6 +975,10 @@ func _make_streak() -> CPUParticles3D:
 	return streak
 
 
+func _firework_blend() -> BaseMaterial3D.BlendMode:
+	return BaseMaterial3D.BLEND_MODE_ADD if night else BaseMaterial3D.BLEND_MODE_MIX
+
+
 ## Sparks for the fireworks of a touchdown. Not added to what is behind them
 ## by day: in daylight, against a bright crowd, that shows as nothing. At
 ## `night` they are, as light is against the dark.
@@ -989,8 +1003,8 @@ func _make_sparks(amount: int, lifetime: float, size: float) -> CPUParticles3D:
 	material.vertex_color_is_srgb = true
 	material.albedo_texture = glow
 	material.albedo_color = Color(SPARK_GAIN, SPARK_GAIN, SPARK_GAIN)
-	if night:
-		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.blend_mode = _firework_blend()
+	_firework_materials.append(material)
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.billboard_keep_scale = true
 	material.render_priority = 2
@@ -1081,8 +1095,8 @@ func _make_rays() -> CPUParticles3D:
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.albedo_color = Color(SPARK_GAIN, SPARK_GAIN, SPARK_GAIN)
-	if night:
-		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.blend_mode = _firework_blend()
+	_firework_materials.append(material)
 	material.render_priority = 2
 	var thin: Curve = Curve.new()
 	thin.add_point(Vector2(0.0, 1.0))

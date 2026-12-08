@@ -636,13 +636,13 @@ func surface_height(x: float, z: float) -> float:
 	return 0.0
 
 
-## Night or day (MatchLook): at night the lamps of the four towers shine, each
+## How much of a night it is, from 0 to 1 (MatchLook): at night the lamps of the four towers shine, each
 ## as one soft spot of light that blooms, and the jumbotrons' writing is
 ## brighter. The towers light nothing: the match's one light does that.
 func set_night(amount: float) -> void:
-	var on: bool = amount > 0.5
+	var on: bool = amount > 0.01
 	for label: Label3D in _score_labels:
-		label.modulate = Color(SCREEN_TEXT_COLOR.r, SCREEN_TEXT_COLOR.g, SCREEN_TEXT_COLOR.b) * (NIGHT_SCREEN_GAIN if on else 1.0)
+		label.modulate = Color(SCREEN_TEXT_COLOR.r, SCREEN_TEXT_COLOR.g, SCREEN_TEXT_COLOR.b) * lerpf(1.0, NIGHT_SCREEN_GAIN, amount)
 		label.modulate.a = 1.0
 	var towers: Node = find_child("LightTowers", true, false)
 	if towers == null:
@@ -654,6 +654,7 @@ func set_night(amount: float) -> void:
 			tower.add_child(halo)
 		if halo != null:
 			halo.visible = on
+			(halo.material_override as StandardMaterial3D).albedo_color = Color(LAMP_COLOR.r, LAMP_COLOR.g, LAMP_COLOR.b) * (LAMP_GAIN * amount)
 
 
 ## The light of a tower `height` yards tall, at its head.

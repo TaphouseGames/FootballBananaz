@@ -110,13 +110,13 @@ func _build() -> void:
 
 
 func _at() -> int:
-	return MatchLook.NIGHT if Game.night else MatchLook.NOON
+	return MatchLook.NIGHT if _game.conditions.is_night() else MatchLook.NOON
 
 
 ## Sets the sliders to the numbers in use for the match as it is.
 func _fill() -> void:
 	_filling = true
-	_title.text = "LOOK (dev)  -  %s" % ("NIGHT" if Game.night else "DAY")
+	_title.text = "LOOK (dev)  -  %s" % ("NIGHT" if _game.conditions.is_night() else "DAY")
 	for name: String in _sliders:
 		var now: float = MatchLook.values[name][_at()]
 		_sliders[name].value = now
@@ -138,9 +138,8 @@ func _on_changed(to: float, name: String) -> void:
 
 
 func _on_switch() -> void:
-	Game.night = not Game.night
-	_game.conditions = Conditions.at(22.0 if Game.night else 13.0, true)
-	MatchLook.apply(_game)
+	_game.conditions.time = 13.0 if _game.conditions.is_night() else 22.0
+	_game.light()
 	_fill()
 
 

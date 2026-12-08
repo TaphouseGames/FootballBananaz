@@ -6,14 +6,15 @@ extends SceneTree
 ## the other way and across at a stand, then a pass in the air and a touchdown's
 ## fireworks. Needs a window (no --headless), since headless does not render.
 ##
-## Run:  godot --path . --script res://tests/light_gallery.gd -- out=<folder> [quality=low|medium|high] [night] [only=<text>] [home=<team>] [away=<team>]
-## The pictures are named <shot>_<day|night>_<quality>.png.
+## Run:  godot --path . --script res://tests/light_gallery.gd -- out=<folder> [quality=low|medium|high] [time=<hour>] [night] [only=<text>] [home=<team>] [away=<team>]
+## The pictures are named <shot>_<hour>h_<quality>.png; `night` is short for time=22.
 
 const SIZE: Vector2i = Vector2i(1280, 720)
 
 var _out_dir: String = "user://light_gallery"
 var _only: String = ""
-var _night: bool = false
+## The hour of the day the pictures are taken at.
+var _time: float = 13.0
 var _game: Game
 var _teams: PackedStringArray = ["", ""]
 
@@ -28,7 +29,9 @@ func _initialize() -> void:
 		elif arg.begins_with("quality="):
 			Settings.use(maxi(Settings.QUALITY_NAMES.find(arg.trim_prefix("quality=").to_upper()), 0) as Settings.Quality)
 		elif arg == "night":
-			_night = true
+			_time = 22.0
+		elif arg.begins_with("time="):
+			_time = arg.trim_prefix("time=").to_float()
 		elif arg.begins_with("home="):
 			_teams[0] = arg.trim_prefix("home=")
 		elif arg.begins_with("away="):
@@ -41,7 +44,7 @@ func _initialize() -> void:
 	_game = scene.instantiate() as Game
 	_game.tuning = _game.tuning.duplicate() as Tuning
 	_game.tuning.audio_enabled = false
-	Game.night = _night
+	Game.start_conditions = Conditions.at(_time, true)
 	for side: int in 2:
 		for i: int in _game.league.teams.size():
 			if _game.league.teams[i].short_name.to_lower() == _teams[side].to_lower():
@@ -168,7 +171,7 @@ func _shoot(shot_name: String, eye: Vector3, aim: Vector3, fov: float, settle: f
 	_game.camera_rig.shot(eye, aim, true)
 	_game.camera_rig.camera.fov = fov
 	await RenderingServer.frame_post_draw
-	var file: String = "%s_%s_%s.png" % [shot_name, "night" if _night else "day", Settings.QUALITY_NAMES[Settings.quality].to_lower()]
+	var file: String = "%s_%s_%s.png" % [shot_name, ("%04.1fh" % _time), Settings.QUALITY_NAMES[Settings.quality].to_lower()]
 	root.get_texture().get_image().save_png(_out_dir.path_join(file))
 
 

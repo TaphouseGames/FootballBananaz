@@ -355,6 +355,9 @@ func _start() -> void:
 		game.tuning.comeback_enabled = false
 	if game_length > 0.0:
 		game.tuning.game_length = game_length
+	# Both machines of an online match show it at one in the afternoon, the
+	# clock stopped, until the hour is sent from one to the other.
+	Game.start_conditions = Conditions.at(13.0, true)
 	add_child(game)
 	# The box score goes out whenever the match moves on to something else.
 	game.play_controller.state_machine.state_changed.connect(func(_from: StringName, _to: StringName) -> void: _send_stats())

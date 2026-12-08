@@ -7,12 +7,15 @@ extends SceneTree
 
 const LOOK_PATH: String = "user://conditions_check_look.cfg"
 
+## An error in the middle of the match's check ends it without a word.
+var _match_checked: bool = false
 var _failures: PackedStringArray = PackedStringArray()
 
 
 func _initialize() -> void:
 	_check_clock()
 	_check_look()
+	await _check_match()
 	_finish()
 
 
@@ -112,12 +115,63 @@ func _check_look() -> void:
 	MatchLook.load_values()
 
 
+## A match takes the time it was given, moves it on while it is played and
+## not while it is paused, and rolls its own when given none.
+func _check_match() -> void:
+	Settings.use(Settings.Quality.LOW)
+	# The tree runs from the first frame on: a match added before it has not started.
+	await process_frame
+	Game.start_conditions = Conditions.at(19.0)
+	var game: Game = await _match()
+	_expect(absf(game.conditions.time - 19.0) < 0.01, "a match given seven in the evening starts at %.2f" % game.conditions.time)
+	_expect(Game.start_conditions == null, "the match left its time for the next one")
+	await _frames(120)
+	_expect(game.conditions.time > 19.0, "the clock of day did not move in two seconds of a match")
+	paused = true
+	var held: float = game.conditions.time
+	await _frames(60)
+	_expect(game.conditions.time == held, "the clock of day moved while the match was paused")
+	paused = false
+	game.free()
+
+	game = await _match()
+	_expect(game.conditions.time >= 7.0 and game.conditions.time < 23.0, "a match given no time rolled %.2f" % game.conditions.time)
+	game.free()
+
+	# Over midnight: still night, and no jump.
+	Game.start_conditions = Conditions.at(23.99)
+	game = await _match()
+	game.conditions.hours_per_minute = 30.0
+	await _frames(120)
+	_expect(game.conditions.time < 1.5, "two seconds at thirty hours a minute from midnight is %.2f" % game.conditions.time)
+	_expect(game.conditions.night_amount() == 1.0, "it is not night after midnight")
+	var lamp: MeshInstance3D = game.field.stadium.find_child("Halo", true, false) as MeshInstance3D
+	_expect(lamp != null and lamp.visible, "the towers' lamps are not lit after midnight")
+	game.free()
+	_match_checked = true
+
+
+func _match() -> Game:
+	var game: Game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as Game
+	game.tuning = game.tuning.duplicate() as Tuning
+	game.tuning.audio_enabled = false
+	root.add_child(game)
+	await process_frame
+	return game
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await process_frame
+
+
 func _expect(ok: bool, what: String) -> void:
 	if not ok:
 		_failures.append(what)
 
 
 func _finish() -> void:
+	_expect(_match_checked, "the check of a match did not get to its end")
 	if _failures.is_empty():
 		print("conditions_check PASSED")
 		quit(0)

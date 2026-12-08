@@ -151,10 +151,9 @@ func _tick() -> void:
 			_expect_select(1, "back on the right")
 			_expect_mascots("back on the right")
 			_save("_select")
-			# (Y) makes it a night game, and the match is told.
-			if _menu.team_select.night:
-				_failures.append("the team select opens on a night game")
-			_press(JOY_BUTTON_Y)
+			# The hour is not the person's to choose: the match rolls it.
+			if _menu.team_select.has_method(&"toggle_night"):
+				_failures.append("the team select still switches between day and night")
 			_press(JOY_BUTTON_A)
 			_pressed_at = _frame
 
@@ -169,8 +168,10 @@ func _wait_for_match() -> void:
 		var game: Game = current_scene as Game
 		if Game.human_side != 1:
 			_failures.append("Game.human_side is %d, not 1" % Game.human_side)
-		if not Game.night:
-			_failures.append("(Y) on the team select did not make it a night game")
+		if Game.start_conditions != null:
+			_failures.append("the match left its time of day for the next one")
+		if game.conditions == null or game.conditions.time < 7.0 or game.conditions.time >= 23.0:
+			_failures.append("the exhibition match did not roll a time of day from morning to night")
 		if game.human.team != game.away:
 			_failures.append("the person is not on the away team")
 		var league: League = game.league
@@ -185,7 +186,6 @@ func _wait_for_match() -> void:
 	if loaded and (current_scene as Game).audio.story_on:
 		_failures.append("the booth tells its story in an exhibition match")
 	Game.human_side = -1
-	Game.night = false
 	Game.team_picks = PackedInt32Array([-1, -1])
 	process_frame.disconnect(_tick)
 	for failure: String in _failures:
