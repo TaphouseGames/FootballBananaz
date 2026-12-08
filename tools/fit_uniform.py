@@ -82,10 +82,14 @@ SHOE_COLOUR = 0.22     # how far from the skin's colour (0..1 a channel) the leg
 SOCK_ON_SHOE = 0.006   # how far a sock goes into a shoe whose top was found
 SOCK_LEAST = 0.05      # the least of a sock that shows above the shoe
 SHOE_BULGE = 1.3       # how many times thicker than the leg above it a shoe is where it begins
+LEG_WIDER = 1.7        # a pant leg is widened to its thigh by no more than this
 FREE_PANTS = 0.35      # how much of that the pants have
 FREE_BAND = 0.09       # cloth this far in from a hem or cuff sways with it, less the further in
 BASE_COLOUR = 0.22     # the base layer is what is this near the colour of the seat
+SKIN_UP_LEG = 0.05     # skin of the thigh stays this far up a pant leg from where base layer goes
+BASE_SURE = 0.5        # ...and at most this share as far from it as from the colour of the skin
 BASE_NEAR = 0.12       # base layer this near cloth is taken out
+LOPSIDED = 0.022       # what stands this far clear of the body when mirrored is on one side only
 HAIR_COLOUR = 0.15     # hair is told from skin when their colours are this far apart
 HAIR_MOST = 0.12       # more of the body than this the colour of the hair is not hair
 KEEP_SKIN = 0.04       # skin kept under a garment this far in from its edge
@@ -226,6 +230,36 @@ SEAT_BONES = ("Hip", "Pelvis", "Waist")
 COLOUR = [""]
 
 
+class LegTrees:
+    """The body as the pants are fitted to it: below the hip joints each side
+    meets only its own leg. Where thighs touch, the nearest skin to the inside
+    of one pant leg is the other thigh, and cloth pushed off that is torn
+    across between the two."""
+
+    def __init__(self, body, faces):
+        left, right = body.joint("L_Thigh"), body.joint("R_Thigh")
+        self.middle = (left[0] + right[0]) / 2.0
+        self.left_is_up = left[0] > right[0]
+        self.below = min(left[2], right[2])
+        verts = [v.co for v in body.bm.verts]
+
+        def leg(v, side):
+            return sum(x for n, x in body.weights[v.index].items() if n.startswith(side) and ("Thigh" in n or "Calf" in n or "Knee" in n or "Foot" in n or "Toe" in n)) > 0.5
+
+        def without(side):
+            return BVHTree.FromPolygons(verts, [[v.index for v in f.verts] for f in faces if not all(leg(v, side) for v in f.verts)])
+
+        self.no_right, self.no_left = without("R_"), without("L_")
+        self.whole = body.fit_tree
+
+    def find_nearest(self, point, reach=None):
+        tree = self.whole
+        if point[2] < self.below:
+            on_left = (point[0] > self.middle) == self.left_is_up
+            tree = self.no_right if on_left else self.no_left
+        return tree.find_nearest(point, reach) if reach is not None else tree.find_nearest(point)
+
+
 class Body:
     def __init__(self, armature, mesh):
         self.armature = armature
@@ -244,12 +278,14 @@ class Body:
         for v in mesh.data.vertices:
             self.weights.append({self.groups[g.group]: g.weight for g in v.groups if g.weight > 0.0})
         self.find_hair()
+        self.find_lopsided()
         self.find_base_layer()
         # What cloth is fitted to: the body without the hair that hangs on it.
         keep = [f for f in self.bm.faces if not any(self.hair[v.index] for v in f.verts)]
         self.fit_faces = [f.index for f in keep]
         self.fit_tree = BVHTree.FromPolygons([v.co for v in self.bm.verts], [[v.index for v in f.verts] for f in keep])
         self.flesh = self.co[~self.hair]
+        self.pants_tree = LegTrees(self, keep)
         # The body without its shoes: what a sock is pulled over.
         foot = np.array([sum(w for name, w in weights.items() if "Foot" in name or "Toe" in name) for weights in self.weights])
         legs = bmesh.new()
@@ -299,6 +335,38 @@ class Body:
         self.hair = found & ~head
         print("HAIR %s: %d vertices of hair hang off the head and are left out of the fit" % (self.object.name, hanging))
 
+    def find_lopsided(self):
+        """Adds to the hair what lies on the trunk on one side only: a ponytail
+        or braids over a shoulder or down the back to one side, whatever its
+        colour (dark braids on dark skin are not told apart by colour). A body
+        in this pose is the same on both sides, so skin has skin where it is
+        mirrored; what stands clear of the body when mirrored is not body."""
+        h = self.height
+        middle = (self.joint("L_Thigh")[0] + self.joint("R_Thigh")[0]) / 2.0
+        wide = abs(self.joint("L_Upperarm")[0] - middle)
+        neck = self.joint("NeckTwist01")[2]
+        whole = BVHTree.FromBMesh(self.bm)
+        out = np.zeros(len(self.co), dtype=bool)
+        for i, p in enumerate(self.co):
+            if not (0.5 * h < p[2] < neck + 0.04 * h) or abs(p[0] - middle) > wide * 1.15:
+                continue
+            found = whole.find_nearest(Vector((2.0 * middle - p[0], p[1], p[2])), 0.3 * h)
+            if found[0] is None:
+                out[i] = True
+                continue
+            off = Vector((2.0 * middle - p[0], p[1], p[2])) - found[0]
+            out[i] = off.length > LOPSIDED * h and off.dot(found[1]) > 0.0
+        # (and the ring of vertices round it, where it runs into the body)
+        grown = out.copy()
+        for i in np.where(out)[0]:
+            for edge in self.bm.verts[i].link_edges:
+                grown[edge.other_vert(self.bm.verts[i]).index] = True
+        if grown.sum() > len(self.co) * HAIR_MOST:
+            print("LOPSIDED %s: %d vertices are on one side only: too many to be hair, none left out" % (self.object.name, int(grown.sum())))
+            return
+        print("LOPSIDED %s: %d vertices lie on the trunk on one side only and are left out of the fit" % (self.object.name, int(grown.sum())))
+        self.hair |= grown
+
     def find_base_layer(self):
         """Which vertices are the base layer the body was made in (briefs, or
         an undershirt and shorts): what on the trunk and thighs is the colour
@@ -319,7 +387,11 @@ class Body:
         layer = np.median(self.colour[seat], axis=0)
         to_skin = np.linalg.norm(self.colour - skin, axis=1)
         to_layer = np.linalg.norm(self.colour - layer, axis=1)
-        self.base = trunk & (to_layer < to_skin) & (to_layer < BASE_COLOUR)
+        # (clearly the one and not the other: on somebody whose skin is near
+        # the colour of the base layer, skin taken for it leaves the thigh cut
+        # off ragged inside the pant leg)
+        self.base = trunk & (to_layer < to_skin * BASE_SURE) & (to_layer < BASE_COLOUR)
+        print("BASE %s: skin and base layer are %.2f apart, %d vertices are base layer" % (self.object.name, float(np.linalg.norm(skin - layer)), int(self.base.sum())))
 
     def read_colours(self, path):
         """The colour of the body at each vertex, from its texture."""
@@ -520,6 +592,20 @@ def fit_pants(pants, body):
         down = smoothstep(crotch, to_low, co[:, 2]) * leg
         co[:, 0] += (onto[0] - hem[0]) * down
         co[:, 1] += (onto[1] - hem[1]) * down
+        # ...and made as wide as the thigh is there. A leg narrower than its
+        # thigh starts inside it, and cloth pushed out of the middle of a
+        # thigh comes out on both sides of it, torn.
+        thigh = np.array([sum(x for n, x in w.items() if n.startswith(name) and "Thigh" in n) > 0.5 for w in body.weights])
+        ring = body.co[thigh & (np.abs(body.co[:, 2] - hem[2]) < 0.02 * h)]
+        mine = co[leg & (co[:, 2] < to_low + (crotch - to_low) * 0.2)]
+        if len(ring) >= 6 and len(mine) >= 6:
+            theirs_r = np.percentile(np.linalg.norm(ring[:, :2] - onto[:2], axis=1), 90)
+            mine_r = np.linalg.norm(mine[:, :2] - onto[:2], axis=1).mean()
+            wider = min(max((theirs_r + EASE_PANTS * h) / max(mine_r, 1e-5), 1.0), LEG_WIDER)
+            grow = 1.0 + (wider - 1.0) * down
+            co[:, 0] = onto[0] + (co[:, 0] - onto[0]) * np.where(leg, grow, 1.0)
+            co[:, 1] = onto[1] + (co[:, 1] - onto[1]) * np.where(leg, grow, 1.0)
+            print("FIT leg %s: %.2f as wide as it was" % (name, wider))
 
 
 def shoe_top(body, name, to_top):
@@ -844,7 +930,10 @@ def hide_skin(body, garments):
         # the body there (the front of its briefs) can stand out through cloth
         # that is coarser than it is, and is taken out with the rest.
         weights = body.weights[v.index]
-        if (not covered and seat_low < v.co.z < seat_top
+        # (skin of the thigh only from further up the leg: cut off just above
+        # the hem, the ragged end of it is in plain sight up the pant leg)
+        from_z = seat_low if body.base[v.index] else seat_low + SKIN_UP_LEG * h
+        if (not covered and from_z < v.co.z < seat_top
                 and sum(w for name, w in weights.items() if name in SEAT_BONES or "Thigh" in name) > 0.5):
             # (and whatever the waistband's edge says: that is under the jersey)
             under.append(True)
@@ -975,11 +1064,11 @@ def push_all(garments, body, margin):
         push_out(sock, [(body.leg_tree, 0.06 * h)], margin)
     # (the body is closed, so inside and outside hold however deep: a belly or
     # a seat can be a long way through the cloth of a garment made for another)
-    push_out(pants, [(body.fit_tree, 0.25 * h)], MARGIN_PANTS * h)
+    push_out(pants, [(body.pants_tree, 0.25 * h)], MARGIN_PANTS * h)
     push_out(jersey, [(body.fit_tree, 0.25 * h)], MARGIN_JERSEY * h)
-    draw_in(pants, body.fit_tree, SNUG_PANTS * h, 0.3 * h, DRAW_MOST * h)
+    draw_in(pants, body.pants_tree, SNUG_PANTS * h, 0.3 * h, DRAW_MOST * h)
     draw_in(jersey, body.fit_tree, SNUG_JERSEY * h, 0.3 * h, DRAW_MOST * h)
-    push_out(pants, [(body.fit_tree, 0.25 * h)], MARGIN_PANTS * h, rounds=2)
+    push_out(pants, [(body.pants_tree, 0.25 * h)], MARGIN_PANTS * h, rounds=2)
     # The body under the pants is taken out (hide_skin), so they need not
     # follow its every bump: smoothed, they are cloth and not a cast of the
     # briefs beneath. Their edges stay where they are.
@@ -989,7 +1078,7 @@ def push_all(garments, body, margin):
     # ...but the ends of their legs are over thighs that are still there: those
     # are put clear of the body again, fading out toward the seat.
     before = pants.co.copy()
-    push_out(pants, [(body.fit_tree, 0.25 * h)], MARGIN_PANTS * h, rounds=2)
+    push_out(pants, [(body.pants_tree, 0.25 * h)], MARGIN_PANTS * h, rounds=2)
     hem = before[:, 2].min()
     ends = (1.0 - smoothstep(hem + 0.05 * h, hem + 0.09 * h, before[:, 2]))[:, None]
     pants.co[:] = before + (pants.co - before) * ends

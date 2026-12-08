@@ -4,8 +4,10 @@ shader_type spatial;
 // mesh; which of them a triangle is says the whole part of its UV's u:
 //   0 the body (skin, hair, shoes: its own textures, nothing repainted)
 //   1 the jersey, 2 the pants, 3 the socks
-// On a garment the fraction of u says how much of it is the jersey's second
-// colour (0.25 none, 0.75 all: the sleeves and the collar of the home kit).
+// (The fraction of u on a garment marks the sleeves and collar, 0.25 none to
+// 0.75 all: not drawn now, kept for a kit with trim.)
+// The home kit is a white jersey over pants in the team's colour, the away
+// kit a jersey in the team's colour over white pants.
 // No mask and no texture on the cloth: the team gives the colour, the weave is
 // drawn here, the folds are the garment's own shape.
 //
@@ -29,7 +31,6 @@ uniform vec3 team_color : source_color = vec3(0.1, 0.3, 0.8);
 uniform vec3 text_color : source_color = vec3(1.0);
 uniform bool white_kit = false;
 uniform vec3 white_color : source_color = vec3(0.94, 0.94, 0.92);
-uniform vec3 pants_color : source_color = vec3(0.82, 0.78, 0.68);
 // Centre z, half width, half height.
 uniform vec3 front_number = vec3(0.6, 0.06, 0.045);
 uniform vec3 back_number = vec3(0.585, 0.07, 0.052);
@@ -113,14 +114,13 @@ void fragment() {
 		if (leak_check > 1) {
 			discard;
 		}
-		float second = (fract(UV.x) - 0.25) * 2.0;
-		float edge = max(fwidth(second), 0.001);
-		float trim = smoothstep(0.5 - edge, 0.5 + edge, second);
 		vec3 color;
 		float rough = 0.86;
 		float dark = 0.0;
 		if (part < 1.5) {
-			color = white_kit ? mix(white_color, team_color, trim) : team_color;
+			// One kit is a white jersey over pants in the team's colour, the
+			// other a jersey in the team's colour over white pants.
+			color = white_kit ? white_color : team_color;
 			float ink = 0.0;
 			if (rest.w < -0.4) {
 				ink = print_alpha(front_number, vec2(0.0, 0.25), vec2(1.0, 0.75), 1.0);
@@ -134,10 +134,10 @@ void fragment() {
 			vec2 uv = cloth_uv(mesh_holes);
 			uv.x += 0.5 * floor(uv.y);
 			float hole = 1.0 - smoothstep(0.16, 0.3, length(fract(uv) - 0.5));
-			dark = hole * 0.22 * seen(uv) * (1.0 - ink) * (1.0 - trim * 0.6);
+			dark = hole * 0.22 * seen(uv) * (1.0 - ink);
 			rough = mix(rough, 0.6, ink);
 		} else if (part < 2.5) {
-			color = pants_color;
+			color = white_kit ? team_color : white_color;
 			// Twill: fine lines up across the cloth.
 			vec2 uv = cloth_uv(520.0);
 			float line = abs(fract(uv.x + uv.y) - 0.5) * 2.0;

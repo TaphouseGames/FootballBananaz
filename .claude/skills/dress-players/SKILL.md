@@ -8,7 +8,8 @@ description: Use when a player or a whole team that already exists as painted-ki
 A player made by `make-team-players` is one mesh that came wearing a grey kit, tinted through
 a mask that mostly needed painting by hand. This makes the same person again **without** the
 kit (`<id>_bare`) and puts one shared uniform on as garments of their own: a jersey and
-pants, drawn in close to the body. No socks (`SOCKS = False` in `tools/fit_uniform.py`:
+pants, drawn in close to the body. The home kit is a white jersey over pants in the
+team's colour, the away kit a jersey in the team's colour over white pants. No socks (`SOCKS = False` in `tools/fit_uniform.py`:
 they never sat right over boots and high shoes), so shins are bare. No mask, no painting. The Bananaz are the reference: all eight are done this way.
 
 **Argument:** a player id from `tools/players.json` (`tiny_bunch`), or a team: a file name in
@@ -131,7 +132,8 @@ cloth bunched up).
 | Seen | Fix in `tools/fit_uniform.py` |
 |------|------|
 | `LEAK` up a pant leg or at the collar | `find_base_layer` did not take that colour for base layer: `BASE_COLOUR`, `BASE_NEAR` |
-| Jersey bunched over a ponytail or long hair | `HAIR` line says 0 for that player: `HAIR_COLOUR`, `HAIR_MOST` |
+| Jersey bunched or its print distorted over a ponytail, braids or long hair | neither the `HAIR` line (by colour) nor the `LOPSIDED` line (hair on one side only, whatever its colour) counts it: `LOPSIDED`, `HAIR_COLOUR`, `HAIR_MOST` |
+| Thigh cut off ragged inside a pant leg | `SKIN_UP_LEG` (skin kept up the leg), `LEG_WIDER` |
 | Ragged hem, cuff or collar | `EDGE_SMOOTH` |
 
 ## Sway
