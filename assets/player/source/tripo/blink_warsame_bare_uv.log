@@ -1,0 +1,8 @@
+task created 94e3f648-578c-4c77-bade-650db30f8626 (@player-blink-warsame-bare-uv)
+mesh_uv · queued
+mesh_uv · running 52% · 94e3f648
+mesh_uv · success 100% · 94e3f648
+[32m✓[39m mesh_uv · 94e3f648-578c-4c77-bade-650db30f8626 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to blink_warsame_bare_uv\tripo-out\player-blink-warsame-bare-uv-94e3f648
+{"task_id":"94e3f648-578c-4c77-bade-650db30f8626","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"blink_warsame_bare_uv\\tripo-out\\player-blink-warsame-bare-uv-94e3f648","files":["model.fbx","uv_render.webp"],"model_file":"blink_warsame_bare_uv\\tripo-out\\player-blink-warsame-bare-uv-94e3f648\\model.fbx"}

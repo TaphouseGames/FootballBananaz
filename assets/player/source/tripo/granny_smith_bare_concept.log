@@ -1,0 +1,9 @@
+task created 6e739988-062e-4218-a16e-b4d5fbd8a50d (@player-granny-smith-bare-concept)
+generate_image · queued
+generate_image · running · 6e739988
+generate_image · running · 6e739988
+generate_image · success 100% · 6e739988
+[32m✓[39m generate_image · 6e739988-062e-4218-a16e-b4d5fbd8a50d · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to granny_smith_bare_concept\tripo-out\player-granny-smith-bare-concept-6e739988
+{"task_id":"6e739988-062e-4218-a16e-b4d5fbd8a50d","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"granny_smith_bare_concept\\tripo-out\\player-granny-smith-bare-concept-6e739988","files":["generated_image.png","preview.png"],"preview":"granny_smith_bare_concept\\tripo-out\\player-granny-smith-bare-concept-6e739988\\preview.png"}

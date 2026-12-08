@@ -1,0 +1,9 @@
+task created cddca27a-4a44-4c7c-94ca-1b494f411065 (@player-howitzer-haddad-bare-rig)
+animate_rig · queued
+animate_rig · running 31% · cddca27a
+animate_rig · running 99% · cddca27a
+animate_rig · success 100% · cddca27a
+[32m✓[39m animate_rig · cddca27a-4a44-4c7c-94ca-1b494f411065 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to howitzer_haddad_bare_rig\tripo-out\player-howitzer-haddad-bare-rig-cddca27a
+{"task_id":"cddca27a-4a44-4c7c-94ca-1b494f411065","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"howitzer_haddad_bare_rig\\tripo-out\\player-howitzer-haddad-bare-rig-cddca27a","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"howitzer_haddad_bare_rig\\tripo-out\\player-howitzer-haddad-bare-rig-cddca27a\\model.fbx","preview":"howitzer_haddad_bare_rig\\tripo-out\\player-howitzer-haddad-bare-rig-cddca27a\\preview.png"}

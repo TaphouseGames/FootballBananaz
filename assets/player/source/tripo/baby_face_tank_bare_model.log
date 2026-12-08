@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created df040ee7-a6d3-43bf-b13b-6ba4368eec71 (@player-baby-face-tank-bare)
+image_to_model · queued
+image_to_model · running 6% · df040ee7
+image_to_model · running 17% · df040ee7
+image_to_model · running 28% · df040ee7
+image_to_model · running 43% · df040ee7
+image_to_model · running 66% · df040ee7
+image_to_model · running 96% · df040ee7
+image_to_model · success 100% · df040ee7
+[32m✓[39m image_to_model · df040ee7-a6d3-43bf-b13b-6ba4368eec71 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to baby_face_tank_bare_model\tripo-out\player-baby-face-tank-bare-df040ee7
+{"task_id":"df040ee7-a6d3-43bf-b13b-6ba4368eec71","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"baby_face_tank_bare_model\\tripo-out\\player-baby-face-tank-bare-df040ee7","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"baby_face_tank_bare_model\\tripo-out\\player-baby-face-tank-bare-df040ee7\\model.fbx","preview":"baby_face_tank_bare_model\\tripo-out\\player-baby-face-tank-bare-df040ee7\\preview.png"}

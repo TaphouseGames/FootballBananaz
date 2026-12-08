@@ -1,0 +1,9 @@
+task created 44af8ac6-8894-475c-87a5-3341f236db68 (@player-nonno-thunder-bare-concep)
+generate_image · queued
+generate_image · running · 44af8ac6
+generate_image · running · 44af8ac6
+generate_image · success 100% · 44af8ac6
+[32m✓[39m generate_image · 44af8ac6-8894-475c-87a5-3341f236db68 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to nonno_thunder_bare_concept\tripo-out\player-nonno-thunder-bare-concep-44af8ac6
+{"task_id":"44af8ac6-8894-475c-87a5-3341f236db68","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"nonno_thunder_bare_concept\\tripo-out\\player-nonno-thunder-bare-concep-44af8ac6","files":["generated_image.png","preview.png"],"preview":"nonno_thunder_bare_concept\\tripo-out\\player-nonno-thunder-bare-concep-44af8ac6\\preview.png"}

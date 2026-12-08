@@ -1,0 +1,9 @@
+task created 689c0f04-7cd0-49b8-be42-bcf2dd7f5745 (@player-baby-face-tank-bare-uv)
+mesh_uv · queued
+mesh_uv · running 70% · 689c0f04
+mesh_uv · running 99% · 689c0f04
+mesh_uv · success 100% · 689c0f04
+[32m✓[39m mesh_uv · 689c0f04-7cd0-49b8-be42-bcf2dd7f5745 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to baby_face_tank_bare_uv\tripo-out\player-baby-face-tank-bare-uv-689c0f04
+{"task_id":"689c0f04-7cd0-49b8-be42-bcf2dd7f5745","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"baby_face_tank_bare_uv\\tripo-out\\player-baby-face-tank-bare-uv-689c0f04","files":["model.fbx","uv_render.webp"],"model_file":"baby_face_tank_bare_uv\\tripo-out\\player-baby-face-tank-bare-uv-689c0f04\\model.fbx"}

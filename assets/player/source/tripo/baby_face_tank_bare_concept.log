@@ -1,0 +1,8 @@
+task created 1c1c09cc-8f54-4c4e-8b09-c5eda0c062af (@player-baby-face-tank-bare-conce)
+generate_image · queued
+generate_image · running · 1c1c09cc
+generate_image · success 100% · 1c1c09cc
+[32m✓[39m generate_image · 1c1c09cc-8f54-4c4e-8b09-c5eda0c062af · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to baby_face_tank_bare_concept\tripo-out\player-baby-face-tank-bare-conce-1c1c09cc
+{"task_id":"1c1c09cc-8f54-4c4e-8b09-c5eda0c062af","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"baby_face_tank_bare_concept\\tripo-out\\player-baby-face-tank-bare-conce-1c1c09cc","files":["generated_image.png","preview.png"],"preview":"baby_face_tank_bare_concept\\tripo-out\\player-baby-face-tank-bare-conce-1c1c09cc\\preview.png"}

@@ -1,0 +1,9 @@
+task created d56d1a75-2359-4e31-adc1-ad533efe4f14 (@player-oopsie-daisy-bare-concept)
+generate_image · queued
+generate_image · running · d56d1a75
+generate_image · running · d56d1a75
+generate_image · success 100% · d56d1a75
+[32m✓[39m generate_image · d56d1a75-2359-4e31-adc1-ad533efe4f14 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to oopsie_daisy_bare_concept\tripo-out\player-oopsie-daisy-bare-concept-d56d1a75
+{"task_id":"d56d1a75-2359-4e31-adc1-ad533efe4f14","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"oopsie_daisy_bare_concept\\tripo-out\\player-oopsie-daisy-bare-concept-d56d1a75","files":["generated_image.png","preview.png"],"preview":"oopsie_daisy_bare_concept\\tripo-out\\player-oopsie-daisy-bare-concept-d56d1a75\\preview.png"}

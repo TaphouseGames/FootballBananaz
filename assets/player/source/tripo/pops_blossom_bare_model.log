@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created af72f725-1a04-423c-b5b6-3bf690365371 (@player-pops-blossom-bare)
+image_to_model · queued
+image_to_model · running 4% · af72f725
+image_to_model · running 12% · af72f725
+image_to_model · running 18% · af72f725
+image_to_model · running 28% · af72f725
+image_to_model · running 42% · af72f725
+image_to_model · running 62% · af72f725
+image_to_model · success 100% · af72f725
+[32m✓[39m image_to_model · af72f725-1a04-423c-b5b6-3bf690365371 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to pops_blossom_bare_model\tripo-out\player-pops-blossom-bare-af72f725
+{"task_id":"af72f725-1a04-423c-b5b6-3bf690365371","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"pops_blossom_bare_model\\tripo-out\\player-pops-blossom-bare-af72f725","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"pops_blossom_bare_model\\tripo-out\\player-pops-blossom-bare-af72f725\\model.fbx","preview":"pops_blossom_bare_model\\tripo-out\\player-pops-blossom-bare-af72f725\\preview.png"}

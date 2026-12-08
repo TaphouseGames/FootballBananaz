@@ -1,0 +1,10 @@
+task created 2ba86bdb-eafb-4723-b16d-8028ef8b0862 (@player-marathon-morales-bare-con)
+generate_image · queued
+generate_image · running · 2ba86bdb
+generate_image · running · 2ba86bdb
+generate_image · running · 2ba86bdb
+generate_image · success 100% · 2ba86bdb
+[32m✓[39m generate_image · 2ba86bdb-eafb-4723-b16d-8028ef8b0862 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to marathon_morales_bare_concept\tripo-out\player-marathon-morales-bare-con-2ba86bdb
+{"task_id":"2ba86bdb-eafb-4723-b16d-8028ef8b0862","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"marathon_morales_bare_concept\\tripo-out\\player-marathon-morales-bare-con-2ba86bdb","files":["generated_image.png","preview.png"],"preview":"marathon_morales_bare_concept\\tripo-out\\player-marathon-morales-bare-con-2ba86bdb\\preview.png"}

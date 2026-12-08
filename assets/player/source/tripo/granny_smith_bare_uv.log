@@ -1,0 +1,8 @@
+task created fedde090-cb7e-45bb-adf0-c0c1a786de71 (@player-granny-smith-bare-uv)
+mesh_uv · queued
+mesh_uv · running 99% · fedde090
+mesh_uv · success 100% · fedde090
+[32m✓[39m mesh_uv · fedde090-cb7e-45bb-adf0-c0c1a786de71 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to granny_smith_bare_uv\tripo-out\player-granny-smith-bare-uv-fedde090
+{"task_id":"fedde090-cb7e-45bb-adf0-c0c1a786de71","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"granny_smith_bare_uv\\tripo-out\\player-granny-smith-bare-uv-fedde090","files":["model.fbx","uv_render.webp"],"model_file":"granny_smith_bare_uv\\tripo-out\\player-granny-smith-bare-uv-fedde090\\model.fbx"}

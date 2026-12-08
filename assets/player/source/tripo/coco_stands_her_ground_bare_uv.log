@@ -1,0 +1,9 @@
+task created 966f791f-f10e-4c6b-bd26-839c903e8b54 (@player-coco-stands-her-ground-ba-3)
+mesh_uv · queued
+mesh_uv · running 67% · 966f791f
+mesh_uv · running 99% · 966f791f
+mesh_uv · success 100% · 966f791f
+[32m✓[39m mesh_uv · 966f791f-f10e-4c6b-bd26-839c903e8b54 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to coco_stands_her_ground_bare_uv\tripo-out\player-coco-stands-her-ground-ba-3-966f791f
+{"task_id":"966f791f-f10e-4c6b-bd26-839c903e8b54","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"coco_stands_her_ground_bare_uv\\tripo-out\\player-coco-stands-her-ground-ba-3-966f791f","files":["model.fbx","uv_render.webp"],"model_file":"coco_stands_her_ground_bare_uv\\tripo-out\\player-coco-stands-her-ground-ba-3-966f791f\\model.fbx"}

@@ -1,0 +1,8 @@
+task created 92d40053-26ef-4575-b902-5ef4897d2fb6 (@player-rusty-cobbler-bare-uv)
+mesh_uv · queued
+mesh_uv · running 28% · 92d40053
+mesh_uv · success 100% · 92d40053
+[32m✓[39m mesh_uv · 92d40053-26ef-4575-b902-5ef4897d2fb6 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to rusty_cobbler_bare_uv\tripo-out\player-rusty-cobbler-bare-uv-92d40053
+{"task_id":"92d40053-26ef-4575-b902-5ef4897d2fb6","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"rusty_cobbler_bare_uv\\tripo-out\\player-rusty-cobbler-bare-uv-92d40053","files":["model.fbx","uv_render.webp"],"model_file":"rusty_cobbler_bare_uv\\tripo-out\\player-rusty-cobbler-bare-uv-92d40053\\model.fbx"}

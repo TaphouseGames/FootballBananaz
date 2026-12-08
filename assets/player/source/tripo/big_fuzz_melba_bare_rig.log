@@ -1,0 +1,7 @@
+task created 80be8636-0016-4fc0-9226-4c9a809853a0 (@player-big-fuzz-melba-bare-rig)
+animate_rig · queued
+animate_rig · running 86% · 80be8636
+[32m✓[39m animate_rig · 80be8636-0016-4fc0-9226-4c9a809853a0 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to big_fuzz_melba_bare_rig\tripo-out\player-big-fuzz-melba-bare-rig-80be8636
+{"task_id":"80be8636-0016-4fc0-9226-4c9a809853a0","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"big_fuzz_melba_bare_rig\\tripo-out\\player-big-fuzz-melba-bare-rig-80be8636","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"big_fuzz_melba_bare_rig\\tripo-out\\player-big-fuzz-melba-bare-rig-80be8636\\model.fbx","preview":"big_fuzz_melba_bare_rig\\tripo-out\\player-big-fuzz-melba-bare-rig-80be8636\\preview.png"}

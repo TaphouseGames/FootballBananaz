@@ -1,0 +1,10 @@
+task created 47349209-69ad-48d4-bd5a-0775c1cdd11e (@player-cool-hand-fuji-bare-rig)
+animate_rig · queued
+animate_rig · running 27% · 47349209
+animate_rig · running 82% · 47349209
+animate_rig · running 99% · 47349209
+animate_rig · success 100% · 47349209
+[32m✓[39m animate_rig · 47349209-69ad-48d4-bd5a-0775c1cdd11e · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to cool_hand_fuji_bare_rig\tripo-out\player-cool-hand-fuji-bare-rig-47349209
+{"task_id":"47349209-69ad-48d4-bd5a-0775c1cdd11e","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"cool_hand_fuji_bare_rig\\tripo-out\\player-cool-hand-fuji-bare-rig-47349209","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"cool_hand_fuji_bare_rig\\tripo-out\\player-cool-hand-fuji-bare-rig-47349209\\model.fbx","preview":"cool_hand_fuji_bare_rig\\tripo-out\\player-cool-hand-fuji-bare-rig-47349209\\preview.png"}

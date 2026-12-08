@@ -1,0 +1,15 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 02392a13-bad1-4d87-8364-7ba5ad22a5e3 (@player-easy-does-it-begay-bare-2)
+image_to_model · queued
+image_to_model · running 7% · 02392a13
+image_to_model · running 19% · 02392a13
+image_to_model · running 30% · 02392a13
+image_to_model · running 46% · 02392a13
+image_to_model · running 69% · 02392a13
+image_to_model · running 99% · 02392a13
+image_to_model · running 99% · 02392a13
+image_to_model · success 100% · 02392a13
+[32m✓[39m image_to_model · 02392a13-bad1-4d87-8364-7ba5ad22a5e3 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to easy_does_it_begay_bare_model\tripo-out\player-easy-does-it-begay-bare-2-02392a13
+{"task_id":"02392a13-bad1-4d87-8364-7ba5ad22a5e3","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"easy_does_it_begay_bare_model\\tripo-out\\player-easy-does-it-begay-bare-2-02392a13","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"easy_does_it_begay_bare_model\\tripo-out\\player-easy-does-it-begay-bare-2-02392a13\\model.fbx","preview":"easy_does_it_begay_bare_model\\tripo-out\\player-easy-does-it-begay-bare-2-02392a13\\preview.png"}

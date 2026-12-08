@@ -1,0 +1,9 @@
+task created 2492a2f3-13e1-46b2-8cb5-2e038340a1fa (@player-diva-delicious-bare-conce)
+generate_image · queued
+generate_image · running · 2492a2f3
+generate_image · running · 2492a2f3
+generate_image · success 100% · 2492a2f3
+[32m✓[39m generate_image · 2492a2f3-13e1-46b2-8cb5-2e038340a1fa · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to diva_delicious_bare_concept\tripo-out\player-diva-delicious-bare-conce-2492a2f3
+{"task_id":"2492a2f3-13e1-46b2-8cb5-2e038340a1fa","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"diva_delicious_bare_concept\\tripo-out\\player-diva-delicious-bare-conce-2492a2f3","files":["generated_image.png","preview.png"],"preview":"diva_delicious_bare_concept\\tripo-out\\player-diva-delicious-bare-conce-2492a2f3\\preview.png"}

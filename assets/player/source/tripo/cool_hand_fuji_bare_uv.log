@@ -1,0 +1,8 @@
+task created 60bf19d2-ef5e-4085-86eb-722451f96e66 (@player-cool-hand-fuji-bare-uv)
+mesh_uv · queued
+mesh_uv · running 44% · 60bf19d2
+mesh_uv · success 100% · 60bf19d2
+[32m✓[39m mesh_uv · 60bf19d2-ef5e-4085-86eb-722451f96e66 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to cool_hand_fuji_bare_uv\tripo-out\player-cool-hand-fuji-bare-uv-60bf19d2
+{"task_id":"60bf19d2-ef5e-4085-86eb-722451f96e66","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"cool_hand_fuji_bare_uv\\tripo-out\\player-cool-hand-fuji-bare-uv-60bf19d2","files":["model.fbx","uv_render.webp"],"model_file":"cool_hand_fuji_bare_uv\\tripo-out\\player-cool-hand-fuji-bare-uv-60bf19d2\\model.fbx"}

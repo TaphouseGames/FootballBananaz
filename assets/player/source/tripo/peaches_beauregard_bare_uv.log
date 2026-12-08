@@ -1,0 +1,8 @@
+task created 1e7b3be8-bb63-40f3-99aa-5bef8425bd45 (@player-peaches-beauregard-bare-u)
+mesh_uv · queued
+mesh_uv · running 99% · 1e7b3be8
+mesh_uv · success 100% · 1e7b3be8
+[32m✓[39m mesh_uv · 1e7b3be8-bb63-40f3-99aa-5bef8425bd45 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to peaches_beauregard_bare_uv\tripo-out\player-peaches-beauregard-bare-u-1e7b3be8
+{"task_id":"1e7b3be8-bb63-40f3-99aa-5bef8425bd45","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"peaches_beauregard_bare_uv\\tripo-out\\player-peaches-beauregard-bare-u-1e7b3be8","files":["model.fbx","uv_render.webp"],"model_file":"peaches_beauregard_bare_uv\\tripo-out\\player-peaches-beauregard-bare-u-1e7b3be8\\model.fbx"}

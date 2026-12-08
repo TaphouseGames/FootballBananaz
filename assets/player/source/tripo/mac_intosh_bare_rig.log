@@ -1,0 +1,9 @@
+task created 89215b19-4e5c-459d-b7b6-8ffda87f330a (@player-mac-intosh-bare-rig)
+animate_rig · queued
+animate_rig · running 34% · 89215b19
+animate_rig · running 99% · 89215b19
+animate_rig · success 100% · 89215b19
+[32m✓[39m animate_rig · 89215b19-4e5c-459d-b7b6-8ffda87f330a · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mac_intosh_bare_rig\tripo-out\player-mac-intosh-bare-rig-89215b19
+{"task_id":"89215b19-4e5c-459d-b7b6-8ffda87f330a","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"mac_intosh_bare_rig\\tripo-out\\player-mac-intosh-bare-rig-89215b19","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"mac_intosh_bare_rig\\tripo-out\\player-mac-intosh-bare-rig-89215b19\\model.fbx","preview":"mac_intosh_bare_rig\\tripo-out\\player-mac-intosh-bare-rig-89215b19\\preview.png"}

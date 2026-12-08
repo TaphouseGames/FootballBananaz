@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 2d4fb74a-c4c0-4b89-a91b-fe4bb5171152 (@player-nonno-thunder-bare)
+image_to_model · queued
+image_to_model · running 5% · 2d4fb74a
+image_to_model · running 16% · 2d4fb74a
+image_to_model · running 25% · 2d4fb74a
+image_to_model · running 39% · 2d4fb74a
+image_to_model · running 59% · 2d4fb74a
+image_to_model · running 87% · 2d4fb74a
+image_to_model · success 100% · 2d4fb74a
+[32m✓[39m image_to_model · 2d4fb74a-c4c0-4b89-a91b-fe4bb5171152 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to nonno_thunder_bare_model\tripo-out\player-nonno-thunder-bare-2d4fb74a
+{"task_id":"2d4fb74a-c4c0-4b89-a91b-fe4bb5171152","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"nonno_thunder_bare_model\\tripo-out\\player-nonno-thunder-bare-2d4fb74a","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"nonno_thunder_bare_model\\tripo-out\\player-nonno-thunder-bare-2d4fb74a\\model.fbx","preview":"nonno_thunder_bare_model\\tripo-out\\player-nonno-thunder-bare-2d4fb74a\\preview.png"}

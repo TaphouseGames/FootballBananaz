@@ -1,0 +1,8 @@
+task created 854c5761-68da-41d4-8be4-cd6578a8d247 (@player-motormouth-mehta-bare-con)
+generate_image · queued
+generate_image · running · 854c5761
+generate_image · success 100% · 854c5761
+[32m✓[39m generate_image · 854c5761-68da-41d4-8be4-cd6578a8d247 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to motormouth_mehta_bare_concept\tripo-out\player-motormouth-mehta-bare-con-854c5761
+{"task_id":"854c5761-68da-41d4-8be4-cd6578a8d247","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"motormouth_mehta_bare_concept\\tripo-out\\player-motormouth-mehta-bare-con-854c5761","files":["generated_image.png","preview.png"],"preview":"motormouth_mehta_bare_concept\\tripo-out\\player-motormouth-mehta-bare-con-854c5761\\preview.png"}

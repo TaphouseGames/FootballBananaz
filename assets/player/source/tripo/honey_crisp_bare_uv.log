@@ -1,0 +1,7 @@
+task created e848fc93-5d7a-4735-a15a-df07c6459a72 (@player-honey-crisp-bare-uv)
+mesh_uv · queued
+mesh_uv · running 99% · e848fc93
+[32m✓[39m mesh_uv · e848fc93-5d7a-4735-a15a-df07c6459a72 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to honey_crisp_bare_uv\tripo-out\player-honey-crisp-bare-uv-e848fc93
+{"task_id":"e848fc93-5d7a-4735-a15a-df07c6459a72","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"honey_crisp_bare_uv\\tripo-out\\player-honey-crisp-bare-uv-e848fc93","files":["model.fbx","uv_render.webp"],"model_file":"honey_crisp_bare_uv\\tripo-out\\player-honey-crisp-bare-uv-e848fc93\\model.fbx"}

@@ -1,0 +1,8 @@
+task created 73a63217-e259-4078-91d2-0b368630de4c (@player-audit-freestone-bare-uv)
+mesh_uv · queued
+mesh_uv · running 64% · 73a63217
+mesh_uv · success 100% · 73a63217
+[32m✓[39m mesh_uv · 73a63217-e259-4078-91d2-0b368630de4c · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to audit_freestone_bare_uv\tripo-out\player-audit-freestone-bare-uv-73a63217
+{"task_id":"73a63217-e259-4078-91d2-0b368630de4c","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"audit_freestone_bare_uv\\tripo-out\\player-audit-freestone-bare-uv-73a63217","files":["model.fbx","uv_render.webp"],"model_file":"audit_freestone_bare_uv\\tripo-out\\player-audit-freestone-bare-uv-73a63217\\model.fbx"}

@@ -1,0 +1,9 @@
+task created e21dce12-cc45-4132-9ac7-d7f07c888f66 (@player-big-fuzz-melba-bare-conce)
+generate_image · queued
+generate_image · running · e21dce12
+generate_image · running · e21dce12
+generate_image · success 100% · e21dce12
+[32m✓[39m generate_image · e21dce12-cc45-4132-9ac7-d7f07c888f66 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to big_fuzz_melba_bare_concept\tripo-out\player-big-fuzz-melba-bare-conce-e21dce12
+{"task_id":"e21dce12-cc45-4132-9ac7-d7f07c888f66","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"big_fuzz_melba_bare_concept\\tripo-out\\player-big-fuzz-melba-bare-conce-e21dce12","files":["generated_image.png","preview.png"],"preview":"big_fuzz_melba_bare_concept\\tripo-out\\player-big-fuzz-melba-bare-conce-e21dce12\\preview.png"}

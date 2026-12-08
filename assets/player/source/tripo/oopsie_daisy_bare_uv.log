@@ -1,0 +1,8 @@
+task created e3a5fe10-b696-4e30-b44e-5150ce56bb97 (@player-oopsie-daisy-bare-uv)
+mesh_uv · queued
+mesh_uv · running 86% · e3a5fe10
+mesh_uv · success 100% · e3a5fe10
+[32m✓[39m mesh_uv · e3a5fe10-b696-4e30-b44e-5150ce56bb97 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to oopsie_daisy_bare_uv\tripo-out\player-oopsie-daisy-bare-uv-e3a5fe10
+{"task_id":"e3a5fe10-b696-4e30-b44e-5150ce56bb97","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"oopsie_daisy_bare_uv\\tripo-out\\player-oopsie-daisy-bare-uv-e3a5fe10","files":["model.fbx","uv_render.webp"],"model_file":"oopsie_daisy_bare_uv\\tripo-out\\player-oopsie-daisy-bare-uv-e3a5fe10\\model.fbx"}

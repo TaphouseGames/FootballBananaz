@@ -1,0 +1,8 @@
+task created 5b5e4cb0-d412-480d-937e-1dc8d9578a69 (@player-diva-delicious-bare-uv)
+mesh_uv · queued
+mesh_uv · running 38% · 5b5e4cb0
+mesh_uv · success 100% · 5b5e4cb0
+[32m✓[39m mesh_uv · 5b5e4cb0-d412-480d-937e-1dc8d9578a69 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to diva_delicious_bare_uv\tripo-out\player-diva-delicious-bare-uv-5b5e4cb0
+{"task_id":"5b5e4cb0-d412-480d-937e-1dc8d9578a69","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"diva_delicious_bare_uv\\tripo-out\\player-diva-delicious-bare-uv-5b5e4cb0","files":["model.fbx","uv_render.webp"],"model_file":"diva_delicious_bare_uv\\tripo-out\\player-diva-delicious-bare-uv-5b5e4cb0\\model.fbx"}

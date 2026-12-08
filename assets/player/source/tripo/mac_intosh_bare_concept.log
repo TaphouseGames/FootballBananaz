@@ -1,0 +1,9 @@
+task created 5ea665c3-6a38-49e6-97e2-dce55ccdc7cf (@player-mac-intosh-bare-concept)
+generate_image · queued
+generate_image · running · 5ea665c3
+generate_image · running · 5ea665c3
+generate_image · success 100% · 5ea665c3
+[32m✓[39m generate_image · 5ea665c3-6a38-49e6-97e2-dce55ccdc7cf · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mac_intosh_bare_concept\tripo-out\player-mac-intosh-bare-concept-5ea665c3
+{"task_id":"5ea665c3-6a38-49e6-97e2-dce55ccdc7cf","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"mac_intosh_bare_concept\\tripo-out\\player-mac-intosh-bare-concept-5ea665c3","files":["generated_image.png","preview.png"],"preview":"mac_intosh_bare_concept\\tripo-out\\player-mac-intosh-bare-concept-5ea665c3\\preview.png"}

@@ -1327,6 +1327,150 @@
       "bare_of": "whistle_okafor",
       "kit": false,
       "source": "assets/player/source/tripo/whistle_okafor_bare_rig/tripo-out/player-whistle-okafor-bare-rig-993efb6d/model.fbx"
+    },
+    "howitzer_haddad_bare": {
+      "name": "Howitzer Haddad",
+      "bare_of": "howitzer_haddad",
+      "kit": false,
+      "source": "assets/player/source/tripo/howitzer_haddad_bare_rig/tripo-out/player-howitzer-haddad-bare-rig-cddca27a/model.fbx"
+    },
+    "granny_smith_bare": {
+      "name": "Granny Smith",
+      "bare_of": "granny_smith",
+      "kit": false,
+      "source": "assets/player/source/tripo/granny_smith_bare_rig/tripo-out/player-granny-smith-bare-rig-df3fc5d1/model.fbx"
+    },
+    "mac_intosh_bare": {
+      "name": "Mac Intosh",
+      "bare_of": "mac_intosh",
+      "kit": false,
+      "source": "assets/player/source/tripo/mac_intosh_bare_rig/tripo-out/player-mac-intosh-bare-rig-89215b19/model.fbx"
+    },
+    "diva_delicious_bare": {
+      "name": "Diva Delicious",
+      "bare_of": "diva_delicious",
+      "kit": false,
+      "source": "assets/player/source/tripo/diva_delicious_bare_rig/tripo-out/player-diva-delicious-bare-rig-3dd4987a/model.fbx"
+    },
+    "blink_warsame_bare": {
+      "name": "Blink Warsame",
+      "bare_of": "blink_warsame",
+      "kit": false,
+      "source": "assets/player/source/tripo/blink_warsame_bare_rig/tripo-out/player-blink-warsame-bare-rig-aa63844d/model.fbx"
+    },
+    "cool_hand_fuji_bare": {
+      "name": "Cool Hand Fuji",
+      "bare_of": "cool_hand_fuji",
+      "kit": false,
+      "source": "assets/player/source/tripo/cool_hand_fuji_bare_rig/tripo-out/player-cool-hand-fuji-bare-rig-47349209/model.fbx"
+    },
+    "honey_crisp_bare": {
+      "name": "Honey Crisp",
+      "bare_of": "honey_crisp",
+      "kit": false,
+      "source": "assets/player/source/tripo/honey_crisp_bare_rig/tripo-out/player-honey-crisp-bare-rig-edb87994/model.fbx"
+    },
+    "easy_does_it_begay_bare": {
+      "name": "Easy Does It Begay",
+      "bare_of": "easy_does_it_begay",
+      "kit": false,
+      "source": "assets/player/source/tripo/easy_does_it_begay_bare_rig/tripo-out/player-easy-does-it-begay-bare-r-2-b4045226/model.fbx"
+    },
+    "rocket_leota_bare": {
+      "name": "Rocket Leota",
+      "bare_of": "rocket_leota",
+      "kit": false,
+      "source": "assets/player/source/tripo/rocket_leota_bare_rig/tripo-out/player-rocket-leota-bare-rig-d4470539/model.fbx"
+    },
+    "coco_stands_her_ground_bare": {
+      "name": "Coco Stands Her Ground",
+      "bare_of": "coco_stands_her_ground",
+      "kit": false,
+      "source": "assets/player/source/tripo/coco_stands_her_ground_bare_rig/tripo-out/player-coco-stands-her-ground-ba-4-19cdffa9/model.fbx"
+    },
+    "pardon_me_patel_bare": {
+      "name": "Pardon Me Patel",
+      "bare_of": "pardon_me_patel",
+      "kit": false,
+      "source": "assets/player/source/tripo/pardon_me_patel_bare_rig/tripo-out/player-pardon-me-patel-bare-rig-f790cafd/model.fbx"
+    },
+    "baby_face_tank_bare": {
+      "name": "Baby Face Tank",
+      "bare_of": "baby_face_tank",
+      "kit": false,
+      "source": "assets/player/source/tripo/baby_face_tank_bare_rig/tripo-out/player-baby-face-tank-bare-rig-39545d28/model.fbx"
+    },
+    "marathon_morales_bare": {
+      "name": "Marathon Morales",
+      "bare_of": "marathon_morales",
+      "kit": false,
+      "source": "assets/player/source/tripo/marathon_morales_bare_rig/tripo-out/player-marathon-morales-bare-rig-9c908dee/model.fbx"
+    },
+    "little_mittens_bare": {
+      "name": "Little Mittens",
+      "bare_of": "little_mittens",
+      "kit": false,
+      "source": "assets/player/source/tripo/little_mittens_bare_rig/tripo-out/player-little-mittens-bare-rig-9d8e7aa0/model.fbx"
+    },
+    "nonno_thunder_bare": {
+      "name": "Nonno Thunder",
+      "bare_of": "nonno_thunder",
+      "kit": false,
+      "source": "assets/player/source/tripo/nonno_thunder_bare_rig/tripo-out/player-nonno-thunder-bare-rig-0f0b80a9/model.fbx"
+    },
+    "oopsie_daisy_bare": {
+      "name": "Oopsie Daisy",
+      "bare_of": "oopsie_daisy",
+      "kit": false,
+      "source": "assets/player/source/tripo/oopsie_daisy_bare_rig/tripo-out/player-oopsie-daisy-bare-rig-cd6137fc/model.fbx"
+    },
+    "peaches_beauregard_bare": {
+      "name": "Peaches Beauregard",
+      "bare_of": "peaches_beauregard",
+      "kit": false,
+      "source": "assets/player/source/tripo/peaches_beauregard_bare_rig/tripo-out/player-peaches-beauregard-bare-r-5358f486/model.fbx"
+    },
+    "big_fuzz_melba_bare": {
+      "name": "Big Fuzz Melba",
+      "bare_of": "big_fuzz_melba",
+      "kit": false,
+      "source": "assets/player/source/tripo/big_fuzz_melba_bare_rig/tripo-out/player-big-fuzz-melba-bare-rig-80be8636/model.fbx"
+    },
+    "dessert_first_delgado_bare": {
+      "name": "Dessert First Delgado",
+      "bare_of": "dessert_first_delgado",
+      "kit": false,
+      "source": "assets/player/source/tripo/dessert_first_delgado_bare_rig/tripo-out/player-dessert-first-delgado-bar-4-ef938844/model.fbx"
+    },
+    "audit_freestone_bare": {
+      "name": "Audit Freestone",
+      "bare_of": "audit_freestone",
+      "kit": false,
+      "source": "assets/player/source/tripo/audit_freestone_bare_rig/tripo-out/player-audit-freestone-bare-rig-217ffdca/model.fbx"
+    },
+    "motormouth_mehta_bare": {
+      "name": "Motormouth Mehta",
+      "bare_of": "motormouth_mehta",
+      "kit": false,
+      "source": "assets/player/source/tripo/motormouth_mehta_bare_rig/tripo-out/player-motormouth-mehta-bare-rig-e8ee0d4f/model.fbx"
+    },
+    "pops_blossom_bare": {
+      "name": "Pops Blossom",
+      "bare_of": "pops_blossom",
+      "kit": false,
+      "source": "assets/player/source/tripo/pops_blossom_bare_rig/tripo-out/player-pops-blossom-bare-rig-9992b3c1/model.fbx"
+    },
+    "rusty_cobbler_bare": {
+      "name": "Rusty Cobbler",
+      "bare_of": "rusty_cobbler",
+      "kit": false,
+      "source": "assets/player/source/tripo/rusty_cobbler_bare_rig/tripo-out/player-rusty-cobbler-bare-rig-d25aae98/model.fbx"
+    },
+    "mama_crumble_bare": {
+      "name": "Mama Crumble",
+      "bare_of": "mama_crumble",
+      "kit": false,
+      "source": "assets/player/source/tripo/mama_crumble_bare_rig/tripo-out/player-mama-crumble-bare-rig-8f6a0c5b/model.fbx"
     }
   }
 }

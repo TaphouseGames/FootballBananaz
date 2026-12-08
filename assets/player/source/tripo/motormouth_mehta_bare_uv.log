@@ -1,0 +1,8 @@
+task created 2c2b44c9-3a30-4934-b29d-9d461d5aaa4a (@player-motormouth-mehta-bare-uv)
+mesh_uv · queued
+mesh_uv · running 43% · 2c2b44c9
+mesh_uv · success 100% · 2c2b44c9
+[32m✓[39m mesh_uv · 2c2b44c9-3a30-4934-b29d-9d461d5aaa4a · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to motormouth_mehta_bare_uv\tripo-out\player-motormouth-mehta-bare-uv-2c2b44c9
+{"task_id":"2c2b44c9-3a30-4934-b29d-9d461d5aaa4a","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"motormouth_mehta_bare_uv\\tripo-out\\player-motormouth-mehta-bare-uv-2c2b44c9","files":["model.fbx","uv_render.webp"],"model_file":"motormouth_mehta_bare_uv\\tripo-out\\player-motormouth-mehta-bare-uv-2c2b44c9\\model.fbx"}

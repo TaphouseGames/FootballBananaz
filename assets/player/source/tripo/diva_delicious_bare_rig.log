@@ -1,0 +1,10 @@
+task created 3dd4987a-d122-493b-988d-ee97bccbe792 (@player-diva-delicious-bare-rig)
+animate_rig · queued
+animate_rig · running 44% · 3dd4987a
+animate_rig · running 99% · 3dd4987a
+animate_rig · running 99% · 3dd4987a
+animate_rig · success 100% · 3dd4987a
+[32m✓[39m animate_rig · 3dd4987a-d122-493b-988d-ee97bccbe792 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to diva_delicious_bare_rig\tripo-out\player-diva-delicious-bare-rig-3dd4987a
+{"task_id":"3dd4987a-d122-493b-988d-ee97bccbe792","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"diva_delicious_bare_rig\\tripo-out\\player-diva-delicious-bare-rig-3dd4987a","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"diva_delicious_bare_rig\\tripo-out\\player-diva-delicious-bare-rig-3dd4987a\\model.fbx","preview":"diva_delicious_bare_rig\\tripo-out\\player-diva-delicious-bare-rig-3dd4987a\\preview.png"}

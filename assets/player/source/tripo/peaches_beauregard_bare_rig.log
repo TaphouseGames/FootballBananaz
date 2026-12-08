@@ -1,0 +1,7 @@
+task created 5358f486-5aaf-4b0d-8262-94140e6e6171 (@player-peaches-beauregard-bare-r)
+animate_rig · queued
+animate_rig · running 5% · 5358f486
+[32m✓[39m animate_rig · 5358f486-5aaf-4b0d-8262-94140e6e6171 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to peaches_beauregard_bare_rig\tripo-out\player-peaches-beauregard-bare-r-5358f486
+{"task_id":"5358f486-5aaf-4b0d-8262-94140e6e6171","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"peaches_beauregard_bare_rig\\tripo-out\\player-peaches-beauregard-bare-r-5358f486","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"peaches_beauregard_bare_rig\\tripo-out\\player-peaches-beauregard-bare-r-5358f486\\model.fbx","preview":"peaches_beauregard_bare_rig\\tripo-out\\player-peaches-beauregard-bare-r-5358f486\\preview.png"}

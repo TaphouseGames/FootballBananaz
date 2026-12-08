@@ -1,0 +1,7 @@
+task created ef938844-daff-4878-878f-4732b818960a (@player-dessert-first-delgado-bar-4)
+animate_rig · queued
+animate_rig · running 86% · ef938844
+[32m✓[39m animate_rig · ef938844-daff-4878-878f-4732b818960a · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to dessert_first_delgado_bare_rig\tripo-out\player-dessert-first-delgado-bar-4-ef938844
+{"task_id":"ef938844-daff-4878-878f-4732b818960a","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"dessert_first_delgado_bare_rig\\tripo-out\\player-dessert-first-delgado-bar-4-ef938844","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"dessert_first_delgado_bare_rig\\tripo-out\\player-dessert-first-delgado-bar-4-ef938844\\model.fbx","preview":"dessert_first_delgado_bare_rig\\tripo-out\\player-dessert-first-delgado-bar-4-ef938844\\preview.png"}

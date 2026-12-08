@@ -47,7 +47,17 @@ func _initialize() -> void:
 	_game.autoplay = true
 	_game.tuning.scored_banner_time = 300.0
 	_game.tuning.cheap_shot_chance = 0.0
-	var pick: int = _game.league.find(_team)
+	# (by file name, as the roster and the skill name a team: its short name
+	# is spelled another way for some, and a team not found would be the
+	# game's own pick of two teams, checked under the wrong name)
+	var pick: int = -1
+	for i: int in _game.league.teams.size():
+		if _game.league.teams[i].resource_path.get_file().get_basename() == _team:
+			pick = i
+	if pick < 0:
+		printerr("CLOTH GALLERY: no team '%s' in resources/teams" % _team)
+		quit(1)
+		return
 	Game.team_picks = PackedInt32Array([pick, pick])
 	root.add_child(_game)
 	_cam = Camera3D.new()
@@ -109,6 +119,9 @@ func _run() -> void:
 		var player: Player = _game.away.players[n]
 		_stand(player)
 		await _wait(0.3)
+		if player.model == null:
+			print("NO MODEL %s: no sway pictures of this player" % player.ratings.display_name)
+			continue
 		paused = true
 		for throw: Array in [["hit", Vector3(12.0, 0.0, 0.0)], ["sprint", Vector3(0.0, 0.0, 8.0)]]:
 			player.model._lag = Vector3.ZERO
@@ -192,7 +205,9 @@ func _shot(label: String, eye: Vector3, target: Vector3, player: Player) -> void
 		var data: PackedByteArray = image.get_data()
 		var step: int = data.size() / (image.get_width() * image.get_height())
 		for i: int in range(0, data.size(), step):
-			if data[i] > 150 and data[i + 2] > 150 and data[i + 1] < 70:
+			# (the mark and nothing near it: the purple of the Grapes' kit is
+			# red and blue with little green too, but nowhere near as bright)
+			if data[i] > 215 and data[i + 2] > 215 and data[i + 1] < 60:
 				marked += 1
 		if marked >= int(LEAK_SHARE * image.get_width() * image.get_height()):
 			_leaks += 1

@@ -1,0 +1,8 @@
+task created 38e74d48-4b1d-43c0-8da0-8215b77e1c8a (@player-nonno-thunder-bare-uv)
+mesh_uv · queued
+mesh_uv · running 24% · 38e74d48
+mesh_uv · success 100% · 38e74d48
+[32m✓[39m mesh_uv · 38e74d48-4b1d-43c0-8da0-8215b77e1c8a · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to nonno_thunder_bare_uv\tripo-out\player-nonno-thunder-bare-uv-38e74d48
+{"task_id":"38e74d48-4b1d-43c0-8da0-8215b77e1c8a","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"nonno_thunder_bare_uv\\tripo-out\\player-nonno-thunder-bare-uv-38e74d48","files":["model.fbx","uv_render.webp"],"model_file":"nonno_thunder_bare_uv\\tripo-out\\player-nonno-thunder-bare-uv-38e74d48\\model.fbx"}

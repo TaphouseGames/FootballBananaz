@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 2c39bd36-8dec-4136-8ad1-05b887b2f4e1 (@player-howitzer-haddad-bare)
+image_to_model · queued
+image_to_model · running 4% · 2c39bd36
+image_to_model · running 12% · 2c39bd36
+image_to_model · running 19% · 2c39bd36
+image_to_model · running 30% · 2c39bd36
+image_to_model · running 45% · 2c39bd36
+image_to_model · success 100% · 2c39bd36
+[32m✓[39m image_to_model · 2c39bd36-8dec-4136-8ad1-05b887b2f4e1 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to howitzer_haddad_bare_model\tripo-out\player-howitzer-haddad-bare-2c39bd36
+{"task_id":"2c39bd36-8dec-4136-8ad1-05b887b2f4e1","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"howitzer_haddad_bare_model\\tripo-out\\player-howitzer-haddad-bare-2c39bd36","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"howitzer_haddad_bare_model\\tripo-out\\player-howitzer-haddad-bare-2c39bd36\\model.fbx","preview":"howitzer_haddad_bare_model\\tripo-out\\player-howitzer-haddad-bare-2c39bd36\\preview.png"}

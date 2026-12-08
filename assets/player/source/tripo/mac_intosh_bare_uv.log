@@ -1,0 +1,8 @@
+task created b0a9c131-c476-44d7-8130-2a1fb7395cb8 (@player-mac-intosh-bare-uv)
+mesh_uv · queued
+mesh_uv · running 75% · b0a9c131
+mesh_uv · success 100% · b0a9c131
+[32m✓[39m mesh_uv · b0a9c131-c476-44d7-8130-2a1fb7395cb8 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mac_intosh_bare_uv\tripo-out\player-mac-intosh-bare-uv-b0a9c131
+{"task_id":"b0a9c131-c476-44d7-8130-2a1fb7395cb8","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"mac_intosh_bare_uv\\tripo-out\\player-mac-intosh-bare-uv-b0a9c131","files":["model.fbx","uv_render.webp"],"model_file":"mac_intosh_bare_uv\\tripo-out\\player-mac-intosh-bare-uv-b0a9c131\\model.fbx"}

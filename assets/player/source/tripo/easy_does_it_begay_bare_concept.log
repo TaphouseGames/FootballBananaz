@@ -1,0 +1,9 @@
+task created aba222e5-9c94-4545-a1ef-6c02a707574d (@player-easy-does-it-begay-bare-c)
+generate_image · queued
+generate_image · running · aba222e5
+generate_image · running · aba222e5
+generate_image · success 100% · aba222e5
+[32m✓[39m generate_image · aba222e5-9c94-4545-a1ef-6c02a707574d · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to easy_does_it_begay_bare_concept\tripo-out\player-easy-does-it-begay-bare-c-aba222e5
+{"task_id":"aba222e5-9c94-4545-a1ef-6c02a707574d","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"easy_does_it_begay_bare_concept\\tripo-out\\player-easy-does-it-begay-bare-c-aba222e5","files":["generated_image.png","preview.png"],"preview":"easy_does_it_begay_bare_concept\\tripo-out\\player-easy-does-it-begay-bare-c-aba222e5\\preview.png"}

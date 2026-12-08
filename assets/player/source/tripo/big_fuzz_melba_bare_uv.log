@@ -1,0 +1,8 @@
+task created dd592f93-ced9-4bbe-9f23-4aa9dd46ab0b (@player-big-fuzz-melba-bare-uv)
+mesh_uv · queued
+mesh_uv · running 52% · dd592f93
+mesh_uv · success 100% · dd592f93
+[32m✓[39m mesh_uv · dd592f93-ced9-4bbe-9f23-4aa9dd46ab0b · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to big_fuzz_melba_bare_uv\tripo-out\player-big-fuzz-melba-bare-uv-dd592f93
+{"task_id":"dd592f93-ced9-4bbe-9f23-4aa9dd46ab0b","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"big_fuzz_melba_bare_uv\\tripo-out\\player-big-fuzz-melba-bare-uv-dd592f93","files":["model.fbx","uv_render.webp"],"model_file":"big_fuzz_melba_bare_uv\\tripo-out\\player-big-fuzz-melba-bare-uv-dd592f93\\model.fbx"}

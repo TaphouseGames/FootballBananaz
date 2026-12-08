@@ -1,0 +1,7 @@
+task created e8ee0d4f-5cad-4315-8db4-e7dc4dca51da (@player-motormouth-mehta-bare-rig)
+animate_rig · queued
+animate_rig · running 7% · e8ee0d4f
+[32m✓[39m animate_rig · e8ee0d4f-5cad-4315-8db4-e7dc4dca51da · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to motormouth_mehta_bare_rig\tripo-out\player-motormouth-mehta-bare-rig-e8ee0d4f
+{"task_id":"e8ee0d4f-5cad-4315-8db4-e7dc4dca51da","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"motormouth_mehta_bare_rig\\tripo-out\\player-motormouth-mehta-bare-rig-e8ee0d4f","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"motormouth_mehta_bare_rig\\tripo-out\\player-motormouth-mehta-bare-rig-e8ee0d4f\\model.fbx","preview":"motormouth_mehta_bare_rig\\tripo-out\\player-motormouth-mehta-bare-rig-e8ee0d4f\\preview.png"}

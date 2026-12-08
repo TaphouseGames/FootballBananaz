@@ -1,0 +1,8 @@
+task created c6d61ccf-cf97-4f4e-9b0e-d9c22cc99c1f (@player-howitzer-haddad-bare-uv)
+mesh_uv · queued
+mesh_uv · running 48% · c6d61ccf
+mesh_uv · success 100% · c6d61ccf
+[32m✓[39m mesh_uv · c6d61ccf-cf97-4f4e-9b0e-d9c22cc99c1f · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to howitzer_haddad_bare_uv\tripo-out\player-howitzer-haddad-bare-uv-c6d61ccf
+{"task_id":"c6d61ccf-cf97-4f4e-9b0e-d9c22cc99c1f","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"howitzer_haddad_bare_uv\\tripo-out\\player-howitzer-haddad-bare-uv-c6d61ccf","files":["model.fbx","uv_render.webp"],"model_file":"howitzer_haddad_bare_uv\\tripo-out\\player-howitzer-haddad-bare-uv-c6d61ccf\\model.fbx"}

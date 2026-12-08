@@ -1,0 +1,9 @@
+task created 1c231bfb-feec-41f7-9d8f-6910064caba4 (@player-cool-hand-fuji-bare-conce)
+generate_image · queued
+generate_image · running · 1c231bfb
+generate_image · running · 1c231bfb
+generate_image · success 100% · 1c231bfb
+[32m✓[39m generate_image · 1c231bfb-feec-41f7-9d8f-6910064caba4 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to cool_hand_fuji_bare_concept\tripo-out\player-cool-hand-fuji-bare-conce-1c231bfb
+{"task_id":"1c231bfb-feec-41f7-9d8f-6910064caba4","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"cool_hand_fuji_bare_concept\\tripo-out\\player-cool-hand-fuji-bare-conce-1c231bfb","files":["generated_image.png","preview.png"],"preview":"cool_hand_fuji_bare_concept\\tripo-out\\player-cool-hand-fuji-bare-conce-1c231bfb\\preview.png"}

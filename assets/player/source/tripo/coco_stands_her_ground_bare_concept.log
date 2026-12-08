@@ -1,0 +1,9 @@
+task created 0dae963d-3c2c-43c0-add4-b408d8ddf1e9 (@player-coco-stands-her-ground-ba)
+generate_image · queued
+generate_image · running · 0dae963d
+generate_image · running · 0dae963d
+generate_image · success 100% · 0dae963d
+[32m✓[39m generate_image · 0dae963d-3c2c-43c0-add4-b408d8ddf1e9 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to coco_stands_her_ground_bare_concept\tripo-out\player-coco-stands-her-ground-ba-0dae963d
+{"task_id":"0dae963d-3c2c-43c0-add4-b408d8ddf1e9","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"coco_stands_her_ground_bare_concept\\tripo-out\\player-coco-stands-her-ground-ba-0dae963d","files":["generated_image.png","preview.png"],"preview":"coco_stands_her_ground_bare_concept\\tripo-out\\player-coco-stands-her-ground-ba-0dae963d\\preview.png"}

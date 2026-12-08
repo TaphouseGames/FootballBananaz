@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created b1ef7103-6c25-460b-943f-b878d039b46e (@player-mama-crumble-bare)
+image_to_model · queued
+image_to_model · running 6% · b1ef7103
+image_to_model · running 18% · b1ef7103
+image_to_model · running 27% · b1ef7103
+image_to_model · running 43% · b1ef7103
+image_to_model · running 66% · b1ef7103
+image_to_model · running 96% · b1ef7103
+image_to_model · success 100% · b1ef7103
+[32m✓[39m image_to_model · b1ef7103-6c25-460b-943f-b878d039b46e · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mama_crumble_bare_model\tripo-out\player-mama-crumble-bare-b1ef7103
+{"task_id":"b1ef7103-6c25-460b-943f-b878d039b46e","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"mama_crumble_bare_model\\tripo-out\\player-mama-crumble-bare-b1ef7103","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"mama_crumble_bare_model\\tripo-out\\player-mama-crumble-bare-b1ef7103\\model.fbx","preview":"mama_crumble_bare_model\\tripo-out\\player-mama-crumble-bare-b1ef7103\\preview.png"}

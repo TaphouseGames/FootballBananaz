@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="look_howitzer_haddad"]
 script = ExtResource("3_look")
 build = 2
-person = "howitzer_haddad"
+person = "howitzer_haddad_bare"
 height_in = 75
 
 [sub_resource type="Resource" id="player_0"]
@@ -33,7 +33,7 @@ accuracy = 72
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "granny_smith"
+person = "granny_smith_bare"
 
 [sub_resource type="Resource" id="player_1"]
 script = ExtResource("1_ratings")
@@ -52,7 +52,7 @@ security = 53
 [sub_resource type="Resource" id="look_mac_intosh"]
 script = ExtResource("3_look")
 build = 2
-person = "mac_intosh"
+person = "mac_intosh_bare"
 height_in = 69
 
 [sub_resource type="Resource" id="player_2"]
@@ -71,7 +71,7 @@ security = 48
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "diva_delicious"
+person = "diva_delicious_bare"
 height_in = 70
 
 [sub_resource type="Resource" id="player_3"]
@@ -91,7 +91,7 @@ security = 47
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "blink_warsame"
+person = "blink_warsame_bare"
 height_in = 70
 
 [sub_resource type="Resource" id="player_4"]
@@ -112,7 +112,7 @@ juke = 55
 [sub_resource type="Resource" id="look_cool_hand_fuji"]
 script = ExtResource("3_look")
 build = 0
-person = "cool_hand_fuji"
+person = "cool_hand_fuji_bare"
 height_in = 69
 
 [sub_resource type="Resource" id="player_5"]
@@ -135,7 +135,7 @@ security = 60
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "honey_crisp"
+person = "honey_crisp_bare"
 height_in = 61
 
 [sub_resource type="Resource" id="player_6"]
@@ -155,7 +155,7 @@ security = 40
 
 [sub_resource type="Resource" id="look_easy_does_it_begay"]
 script = ExtResource("3_look")
-person = "easy_does_it_begay"
+person = "easy_does_it_begay_bare"
 height_in = 69
 
 [sub_resource type="Resource" id="player_7"]

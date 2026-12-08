@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created 5e9f0775-9dee-4938-9541-ae06caa7d245 (@player-honey-crisp-bare)
+image_to_model · queued
+image_to_model · running 6% · 5e9f0775
+image_to_model · running 16% · 5e9f0775
+image_to_model · running 25% · 5e9f0775
+image_to_model · running 39% · 5e9f0775
+image_to_model · running 60% · 5e9f0775
+image_to_model · success 100% · 5e9f0775
+[32m✓[39m image_to_model · 5e9f0775-9dee-4938-9541-ae06caa7d245 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to honey_crisp_bare_model\tripo-out\player-honey-crisp-bare-5e9f0775
+{"task_id":"5e9f0775-9dee-4938-9541-ae06caa7d245","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"honey_crisp_bare_model\\tripo-out\\player-honey-crisp-bare-5e9f0775","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"honey_crisp_bare_model\\tripo-out\\player-honey-crisp-bare-5e9f0775\\model.fbx","preview":"honey_crisp_bare_model\\tripo-out\\player-honey-crisp-bare-5e9f0775\\preview.png"}

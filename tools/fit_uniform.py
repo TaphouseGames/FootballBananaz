@@ -90,8 +90,13 @@ SKIN_UP_LEG = 0.05     # skin of the thigh stays this far up a pant leg from whe
 BASE_SURE = 0.5        # ...and at most this share as far from it as from the colour of the skin
 BASE_NEAR = 0.12       # base layer this near cloth is taken out
 LOPSIDED = 0.022       # what stands this far clear of the body when mirrored is on one side only
+ARMPIT_DOWN = 0.07     # the trunk is measured no higher than this far below the shoulder joints
+HAIR_ON_ARMS = 0.12    # more of the found hair than this on the arms: it is skin
+HAIR_PALER = 0.2       # hair this much more (or less) colourless than the skin is told by that
+HAIR_FAR = 3.0         # ...and hanging hair is within this many times that of the crown's colour
 HAIR_COLOUR = 0.15     # hair is told from skin when their colours are this far apart
-HAIR_MOST = 0.12       # more of the body than this the colour of the hair is not hair
+HAIR_MOST = 0.17       # more of the body than this the colour of the hair is not hair (a mane to the waist is 0.16)
+THROUGH = 0.01         # skin this near cloth, on either side of it and well in from its edges, is taken out
 KEEP_SKIN = 0.04       # skin kept under a garment this far in from its edge
 COLLAR_BAND = 0.02     # how wide the collar's second colour is
 SLEEVE_FROM = 0.015    # how far out from the shoulder joint a sleeve's second colour starts
@@ -260,6 +265,25 @@ class LegTrees:
         return tree.find_nearest(point, reach) if reach is not None else tree.find_nearest(point)
 
 
+class SkinTree:
+    """The whole body as cloth meets it: closed, so inside and outside hold
+    everywhere, but where the nearest of it is hair that hangs on the body
+    there is nothing for the cloth to be fitted to. (With the hair's faces
+    simply left out the body has a hole where hair is welded to a back, and
+    through it the nearest of the body to the back of a jersey is the inside
+    of the chest.)"""
+
+    def __init__(self, tree, hair_faces):
+        self.tree = tree
+        self.hair_faces = hair_faces
+
+    def find_nearest(self, point, reach=None):
+        found = self.tree.find_nearest(point, reach) if reach is not None else self.tree.find_nearest(point)
+        if found[0] is not None and found[2] in self.hair_faces:
+            return (None, None, None, None)
+        return found
+
+
 class Body:
     def __init__(self, armature, mesh):
         self.armature = armature
@@ -269,6 +293,18 @@ class Body:
         self.bm.verts.ensure_lookup_table()
         self.bm.faces.ensure_lookup_table()
         self.bm.normal_update()
+        # Every face is made to look outward: a model can come with most of its
+        # faces wound inside out (it draws all the same, both sides are drawn),
+        # and then what is outside the body counts as inside it and the cloth
+        # is pushed through to the far side in pieces.
+        before = [f.normal.copy() for f in self.bm.faces]
+        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces[:])
+        if self.bm.calc_volume(signed=True) < 0.0:
+            bmesh.ops.reverse_faces(self.bm, faces=self.bm.faces[:])
+        self.bm.normal_update()
+        turned = sum(1 for f, n in zip(self.bm.faces, before) if f.normal.dot(n) < 0.0)
+        if turned:
+            print("TURNED %s: %d of %d faces of the body were inside out" % (mesh.name, turned, len(before)))
         self.co = np.array([v.co[:] for v in self.bm.verts])
         self.height = float(self.co[:, 2].max())
         self.read_colours(COLOUR[0])
@@ -277,14 +313,29 @@ class Body:
         self.weights = []
         for v in mesh.data.vertices:
             self.weights.append({self.groups[g.group]: g.weight for g in v.groups if g.weight > 0.0})
-        self.find_hair()
-        self.find_lopsided()
+        self.hair = np.zeros(len(self.co), dtype=bool)
+        if options.get("hair", "1") != "0":
+            self.find_hair()
+            self.find_lopsided()
         self.find_base_layer()
         # What cloth is fitted to: the body without the hair that hangs on it.
         keep = [f for f in self.bm.faces if not any(self.hair[v.index] for v in f.verts)]
-        self.fit_faces = [f.index for f in keep]
-        self.fit_tree = BVHTree.FromPolygons([v.co for v in self.bm.verts], [[v.index for v in f.verts] for f in keep])
+        # What cloth takes its bones from: not the hair, and not the head
+        # either. Under hair that covers a back the nearest of the rest of
+        # the body is the head the hair grows from, and a jersey weighted to
+        # that is dragged about by every nod.
+        bony = [f for f in keep if not all(self.weights[v.index].get("Head", 0.0) > 0.5 for v in f.verts)]
+        self.fit_faces = [f.index for f in bony]
+        self.bone_tree = BVHTree.FromPolygons([v.co for v in self.bm.verts], [[v.index for v in f.verts] for f in bony])
+        self.hair_faces = {f.index for f in self.bm.faces} - {f.index for f in keep}
+        self.fit_tree = SkinTree(self.tree, self.hair_faces)
+        self.hang_hair()
         self.flesh = self.co[~self.hair]
+        # The trunk by its bones: what the spine, waist, hips and thighs move.
+        # Hair that was not found hangs on the collar bones and the head, and
+        # arms that slope down are the arms': neither is the width of a chest.
+        core = np.array([sum(x for n, x in w.items() if any(name in n for name in ("Spine", "Waist", "Pelvis", "Hip", "Thigh"))) > 0.5 for w in self.weights])
+        self.core = self.co[core & ~self.hair]
         self.pants_tree = LegTrees(self, keep)
         # The body without its shoes: what a sock is pulled over.
         foot = np.array([sum(w for name, w in weights.items() if "Foot" in name or "Toe" in name) for weights in self.weights])
@@ -295,6 +346,38 @@ class Body:
         legs.normal_update()
         self.legs = legs
         self.leg_tree = BVHTree.FromBMesh(legs)
+
+    def hang_hair(self):
+        """Hair that hangs on the body below the neck goes with the part of
+        the trunk it lies on, and with the head above. As it comes it can go
+        with anything near (braids down a back with an upper arm), and then
+        it swings through the jersey whenever that moves."""
+        if not self.hair.any():
+            return
+        h = self.height
+        neck = self.joint("NeckTwist01")[2]
+        layer = self.bm.verts.layers.deform.verify()
+        index = {name: k for k, name in enumerate(self.groups)}
+        if "Head" not in index:
+            return
+        for i in np.where(self.hair)[0]:
+            v = self.bm.verts[int(i)]
+            found = self.bone_tree.find_nearest(v.co)
+            face = self.bm.faces[self.fit_faces[found[2]]]
+            trunk = {}
+            for other in face.verts:
+                for name, weight in self.weights[other.index].items():
+                    trunk[name] = trunk.get(name, 0.0) + weight / len(face.verts)
+            up = smoothstep(neck - 0.02 * h, neck + 0.05 * h, v.co.z)
+            mixed = {name: weight * (1.0 - up) for name, weight in trunk.items()}
+            mixed["Head"] = mixed.get("Head", 0.0) + up
+            best = sorted(mixed.items(), key=lambda item: -item[1])[:4]
+            whole = sum(w for _, w in best)
+            self.weights[int(i)] = {name: w / whole for name, w in best if w > 0.0}
+            v[layer].clear()
+            for name, w in self.weights[int(i)].items():
+                v[layer][index[name]] = w
+        print("HUNG %s: %d vertices of hair go with the head above the neck and the trunk below" % (self.object.name, int(self.hair.sum())))
 
     def find_hair(self):
         """Which vertices are hair that hangs down off the head (a ponytail
@@ -318,7 +401,21 @@ class Body:
             return      # bald, or hair the colour of the skin: not to be told apart
         to_skin = np.linalg.norm(self.colour - skin, axis=1)
         to_hair = np.linalg.norm(self.colour - hair, axis=1)
-        like = (to_hair < to_skin) & (to_hair < HAIR_COLOUR * 1.5)
+        # (nearer the hair's colour than the skin's or the base layer's, and
+        # not far from it: long hair is lit and shaded along its length, and
+        # a search held too near the crown's colour stops at the shoulders)
+        to_layer = np.linalg.norm(self.colour - self.seat_colour(), axis=1)
+        like = (to_hair < to_skin) & (to_hair < to_layer) & (to_hair < HAIR_COLOUR * 1.5)
+        # Black or grey hair on skin that has colour is told by how little
+        # colour it has, and then a good deal further from the crown's own
+        # colour still counts: the shaded side of a brown arm is as dark as
+        # black hair, but it is still brown.
+        def pale(c):
+            return 1.0 - (c.max(axis=-1) - c.min(axis=-1)) / np.maximum(c.max(axis=-1), 1e-3)
+        if abs(float(pale(hair)) - float(pale(skin))) > HAIR_PALER:
+            middle = (float(pale(hair)) + float(pale(skin))) / 2.0
+            side = (pale(self.colour) > middle) == (float(pale(hair)) > middle)
+            like = (to_hair < to_skin) & (to_hair < to_layer) & side & (to_hair < HAIR_COLOUR * HAIR_FAR)
         found = head & like
         stack = [int(i) for i in np.where(found)[0]]
         while stack:
@@ -332,8 +429,14 @@ class Body:
         if hanging > len(self.co) * HAIR_MOST:
             print("HAIR %s: %d vertices off the head are its colour: too many to be hair, none left out" % (self.object.name, hanging))
             return
+        # (and it is not on the arms: a bald crown lighter than tanned
+        # forearms makes "hair" of every pale stretch of skin)
+        arms = np.array([sum(x for n, x in w.items() if "Upperarm" in n or "Forearm" in n or "Hand" in n) > 0.5 for w in self.weights])
+        if hanging and (found & ~head & arms).sum() > hanging * HAIR_ON_ARMS:
+            print("HAIR %s: %d vertices off the head are its colour, many of them on the arms: skin, none left out" % (self.object.name, hanging))
+            return
         self.hair = found & ~head
-        print("HAIR %s: %d vertices of hair hang off the head and are left out of the fit" % (self.object.name, hanging))
+        print("HAIR %s: %d vertices of hair hang off the head and are left out of the fit" % (self.object.name, int(self.hair.sum())))
 
     def find_lopsided(self):
         """Adds to the hair what lies on the trunk on one side only: a ponytail
@@ -367,11 +470,27 @@ class Body:
         print("LOPSIDED %s: %d vertices lie on the trunk on one side only and are left out of the fit" % (self.object.name, int(grown.sum())))
         self.hair |= grown
 
+    def seat_colour(self):
+        """The colour of the base layer: all round the hips at the height of
+        the thigh joints, where briefs and shorts both are. (Not just what
+        hangs on the hip bones: that is the crease between the legs, in
+        shadow.)"""
+        def share(weights, names):
+            return sum(x for n, x in weights.items() if any(name in n for name in names))
+
+        trunk = np.array([share(w, ("Hip", "Pelvis", "Waist", "Spine", "Clavicle", "Thigh")) > 0.5 for w in self.weights])
+        seat = np.array([share(w, ("Hip", "Pelvis")) > 0.5 for w in self.weights])
+        hips = self.joint("L_Thigh")[2]
+        ring = trunk & (np.abs(self.co[:, 2] - (hips + 0.015 * self.height)) < 0.035 * self.height)
+        chosen = ring if ring.sum() > 30 else seat
+        return np.median(self.colour[chosen], axis=0) if chosen.any() else np.full(3, 9.0)
+
     def find_base_layer(self):
         """Which vertices are the base layer the body was made in (briefs, or
         an undershirt and shorts): what on the trunk and thighs is the colour
         of the seat, which is always under it, and not the colour of the skin."""
         self.base = np.zeros(len(self.co), dtype=bool)
+        self.skin_colour = self.layer_colour = None
         if self.colour is None:
             return
 
@@ -384,13 +503,14 @@ class Body:
         if not seat.any() or not arm.any():
             return
         skin = np.median(self.colour[arm], axis=0)
-        layer = np.median(self.colour[seat], axis=0)
+        layer = self.seat_colour()
+        self.skin_colour, self.layer_colour = skin, layer
         to_skin = np.linalg.norm(self.colour - skin, axis=1)
         to_layer = np.linalg.norm(self.colour - layer, axis=1)
         # (clearly the one and not the other: on somebody whose skin is near
         # the colour of the base layer, skin taken for it leaves the thigh cut
         # off ragged inside the pant leg)
-        self.base = trunk & (to_layer < to_skin * BASE_SURE) & (to_layer < BASE_COLOUR)
+        self.base = trunk & (to_layer < to_skin * BASE_SURE) & (to_layer < BASE_COLOUR) & ~self.hair  # (hair the colour of the briefs is hair)
         print("BASE %s: skin and base layer are %.2f apart, %d vertices are base layer" % (self.object.name, float(np.linalg.norm(skin - layer)), int(self.base.sum())))
 
     def read_colours(self, path):
@@ -414,13 +534,15 @@ class Body:
     def joint(self, name):
         return np.array((self.armature.matrix_world @ self.armature.data.bones[name].head_local)[:])
 
-    def extent(self, z, band, reach=None):
+    def extent(self, z, band, reach=None, core=False):
         """Across and through the body in a band of heights: (middle x, half
-        width, middle y, half depth), of what is within `reach` of the middle."""
-        on = np.abs(self.flesh[:, 2] - z) < band
+        width, middle y, half depth), of what is within `reach` of the middle.
+        With `core`, of the trunk by its bones only."""
+        flesh = self.core if core else self.flesh
+        on = np.abs(flesh[:, 2] - z) < band
         if reach is not None:
-            on &= np.abs(self.flesh[:, 0]) < reach
-        points = self.flesh[on]
+            on &= np.abs(flesh[:, 0]) < reach
+        points = flesh[on]
         if len(points) < 3:
             return 0.0, 0.0, 0.0, 0.0
         return (
@@ -461,9 +583,19 @@ def fit_jersey(jersey, body, pants):
     to_low = body.joint("L_Thigh")[2] - HEM_DOWN * h
     kz = (to_top - to_low) / (collar - low)
     kx, ky, at_y, from_y = 0.0, 0.0, 0.0, 0.0
+    armpit = min(body.joint("L_Upperarm")[2], body.joint("R_Upperarm")[2]) - ARMPIT_DOWN * h
+    capped = False
     for share in (0.2, 0.35, 0.5):
         mine = extent_of(co, low + tall * share, tall * 0.04, trunk * 1.15, middle)
-        theirs = body.extent(to_low + (collar - low) * share * kz, 0.02 * h, abs(shoulder[0]) * 1.25)
+        # (never as high as the armpits: on a body with a long neck and low
+        # shoulders half way up the jersey is the arms already, and a jersey
+        # sized to those is a box)
+        at_z = to_low + (collar - low) * share * kz
+        if at_z > armpit:
+            capped = True
+        theirs = body.extent(min(at_z, armpit), 0.02 * h, abs(shoulder[0]) * 1.25, core=True)
+        if theirs[1] <= 0.0:
+            theirs = body.extent(min(at_z, armpit), 0.02 * h, abs(shoulder[0]) * 1.25)
         kx = max(kx, (theirs[1] + EASE_JERSEY * h) / mine[1])
         ky = max(ky, (theirs[3] + EASE_JERSEY * h) / mine[3])
         at_y += theirs[2] / 3.0
@@ -481,8 +613,7 @@ def fit_jersey(jersey, body, pants):
     co[:, 0] = (co[:, 0] - middle) * wide
     co[:, 1] = (co[:, 1] - from_y) * ky + at_y
     co[:, 2] = to_low + (co[:, 2] - low) * kz
-    print("FIT jersey: %.2f wide (%.2f at the shoulders), %.2f deep, %.2f tall of the uniform's" % (kx, top, ky, kz))
-
+    print("FIT jersey: %.2f wide (%.2f at the shoulders), %.2f deep, %.2f tall of the uniform's%s" % (kx, top, ky, kz, " (measured below low shoulders)" if capped else ""))
     # The sleeves are made again round each arm. What is sleeve is told on the
     # uniform as it came (what is out past the trunk), so it is the same
     # cloth on every body. Each has a line of its own, and ring by ring along
@@ -848,7 +979,7 @@ def smooth_edges(garment, rounds):
 def take_bones(garment, body):
     garment.weights = []
     for point in garment.co:
-        found = body.fit_tree.find_nearest(Vector(point))
+        found = body.bone_tree.find_nearest(Vector(point))
         face = body.bm.faces[body.fit_faces[found[2]]]
         total = {}
         for v in face.verts:
@@ -858,6 +989,32 @@ def take_bones(garment, body):
         best = sorted(total.items(), key=lambda item: -item[1])[:4]
         whole = sum(w for _, w in best)
         garment.weights.append({name: w / whole for name, w in best})
+    # Cloth under hair (the nearest of the whole body is hair) has no skin of
+    # its own to go by: it takes its bones from the cloth round it, so it
+    # moves as one piece with that and is not crumpled.
+    under = [i for i, point in enumerate(garment.co) if body.tree.find_nearest(Vector(point))[2] in body.hair_faces]
+    if under:
+        near = garment.neighbours()
+        hidden = set(under)
+        for _ in range(60):
+            for i in under:
+                total = {}
+                for j in near[i]:
+                    for name, w in garment.weights[int(j)].items():
+                        total[name] = total.get(name, 0.0) + w
+                whole = sum(total.values())
+                if whole > 0.0:
+                    garment.weights[i] = {name: w / whole for name, w in total.items()}
+        for i in under:
+            best = sorted(garment.weights[i].items(), key=lambda item: -item[1])[:4]
+            whole = sum(w for _, w in best)
+            garment.weights[i] = {name: w / whole for name, w in best}
+        print("UNDER HAIR %s: %d vertices take their bones from the cloth round them" % (garment.name, len(under)))
+    share = {}
+    for weights in garment.weights:
+        for name, w in weights.items():
+            share[name] = share.get(name, 0.0) + w / len(garment.weights)
+    print("BONES %s: %s" % (garment.name, ", ".join("%s %d%%" % (name, round(w * 100)) for name, w in sorted(share.items(), key=lambda item: -item[1])[:9])))
 
 
 def second_colour(jersey, neck_rim, body):
@@ -944,9 +1101,81 @@ def hide_skin(body, garments):
         if body.base[v.index] and any(tree.find_nearest(v.co, BASE_NEAR * h)[0] is not None for tree in trees):
             under.append(True)
             continue
+        # A bump of the body that stands out through cloth coarser than it is
+        # (the ray from it meets no cloth: it is already outside) goes too.
+        if not covered:
+            covered = any(tree.find_nearest(v.co, THROUGH * h)[0] is not None for tree in trees)
         under.append(covered and not body.hair[v.index] and edges.find(v.co)[2] > KEEP_SKIN * h)
     gone = [f for f in body.bm.faces if all(under[v.index] for v in f.verts)]
     return gone
+
+
+def paint_base(body, mesh, gone):
+    """Paints what is left of the base layer the colour of the skin, in the
+    body's colour picture: the straps of an undershirt above a wide collar,
+    shorts longer than the pants, a strip of briefs up a pant leg. It cannot
+    be taken out (it is the body there), and grey it reads as underwear."""
+    if body.skin_colour is None or not body.base.any():
+        return
+    image = None
+    for node in mesh.data.materials[0].node_tree.nodes:
+        if node.type == "BSDF_PRINCIPLED" and node.inputs["Base Color"].links:
+            source = node.inputs["Base Color"].links[0].from_node
+            if source.type == "TEX_IMAGE":
+                image = source.image
+    uv = body.bm.loops.layers.uv.active
+    if image is None or uv is None:
+        print("PAINTED %s: no colour picture found, base layer left as it is" % mesh.name)
+        return
+    w, hh = image.size
+    pixels = np.empty(w * hh * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(hh, w, 4)
+    inside = np.zeros((hh, w), dtype=bool)
+    out = set(gone)
+    def on_trunk(v):
+        return sum(x for n, x in body.weights[v.index].items() if any(name in n for name in ("Hip", "Pelvis", "Waist", "Spine", "Clavicle", "Thigh", "Neck"))) > 0.5
+
+    for face in body.bm.faces:
+        if face in out or any(body.hair[v.index] for v in face.verts):
+            continue
+        # (the trunk, neck and thighs, whatever was found there by its corners:
+        # a strap over a shoulder is lit, and lighter than the seat)
+        if not any(body.base[v.index] for v in face.verts) and not all(on_trunk(v) for v in face.verts):
+            continue
+        at = [np.array((loop[uv].uv.x % 1.0 * (w - 1), loop[uv].uv.y % 1.0 * (hh - 1))) for loop in face.loops]
+        for k in range(1, len(at) - 1):
+            a, b, c = at[0], at[k], at[k + 1]
+            x0, x1 = int(max(min(a[0], b[0], c[0]) - 2, 0)), int(min(max(a[0], b[0], c[0]) + 3, w))
+            y0, y1 = int(max(min(a[1], b[1], c[1]) - 2, 0)), int(min(max(a[1], b[1], c[1]) + 3, hh))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            xs, ys = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+            area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            if abs(area) < 1e-9:
+                continue
+            u = ((xs - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (ys - a[1])) / area
+            v = ((b[0] - a[0]) * (ys - a[1]) - (xs - a[0]) * (b[1] - a[1])) / area
+            # (a little past the edges: the picture is read between its dots)
+            inside[y0:y1, x0:x1] |= (u > -0.15) & (v > -0.15) & (u + v < 1.15)
+    rgb = pixels[:, :, :3]
+    to_skin = np.linalg.norm(rgb - body.skin_colour, axis=2)
+    to_layer = np.linalg.norm(rgb - body.layer_colour, axis=2)
+    paint = inside & (to_layer < to_skin) & (to_layer < BASE_COLOUR * 1.3)
+    # Grey against skin that has colour is told by how little colour it has,
+    # however light or dark it is.
+    def colourless(c):
+        return 1.0 - (c.max(axis=-1) - c.min(axis=-1)) / np.maximum(c.max(axis=-1), 1e-3)
+    grey, flesh = float(colourless(body.layer_colour)), float(colourless(body.skin_colour))
+    if grey - flesh > 0.2:
+        paint |= inside & (colourless(rgb) > (grey + flesh) / 2.0) & (rgb.max(axis=2) > 0.2)
+    # (its folds and shade stay: as light or dark as it was against its own colour)
+    shade = np.clip(rgb.mean(axis=2) / max(float(np.mean(body.layer_colour)), 1e-3), 0.7, 1.1)
+    rgb[paint] = np.clip(body.skin_colour[None, :] * shade[paint][:, None], 0.0, 1.0)
+    image.pixels.foreach_set(pixels.reshape(-1))
+    image.update()
+    image.pack()
+    print("PAINTED %s: %d dots of base layer left outside the cloth are now the colour of the skin" % (mesh.name, int(paint.sum())))
 
 
 def make_object(garment, body, uv_name):
@@ -1060,6 +1289,7 @@ def main():
 def push_all(garments, body, margin):
     jersey, pants = garments[:2]
     h = body.height
+    began = jersey.co.copy()
     for sock in garments[2:]:
         push_out(sock, [(body.leg_tree, 0.06 * h)], margin)
     # (the body is closed, so inside and outside hold however deep: a belly or
@@ -1083,6 +1313,19 @@ def push_all(garments, body, margin):
     ends = (1.0 - smoothstep(hem + 0.05 * h, hem + 0.09 * h, before[:, 2]))[:, None]
     pants.co[:] = before + (pants.co - before) * ends
     push_out(jersey, [(body.fit_tree, 0.25 * h)], MARGIN_JERSEY * h, rounds=2)
+    # Cloth under hair was fitted to nothing (SkinTree) and is still the
+    # uniform as it came, a loose box: it is moved as the cloth round it was,
+    # so a jersey under long hair is as close a fit as the rest of it.
+    under = np.array([body.tree.find_nearest(Vector(point))[2] in body.hair_faces for point in began])
+    if under.any() and not under.all():
+        near = jersey.neighbours()
+        moved = jersey.co - began
+        moved[under] = 0.0
+        for _ in range(200):
+            for i in np.where(under)[0]:
+                moved[i] = moved[near[i]].mean(axis=0)
+        jersey.co[under] = began[under] + moved[under]
+        print("UNDER HAIR jersey: %d vertices are fitted as the cloth round them is" % int(under.sum()))
     over_pants(jersey, pants, body)
     # The jersey hangs over the top of the pants, wider than they are (see
     # fit_jersey): what of them is under it goes, as the skin under cloth does.
@@ -1171,6 +1414,7 @@ def finish(garments, body, mesh, armature, neck_rim):
     gone = hide_skin(body, garments)
     print("HIDDEN %s: %d of %d faces of the body are under the cloth" % (player_id, len(gone), len(body.bm.faces)))
     if not dry:
+        paint_base(body, mesh, gone)
         bmesh.ops.delete(body.bm, geom=gone, context="FACES")
         loose = [v for v in body.bm.verts if not v.link_faces]
         bmesh.ops.delete(body.bm, geom=loose, context="VERTS")

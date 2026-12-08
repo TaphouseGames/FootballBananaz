@@ -1,0 +1,9 @@
+task created e5412183-59b1-48ec-90c3-54a72213986f (@player-rusty-cobbler-bare-concep)
+generate_image · queued
+generate_image · running · e5412183
+generate_image · running · e5412183
+generate_image · success 100% · e5412183
+[32m✓[39m generate_image · e5412183-59b1-48ec-90c3-54a72213986f · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to rusty_cobbler_bare_concept\tripo-out\player-rusty-cobbler-bare-concep-e5412183
+{"task_id":"e5412183-59b1-48ec-90c3-54a72213986f","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"rusty_cobbler_bare_concept\\tripo-out\\player-rusty-cobbler-bare-concep-e5412183","files":["generated_image.png","preview.png"],"preview":"rusty_cobbler_bare_concept\\tripo-out\\player-rusty-cobbler-bare-concep-e5412183\\preview.png"}

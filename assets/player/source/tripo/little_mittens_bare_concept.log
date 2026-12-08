@@ -1,0 +1,9 @@
+task created 7971d76c-ebcb-49b5-a3c2-ad532da2f000 (@player-little-mittens-bare-conce)
+generate_image · queued
+generate_image · running · 7971d76c
+generate_image · running · 7971d76c
+generate_image · success 100% · 7971d76c
+[32m✓[39m generate_image · 7971d76c-ebcb-49b5-a3c2-ad532da2f000 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to little_mittens_bare_concept\tripo-out\player-little-mittens-bare-conce-7971d76c
+{"task_id":"7971d76c-ebcb-49b5-a3c2-ad532da2f000","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"little_mittens_bare_concept\\tripo-out\\player-little-mittens-bare-conce-7971d76c","files":["generated_image.png","preview.png"],"preview":"little_mittens_bare_concept\\tripo-out\\player-little-mittens-bare-conce-7971d76c\\preview.png"}

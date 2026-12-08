@@ -1,6 +1,6 @@
 ---
 name: dress-players
-description: Use when a player or a whole team that already exists as painted-kit characters should wear the uniform as real cloth garments instead (body made again without a kit, jersey, pants and socks fitted over it). Takes a player id or a team name. Triggers - "do the cloth uniform for the Peachez", "dress the Grapes like the Bananaz", "/dress-players coconuts", "/dress-players pops_blossom", "redo Tiny Bunch's fit", "the sleeves on X are torn", "no more mask painting for team Y".
+description: Use when a player or a whole team that already exists as painted-kit characters should wear the uniform as real cloth garments instead (body made again without a kit, jersey and pants fitted over it). Takes a player id or a team name. Triggers - "do the cloth uniform for the Peachez", "dress the Grapes like the Bananaz", "/dress-players coconuts", "/dress-players pops_blossom", "redo Tiny Bunch's fit", "the sleeves on X are torn", "no more mask painting for team Y".
 ---
 
 # Dress players in the cloth uniform
@@ -14,7 +14,7 @@ they never sat right over boots and high shoes), so shins are bare. No mask, no 
 
 **Argument:** a player id from `tools/players.json` (`tiny_bunch`), or a team: a file name in
 `resources/rosters/` without `.tres` (`peachez`), whose players are its `person = "..."`
-lines. Skip any whose `person` already ends in `_bare`. No argument: ask which.
+lines. Skip any whose `person` already ends in `_bare`: they are dressed. If all are (or the call is to redo a fit), nothing is made again: take the id without `_bare` and go to step 5 for a refit, then steps 7 on. No argument: ask which.
 
 ## Before spending
 
@@ -60,7 +60,7 @@ each call. `<id>` is always the painted player's id, never `<id>_bare`.
    ```
    `<folder>` here and in step 7 is any folder outside the project (the session's scratch
    folder works: Blender and Godot write to `\\wsl.localhost\...` paths). Read the `FIT`,
-   `OPEN`, `PUSHED`, `HIDDEN` lines and **look at** `<id>_bare_fit_front.png`,
+   `TURNED`, `HAIR`, `LOPSIDED`, `BASE`, `BONES`, `OPEN`, `PUSHED`, `HIDDEN` lines and **look at** `<id>_bare_fit_front.png`,
    `_back.png`, `_below.png` and `_chest.png` in the folder. See "Judging a fit".
 6. **Into the game**: `python3 tools/bare_into_game.py <id> ...` adds each to `PEOPLE` in
    `scripts/look/player_parts.gd` and turns the roster to `<id>_bare`
@@ -82,16 +82,20 @@ each call. `<id>` is always the painted player's id, never `<id>_bare`.
 
 | What you see | What it is | What to do |
 |---|---|---|
+| Jersey and pants torn all over, skin through them in blocks, no sleeves | the body came with its faces inside out, so outside it counted as inside | the fit turns them (`TURNED <id>: n of m faces`); if most of a garment is still `PUSHED ... in the body`, look at the body's faces first, not at the sizes |
 | Sleeve torn, a wing or a trumpet | sleeve rebuilt round the wrong line or width | read `FIT sleeve`: `from`/`to` must match left and right, the cuff a little wider than the arm. Fix `fit_jersey`, not the mesh |
 | No sleeve on a thick arm | sleeve ends inside the shoulder | `SLEEVE_BY_GIRTH`, `SLEEVE_LENGTH` |
 | Grey base layer at the small of the back when bent over | body kept near the jersey hem or waistband | `hide_skin` skips those two edges; check with `tests/cloth_gallery.gd` |
 | Grey spots on the pants | the grey base layer coming through | `hide_skin` takes the body under the pants out down to `SEAT_ABOVE_HEM`; check `HIDDEN` |
 | Pants show the shape of the briefs, or are ragged | cloth pushed over every bump | `PANTS_SMOOTH`, `MARGIN_PANTS` |
 | Skin through the leg ends of the pants | smoothing drew them into the thigh | the last `push_out` in `push_all` (leg ends only) |
-| `OPEN ... left closed` / `does not go through` | a garment end kept its lid | look at that end in the pictures: a closed cuff or sock top is a flat cap |
+| `OPEN ... left closed` / `does not go through` | a garment end kept its lid | look at that end in the pictures: a closed cuff or leg end is a flat cap |
 | Cloth hangs like a tube, baggy on a big body | not drawn in enough | `SNUG_JERSEY`, `SNUG_PANTS`, `SLACK` (less is tighter); `DRAW_MOST` caps it |
 | Pants torn or crushed on thin legs under a belly | drawn in too far, or cut for the belly | `DRAW_MOST`; `FIT pants` depth should follow the seat |
-| Skin texture scrambled in the game after a body was made again | Godot kept the textures it took out of the old model | delete `assets/player/people/<id>_bare_*.jpg`, their `.import` and `<id>_bare.glb.import`, then import |
+| Skin texture scrambled in the game after a body was made again | Godot kept the textures it took out of the old model | delete `assets/player/people/<id>_bare_*.jpg`, their `.import` and `<id>_bare.glb.import`, **refit the player** (Godot takes the textures out again only from a model that changed; without the refit the player has no model at all), then import |
+| Body bends in the wrong places in motion (belly swings with an arm, chest follows the head), though it stands right | the rig Tripo made has its weights scrambled: `BONES jersey` lists forearms, head or thighs first and little or no `Spine`/`Waist` | no fit mends it: `make_bare.sh model`, `uv`, `rig` again for that id (about 100 credits), then enter, prep, fit |
+| Jersey a wide box on a slight player with long hair | hair to the waist was measured as chest | the trunk is measured from spine, waist and hip bones only (`self.core` in `Body`); read `HAIR`: it should count the mane (`HAIR_FAR`, `HAIR_PALER`, `HAIR_MOST`) |
+| `HAIR ... many of them on the arms: skin` on a player who does have long hair | the crown's colour is close to the skin's | `HAIR_ON_ARMS`; the `LOPSIDED` line may still catch it |
 | A few small flecks on the seat of a heavy player | pant legs crossing, cloth coarser than the body | known, not solved: say so in the report |
 
 Fix the script (`tools/fit_uniform.py`: the constants at its top say what each does) and
@@ -114,25 +118,31 @@ Never touch a `_mask.png` or `_mask_paint.png` for a `_bare` player, and leave t
 
 ## Leaks in motion
 
-Standing close-ups are not enough. After a fit, run (needs a window, about 3 minutes each):
+Standing close-ups are not enough: a player can stand right and fall apart moving, and
+the leak check counts only base layer, not a broken shape. After a fit, run (needs a window, about 3 minutes each):
 
 ```
-godot --path . --script res://tests/cloth_gallery.gd -- out=<folder> team=<team> check=1
-godot --path . --script res://tests/cloth_gallery.gd -- out=<folder> team=<team>
+"$G" --path . --resolution 700x700 --script res://tests/cloth_gallery.gd -- "out=$(wslpath -w <folder>)" team=<team> check=1
+"$G" --path . --resolution 700x700 --script res://tests/cloth_gallery.gd -- "out=$(wslpath -w <folder>)" team=<team>
 ```
 
-The first shows the base layer in a colour nothing else has and searches every picture
+`<team>` is the file name in `resources/teams` (`berries`, not Berriez); a name that is
+no team stops the run. The first shows the base layer in a colour nothing else has and searches every picture
 for it: every player bent over before the snap, in the air, diving, on the ground,
 cheering and sulking, and the scorer in every dance, front and back. It prints a `LEAK`
 line per picture that shows some, saves only those, and exits 1 if there were any. Look
-at each one it names. The second saves all the pictures as the game shows them: tile
+at each one it names; check that the scoreboard in it is the team you asked for. A
+`NO MODEL <name>` line means that player's sway pictures were left out. The second saves all the pictures as the game shows them (3840x2160, about 5 MB each, 152 a team: tile what you need and delete the folder before the next team): tile
 them and look for what the check cannot see (skin through cloth, a jersey off the pants,
 cloth bunched up).
 
 | Seen | Fix in `tools/fit_uniform.py` |
 |------|------|
 | `LEAK` up a pant leg or at the collar | `find_base_layer` did not take that colour for base layer: `BASE_COLOUR`, `BASE_NEAR` |
+| Grey straps at the collar or grey at the knees in the game's own pictures | base layer outside the cloth, which cannot be taken out: `paint_base` paints it the skin's colour in the texture (`PAINTED <id>: n dots`); the base layer's colour comes from `seat_colour` (a ring round the hips), so check the printed `BASE` line is not near 0 apart |
+| Cloth crumpled into shards in motion near braids or a ponytail | hair below the neck moved with an arm, and the cloth took its bones from the hair | `hang_hair` (`HUNG`) hangs it on the head and back; cloth under hair takes shape and bones from the cloth round it (`UNDER HAIR`) |
 | Jersey bunched or its print distorted over a ponytail, braids or long hair | neither the `HAIR` line (by colour) nor the `LOPSIDED` line (hair on one side only, whatever its colour) counts it: `LOPSIDED`, `HAIR_COLOUR`, `HAIR_MOST` |
+| A spot of skin or base layer standing out through the middle of a jersey | a bump of the body between the corners of a face of the cloth | `THROUGH` (skin this near cloth, away from its edges, is taken out) |
 | Thigh cut off ragged inside a pant leg | `SKIN_UP_LEG` (skin kept up the leg), `LEG_WIDER` |
 | Ragged hem, cuff or collar | `EDGE_SMOOTH` |
 

@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="look_rocket_leota"]
 script = ExtResource("3_look")
 build = 2
-person = "rocket_leota"
+person = "rocket_leota_bare"
 height_in = 77
 
 [sub_resource type="Resource" id="player_0"]
@@ -33,7 +33,7 @@ accuracy = 75
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "coco_stands_her_ground"
+person = "coco_stands_her_ground_bare"
 height_in = 63
 
 [sub_resource type="Resource" id="player_1"]
@@ -51,7 +51,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_pardon_me_patel"]
 script = ExtResource("3_look")
 build = 2
-person = "pardon_me_patel"
+person = "pardon_me_patel_bare"
 height_in = 68
 
 [sub_resource type="Resource" id="player_2"]
@@ -67,7 +67,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_baby_face_tank"]
 script = ExtResource("3_look")
 build = 2
-person = "baby_face_tank"
+person = "baby_face_tank_bare"
 height_in = 67
 
 [sub_resource type="Resource" id="player_3"]
@@ -84,7 +84,7 @@ get_open = 20
 [sub_resource type="Resource" id="look_marathon_morales"]
 script = ExtResource("3_look")
 build = 0
-person = "marathon_morales"
+person = "marathon_morales_bare"
 height_in = 70
 
 [sub_resource type="Resource" id="player_4"]
@@ -107,7 +107,7 @@ security = 60
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "little_mittens"
+person = "little_mittens_bare"
 height_in = 61
 
 [sub_resource type="Resource" id="player_5"]
@@ -128,7 +128,7 @@ security = 65
 [sub_resource type="Resource" id="look_nonno_thunder"]
 script = ExtResource("3_look")
 build = 2
-person = "nonno_thunder"
+person = "nonno_thunder_bare"
 height_in = 66
 
 [sub_resource type="Resource" id="player_6"]
@@ -151,7 +151,7 @@ security = 80
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "oopsie_daisy"
+person = "oopsie_daisy_bare"
 height_in = 75
 
 [sub_resource type="Resource" id="player_7"]

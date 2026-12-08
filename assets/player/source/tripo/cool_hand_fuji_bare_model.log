@@ -1,0 +1,13 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created dbed8ac8-6a66-460e-9ba1-c58737a722e6 (@player-cool-hand-fuji-bare)
+image_to_model · queued
+image_to_model · running 4% · dbed8ac8
+image_to_model · running 11% · dbed8ac8
+image_to_model · running 16% · dbed8ac8
+image_to_model · running 25% · dbed8ac8
+image_to_model · running 38% · dbed8ac8
+image_to_model · success 100% · dbed8ac8
+[32m✓[39m image_to_model · dbed8ac8-6a66-460e-9ba1-c58737a722e6 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to cool_hand_fuji_bare_model\tripo-out\player-cool-hand-fuji-bare-dbed8ac8
+{"task_id":"dbed8ac8-6a66-460e-9ba1-c58737a722e6","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"cool_hand_fuji_bare_model\\tripo-out\\player-cool-hand-fuji-bare-dbed8ac8","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"cool_hand_fuji_bare_model\\tripo-out\\player-cool-hand-fuji-bare-dbed8ac8\\model.fbx","preview":"cool_hand_fuji_bare_model\\tripo-out\\player-cool-hand-fuji-bare-dbed8ac8\\preview.png"}

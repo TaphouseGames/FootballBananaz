@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created d2e58a39-dad3-45c9-9100-8ca91c360056 (@player-peaches-beauregard-bare)
+image_to_model · queued
+image_to_model · running 4% · d2e58a39
+image_to_model · running 11% · d2e58a39
+image_to_model · running 18% · d2e58a39
+image_to_model · running 28% · d2e58a39
+image_to_model · running 42% · d2e58a39
+image_to_model · running 62% · d2e58a39
+image_to_model · success 100% · d2e58a39
+[32m✓[39m image_to_model · d2e58a39-dad3-45c9-9100-8ca91c360056 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to peaches_beauregard_bare_model\tripo-out\player-peaches-beauregard-bare-d2e58a39
+{"task_id":"d2e58a39-dad3-45c9-9100-8ca91c360056","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"peaches_beauregard_bare_model\\tripo-out\\player-peaches-beauregard-bare-d2e58a39","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"peaches_beauregard_bare_model\\tripo-out\\player-peaches-beauregard-bare-d2e58a39\\model.fbx","preview":"peaches_beauregard_bare_model\\tripo-out\\player-peaches-beauregard-bare-d2e58a39\\preview.png"}

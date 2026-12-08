@@ -1,0 +1,8 @@
+task created 704ab4ba-9b07-4a82-b863-dbb7a52fecc7 (@player-dessert-first-delgado-bar-3)
+mesh_uv · queued
+mesh_uv · running 38% · 704ab4ba
+mesh_uv · success 100% · 704ab4ba
+[32m✓[39m mesh_uv · 704ab4ba-9b07-4a82-b863-dbb7a52fecc7 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to dessert_first_delgado_bare_uv\tripo-out\player-dessert-first-delgado-bar-3-704ab4ba
+{"task_id":"704ab4ba-9b07-4a82-b863-dbb7a52fecc7","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"dessert_first_delgado_bare_uv\\tripo-out\\player-dessert-first-delgado-bar-3-704ab4ba","files":["model.fbx","uv_render.webp"],"model_file":"dessert_first_delgado_bare_uv\\tripo-out\\player-dessert-first-delgado-bar-3-704ab4ba\\model.fbx"}

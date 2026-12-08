@@ -1,0 +1,15 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created b2bb12a0-ae74-447e-b7b0-48b7e947c993 (@player-dessert-first-delgado-bar-2)
+image_to_model · queued
+image_to_model · running 5% · b2bb12a0
+image_to_model · running 15% · b2bb12a0
+image_to_model · running 24% · b2bb12a0
+image_to_model · running 37% · b2bb12a0
+image_to_model · running 56% · b2bb12a0
+image_to_model · running 81% · b2bb12a0
+image_to_model · running 99% · b2bb12a0
+image_to_model · success 100% · b2bb12a0
+[32m✓[39m image_to_model · b2bb12a0-ae74-447e-b7b0-48b7e947c993 · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to dessert_first_delgado_bare_model\tripo-out\player-dessert-first-delgado-bar-2-b2bb12a0
+{"task_id":"b2bb12a0-ae74-447e-b7b0-48b7e947c993","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"dessert_first_delgado_bare_model\\tripo-out\\player-dessert-first-delgado-bar-2-b2bb12a0","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"dessert_first_delgado_bare_model\\tripo-out\\player-dessert-first-delgado-bar-2-b2bb12a0\\model.fbx","preview":"dessert_first_delgado_bare_model\\tripo-out\\player-dessert-first-delgado-bar-2-b2bb12a0\\preview.png"}

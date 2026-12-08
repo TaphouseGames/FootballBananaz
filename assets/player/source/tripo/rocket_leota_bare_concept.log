@@ -1,0 +1,9 @@
+task created 68b226e0-66da-49b2-b4c6-7c4f639657fc (@player-rocket-leota-bare-concept)
+generate_image · queued
+generate_image · running · 68b226e0
+generate_image · running · 68b226e0
+generate_image · success 100% · 68b226e0
+[32m✓[39m generate_image · 68b226e0-66da-49b2-b4c6-7c4f639657fc · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to rocket_leota_bare_concept\tripo-out\player-rocket-leota-bare-concept-68b226e0
+{"task_id":"68b226e0-66da-49b2-b4c6-7c4f639657fc","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"rocket_leota_bare_concept\\tripo-out\\player-rocket-leota-bare-concept-68b226e0","files":["generated_image.png","preview.png"],"preview":"rocket_leota_bare_concept\\tripo-out\\player-rocket-leota-bare-concept-68b226e0\\preview.png"}

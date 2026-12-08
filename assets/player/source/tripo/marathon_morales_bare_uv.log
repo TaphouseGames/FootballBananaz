@@ -1,0 +1,8 @@
+task created b473b69a-e875-4a08-9296-01b34c49ffef (@player-marathon-morales-bare-uv)
+mesh_uv · queued
+mesh_uv · running 24% · b473b69a
+mesh_uv · success 100% · b473b69a
+[32m✓[39m mesh_uv · b473b69a-e875-4a08-9296-01b34c49ffef · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to marathon_morales_bare_uv\tripo-out\player-marathon-morales-bare-uv-b473b69a
+{"task_id":"b473b69a-e875-4a08-9296-01b34c49ffef","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"marathon_morales_bare_uv\\tripo-out\\player-marathon-morales-bare-uv-b473b69a","files":["model.fbx","uv_render.webp"],"model_file":"marathon_morales_bare_uv\\tripo-out\\player-marathon-morales-bare-uv-b473b69a\\model.fbx"}

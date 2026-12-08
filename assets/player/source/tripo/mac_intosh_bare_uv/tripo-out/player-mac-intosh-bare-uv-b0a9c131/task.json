@@ -1,0 +1,21 @@
+{
+  "task_id": "b0a9c131-c476-44d7-8130-2a1fb7395cb8",
+  "type": "mesh_uv",
+  "status": "success",
+  "input": {
+    "bake": true,
+    "model_version": "default",
+    "original_model_id": "6eb936b1-413c-48a1-8686-8cda91642d02"
+  },
+  "output_fields": [
+    "model_url",
+    "uv_render_url"
+  ],
+  "credits_consumed": 20,
+  "created_at": "2026-12-08T02:08:56.634667Z",
+  "completed_at": "2026-12-08T02:09:13.082360Z",
+  "files": [
+    "model.fbx",
+    "uv_render.webp"
+  ]
+}

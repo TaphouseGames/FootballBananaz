@@ -1,0 +1,9 @@
+task created 780b2c06-3a33-4481-898e-762095ae65ce (@player-peaches-beauregard-bare-c)
+generate_image · queued
+generate_image · running · 780b2c06
+generate_image · running · 780b2c06
+generate_image · success 100% · 780b2c06
+[32m✓[39m generate_image · 780b2c06-3a33-4481-898e-762095ae65ce · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to peaches_beauregard_bare_concept\tripo-out\player-peaches-beauregard-bare-c-780b2c06
+{"task_id":"780b2c06-3a33-4481-898e-762095ae65ce","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"peaches_beauregard_bare_concept\\tripo-out\\player-peaches-beauregard-bare-c-780b2c06","files":["generated_image.png","preview.png"],"preview":"peaches_beauregard_bare_concept\\tripo-out\\player-peaches-beauregard-bare-c-780b2c06\\preview.png"}

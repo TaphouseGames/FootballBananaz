@@ -1,0 +1,7 @@
+task created d25aae98-daba-4d97-b58d-cf56c85e5736 (@player-rusty-cobbler-bare-rig)
+animate_rig · queued
+animate_rig · running 23% · d25aae98
+[32m✓[39m animate_rig · d25aae98-daba-4d97-b58d-cf56c85e5736 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to rusty_cobbler_bare_rig\tripo-out\player-rusty-cobbler-bare-rig-d25aae98
+{"task_id":"d25aae98-daba-4d97-b58d-cf56c85e5736","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"rusty_cobbler_bare_rig\\tripo-out\\player-rusty-cobbler-bare-rig-d25aae98","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"rusty_cobbler_bare_rig\\tripo-out\\player-rusty-cobbler-bare-rig-d25aae98\\model.fbx","preview":"rusty_cobbler_bare_rig\\tripo-out\\player-rusty-cobbler-bare-rig-d25aae98\\preview.png"}

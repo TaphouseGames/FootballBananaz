@@ -1,0 +1,7 @@
+task created 9992b3c1-3e0a-42e0-9406-c04593423b2d (@player-pops-blossom-bare-rig)
+animate_rig · queued
+animate_rig · running 5% · 9992b3c1
+[32m✓[39m animate_rig · 9992b3c1-3e0a-42e0-9406-c04593423b2d · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to pops_blossom_bare_rig\tripo-out\player-pops-blossom-bare-rig-9992b3c1
+{"task_id":"9992b3c1-3e0a-42e0-9406-c04593423b2d","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"pops_blossom_bare_rig\\tripo-out\\player-pops-blossom-bare-rig-9992b3c1","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"pops_blossom_bare_rig\\tripo-out\\player-pops-blossom-bare-rig-9992b3c1\\model.fbx","preview":"pops_blossom_bare_rig\\tripo-out\\player-pops-blossom-bare-rig-9992b3c1\\preview.png"}

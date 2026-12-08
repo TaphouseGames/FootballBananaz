@@ -1,0 +1,7 @@
+task created cd6137fc-3632-4194-b163-29b602432cbe (@player-oopsie-daisy-bare-rig)
+animate_rig · queued
+animate_rig · running 73% · cd6137fc
+[32m✓[39m animate_rig · cd6137fc-3632-4194-b163-29b602432cbe · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to oopsie_daisy_bare_rig\tripo-out\player-oopsie-daisy-bare-rig-cd6137fc
+{"task_id":"cd6137fc-3632-4194-b163-29b602432cbe","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"oopsie_daisy_bare_rig\\tripo-out\\player-oopsie-daisy-bare-rig-cd6137fc","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"oopsie_daisy_bare_rig\\tripo-out\\player-oopsie-daisy-bare-rig-cd6137fc\\model.fbx","preview":"oopsie_daisy_bare_rig\\tripo-out\\player-oopsie-daisy-bare-rig-cd6137fc\\preview.png"}

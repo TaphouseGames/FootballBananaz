@@ -1,0 +1,7 @@
+task created b1ba8d5b-7d46-4a32-9048-6038ad99ad5a (@player-pardon-me-patel-bare-uv)
+mesh_uv · queued
+mesh_uv · running 60% · b1ba8d5b
+[32m✓[39m mesh_uv · b1ba8d5b-7d46-4a32-9048-6038ad99ad5a · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to pardon_me_patel_bare_uv\tripo-out\player-pardon-me-patel-bare-uv-b1ba8d5b
+{"task_id":"b1ba8d5b-7d46-4a32-9048-6038ad99ad5a","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"pardon_me_patel_bare_uv\\tripo-out\\player-pardon-me-patel-bare-uv-b1ba8d5b","files":["model.fbx","uv_render.webp"],"model_file":"pardon_me_patel_bare_uv\\tripo-out\\player-pardon-me-patel-bare-uv-b1ba8d5b\\model.fbx"}

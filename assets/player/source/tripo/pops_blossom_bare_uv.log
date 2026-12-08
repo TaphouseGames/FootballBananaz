@@ -1,0 +1,8 @@
+task created 3e2cb606-6c16-4b77-801c-fd65b79c4789 (@player-pops-blossom-bare-uv)
+mesh_uv · queued
+mesh_uv · running 51% · 3e2cb606
+mesh_uv · success 100% · 3e2cb606
+[32m✓[39m mesh_uv · 3e2cb606-6c16-4b77-801c-fd65b79c4789 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to pops_blossom_bare_uv\tripo-out\player-pops-blossom-bare-uv-3e2cb606
+{"task_id":"3e2cb606-6c16-4b77-801c-fd65b79c4789","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"pops_blossom_bare_uv\\tripo-out\\player-pops-blossom-bare-uv-3e2cb606","files":["model.fbx","uv_render.webp"],"model_file":"pops_blossom_bare_uv\\tripo-out\\player-pops-blossom-bare-uv-3e2cb606\\model.fbx"}

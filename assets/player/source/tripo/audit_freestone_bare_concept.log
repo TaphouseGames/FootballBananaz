@@ -1,0 +1,9 @@
+task created b3437315-30ce-4143-abc0-3f1a0b6e77f9 (@player-audit-freestone-bare-conc)
+generate_image · queued
+generate_image · running · b3437315
+generate_image · running · b3437315
+generate_image · success 100% · b3437315
+[32m✓[39m generate_image · b3437315-30ce-4143-abc0-3f1a0b6e77f9 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to audit_freestone_bare_concept\tripo-out\player-audit-freestone-bare-conc-b3437315
+{"task_id":"b3437315-30ce-4143-abc0-3f1a0b6e77f9","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"audit_freestone_bare_concept\\tripo-out\\player-audit-freestone-bare-conc-b3437315","files":["generated_image.png","preview.png"],"preview":"audit_freestone_bare_concept\\tripo-out\\player-audit-freestone-bare-conc-b3437315\\preview.png"}

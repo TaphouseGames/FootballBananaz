@@ -1,0 +1,9 @@
+task created 39545d28-0ac2-4196-945d-82dee4d79971 (@player-baby-face-tank-bare-rig)
+animate_rig · queued
+animate_rig · running 38% · 39545d28
+animate_rig · running 99% · 39545d28
+animate_rig · success 100% · 39545d28
+[32m✓[39m animate_rig · 39545d28-0ac2-4196-945d-82dee4d79971 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to baby_face_tank_bare_rig\tripo-out\player-baby-face-tank-bare-rig-39545d28
+{"task_id":"39545d28-0ac2-4196-945d-82dee4d79971","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"baby_face_tank_bare_rig\\tripo-out\\player-baby-face-tank-bare-rig-39545d28","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"baby_face_tank_bare_rig\\tripo-out\\player-baby-face-tank-bare-rig-39545d28\\model.fbx","preview":"baby_face_tank_bare_rig\\tripo-out\\player-baby-face-tank-bare-rig-39545d28\\preview.png"}

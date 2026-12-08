@@ -1,0 +1,8 @@
+task created f790cafd-c5fe-42d1-981e-6679d90c1ba4 (@player-pardon-me-patel-bare-rig)
+animate_rig · queued
+animate_rig · running 24% · f790cafd
+animate_rig · success 100% · f790cafd
+[32m✓[39m animate_rig · f790cafd-c5fe-42d1-981e-6679d90c1ba4 · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to pardon_me_patel_bare_rig\tripo-out\player-pardon-me-patel-bare-rig-f790cafd
+{"task_id":"f790cafd-c5fe-42d1-981e-6679d90c1ba4","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"pardon_me_patel_bare_rig\\tripo-out\\player-pardon-me-patel-bare-rig-f790cafd","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"pardon_me_patel_bare_rig\\tripo-out\\player-pardon-me-patel-bare-rig-f790cafd\\model.fbx","preview":"pardon_me_patel_bare_rig\\tripo-out\\player-pardon-me-patel-bare-rig-f790cafd\\preview.png"}

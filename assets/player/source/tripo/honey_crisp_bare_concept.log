@@ -1,0 +1,9 @@
+task created d4838190-1e3b-4e75-9434-9e012cfc4e3a (@player-honey-crisp-bare-concept)
+generate_image · queued
+generate_image · running · d4838190
+generate_image · running · d4838190
+generate_image · success 100% · d4838190
+[32m✓[39m generate_image · d4838190-1e3b-4e75-9434-9e012cfc4e3a · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to honey_crisp_bare_concept\tripo-out\player-honey-crisp-bare-concept-d4838190
+{"task_id":"d4838190-1e3b-4e75-9434-9e012cfc4e3a","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"honey_crisp_bare_concept\\tripo-out\\player-honey-crisp-bare-concept-d4838190","files":["generated_image.png","preview.png"],"preview":"honey_crisp_bare_concept\\tripo-out\\player-honey-crisp-bare-concept-d4838190\\preview.png"}

@@ -1,0 +1,9 @@
+task created d1f1519a-f3c8-4af2-a9af-cc8db247d47c (@player-blink-warsame-bare-concep)
+generate_image · queued
+generate_image · running · d1f1519a
+generate_image · running · d1f1519a
+generate_image · success 100% · d1f1519a
+[32m✓[39m generate_image · d1f1519a-f3c8-4af2-a9af-cc8db247d47c · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to blink_warsame_bare_concept\tripo-out\player-blink-warsame-bare-concep-d1f1519a
+{"task_id":"d1f1519a-f3c8-4af2-a9af-cc8db247d47c","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"blink_warsame_bare_concept\\tripo-out\\player-blink-warsame-bare-concep-d1f1519a","files":["generated_image.png","preview.png"],"preview":"blink_warsame_bare_concept\\tripo-out\\player-blink-warsame-bare-concep-d1f1519a\\preview.png"}

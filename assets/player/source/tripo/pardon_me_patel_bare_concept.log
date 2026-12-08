@@ -1,0 +1,9 @@
+task created 020fc5a8-beb8-493c-9715-550f0155e711 (@player-pardon-me-patel-bare-conc)
+generate_image · queued
+generate_image · running · 020fc5a8
+generate_image · running · 020fc5a8
+generate_image · success 100% · 020fc5a8
+[32m✓[39m generate_image · 020fc5a8-beb8-493c-9715-550f0155e711 · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to pardon_me_patel_bare_concept\tripo-out\player-pardon-me-patel-bare-conc-020fc5a8
+{"task_id":"020fc5a8-beb8-493c-9715-550f0155e711","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"pardon_me_patel_bare_concept\\tripo-out\\player-pardon-me-patel-bare-conc-020fc5a8","files":["generated_image.png","preview.png"],"preview":"pardon_me_patel_bare_concept\\tripo-out\\player-pardon-me-patel-bare-conc-020fc5a8\\preview.png"}

@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="look_peaches_beauregard"]
 script = ExtResource("3_look")
 gender = 1
-person = "peaches_beauregard"
+person = "peaches_beauregard_bare"
 height_in = 65
 
 [sub_resource type="Resource" id="player_0"]
@@ -33,7 +33,7 @@ accuracy = 64
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "big_fuzz_melba"
+person = "big_fuzz_melba_bare"
 height_in = 70
 
 [sub_resource type="Resource" id="player_1"]
@@ -50,7 +50,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_dessert_first_delgado"]
 script = ExtResource("3_look")
 build = 2
-person = "dessert_first_delgado"
+person = "dessert_first_delgado_bare"
 height_in = 66
 
 [sub_resource type="Resource" id="player_2"]
@@ -67,7 +67,7 @@ get_open = 25
 [sub_resource type="Resource" id="look_audit_freestone"]
 script = ExtResource("3_look")
 build = 0
-person = "audit_freestone"
+person = "audit_freestone_bare"
 height_in = 74
 
 [sub_resource type="Resource" id="player_3"]
@@ -85,7 +85,7 @@ get_open = 25
 script = ExtResource("3_look")
 gender = 1
 build = 0
-person = "motormouth_mehta"
+person = "motormouth_mehta_bare"
 height_in = 68
 
 [sub_resource type="Resource" id="player_4"]
@@ -106,7 +106,7 @@ security = 60
 [sub_resource type="Resource" id="look_pops_blossom"]
 script = ExtResource("3_look")
 build = 0
-person = "pops_blossom"
+person = "pops_blossom_bare"
 height_in = 64
 
 [sub_resource type="Resource" id="player_5"]
@@ -127,7 +127,7 @@ security = 62
 
 [sub_resource type="Resource" id="look_rusty_cobbler"]
 script = ExtResource("3_look")
-person = "rusty_cobbler"
+person = "rusty_cobbler_bare"
 height_in = 68
 
 [sub_resource type="Resource" id="player_6"]
@@ -151,7 +151,7 @@ security = 66
 script = ExtResource("3_look")
 gender = 1
 build = 2
-person = "mama_crumble"
+person = "mama_crumble_bare"
 height_in = 61
 
 [sub_resource type="Resource" id="player_7"]

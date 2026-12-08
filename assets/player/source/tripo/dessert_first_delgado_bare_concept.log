@@ -1,0 +1,8 @@
+task created b83b6033-52e9-4b93-b902-d75c2c8a368a (@player-dessert-first-delgado-bar)
+generate_image · queued
+generate_image · running · b83b6033
+generate_image · success 100% · b83b6033
+[32m✓[39m generate_image · b83b6033-52e9-4b93-b902-d75c2c8a368a · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to dessert_first_delgado_bare_concept\tripo-out\player-dessert-first-delgado-bar-b83b6033
+{"task_id":"b83b6033-52e9-4b93-b902-d75c2c8a368a","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"dessert_first_delgado_bare_concept\\tripo-out\\player-dessert-first-delgado-bar-b83b6033","files":["generated_image.png","preview.png"],"preview":"dessert_first_delgado_bare_concept\\tripo-out\\player-dessert-first-delgado-bar-b83b6033\\preview.png"}

@@ -1,0 +1,19 @@
+{
+  "task_id": "854c5761-68da-41d4-8be4-cd6578a8d247",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Exactly the same character: the same face, head, hair, skin colour, body shape and build, the same T-pose, the same shoes, the same clay art style, lighting and background. Change only the clothes: the character wears only a plain light grey fitted sleeveless athletic undershirt with a low round neckline and narrow shoulder straps, plain light grey fitted athletic shorts that end at the top of the thighs, and the shoes. Bare arms and shoulders, bare thighs, bare shins and ankles, no socks, no jersey, no long shorts. Skin in the same colour as the arms.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-08T04:52:47.806283Z",
+  "completed_at": "2026-12-08T04:53:03.901597Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

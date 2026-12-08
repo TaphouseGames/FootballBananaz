@@ -1,0 +1,9 @@
+task created b2b9b1d4-6b3d-4f14-b34f-0aea7f8c3d06 (@player-mama-crumble-bare-uv)
+mesh_uv · queued
+mesh_uv · running 28% · b2b9b1d4
+mesh_uv · running 85% · b2b9b1d4
+mesh_uv · success 100% · b2b9b1d4
+[32m✓[39m mesh_uv · b2b9b1d4-6b3d-4f14-b34f-0aea7f8c3d06 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to mama_crumble_bare_uv\tripo-out\player-mama-crumble-bare-uv-b2b9b1d4
+{"task_id":"b2b9b1d4-6b3d-4f14-b34f-0aea7f8c3d06","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"mama_crumble_bare_uv\\tripo-out\\player-mama-crumble-bare-uv-b2b9b1d4","files":["model.fbx","uv_render.webp"],"model_file":"mama_crumble_bare_uv\\tripo-out\\player-mama-crumble-bare-uv-b2b9b1d4\\model.fbx"}

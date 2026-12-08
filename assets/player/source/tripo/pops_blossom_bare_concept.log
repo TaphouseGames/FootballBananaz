@@ -1,0 +1,9 @@
+task created 1940c2a3-ec68-4397-a597-ce25be9b563e (@player-pops-blossom-bare-concept)
+generate_image · queued
+generate_image · running · 1940c2a3
+generate_image · running · 1940c2a3
+generate_image · success 100% · 1940c2a3
+[32m✓[39m generate_image · 1940c2a3-ec68-4397-a597-ce25be9b563e · 5 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to pops_blossom_bare_concept\tripo-out\player-pops-blossom-bare-concept-1940c2a3
+{"task_id":"1940c2a3-ec68-4397-a597-ce25be9b563e","type":"generate_image","status":"success","credits_consumed":5,"output_dir":"pops_blossom_bare_concept\\tripo-out\\player-pops-blossom-bare-concept-1940c2a3","files":["generated_image.png","preview.png"],"preview":"pops_blossom_bare_concept\\tripo-out\\player-pops-blossom-bare-concept-1940c2a3\\preview.png"}

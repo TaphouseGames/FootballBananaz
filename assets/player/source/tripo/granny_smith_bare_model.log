@@ -1,0 +1,14 @@
+[33m! quad=true forces FBX output (quad topology cannot be stored in GLB)[39m
+task created c00c890d-255e-4534-b129-19d4b9a274ad (@player-granny-smith-bare)
+image_to_model · queued
+image_to_model · running 5% · c00c890d
+image_to_model · running 13% · c00c890d
+image_to_model · running 19% · c00c890d
+image_to_model · running 30% · c00c890d
+image_to_model · running 45% · c00c890d
+image_to_model · running 66% · c00c890d
+image_to_model · success 100% · c00c890d
+[32m✓[39m image_to_model · c00c890d-255e-4534-b129-19d4b9a274ad · 55 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to granny_smith_bare_model\tripo-out\player-granny-smith-bare-c00c890d
+{"task_id":"c00c890d-255e-4534-b129-19d4b9a274ad","type":"image_to_model","status":"success","credits_consumed":55,"output_dir":"granny_smith_bare_model\\tripo-out\\player-granny-smith-bare-c00c890d","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"granny_smith_bare_model\\tripo-out\\player-granny-smith-bare-c00c890d\\model.fbx","preview":"granny_smith_bare_model\\tripo-out\\player-granny-smith-bare-c00c890d\\preview.png"}

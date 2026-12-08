@@ -1,0 +1,9 @@
+task created df3fc5d1-3295-4602-948a-35936f01528e (@player-granny-smith-bare-rig)
+animate_rig · queued
+animate_rig · running 72% · df3fc5d1
+animate_rig · running 99% · df3fc5d1
+animate_rig · success 100% · df3fc5d1
+[32m✓[39m animate_rig · df3fc5d1-3295-4602-948a-35936f01528e · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to granny_smith_bare_rig\tripo-out\player-granny-smith-bare-rig-df3fc5d1
+{"task_id":"df3fc5d1-3295-4602-948a-35936f01528e","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"granny_smith_bare_rig\\tripo-out\\player-granny-smith-bare-rig-df3fc5d1","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"granny_smith_bare_rig\\tripo-out\\player-granny-smith-bare-rig-df3fc5d1\\model.fbx","preview":"granny_smith_bare_rig\\tripo-out\\player-granny-smith-bare-rig-df3fc5d1\\preview.png"}

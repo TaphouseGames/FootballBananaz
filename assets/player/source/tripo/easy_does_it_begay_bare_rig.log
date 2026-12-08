@@ -1,0 +1,12 @@
+task created b4045226-958a-4990-9d02-a5b1da81a3ea (@player-easy-does-it-begay-bare-r-2)
+animate_rig · queued
+animate_rig · running 3% · b4045226
+animate_rig · running 7% · b4045226
+animate_rig · running 11% · b4045226
+animate_rig · running 16% · b4045226
+animate_rig · running 25% · b4045226
+animate_rig · success 100% · b4045226
+[32m✓[39m animate_rig · b4045226-958a-4990-9d02-a5b1da81a3ea · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to easy_does_it_begay_bare_rig\tripo-out\player-easy-does-it-begay-bare-r-2-b4045226
+{"task_id":"b4045226-958a-4990-9d02-a5b1da81a3ea","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"easy_does_it_begay_bare_rig\\tripo-out\\player-easy-does-it-begay-bare-r-2-b4045226","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"easy_does_it_begay_bare_rig\\tripo-out\\player-easy-does-it-begay-bare-r-2-b4045226\\model.fbx","preview":"easy_does_it_begay_bare_rig\\tripo-out\\player-easy-does-it-begay-bare-r-2-b4045226\\preview.png"}

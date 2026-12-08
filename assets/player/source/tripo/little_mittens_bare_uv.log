@@ -1,0 +1,9 @@
+task created f5e5448b-e277-41da-8469-255e00648400 (@player-little-mittens-bare-uv)
+mesh_uv · queued
+mesh_uv · running 18% · f5e5448b
+mesh_uv · running 56% · f5e5448b
+mesh_uv · success 100% · f5e5448b
+[32m✓[39m mesh_uv · f5e5448b-e277-41da-8469-255e00648400 · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to little_mittens_bare_uv\tripo-out\player-little-mittens-bare-uv-f5e5448b
+{"task_id":"f5e5448b-e277-41da-8469-255e00648400","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"little_mittens_bare_uv\\tripo-out\\player-little-mittens-bare-uv-f5e5448b","files":["model.fbx","uv_render.webp"],"model_file":"little_mittens_bare_uv\\tripo-out\\player-little-mittens-bare-uv-f5e5448b\\model.fbx"}

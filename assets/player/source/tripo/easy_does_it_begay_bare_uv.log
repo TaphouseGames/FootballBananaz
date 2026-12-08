@@ -1,0 +1,8 @@
+task created a7d96dce-558c-4e42-904c-0eeaf8ddc16e (@player-easy-does-it-begay-bare-u-2)
+mesh_uv · queued
+mesh_uv · running 37% · a7d96dce
+mesh_uv · success 100% · a7d96dce
+[32m✓[39m mesh_uv · a7d96dce-558c-4e42-904c-0eeaf8ddc16e · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to easy_does_it_begay_bare_uv\tripo-out\player-easy-does-it-begay-bare-u-2-a7d96dce
+{"task_id":"a7d96dce-558c-4e42-904c-0eeaf8ddc16e","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"easy_does_it_begay_bare_uv\\tripo-out\\player-easy-does-it-begay-bare-u-2-a7d96dce","files":["model.fbx","uv_render.webp"],"model_file":"easy_does_it_begay_bare_uv\\tripo-out\\player-easy-does-it-begay-bare-u-2-a7d96dce\\model.fbx"}

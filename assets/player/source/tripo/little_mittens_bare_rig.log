@@ -1,0 +1,9 @@
+task created 9d8e7aa0-d142-482c-9592-75c66d6fc23b (@player-little-mittens-bare-rig)
+animate_rig · queued
+animate_rig · running 30% · 9d8e7aa0
+animate_rig · running 95% · 9d8e7aa0
+animate_rig · success 100% · 9d8e7aa0
+[32m✓[39m animate_rig · 9d8e7aa0-d142-482c-9592-75c66d6fc23b · 25 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to little_mittens_bare_rig\tripo-out\player-little-mittens-bare-rig-9d8e7aa0
+{"task_id":"9d8e7aa0-d142-482c-9592-75c66d6fc23b","type":"animate_rig","status":"success","credits_consumed":25,"output_dir":"little_mittens_bare_rig\\tripo-out\\player-little-mittens-bare-rig-9d8e7aa0","files":["model.fbx","rendered_image.webp","preview.png"],"model_file":"little_mittens_bare_rig\\tripo-out\\player-little-mittens-bare-rig-9d8e7aa0\\model.fbx","preview":"little_mittens_bare_rig\\tripo-out\\player-little-mittens-bare-rig-9d8e7aa0\\preview.png"}

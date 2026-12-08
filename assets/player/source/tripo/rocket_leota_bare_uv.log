@@ -1,0 +1,8 @@
+task created 16ab818e-6ad6-4112-9bbd-860526287dbc (@player-rocket-leota-bare-uv)
+mesh_uv · queued
+mesh_uv · running 24% · 16ab818e
+mesh_uv · success 100% · 16ab818e
+[32m✓[39m mesh_uv · 16ab818e-6ad6-4112-9bbd-860526287dbc · 20 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to rocket_leota_bare_uv\tripo-out\player-rocket-leota-bare-uv-16ab818e
+{"task_id":"16ab818e-6ad6-4112-9bbd-860526287dbc","type":"mesh_uv","status":"success","credits_consumed":20,"output_dir":"rocket_leota_bare_uv\\tripo-out\\player-rocket-leota-bare-uv-16ab818e","files":["model.fbx","uv_render.webp"],"model_file":"rocket_leota_bare_uv\\tripo-out\\player-rocket-leota-bare-uv-16ab818e\\model.fbx"}
