@@ -14,6 +14,7 @@ var _failures: PackedStringArray = PackedStringArray()
 
 func _initialize() -> void:
 	_check_clock()
+	_check_weather()
 	_check_look()
 	await _check_match()
 	_finish()
@@ -61,6 +62,128 @@ func _check_clock() -> void:
 		_expect(now >= before, "the night goes back at %.1f" % hour)
 		before = now
 	_expect(not Conditions.at(13.0).is_night() and Conditions.at(22.0).is_night(), "is_night is wrong at one or at ten")
+
+
+## What a match rolls for its weather, how the ground takes it and gives it up,
+## how the one change comes in, and where the puddles lie.
+func _check_weather() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var rolls: int = 4000
+	var clear: int = 0
+	var clear_wet: int = 0
+	var changing: int = 0
+	var started: Dictionary[int, int] = {}
+	for i: int in rolls:
+		var rolled: Conditions = Conditions.roll(rng)
+		started[rolled.kind] = started.get(rolled.kind, 0) + 1
+		if rolled.kind == Conditions.Kind.CLEAR:
+			clear += 1
+			clear_wet += int(rolled.wetness > 0.05)
+		changing += int(not rolled.changes.is_empty())
+		if rolled.changes.size() > 2 or (rolled.changes.size() == 2 and rolled.changes[0][1] != Conditions.Kind.HAIL):
+			_failures.append("a match has more than one change to come: %s" % [rolled.changes])
+			break
+		if rolled.kind == Conditions.Kind.HAIL and rolled.changes.size() != 1:
+			_failures.append("a match that starts in hail has %d changes to come" % rolled.changes.size())
+			break
+		var all: Array[float] = [rolled.strength, rolled.wetness, rolled.puddles, rolled.snow, rolled.hail_cover, rolled.gloom()]
+		if all.min() < 0.0 or all.max() > 1.0:
+			_failures.append("a rolled match has a value out of 0 to 1: %s" % [all])
+			break
+	_expect(clear >= rolls * 0.45 and clear <= rolls * 0.55, "%d of %d matches start clear" % [clear, rolls])
+	for kind: int in [Conditions.Kind.RAIN, Conditions.Kind.HAIL, Conditions.Kind.SNOW]:
+		_expect(started.get(kind, 0) > 0, "no match starts in %s" % Conditions.KIND_NAMES[kind])
+	_expect(changing >= rolls * 0.28 and changing <= rolls * 0.42, "%d of %d matches have a change to come" % [changing, rolls])
+	_expect(clear_wet >= clear * 0.05 and clear_wet <= clear * 0.45, "%d of %d clear matches start on a wet field" % [clear_wet, clear])
+
+	var once: Conditions = Conditions.for_fixture(3, 1, 4)
+	var again: Conditions = Conditions.for_fixture(3, 1, 4)
+	_expect(once.kind == again.kind and once.strength == again.strength and once.wetness == again.wetness and once.snow == again.snow and once.seed == again.seed and once.changes == again.changes, "the same game of the season got two weathers")
+	var plain: Conditions = Conditions.at(13.0, true)
+	_expect(plain.kind == Conditions.Kind.CLEAR and plain.wetness == 0.0 and plain.puddles == 0.0 and plain.snow == 0.0 and plain.hail_cover == 0.0 and plain.changes.is_empty() and plain.gloom() == 0.0, "a match given only an hour is not clear and dry")
+
+	var wet: Conditions = Conditions.at(13.0).set_weather(Conditions.Kind.RAIN, 1.0, 60.0)
+	_expect(wet.wetness > 0.9 and wet.puddles > 0.5 and wet.amount(Conditions.Kind.RAIN) == 1.0, "an hour of heavy rain: wetness %.2f, puddles %.2f, falling %.2f" % [wet.wetness, wet.puddles, wet.amount(Conditions.Kind.RAIN)])
+	var fresh: Conditions = Conditions.at(13.0).set_weather(Conditions.Kind.RAIN, 1.0, 0.5)
+	_expect(fresh.puddles == 0.0 and fresh.wetness > 0.2 and fresh.wetness < 1.0, "half a minute of heavy rain: wetness %.2f, puddles %.2f" % [fresh.wetness, fresh.puddles])
+	_expect(Conditions.at(13.0).set_weather(Conditions.Kind.SNOW, 1.0, 60.0).snow > 0.9, "an hour of heavy snow does not cover the field")
+	_expect(Conditions.at(13.0).set_weather(Conditions.Kind.SNOW, 1.0, 2.0).snow < 0.2, "two minutes of snow cover the field")
+
+	# The sky clears: the ground keeps what fell, and dries.
+	wet.set_weather(Conditions.Kind.CLEAR, 0.0, 0.0)
+	_expect(wet.wetness > 0.9, "the rain stopping dried the field at once")
+	for i: int in 20 * 60:
+		wet.step(1.0)
+	_expect(wet.wetness < 0.3, "twenty clear minutes left the field at %.2f wet" % wet.wetness)
+	var stones: Conditions = Conditions.at(13.0)
+	stones.hail_cover = 1.0
+	for i: int in 3 * 60:
+		stones.step(1.0)
+	_expect(stones.hail_cover < 0.05, "three minutes on, %.2f of the hail still lies" % stones.hail_cover)
+
+	# The change: nothing until its time, then in over some seconds.
+	var turning: Conditions = Conditions.at(13.0)
+	turning.changes = [[10.0, Conditions.Kind.RAIN, 0.8]]
+	for i: int in 90:
+		turning.step(0.1)
+	_expect(turning.kind == Conditions.Kind.CLEAR and turning.amount(Conditions.Kind.RAIN) == 0.0, "the rain came before its time")
+	for i: int in 20:
+		turning.step(0.1)
+	_expect(turning.kind == Conditions.Kind.RAIN and turning.amount(Conditions.Kind.RAIN) > 0.0 and turning.amount(Conditions.Kind.RAIN) < 0.2, "a second into the change: %s, falling %.2f" % [Conditions.KIND_NAMES[turning.kind], turning.amount(Conditions.Kind.RAIN)])
+	_expect(turning.stale > 0.0, "the change did not make the look stale")
+	for i: int in 690:
+		turning.step(0.1)
+	_expect(absf(turning.amount(Conditions.Kind.RAIN) - 0.8) < 0.01 and turning.changes.is_empty(), "eighty seconds on the rain falls at %.2f" % turning.amount(Conditions.Kind.RAIN))
+
+	# A squall crosses the rain and gives way to it again.
+	var squall: Conditions = Conditions.at(13.0).set_weather(Conditions.Kind.RAIN, 0.6, 10.0)
+	squall.changes = [[1.0, Conditions.Kind.HAIL, 1.0], [40.0, Conditions.Kind.RAIN, 0.6]]
+	for i: int in 50:
+		squall.step(0.1)
+	_expect(squall.kind == Conditions.Kind.HAIL and squall.amount(Conditions.Kind.RAIN) > 0.0 and squall.amount(Conditions.Kind.HAIL) > 0.0, "the hail and the rain do not cross")
+	for i: int in 800:
+		squall.step(0.1)
+	_expect(squall.kind == Conditions.Kind.RAIN and squall.amount(Conditions.Kind.HAIL) == 0.0 and squall.hail_cover > 0.0, "the squall did not pass and leave its stones")
+
+	var stopped: Conditions = Conditions.at(13.0, true)
+	stopped.changes = [[1.0, Conditions.Kind.RAIN, 1.0]]
+	stopped.step(5.0)
+	stopped.step(5.0)
+	_expect(stopped.time == 13.0 and stopped.amount(Conditions.Kind.RAIN) > 0.0, "a stopped clock stopped the weather too")
+	var held: Conditions = Conditions.at(13.0).set_weather(Conditions.Kind.RAIN, 1.0, 0.0)
+	held.held = true
+	held.step(60.0)
+	_expect(held.wetness == 0.0 and held.time > 13.0, "held weather moved, or held the clock")
+	var made: Conditions = Conditions.at(13.0)
+	made.change_now()
+	_expect(made.kind != Conditions.Kind.CLEAR, "a change asked for on a clear day brought nothing")
+
+	# The puddles.
+	var ground: Conditions = Conditions.at(13.0)
+	ground.seed = 11
+	ground.lay_puddles(100.0, 53.33, 10.0)
+	var other: Conditions = Conditions.at(13.0)
+	other.seed = 12
+	other.lay_puddles(100.0, 53.33, 10.0)
+	var same: Conditions = Conditions.at(13.0)
+	same.seed = 11
+	same.lay_puddles(100.0, 53.33, 10.0)
+	_expect(ground.puddle_shapes().is_empty() and ground.puddle_at(Vector3(50.0, 0.0, 0.0)) == 0.0, "a dry field has puddles")
+	ground.puddles = 1.0
+	other.puddles = 1.0
+	same.puddles = 1.0
+	var shapes: Array[Vector3] = ground.puddle_shapes()
+	_expect(shapes.size() == 14, "a flooded field has %d puddles" % shapes.size())
+	_expect(shapes == same.puddle_shapes(), "the same seed laid other puddles")
+	_expect(shapes != other.puddle_shapes(), "another seed laid the same puddles")
+	for shape: Vector3 in shapes:
+		_expect(shape.x - shape.z * 0.5 >= -10.0 and shape.x + shape.z * 0.5 <= 110.0 and absf(shape.y) + shape.z * 0.5 <= 26.665 and shape.z >= 1.5 and shape.z <= 4.0, "a puddle lies off the field or is the wrong size: %s" % shape)
+	if not shapes.is_empty():
+		_expect(ground.puddle_at(Vector3(shapes[0].x, 0.0, shapes[0].y)) > 0.9, "the middle of a puddle is not in it")
+		_expect(ground.puddle_at(Vector3(shapes[0].x + shapes[0].z + 0.1, 0.0, shapes[0].y)) < 0.9, "past a puddle's edge is as deep as its middle")
+	ground.puddles = 0.2
+	_expect(ground.puddle_shapes().size() > 0 and ground.puddle_shapes().size() < 14, "a field with few puddles has %d" % ground.puddle_shapes().size())
 
 
 func _check_look() -> void:

@@ -1,8 +1,14 @@
 class_name Conditions
 extends RefCounted
-## What a match is played in: for now the time of day, which moves on while it
-## is played. A match rolls its own; a game of the season always gets the same;
-## the dev panel (LookPanel) sets it by hand. MatchLook lights the match by it.
+## What a match is played in: the time of day, which moves on while it is
+## played, and the weather: what falls, what lies on the ground from what fell
+## before, and the one change that may come. A match rolls its own; a game of
+## the season always gets the same; the dev panel (LookPanel) sets it by hand.
+## MatchLook lights the match by it, the turf and WeatherFx show it.
+
+## What can fall.
+enum Kind { CLEAR, RAIN, HAIL, SNOW }
+const KIND_NAMES: PackedStringArray = ["clear", "rain", "hail", "snow"]
 
 ## The earliest and the latest a match starts, in hours of the day.
 const ROLL_FROM: float = 7.0
@@ -15,12 +21,92 @@ const DUSK_TO: float = 20.5
 const DAWN_FROM: float = 5.5
 const DAWN_TO: float = 7.0
 
+## Of a hundred matches, how many start clear, in rain and in snow; the rest
+## start in a squall of hail.
+const START_CLEAR: float = 0.5
+const START_RAIN: float = 0.28
+const START_SNOW: float = 0.16
+## How hard it falls, at the least, and how long it has, at the most (minutes).
+const LEAST_STRENGTH: float = 0.3
+const MOST_AGE: float = 90.0
+## A clear match this often comes after rain or snow that ended up to so many
+## minutes ago.
+const AFTERMATH: float = 0.3
+const AFTERMATH_AGO: Vector2 = Vector2(2.0, 30.0)
+## This share of matches that do not start in hail see the weather change, so
+## many seconds in. (One that starts in hail always sees it pass.)
+const CHANGE_SHARE: float = 0.3
+const CHANGE_AT: Vector2 = Vector2(45.0, 600.0)
+## How long a squall of hail lasts, in seconds, and how soon one a match
+## starts in is over.
+const SQUALL: Vector2 = Vector2(50.0, 90.0)
+const SQUALL_LEFT: Vector2 = Vector2(20.0, 70.0)
+## Seconds for what falls to come in in full, or to stop.
+const DRIFT: float = 20.0
+## Seconds of the hardest rain, hail and snow to wet the ground through.
+const WET_BY_RAIN: float = 60.0
+const WET_BY_HAIL: float = 90.0
+const WET_BY_SNOW: float = 600.0
+## Seconds for a wet field to dry once nothing falls, and how wet it stays
+## for the puddles on it and under snow.
+const DRY_IN: float = 600.0
+const WET_OF_PUDDLES: float = 0.5
+const WET_UNDER_SNOW: float = 0.25
+## Puddles gather once the ground is this wet: seconds of the hardest rain
+## and hail to flood the field, and for the puddles to go.
+const PUDDLES_FROM: float = 0.6
+const PUDDLES_BY_RAIN: float = 600.0
+const PUDDLES_BY_HAIL: float = 900.0
+const PUDDLES_DRY_IN: float = 1500.0
+## Seconds of the hardest snow to cover the field, of the hardest rain to wash
+## it off, and of clear sky to melt it.
+const SNOW_IN: float = 900.0
+const SNOW_WASHED_IN: float = 120.0
+const SNOW_MELTS_IN: float = 3000.0
+## Seconds of the hardest hail to cover the field, and for it to melt.
+const HAIL_IN: float = 45.0
+const HAIL_MELTS_IN: float = 120.0
+## The puddles: how many places there are for one, the most that show, and
+## their radius in yards (least, most). They show one after the other as the
+## field floods, the last at PUDDLES_LAST, each taking PUDDLE_GROWS to its size.
+const PUDDLE_PLACES: int = 14
+const MAX_PUDDLES: int = 16
+const PUDDLE_RADIUS: Vector2 = Vector2(1.5, 4.0)
+const PUDDLES_LAST: float = 0.7
+const PUDDLE_GROWS: float = 0.3
+
 ## The hour of the day, from 0 up to 24.
 var time: float = 13.0
 ## Hours of the day that go by in a minute of the match (Tuning.day_hours_per_minute).
 var hours_per_minute: float = 0.1
 ## The clock stands still.
 var frozen: bool = false
+
+## What falls, or is coming in, and how hard once it is in (0 to 1).
+var kind: Kind = Kind.CLEAR
+var strength: float = 0.0
+## The ground, each from 0 to 1: how wet, how flooded, how deep in snow, how
+## thick with hailstones.
+var wetness: float = 0.0
+var puddles: float = 0.0
+var snow: float = 0.0
+var hail_cover: float = 0.0
+## Where the puddles lie comes from this.
+var seed: int = 0
+## Still to come, soonest first, each [the second of `elapsed` it starts at,
+## the Kind, its strength]: one change, or a squall of hail and its passing.
+var changes: Array[Array] = []
+## Seconds of the match gone by.
+var elapsed: float = 0.0
+## The weather stands still (the dev panel has hold of it).
+var held: bool = false
+## How far what shows has moved since somebody set this to 0 (Game.light).
+var stale: float = 0.0
+
+## Per Kind: how hard it falls this moment.
+var _amounts: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]
+## Every place for a puddle: (x, z, its radius at its largest).
+var _puddle_places: Array[Vector3] = []
 
 
 ## A match at `hours` o'clock.
@@ -33,24 +119,221 @@ static func at(hours: float, stopped: bool = false) -> Conditions:
 
 ## A match at any time from morning to night, as `rng` has it.
 static func roll(rng: RandomNumberGenerator) -> Conditions:
-	return at(minf(rng.randf_range(ROLL_FROM, ROLL_TO), ROLL_TO - 0.001))
+	var made: Conditions = at(minf(rng.randf_range(ROLL_FROM, ROLL_TO), ROLL_TO - 0.001))
+	made.roll_weather(rng)
+	return made
 
 
 ## A game of the season: the same however often it is asked (`round` as Season
 ## counts them, the two teams as places in the league). The final is at night.
 static func for_fixture(round: int, home: int, away: int) -> Conditions:
-	if round >= Season.FINAL_ROUND:
-		return at(FINAL_TIME)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash([round, home, away])
+	if round >= Season.FINAL_ROUND:
+		var final: Conditions = at(FINAL_TIME)
+		final.roll_weather(rng)
+		return final
 	return roll(rng)
 
 
 ## `delta` seconds of the match go by.
 func step(delta: float) -> void:
-	if frozen:
+	if not frozen:
+		time = fposmod(time + delta / 60.0 * hours_per_minute, 24.0)
+	if held:
 		return
-	time = fposmod(time + delta / 60.0 * hours_per_minute, 24.0)
+	elapsed += delta
+	while not changes.is_empty() and float(changes[0][0]) <= elapsed:
+		var next: Array = changes.pop_front()
+		kind = next[1] as Kind
+		strength = clampf(float(next[2]), 0.0, 1.0)
+	var before: float = _shown()
+	var moved: float = 0.0
+	for of: int in _amounts.size():
+		var target: float = strength if of == kind and of != Kind.CLEAR else 0.0
+		var now: float = move_toward(_amounts[of], target, delta / DRIFT)
+		moved += absf(now - _amounts[of])
+		_amounts[of] = now
+	_settle(delta)
+	stale += moved + absf(_shown() - before)
+
+
+## A new weather, as `rng` has it: what falls and how hard, how long it has
+## (the ground shows it), and whether it will change. Half the matches start
+## clear, some of those on a field still wet.
+func roll_weather(rng: RandomNumberGenerator) -> void:
+	seed = int(rng.randi())
+	changes = []
+	elapsed = 0.0
+	wetness = 0.0
+	puddles = 0.0
+	snow = 0.0
+	hail_cover = 0.0
+	var pick: float = rng.randf()
+	var hard: float = rng.randf_range(LEAST_STRENGTH, 1.0)
+	var age: float = rng.randf_range(0.0, MOST_AGE)
+	if pick < START_CLEAR:
+		_fall(Kind.CLEAR, 0.0)
+		if rng.randf() < AFTERMATH:
+			_fall(Kind.RAIN if rng.randf() < 0.7 else Kind.SNOW, hard)
+			_age(age)
+			_fall(Kind.CLEAR, 0.0)
+			_age(rng.randf_range(AFTERMATH_AGO.x, AFTERMATH_AGO.y))
+	elif pick < START_CLEAR + START_RAIN:
+		_fall(Kind.RAIN, hard)
+		_age(age)
+	elif pick < START_CLEAR + START_RAIN + START_SNOW:
+		_fall(Kind.SNOW, hard)
+		_age(age)
+	else:
+		# A squall under way: it broke over a clear day or over rain, and it
+		# will pass back to that.
+		var after: Kind = Kind.RAIN if rng.randf() < 0.5 else Kind.CLEAR
+		if after == Kind.RAIN:
+			_fall(Kind.RAIN, hard)
+			_age(age * 0.5)
+		_fall(Kind.HAIL, rng.randf_range(0.6, 1.0))
+		_age(rng.randf_range(0.2, 1.0))
+		changes = [[rng.randf_range(SQUALL_LEFT.x, SQUALL_LEFT.y), after, hard if after == Kind.RAIN else 0.0]]
+		return
+	if rng.randf() < CHANGE_SHARE:
+		_plan_change(rng, rng.randf_range(CHANGE_AT.x, CHANGE_AT.y))
+
+
+## This weather from now on, in full at once, as it is after `minutes` of it.
+## What lies on the ground from before stays, and no change is to come.
+func set_weather(to: Kind, hard: float, minutes: float) -> Conditions:
+	changes = []
+	_fall(to, hard)
+	_age(minutes)
+	stale += 1.0
+	return self
+
+
+## The change that is to come, now. With none to come, one is made up.
+func change_now() -> void:
+	if changes.is_empty():
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = hash([seed, elapsed])
+		_plan_change(rng, elapsed)
+	var early: float = float(changes[0][0]) - elapsed
+	for change: Array in changes:
+		change[0] = float(change[0]) - early
+	step(0.0)
+
+
+## How hard `of` falls this moment, from 0 to 1.
+func amount(of: Kind) -> float:
+	return _amounts[of]
+
+
+## How overcast it is, from 0 under a clear sky to 1 in the worst of it.
+func gloom() -> float:
+	var most: float = maxf(_amounts[Kind.RAIN], maxf(_amounts[Kind.HAIL], _amounts[Kind.SNOW]))
+	return smoothstep(0.0, 0.25, most) * (0.6 + 0.4 * most)
+
+
+## Chooses the places for the puddles on a field `length` long and `width`
+## wide with end zones `end_zone` deep: the same for the same `seed`.
+func lay_puddles(length: float, width: float, end_zone: float) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed
+	_puddle_places = []
+	for i: int in PUDDLE_PLACES:
+		var radius: float = rng.randf_range(PUDDLE_RADIUS.x, PUDDLE_RADIUS.y)
+		var x: float = rng.randf_range(-end_zone + radius * 0.5, length + end_zone - radius * 0.5)
+		var z: float = rng.randf_range(-width * 0.5 + radius * 0.5, width * 0.5 - radius * 0.5)
+		_puddle_places.append(Vector3(x, z, radius))
+
+
+## The puddles that show now, each (x, z, its radius now): none on a field
+## that is not flooded, more and wider ones the more it is.
+func puddle_shapes() -> Array[Vector3]:
+	var shapes: Array[Vector3] = []
+	for i: int in mini(_puddle_places.size(), MAX_PUDDLES):
+		var grown: float = clampf((puddles - PUDDLES_LAST * float(i) / float(PUDDLE_PLACES)) / PUDDLE_GROWS, 0.0, 1.0)
+		if grown <= 0.0:
+			continue
+		var place: Vector3 = _puddle_places[i]
+		shapes.append(Vector3(place.x, place.y, place.z * grown))
+	return shapes
+
+
+## How deep in a puddle `position` on the field is: 0 out of all of them, up
+## to 1 at a puddle's middle.
+func puddle_at(position: Vector3) -> float:
+	var deepest: float = 0.0
+	for shape: Vector3 in puddle_shapes():
+		var out: float = Vector2(position.x - shape.x, position.z - shape.y).length() / shape.z
+		deepest = maxf(deepest, 1.0 - out * out)
+	return deepest
+
+
+## `to` falls from now on, `hard`, in full at once.
+func _fall(to: Kind, hard: float) -> void:
+	kind = to
+	strength = 0.0 if to == Kind.CLEAR else clampf(hard, 0.0, 1.0)
+	for of: int in _amounts.size():
+		_amounts[of] = strength if of == to else 0.0
+
+
+## `minutes` of the weather as it is go by on the ground.
+func _age(minutes: float) -> void:
+	var left: float = minutes * 60.0
+	while left > 0.0:
+		_settle(minf(left, 5.0))
+		left -= 5.0
+
+
+## The ground takes `delta` seconds of what falls, and gives up what does not.
+func _settle(delta: float) -> void:
+	var rain: float = _amounts[Kind.RAIN]
+	var hail: float = _amounts[Kind.HAIL]
+	var flakes: float = _amounts[Kind.SNOW]
+	snow = clampf(snow + (flakes / SNOW_IN - rain / SNOW_WASHED_IN) * delta, 0.0, 1.0)
+	hail_cover = clampf(hail_cover + (hail / HAIL_IN - 1.0 / HAIL_MELTS_IN) * delta, 0.0, 1.0)
+	if rain + hail > 0.0:
+		if wetness > PUDDLES_FROM:
+			puddles = minf(puddles + (rain / PUDDLES_BY_RAIN + hail / PUDDLES_BY_HAIL) * delta, 1.0)
+	else:
+		puddles = maxf(puddles - delta / PUDDLES_DRY_IN, 0.0)
+	if rain + hail + flakes > 0.0:
+		wetness = minf(wetness + (rain / WET_BY_RAIN + hail / WET_BY_HAIL + flakes / WET_BY_SNOW) * delta, 1.0)
+	else:
+		snow = maxf(snow - delta / SNOW_MELTS_IN, 0.0)
+		wetness = maxf(wetness - delta / DRY_IN, 0.0)
+	var least: float = maxf(puddles * WET_OF_PUDDLES, WET_UNDER_SNOW if snow > 0.0 else 0.0)
+	wetness = maxf(wetness, minf(least, 1.0))
+
+
+## A change of the weather `at` seconds into the match, as `rng` has it: to
+## what goes with what falls now. A squall of hail comes and passes.
+func _plan_change(rng: RandomNumberGenerator, at: float) -> void:
+	var pick: float = rng.randf()
+	var hard: float = rng.randf_range(LEAST_STRENGTH, 1.0)
+	var squall: bool = false
+	match kind:
+		Kind.CLEAR:
+			if pick < 0.6:
+				changes = [[at, Kind.RAIN, hard]]
+			elif pick < 0.85:
+				changes = [[at, Kind.SNOW, hard]]
+			else:
+				squall = true
+		Kind.RAIN:
+			if pick < 0.7:
+				changes = [[at, Kind.CLEAR, 0.0]]
+			else:
+				squall = true
+		_:
+			changes = [[at, Kind.CLEAR, 0.0]]
+	if squall:
+		changes = [[at, Kind.HAIL, rng.randf_range(0.6, 1.0)], [at + rng.randf_range(SQUALL.x, SQUALL.y), kind, strength]]
+
+
+## One number for all that shows on the ground.
+func _shown() -> float:
+	return wetness + puddles + snow + hail_cover
 
 
 ## How much of a night it is: 0 by day, 1 at night, between the two as the
