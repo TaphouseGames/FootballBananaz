@@ -18,6 +18,10 @@ const MARK_HEIGHT: float = 0.014
 const SPLAT_HEIGHT: float = 0.02
 const PRINT_COLOR: Color = Color(0.06, 0.12, 0.04, 0.55)
 const DIRT_COLOR: Color = Color(0.25, 0.18, 0.09, 0.62)
+## A step in snow, snow kicked up, and the spray off a wet field.
+const SNOW_PRINT_COLOR: Color = Color(0.42, 0.5, 0.62, 0.5)
+const SNOW_DUST_COLOR: Color = Color(0.95, 0.97, 1.0)
+const SPRAY_COLOR: Color = Color(0.72, 0.8, 0.86)
 const BLOOD_COLOR: Color = Color(0.42, 0.015, 0.02, 0.93)
 ## Dust off the grass, and off the worn strip between the hash marks.
 const DUST_COLOR: Color = Color(0.62, 0.52, 0.34)
@@ -114,6 +118,9 @@ signal bled(pos: Vector3, dir: Vector3, drops: int)
 signal sounded(sound: StringName, volume: float)
 
 var tuning: Tuning
+## The match's weather (Game sets it): what is thrown up off the ground and
+## trodden into it takes the colour of what lies there.
+var conditions: Conditions
 ## The paint of the end zones at x below 0 and beyond the far goal line: their
 ## dust is that colour (Field.setup).
 ## The match is played at night (MatchLook). It may become one while it is
@@ -657,6 +664,18 @@ func body_landed(pos: Vector3, impact: float) -> void:
 ## The colour of the dust at `pos`: the paint of an end zone, browner on the
 ## worn strip between the hash marks (as turf.gdshader has them).
 func ground_tint(pos: Vector3) -> Color:
+	return _weathered(_dry_tint(pos))
+
+
+## Snow where it lies, spray where the ground is wet, `dry` otherwise.
+func _weathered(dry: Color) -> Color:
+	if conditions == null:
+		return dry
+	var tint: Color = dry.lerp(SPRAY_COLOR, smoothstep(0.4, 0.8, conditions.wetness) * 0.8)
+	return tint.lerp(SNOW_DUST_COLOR, smoothstep(0.05, 0.45, conditions.snow))
+
+
+func _dry_tint(pos: Vector3) -> Color:
 	if tuning == null:
 		return DUST_COLOR
 	if pos.x < 0.0:
@@ -1304,7 +1323,7 @@ func track(players: Array[Player]) -> void:
 			_travelled[i] = 0.0
 			_foot_side[i] = -_foot_side[i]
 			var side: Vector3 = Vector3(-dir.z, 0.0, dir.x) * (0.16 * _foot_side[i])
-			_mark(player.position + side, dir, 0.38, 0.18, PRINT_COLOR, 0.0)
+			_mark(player.position + side, dir, 0.38, 0.18, PRINT_COLOR.lerp(SNOW_PRINT_COLOR, smoothstep(0.05, 0.45, conditions.snow)) if conditions != null else PRINT_COLOR, 0.0)
 
 
 ## What `player` (number `i` of track()) throws up with the move he has just

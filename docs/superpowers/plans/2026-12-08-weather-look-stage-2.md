@@ -162,7 +162,7 @@ func puddle_at(position: Vector3) -> float           # 0 outside, up to 1 at a p
 - Test: `tests/conditions_check.gd`
 
 **Interfaces:**
-- Produces: `WeatherFx.setup(game: Game) -> void`; `WeatherFx.falling(of: Conditions.Kind) -> int` (particles of that kind asked for now, 0 when none); `WeatherFx.COUNTS: Dictionary` (per `Settings.Quality`, the rain's count at full strength: LOW 350, MEDIUM 800, HIGH 1400; snow × 0.7, hail × 0.3); `FieldFx.conditions: Conditions` (Game sets it).
+- Produces: `WeatherFx.setup(game: Game) -> void`; `WeatherFx.falling(of: Conditions.Kind) -> int` (particles of that kind asked for now, 0 when none); `WeatherFx.COUNTS: Dictionary` (per `Settings.Quality`, the rain's count at full strength: LOW 350, MEDIUM 800, HIGH 1400; snow × 1.0, hail × 0.3); `FieldFx.conditions: Conditions` (Game sets it).
 
 **How:**
 - One `CPUParticles3D` a kind, in world space (`local_coords = false`), a box 46 × 34 yards over the place the camera looks at (`camera_rig`'s target), moved there every frame; after a jump of more than 15 yards, `restart()` with `preprocess` of its lifetime so the air is full at once.

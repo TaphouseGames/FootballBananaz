@@ -67,6 +67,9 @@ const WEATHER: Dictionary[String, float] = {
 	"saturation_cut": 0.25,
 	"fog_density": 0.0025,
 	"snow_fog": 0.002,
+	# Snow on the ground throws the lamps' light back up: so much more light
+	# in the shadows on a white field at night.
+	"snow_glow": 0.9,
 }
 ## Per name in WEATHER: [least, most, step].
 const WEATHER_RANGES: Dictionary[String, Array] = {
@@ -76,10 +79,13 @@ const WEATHER_RANGES: Dictionary[String, Array] = {
 	"saturation_cut": [0.0, 1.0, 0.01],
 	"fog_density": [0.0, 0.03, 0.0005],
 	"snow_fog": [0.0, 0.03, 0.0005],
+	"snow_glow": [0.0, 3.0, 0.05],
 }
 const WEATHER_SECTION: String = "weather"
 ## How thick the air is on a clear day (the match's scene says the same).
 const CLEAR_FOG: float = 0.0008
+## What standing water shows at night.
+const NIGHT_WATER: Color = Color(0.4, 0.46, 0.58)
 ## The share of the weather's cuts to the light that counts at night.
 const NIGHT_DIM: float = 0.3
 ## What an overcast sky's top, its horizon and the air under it turn toward by
@@ -137,7 +143,8 @@ static func apply(game: Game) -> void:
 	# The weather, over the hour's look: under cloud the sun is weak and
 	# throws hardly a shadow, the colours are dull and the air is thick.
 	var gloom: float = game.conditions.gloom()
-	var overcast: float = lerpf(1.0, 0.1, night)
+	# A snowy night is never dark: the cloud itself glows with the light off the ground.
+	var overcast: float = lerpf(1.0, lerpf(0.1, 0.3, game.conditions.snow), night)
 	# At night the light is the stadium's own, which cloud takes little of.
 	var dim: float = gloom * lerpf(1.0, NIGHT_DIM, night)
 	sun.light_energy = value("sun_energy", time) * (1.0 - weather["sun_cut"] * dim)
@@ -152,7 +159,7 @@ static func apply(game: Game) -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_sky_contribution = 1.0 - night
 	environment.ambient_light_color = AMBIENT_COLOR
-	environment.ambient_light_energy = value("ambient_energy", time) * (1.0 - weather["ambient_cut"] * dim)
+	environment.ambient_light_energy = value("ambient_energy", time) * (1.0 - weather["ambient_cut"] * dim) * (1.0 + weather["snow_glow"] * game.conditions.snow * night)
 	environment.fog_light_color = color(FOG_COLOR, time).lerp(OVERCAST_AIR * overcast, 0.8 * gloom)
 	environment.fog_density = CLEAR_FOG + weather["fog_density"] * gloom + weather["snow_fog"] * game.conditions.amount(Conditions.Kind.SNOW)
 	environment.glow_intensity = value("glow_intensity", time)
@@ -176,7 +183,8 @@ static func apply(game: Game) -> void:
 		for name: StringName in drawn:
 			sky.set_shader_parameter(name, drawn[name])
 		# Standing water shows the sky.
-		game.field.turf_material.set_shader_parameter(&"puddle_color", sky.get_shader_parameter(&"horizon_color"))
+		# At night it is the lamps it shows.
+		game.field.turf_material.set_shader_parameter(&"puddle_color", (drawn[&"horizon_color"] as Color).lerp(NIGHT_WATER, night))
 
 
 ## Where `time` (an hour of the day) lies among the moments: [the moment it

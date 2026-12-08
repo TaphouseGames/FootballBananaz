@@ -1,0 +1,223 @@
+class_name WeatherFx
+extends Node3D
+## What falls in a match (Game.conditions): rain, hail and snow, drawn in a box
+## of air over the place the camera looks at and nowhere else, with the rain's
+## splashes and the hailstones hopping on the ground under it. How much falls
+## goes with how hard the weather is and with the GRAPHICS quality.
+##
+## Each kind is several emitters of the same size, lit one after the other as
+## it falls harder: what is in the air thins out and thickens by itself, and
+## nothing is made anew while it shows.
+
+## Drops of the hardest rain in the air, per quality; hail and snow are shares
+## of that (SHARES, by Conditions.Kind).
+const COUNTS: Dictionary[int, int] = {
+	Settings.Quality.LOW: 360,
+	Settings.Quality.MEDIUM: 800,
+	Settings.Quality.HIGH: 1400,
+}
+const SHARES: PackedFloat32Array = [0.0, 1.0, 0.3, 1.0]
+## Emitters a kind: how hard it must fall for each to be lit.
+const TIERS: PackedFloat32Array = [0.02, 0.3, 0.55, 0.8]
+## The box of air, in yards: across, along, and how high it starts.
+const BOX: Vector2 = Vector2(46.0, 34.0)
+const HEIGHT: float = 16.0
+## The camera looks at the ground no farther off than this, for placing the box.
+const REACH: float = 45.0
+## A move of the box by more than this is a cut: the air there is filled at once.
+const CUT: float = 15.0
+## Yards a second each kind falls at.
+const FALL_SPEED: PackedFloat32Array = [0.0, 26.0, 30.0, 2.4]
+const RAIN_COLOR: Color = Color(0.82, 0.88, 1.0, 0.3)
+const HAIL_COLOR: Color = Color(0.96, 0.97, 1.0, 0.95)
+const SNOW_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
+const SPLASH_COLOR: Color = Color(0.85, 0.9, 1.0, 0.5)
+
+## The middle of the box, on the ground.
+var centre: Vector3 = Vector3.ZERO
+
+var _game: Game
+var _quality: int = -1
+## Per Conditions.Kind: its emitters (none for CLEAR).
+var _falls: Array[Array] = [[], [], [], []]
+var _splashes: CPUParticles3D
+var _hops: CPUParticles3D
+
+
+func setup(game: Game) -> void:
+	_game = game
+
+
+## How many of `of` are asked for in the air now.
+func falling(of: Conditions.Kind) -> int:
+	var count: int = 0
+	for fall: CPUParticles3D in _falls[of]:
+		if fall.emitting:
+			count += fall.amount
+	return count
+
+
+func _process(delta: float) -> void:
+	if _game == null or _game.conditions == null:
+		return
+	if _quality != int(Settings.quality):
+		_build()
+	var before: Vector3 = centre
+	centre = _looked_at()
+	var cut: bool = before.distance_to(centre) > CUT
+	var weather: Conditions = _game.conditions
+	for kind: int in _falls.size():
+		var hard: float = weather.amount(kind as Conditions.Kind)
+		for tier: int in _falls[kind].size():
+			var fall: CPUParticles3D = _falls[kind][tier]
+			fall.position = centre + Vector3(0.0, HEIGHT, 0.0)
+			var on: bool = hard >= TIERS[tier]
+			if on and (cut or not fall.emitting):
+				# Lit, or the camera has cut: the air is full from the first frame.
+				fall.emitting = true
+				if cut:
+					fall.restart()
+			elif not on:
+				fall.emitting = false
+			_show(fall, delta)
+	_splashes.position = centre + Vector3(0.0, 0.04, 0.0)
+	_splashes.emitting = weather.amount(Conditions.Kind.RAIN) >= 0.15
+	_show(_splashes, delta)
+	_hops.position = centre + Vector3(0.0, 0.05, 0.0)
+	_hops.emitting = weather.amount(Conditions.Kind.HAIL) >= 0.15
+	_show(_hops, delta)
+
+
+## An emitter is drawn while it emits and until the last of what it emitted
+## is gone. (One that has never emitted draws rubbish if it is left showing.)
+func _show(emitter: CPUParticles3D, delta: float) -> void:
+	var idle: float = 0.0 if emitter.emitting else float(emitter.get_meta(&"idle", 1000.0)) + delta
+	emitter.set_meta(&"idle", idle)
+	emitter.visible = idle <= emitter.lifetime
+
+
+## Where the camera looks at the ground, or the ground under a point some way
+## along its line of sight when it looks out over the field.
+func _looked_at() -> Vector3:
+	var camera: Camera3D = _game.camera_rig.camera
+	var from: Vector3 = camera.global_position
+	var along: Vector3 = -camera.global_transform.basis.z
+	var far: float = REACH
+	if along.y < -0.01:
+		far = minf(from.y / -along.y, REACH)
+	var at: Vector3 = from + along * far
+	return Vector3(at.x, 0.0, at.z)
+
+
+## Makes every emitter anew, for the quality as it is.
+func _build() -> void:
+	_quality = int(Settings.quality)
+	for child: Node in get_children():
+		child.free()
+	var full: int = COUNTS.get(_quality, COUNTS[Settings.Quality.MEDIUM])
+	for kind: int in [Conditions.Kind.RAIN, Conditions.Kind.HAIL, Conditions.Kind.SNOW]:
+		_falls[kind] = []
+		for tier: int in TIERS.size():
+			var fall: CPUParticles3D = _make_fall(kind, maxi(int(float(full) * SHARES[kind] / float(TIERS.size())), 1))
+			add_child(fall)
+			_falls[kind].append(fall)
+	_splashes = _make_ground(maxi(full / 5, 1), 0.22, Vector2(0.16, 0.1), SPLASH_COLOR, 0.9)
+	_hops = _make_ground(maxi(full / 8, 1), 0.3, Vector2(0.07, 0.07), HAIL_COLOR, 2.6)
+
+
+func _make_fall(kind: int, count: int) -> CPUParticles3D:
+	var fall: CPUParticles3D = _emitter(count, HEIGHT / FALL_SPEED[kind])
+	fall.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fall.emission_box_extents = Vector3(BOX.x * 0.5, 0.5, BOX.y * 0.5)
+	fall.direction = Vector3.DOWN
+	fall.gravity = Vector3.ZERO
+	fall.initial_velocity_min = FALL_SPEED[kind] * 0.9
+	fall.initial_velocity_max = FALL_SPEED[kind] * 1.1
+	var quad: QuadMesh = QuadMesh.new()
+	var material: StandardMaterial3D = _material(RAIN_COLOR)
+	match kind:
+		Conditions.Kind.RAIN:
+			fall.spread = 1.5
+			quad.size = Vector2(0.022, 0.9)
+			material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+			material.billboard_keep_scale = true
+		Conditions.Kind.HAIL:
+			fall.spread = 3.0
+			quad.size = Vector2(0.09, 0.2)
+			material.albedo_color = HAIL_COLOR
+			material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+			material.billboard_keep_scale = true
+		_:
+			# Flakes wander on their way down.
+			fall.spread = 22.0
+			fall.initial_velocity_min = FALL_SPEED[kind] * 0.7
+			fall.initial_velocity_max = FALL_SPEED[kind] * 1.3
+			fall.scale_amount_min = 0.6
+			fall.scale_amount_max = 1.5
+			quad.size = Vector2(0.16, 0.16)
+			material.albedo_color = SNOW_COLOR
+			material.albedo_texture = _soft_dot()
+			material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	quad.material = material
+	fall.mesh = quad
+	return fall
+
+
+## An emitter for what happens on the ground under the box: `count` marks that
+## last `life` seconds, `size` across and high, thrown up at `hop` yards a second.
+func _make_ground(count: int, life: float, size: Vector2, tint: Color, hop: float) -> CPUParticles3D:
+	var ground: CPUParticles3D = _emitter(count, life)
+	ground.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	ground.emission_box_extents = Vector3(BOX.x * 0.5, 0.0, BOX.y * 0.5)
+	ground.direction = Vector3.UP
+	ground.spread = 35.0 if hop > 0.0 else 0.0
+	ground.initial_velocity_min = hop * 0.6
+	ground.initial_velocity_max = hop
+	ground.gravity = Vector3(0.0, -18.0 if hop > 0.0 else 0.0, 0.0)
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = size
+	var material: StandardMaterial3D = _material(tint)
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	quad.material = material
+	ground.mesh = quad
+	add_child(ground)
+	return ground
+
+
+func _emitter(count: int, life: float) -> CPUParticles3D:
+	var made: CPUParticles3D = CPUParticles3D.new()
+	made.amount = count
+	made.lifetime = life
+	made.preprocess = life
+	made.local_coords = false
+	made.emitting = false
+	made.visible = false
+	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The box moves with the camera, and what has fallen out of it still shows.
+	made.visibility_aabb = AABB(Vector3(-BOX.x, -HEIGHT - 2.0, -BOX.y), Vector3(BOX.x * 2.0, HEIGHT + 4.0, BOX.y * 2.0))
+	return made
+
+
+func _material(tint: Color) -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = tint
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.disable_receive_shadows = true
+	return material
+
+
+## A round dot that fades toward its edge.
+func _soft_dot() -> GradientTexture2D:
+	var fade: Gradient = Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	var dot: GradientTexture2D = GradientTexture2D.new()
+	dot.gradient = fade
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(1.0, 0.5)
+	dot.width = 32
+	dot.height = 32
+	return dot

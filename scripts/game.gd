@@ -47,6 +47,8 @@ const PLAIN_TIME: float = 13.0
 static var start_conditions: Conditions = null
 ## The time of day as the match goes on (MatchLook lights it by this).
 var conditions: Conditions
+## What falls, drawn round the camera.
+var weather_fx: WeatherFx
 ## The hour the match was last lit for.
 var _lit_at: float = -1.0
 ## What this match is to the network. NetServer sets it.
@@ -168,6 +170,10 @@ func _ready() -> void:
 		conditions = Conditions.at(PLAIN_TIME, true)
 	conditions.hours_per_minute = tuning.day_hours_per_minute
 	conditions.lay_puddles(tuning.field_length, tuning.field_width, tuning.end_zone_depth)
+	field.fx.conditions = conditions
+	weather_fx = WeatherFx.new()
+	weather_fx.setup(self)
+	add_child(weather_fx)
 	light()
 	field.fx.bled.connect(_on_bled)
 	field.fx.sounded.connect(func(sound: StringName, volume: float) -> void: audio.play(sound, volume))

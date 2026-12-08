@@ -355,14 +355,52 @@ func _check_match() -> void:
 	var lamp: MeshInstance3D = game.field.stadium.find_child("Halo", true, false) as MeshInstance3D
 	_expect(lamp != null and lamp.visible, "the towers' lamps are not lit after midnight")
 	game.free()
-	await _check_ground()
-	await _check_sky()
-	await _check_halftime()
+	_expect(await _check_ground(), "the check of the ground did not get to its end")
+	_expect(await _check_sky(), "the check of the sky did not get to its end")
+	_expect(await _check_halftime(), "the check of the halftime did not get to its end")
+	_expect(await _check_falling(), "the check of the falling did not get to its end")
 	_match_checked = true
 
 
+## What falls is drawn round the place the camera looks at, more of it at a
+## higher quality, and the ground's dust takes the colour of what lies on it.
+func _check_falling() -> bool:
+	var game: Game = await _match()
+	var clear_tint: Color = game.field.fx.ground_tint(Vector3(50.0, 0.0, 12.0))
+	await _frames(10)
+	for kind: Conditions.Kind in [Conditions.Kind.RAIN, Conditions.Kind.HAIL, Conditions.Kind.SNOW]:
+		_expect(game.weather_fx.falling(kind) == 0, "%s falls from a clear sky" % Conditions.KIND_NAMES[kind])
+	game.conditions.set_weather(Conditions.Kind.RAIN, 1.0, 1.0)
+	await _frames(10)
+	var low: int = game.weather_fx.falling(Conditions.Kind.RAIN)
+	_expect(low > 0 and game.weather_fx.falling(Conditions.Kind.SNOW) == 0 and game.weather_fx.falling(Conditions.Kind.HAIL) == 0, "in heavy rain: %d of rain, %d of snow, %d of hail" % [low, game.weather_fx.falling(Conditions.Kind.SNOW), game.weather_fx.falling(Conditions.Kind.HAIL)])
+	# Light rain is less of it.
+	game.conditions.set_weather(Conditions.Kind.RAIN, 0.3, 0.0)
+	await _frames(10)
+	_expect(game.weather_fx.falling(Conditions.Kind.RAIN) > 0 and game.weather_fx.falling(Conditions.Kind.RAIN) < low, "light rain is %d drops to heavy rain's %d" % [game.weather_fx.falling(Conditions.Kind.RAIN), low])
+	game.conditions.set_weather(Conditions.Kind.RAIN, 1.0, 0.0)
+	# The options change the quality in the middle of a match.
+	Settings.use(Settings.Quality.HIGH)
+	await _frames(10)
+	_expect(game.weather_fx.falling(Conditions.Kind.RAIN) > low * 2, "at HIGH %d drops fall to LOW's %d" % [game.weather_fx.falling(Conditions.Kind.RAIN), low])
+	Settings.use(Settings.Quality.LOW)
+	# The camera cuts to the other end of the field.
+	game.camera_rig.shot(Vector3(92.0, 18.0, 16.0), Vector3(92.0, 0.0, -4.0), true)
+	await _frames(2)
+	_expect(Vector2(game.weather_fx.centre.x - 92.0, game.weather_fx.centre.z + 4.0).length() < 1.0, "the rain is round %s, the camera looks at (92, -4)" % game.weather_fx.centre)
+	game.conditions.set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	await _frames(10)
+	_expect(game.weather_fx.falling(Conditions.Kind.SNOW) > 0 and game.weather_fx.falling(Conditions.Kind.RAIN) == 0, "in heavy snow: %d of snow, %d of rain" % [game.weather_fx.falling(Conditions.Kind.SNOW), game.weather_fx.falling(Conditions.Kind.RAIN)])
+	var white: Color = game.field.fx.ground_tint(Vector3(50.0, 0.0, 12.0))
+	_expect(minf(white.r, minf(white.g, white.b)) > 0.7, "what is kicked up off deep snow is %s" % white)
+	game.conditions.dry()
+	_expect(game.field.fx.ground_tint(Vector3(50.0, 0.0, 12.0)) == clear_tint, "the dust of a dry field changed colour")
+	game.free()
+	return true
+
+
 ## The teams go in: when they come out it is later in the day.
-func _check_halftime() -> void:
+func _check_halftime() -> bool:
 	Game.start_conditions = Conditions.at(15.0)
 	var game: Game = await _match()
 	game.tuning.halftime_day_hours = 0.5
@@ -371,11 +409,12 @@ func _check_halftime() -> void:
 	await _frames(420)
 	_expect(game.conditions.time > 15.5 and game.conditions.time < 15.6, "seven seconds into halftime from three o'clock it is %.2f" % game.conditions.time)
 	game.free()
+	return true
 
 
 ## The weather draws the clouds in, dims the sun and thickens the air; a
 ## clear day is lit as it was before there was any weather.
-func _check_sky() -> void:
+func _check_sky() -> bool:
 	var game: Game = await _match()
 	var sun: DirectionalLight3D = game.get_node(^"Sun") as DirectionalLight3D
 	var environment: Environment = (game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
@@ -410,12 +449,19 @@ func _check_sky() -> void:
 	var night_sun: float = sun.light_energy
 	game.conditions.set_weather(Conditions.Kind.RAIN, 1.0, 5.0)
 	game.light()
+	var night_fill: float = environment.ambient_light_energy
+	_expect(night_fill < MatchLook.value("ambient_energy", 22.0), "rain at night takes nothing off the light in the shadows")
 	_expect(sun.light_energy > night_sun * 0.75 and sun.light_energy < night_sun, "in heavy rain at night the lamps give %.2f of their light" % (sun.light_energy / night_sun))
+	# Snow on the ground throws the lamps' light back: a snowy night is light.
+	game.conditions.set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	game.light()
+	_expect(environment.ambient_light_energy > MatchLook.value("ambient_energy", 22.0) * 1.3, "a snowy night has %.2f of light in its shadows, a clear one %.2f" % [environment.ambient_light_energy, MatchLook.value("ambient_energy", 22.0)])
 	game.free()
+	return true
 
 
 ## The ground of a match shows its weather, and goes on showing it as it moves.
-func _check_ground() -> void:
+func _check_ground() -> bool:
 	Game.start_conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.RAIN, 1.0, 60.0)
 	var game: Game = await _match()
 	_expect(_global(&"wetness") > 0.9, "an hour of rain left the turf %.2f wet" % _global(&"wetness"))
@@ -450,6 +496,7 @@ func _check_ground() -> void:
 	# The main menu is dry.
 	MatchLook.set_shaders(0.0)
 	_expect(_global(&"wetness") == 0.0 and _global(&"snow_cover") == 0.0 and _global(&"hail_cover") == 0.0 and _global(&"rain") == 0.0, "the menu's shaders kept the last match's weather")
+	return true
 
 
 ## What the shaders were last told for `name` (nothing drawn can be asked).
