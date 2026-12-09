@@ -171,9 +171,11 @@ func _ready() -> void:
 	conditions.hours_per_minute = tuning.day_hours_per_minute
 	conditions.lay_puddles(tuning.field_length, tuning.field_width, tuning.end_zone_depth)
 	field.fx.conditions = conditions
-	weather_fx = WeatherFx.new()
-	weather_fx.setup(self)
-	add_child(weather_fx)
+	# (Nobody watches an online match's server: nothing falls there to draw.)
+	if net_mode != NetMode.SERVER:
+		weather_fx = WeatherFx.new()
+		weather_fx.setup(self)
+		add_child(weather_fx)
 	light()
 	field.fx.bled.connect(_on_bled)
 	field.fx.sounded.connect(func(sound: StringName, volume: float) -> void: audio.play(sound, volume))

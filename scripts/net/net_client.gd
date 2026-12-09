@@ -235,7 +235,7 @@ func _on_message(from: int, kind: int, body: Variant) -> void:
 			rejected.emit(str(reject[0]) if reject.size() == 1 else "")
 		NetProtocol.Kind.START:
 			var start: Array = body if typeof(body) == TYPE_ARRAY else []
-			if seat >= 0 and start.size() == 4 and typeof(start[0]) == TYPE_INT and typeof(start[1]) == TYPE_INT and typeof(start[2]) == TYPE_INT and Conditions.net_fits(start[3]):
+			if seat >= 0 and not playing and start.size() == 4 and typeof(start[0]) == TYPE_INT and typeof(start[1]) == TYPE_INT and typeof(start[2]) == TYPE_INT and Conditions.net_fits(start[3]):
 				start_seed = start[2]
 				start_weather = start[3]
 				playing = true

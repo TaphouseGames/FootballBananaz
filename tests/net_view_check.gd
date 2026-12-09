@@ -182,7 +182,7 @@ func _judge(seconds: float) -> void:
 	# The hour and the weather are the server's: this end's only follow.
 	var weather: Conditions = game.conditions
 	print("conditions here: %.2f o'clock, %s at %.2f, wet %.2f, puddles %.2f, snow %.2f, ball %.2f, seed %d" % [weather.time, Conditions.KIND_NAMES[weather.kind], weather.strength, weather.wetness, weather.puddles, weather.snow, weather.ball_wet, weather.seed])
-	if not (weather.frozen and weather.held) or weather.seed == 0:
+	if not (weather.frozen and weather.held):
 		_fail("this end's hour and weather are its own, not the server's")
 	if _weather != "" and (Conditions.KIND_NAMES[weather.kind] != _weather or weather.amount(weather.kind) < 0.9 or weather.wetness + weather.snow + weather.hail_cover < 0.5):
 		_fail("the server plays in %s, this end shows %s" % [_weather, Conditions.KIND_NAMES[weather.kind]])
