@@ -165,6 +165,12 @@ static func apply(game: Game) -> void:
 	environment.ambient_light_color = AMBIENT_COLOR
 	environment.ambient_light_energy = value("ambient_energy", time) * (1.0 - weather["ambient_cut"] * dim) * (1.0 + weather["snow_glow"] * game.conditions.snow * night)
 	environment.fog_light_color = color(FOG_COLOR, time).lerp(OVERCAST_AIR * overcast, 0.8 * gloom)
+	# Puddles mirror what stands in them (not on the lowest quality: it costs).
+	environment.ssr_enabled = game.conditions.puddles > 0.02 and Settings.quality != Settings.Quality.LOW
+	environment.ssr_max_steps = 48
+	environment.ssr_fade_in = 0.1
+	environment.ssr_fade_out = 2.5
+	environment.ssr_depth_tolerance = 0.4
 	# Mist rises off a soaked field once the sky has cleared.
 	var mist: float = weather["mist"] * game.conditions.wetness * (1.0 - gloom)
 	environment.fog_density = CLEAR_FOG + weather["fog_density"] * gloom + weather["snow_fog"] * game.conditions.amount(Conditions.Kind.SNOW) + mist

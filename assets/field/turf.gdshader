@@ -400,8 +400,12 @@ void fragment() {
 		float rings = pool_rings(p, 0.8, 0.0, 1.7, aa_n) + pool_rings(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p + 3.7, 0.57, 17.0, 2.3, aa_n);
 		pool += min(rings, 1.0) * rain * 0.12;
 		color = mix(color, pool, water);
-		rough = mix(rough, 0.1, water);
-		shine = mix(shine, 0.22, water);
+		// Still water is a mirror, more of one the flatter it is looked at:
+		// the sky in it, and (where the screen's reflections are on: see
+		// MatchLook) the players and the stands. The rain's rings break it up.
+		float glance = pow(1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0), 3.0);
+		rough = mix(rough, 0.06 + 0.1 * min(rings, 1.0) * rain, water);
+		shine = mix(shine, mix(0.5, 1.0, glance), water);
 		blades = mix(blades, 0.0, water);
 	}
 
