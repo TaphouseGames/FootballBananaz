@@ -29,6 +29,9 @@ const PUDDLE_BOUNCE: float = 0.2
 const PUDDLE_PACE: float = 0.4
 ## Times the grass's hold on a ball rolling through a puddle's middle, added.
 const PUDDLE_DRAG: float = 2.0
+## Seconds after a splash before it can splash again: what is left of a hard
+## bounce comes down in the same water, and that is the same splash.
+const SPLASH_WAIT: float = 1.0
 ## A loose ball that meets something this much higher than what it is on bounces
 ## back off it, keeping this share of its pace.
 const STEP_HEIGHT: float = 0.3
@@ -54,6 +57,7 @@ var _wild: bool = false
 var grounded: bool = false
 ## The match's weather and ground (Game sets it); null: a dry, clear day.
 var conditions: Conditions
+var _splash_wait: float = 0.0
 ## A tipped pass: how long it is in the air for, and how much of that is gone.
 var _tip_time: float = 0.0
 var _tip_elapsed: float = 0.0
@@ -388,8 +392,9 @@ func _bounce_wild(delta: float) -> void:
 ## True if the ball, coming down hard, came down in a puddle: the water takes
 ## nearly all of the bounce and most of its pace, and the ball is wetter.
 func _splash() -> bool:
-	if conditions == null or conditions.puddle_at(position) <= PUDDLE_DEEP:
+	if conditions == null or _splash_wait > 0.0 or conditions.puddle_at(position) <= PUDDLE_DEEP:
 		return false
+	_splash_wait = SPLASH_WAIT
 	var strength: float = clampf(-_loose_velocity.y / 8.0, 0.0, 1.0)
 	conditions.wet_ball(WeatherFeel.get_value("puddle_wets"))
 	var up: float = -_loose_velocity.y * PUDDLE_BOUNCE
@@ -402,6 +407,7 @@ func _splash() -> bool:
 ## Returns true on the tick a pass reaches its target point.
 func integrate(delta: float) -> bool:
 	_update_visual(delta)
+	_splash_wait = maxf(_splash_wait - delta, 0.0)
 	var before: Vector3 = position
 	var arrived: bool = false
 	hit_wall = false

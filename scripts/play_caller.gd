@@ -16,9 +16,9 @@ const CATEGORIES: int = 3
 ## an offense running the clock down moves toward.
 const HURRY_MIX: Array[float] = [0.0, 0.25, 0.75]
 const KILL_MIX: Array[float] = [0.8, 0.18, 0.02]
-## ...and the ones a defense expects of an offense that lives on the deep ball.
 ## What the worst weather asks for: the ball kept on the ground and thrown short.
 const WEATHER_MIX: Array[float] = [0.68, 0.3, 0.02]
+## ...and the ones a defense expects of an offense that lives on the deep ball.
 const DEEP_MIX: Array[float] = [0.1, 0.3, 0.6]
 ## Plays the starting guess of a play's length is worth. See situation().
 const TIME_PRIOR: float = 4.0

@@ -971,17 +971,22 @@ func stamina_refill() -> float:
 
 
 ## True, and he goes over, if his feet go from under him: only on slippery
-## ground, only going fast, and then by chance; at a hard `cut`, or at a spin
-## or a juke.
+## ground, only while the ball is live (not lining up, in motion before the
+## snap or after the whistle), only going fast, and then by chance; at a hard
+## `cut`, or at a spin or a juke. Never on a tick a client works out ahead of
+## the server (net_predict): the server decides it.
 func _slips(cut: bool) -> bool:
 	var conditions: Conditions = weather()
-	if conditions == null:
+	if conditions == null or _predicting or play.ball_dead:
 		return false
 	var chance: float = conditions.slip_chance(cut)
 	if chance <= 0.0:
 		return false
+	# Fast for a player, not for what he has been told to go at: a man sent
+	# somewhere at a walk (ai_speed_scale) is not going fast.
 	var flat: float = Vector2(velocity.x, velocity.z).length()
-	if flat < max_speed() * WeatherFeel.get_value("slip_speed") or randf() >= chance:
+	var fast: float = max_speed() / maxf(ai_speed_scale, 0.01) * WeatherFeel.get_value("slip_speed")
+	if flat < fast or randf() >= chance:
 		return false
 	slip()
 	return true

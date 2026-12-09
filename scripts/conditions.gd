@@ -381,6 +381,8 @@ func puddle_shapes() -> Array[Vector3]:
 ## to 1 at a puddle's middle.
 func puddle_at(position: Vector3) -> float:
 	var deepest: float = 0.0
+	if puddles <= 0.0:
+		return deepest
 	for shape: Vector3 in puddle_shapes():
 		var out: float = Vector2(position.x - shape.x, position.z - shape.y).length() / shape.z
 		deepest = maxf(deepest, 1.0 - out * out)

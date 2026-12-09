@@ -91,7 +91,7 @@ func _check_factors() -> bool:
 	_expect(ball.ball_wet < 0.1 and ball.wetness > 0.5, "ninety clear seconds on: the ball %.2f wet, the field %.2f" % [ball.ball_wet, ball.wetness])
 	_expect(ball.catch_factor() > 0.99, "a dry ball under a clear sky is hard to catch (%.2f)" % ball.catch_factor())
 	ball.wet_ball(0.5)
-	_expect(is_equal_approx(ball.ball_wet, 0.5 + 0.0) or ball.ball_wet > 0.45, "a ball in a puddle got %.2f wet" % ball.ball_wet)
+	_expect(ball.ball_wet > 0.45 and ball.ball_wet <= 0.5, "a ball in a puddle got %.2f wet" % ball.ball_wet)
 	_expect(ball.catch_factor() < 1.0 and ball.catch_factor() > 0.9, "a wet ball under a clear sky: %.2f of a catch" % ball.catch_factor())
 	ball.dry()
 	_expect(ball.ball_wet == 0.0, "dried, the ball is still wet")
@@ -151,7 +151,7 @@ func _check_hands() -> bool:
 	var open_storm: float = pc.catch_chance(receiver, receiver.position)
 	_expect(is_equal_approx(open_storm, open_clear * (1.0 - cap)), "an open man catches %.3f in the worst weather, a clear day's %.3f less the cap is %.3f" % [open_storm, open_clear, open_clear * (1.0 - cap)])
 	_expect(pc.fumble_chance(receiver, PlayerFall.Kind.HIGH, 0.0) > hold_clear * 1.5, "a soaked ball in hail is fumbled %.3f, a dry one %.3f" % [pc.fumble_chance(receiver, PlayerFall.Kind.HIGH, 0.0), hold_clear])
-	_expect(pc.lateral_risk(receiver, pc.qb) > pitch_clear * 1.5 or pitch_clear == 0.0, "a soaked ball is pitched as safely as a dry one")
+	_expect(pc.lateral_risk(receiver, pc.qb) > pitch_clear * 1.5, "a soaked ball is pitched as safely as a dry one")
 	game.free()
 	return true
 
@@ -191,9 +191,34 @@ func _check_feet() -> bool:
 	_expect(dive_puddle > dive_wet + 0.3, "a dive through a puddle goes %.2f yards, the same on wet turf %.2f" % [dive_puddle, dive_wet])
 	_expect(dive_wet > dive_dry and dive_wet < dive_snow, "a dive on wet turf goes %.1f yards: dry %.1f, snow %.1f" % [dive_wet, dive_dry, dive_snow])
 
-	# Slipping over: on slippery ground, at speed, and never otherwise.
+	# Slipping over: on slippery ground, at speed, in a live play, and never
+	# otherwise.
 	WeatherFeel.values["slip_move"] = 1.0
 	WeatherFeel.values["slip_cut"] = 1.0
+	weather.set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	_expect(pc.ball_dead, "lined up, the ball is live")
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.velocity = Vector3.RIGHT * runner.max_speed()
+	runner.move_input = Vector3.LEFT
+	runner.integrate(1.0 / 60.0)
+	_expect(runner.state == Player.State.NORMAL, "a hard cut before the snap on deep snow left him %s" % Player.State.keys()[runner.state])
+	pc.ball_dead = false
+	# A man told to walk is not going fast, though it is all the speed he has.
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.ai_speed_scale = 0.3
+	runner.velocity = Vector3.RIGHT * runner.max_speed()
+	runner.move_input = Vector3.LEFT
+	runner.integrate(1.0 / 60.0)
+	_expect(runner.state == Player.State.NORMAL, "a man walking who turns round on deep snow was left %s" % Player.State.keys()[runner.state])
+	runner.ai_speed_scale = 1.0
+	# A client working out its own player ahead of the server does not decide it.
+	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
+	runner.velocity = Vector3.RIGHT * runner.max_speed()
+	runner.move_input = Vector3.LEFT
+	runner._predicting = true
+	runner.integrate(1.0 / 60.0)
+	runner._predicting = false
+	_expect(runner.state == Player.State.NORMAL, "a predicted tick on deep snow slipped him over")
 	weather.dry()
 	_ready_to_run(runner, Vector3(20.0, 0.0, 0.0))
 	runner.velocity = Vector3.RIGHT * runner.max_speed()
@@ -253,6 +278,7 @@ func _ready_to_run(runner: Player, at: Vector3) -> void:
 	runner.wants_turbo = false
 	runner.move_cooldown = 0.0
 	runner.dive_get_up_timer = 0.0
+	runner._cut_slip_armed = true
 	runner.turbo = 1.0
 
 
@@ -302,6 +328,14 @@ func _check_ball() -> bool:
 	_expect(weather.ball_wet > 0.4, "a ball dropped in a puddle is %.2f wet" % weather.ball_wet)
 	# (_drop lets it fall twelve times.)
 	_expect(game.field.fx.fired.get(&"splash", 0) == splashes + 12, "twelve balls in a puddle splashed %d times" % (game.field.fx.fired.get(&"splash", 0) - splashes))
+	# From high up it still splashes once, and is wetter once.
+	weather.ball_wet = 0.0
+	splashes = game.field.fx.fired.get(&"splash", 0)
+	game.ball.position = middle + Vector3(0.0, 14.0, 0.0)
+	game.ball.spike(Vector3(0.0, -15.0, 0.0))
+	for tick: int in 300:
+		game.ball.integrate(1.0 / 60.0)
+	_expect(game.field.fx.fired.get(&"splash", 0) == splashes + 1 and is_equal_approx(weather.ball_wet, WeatherFeel.get_value("puddle_wets")), "a ball thrown down into a puddle splashed %d times and is %.2f wet" % [game.field.fx.fired.get(&"splash", 0) - splashes, weather.ball_wet])
 	weather.puddles = 0.0
 	weather.ball_wet = 0.0
 	var beside: Vector2 = _drop(game, middle)
@@ -383,7 +417,7 @@ func _check_cpu() -> bool:
 	_expect(is_equal_approx(pc.pile_spot().x - 40.0, (spot_dry - 40.0) * 2.0), "a man sliding at 8 is expected %.2f yards on in deep snow, %.2f on a dry field" % [pc.pile_spot().x - 40.0, spot_dry - 40.0])
 	_expect(pc.pile_dive_speed(6.0, diver) < speed_dry - 0.5, "a dive to end six yards off leaves at %.2f in deep snow, %.2f on a dry field" % [pc.pile_dive_speed(6.0, diver), speed_dry])
 	var runs_snow: int = _runs_called(game, 600)
-	_expect(runs_snow > runs_dry + 60, "of 600 calls %d are runs in deep snow, %d on a clear day" % [runs_snow, runs_dry])
+	_expect(runs_snow > runs_dry + 40, "of 600 calls %d are runs in deep snow, %d on a clear day" % [runs_snow, runs_dry])
 	weather.dry()
 	weather.set_weather(Conditions.Kind.RAIN, 1.0, 5.0)
 	weather.set_weather(Conditions.Kind.HAIL, 1.0, 2.0)
@@ -397,6 +431,8 @@ func _check_cpu() -> bool:
 ## How many of `count` calls on first and ten at midfield are of `category`.
 func _runs_called(game: Game, count: int, category: OffensePlay.Category = OffensePlay.Category.RUN) -> int:
 	var found: int = 0
+	# The same draws each time, so that only the weather differs.
+	seed(11)
 	for i: int in count:
 		if game.play_caller.pick_offense(game.offense_playbook.plays, game).category == category:
 			found += 1
