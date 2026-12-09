@@ -196,8 +196,14 @@ func _build_lower_third() -> void:
 	# The lines are written for a night game.
 	var tagline: String = taglines[pick] if game.conditions.is_night() else taglines[pick].replace("TONIGHT", "TODAY")
 	body.add_child(_label(tagline, 22, Color(0.86, 0.9, 1.0)))
+	body.add_child(_label(conditions_line(game.conditions), 20, MainMenu.GOLD))
 	column.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
 	column.position += Vector2(MARGIN, -(BAR_HEIGHT + 22.0))
+
+
+## The hour and the weather as the card says them: "7:30 PM  -  HEAVY SNOW".
+static func conditions_line(conditions: Conditions) -> String:
+	return "%s  -  %s" % [Conditions.clock_text(conditions.time), conditions.describe()]
 
 
 ## A block of the team's colour and its name.

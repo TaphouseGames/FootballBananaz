@@ -30,12 +30,20 @@ const CUT: float = 15.0
 ## Yards a second each kind falls at.
 const FALL_SPEED: PackedFloat32Array = [0.0, 26.0, 30.0, 2.4]
 ## Seconds a flake of snow falls for.
+## Seconds a flash of lightning takes to fade, and how bright its light is.
+const FLASH_TIME: float = 0.55
+const BOLT_ENERGY: float = 2.4
 const SNOW_LIFE: float = 3.5
 const RAIN_COLOR: Color = Color(0.85, 0.9, 1.0, 0.55)
 const HAIL_COLOR: Color = Color(0.96, 0.97, 1.0, 0.95)
 const SNOW_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
 
 ## The middle of the box, on the ground.
+## How bright the lightning is this moment, from 0 to 1.
+var flash: float = 0.0
+var _flash_age: float = 0.0
+var _bolt: DirectionalLight3D
+
 var centre: Vector3 = Vector3.ZERO
 
 var _game: Game
@@ -47,6 +55,14 @@ var _hops: CPUParticles3D
 
 func setup(game: Game) -> void:
 	_game = game
+	# Lightning lights the whole stadium from above for an instant.
+	_bolt = DirectionalLight3D.new()
+	_bolt.rotation_degrees = Vector3(-70.0, 30.0, 0.0)
+	_bolt.light_color = Color(0.86, 0.9, 1.0)
+	_bolt.shadow_enabled = false
+	_bolt.light_energy = 0.0
+	_bolt.visible = false
+	add_child(_bolt)
 	# Moved every frame, with the camera: not to be smoothed between ticks.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
@@ -60,9 +76,24 @@ func falling(of: Conditions.Kind) -> int:
 	return count
 
 
+## Lightning, `near` from 0 to 1: the sky and the stadium go white, flicker
+## and are back in under a second.
+func flash_now(near: float) -> void:
+	flash = lerpf(0.6, 1.0, clampf(near, 0.0, 1.0))
+	_flash_age = 0.0
+
+
 func _process(delta: float) -> void:
 	if _game == null or _game.conditions == null:
 		return
+	if flash > 0.0 or _bolt.visible:
+		_flash_age += delta
+		flash = maxf(flash - delta / FLASH_TIME, 0.0)
+		# Two quick strokes, as lightning has.
+		var flicker: float = 0.35 if _flash_age > 0.08 and _flash_age < 0.16 else 1.0
+		_bolt.visible = flash > 0.0
+		_bolt.light_energy = flash * flicker * BOLT_ENERGY
+		RenderingServer.global_shader_parameter_set(&"lightning", flash * flicker)
 	if _quality != int(Settings.quality):
 		_build()
 	var before: Vector3 = centre
@@ -113,7 +144,8 @@ func _looked_at() -> Vector3:
 func _build() -> void:
 	_quality = int(Settings.quality)
 	for child: Node in get_children():
-		child.free()
+		if child != _bolt:
+			child.free()
 	var full: int = COUNTS.get(_quality, COUNTS[Settings.Quality.MEDIUM])
 	for kind: int in [Conditions.Kind.RAIN, Conditions.Kind.HAIL, Conditions.Kind.SNOW]:
 		_falls[kind] = []

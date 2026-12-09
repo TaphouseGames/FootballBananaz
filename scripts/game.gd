@@ -37,6 +37,8 @@ static var season_match: bool = false
 const RELIGHT_HOURS: float = 0.005
 ## And once the weather has moved this far (Conditions.stale).
 const RELIGHT_STALE: float = 0.004
+## Seconds the thunder of the farthest lightning takes to come.
+const THUNDER_LATE: float = 3.5
 ## The hour of a match nobody gave one: a check's or a gallery's, by day.
 const PLAIN_TIME: float = 13.0
 
@@ -49,6 +51,8 @@ static var start_conditions: Conditions = null
 var conditions: Conditions
 ## What falls, drawn round the camera.
 var weather_fx: WeatherFx
+## Thunder still to come: seconds until it does (x), how near the lightning was (y).
+var _thunder: Array[Vector2] = []
 ## The hour the match was last lit for.
 var _lit_at: float = -1.0
 ## What this match is to the network. NetServer sets it.
@@ -182,6 +186,8 @@ func _ready() -> void:
 	ball.bounced.connect(func(strength: float) -> void: field.fx.pop(&"bounce", ball.position, Vector3.ZERO, strength, null))
 	ball.conditions = conditions
 	ball.splashed.connect(_on_ball_splashed)
+	conditions.turned.connect(_on_weather_turned)
+	conditions.struck.connect(lightning)
 	field.stadium.watch(self)
 	ball.ground_at = field.stadium.surface_height
 	ball.wall_normal_at = func(x: float, z: float) -> Vector3: return Stadium.wall_normal(tuning, x, z)
@@ -308,6 +314,17 @@ func _process(delta: float) -> void:
 		conditions.step(delta)
 	if absf(conditions.time - _lit_at) >= RELIGHT_HOURS or conditions.stale >= RELIGHT_STALE:
 		light()
+	# The thunder comes after its lightning, later from further off.
+	for at: int in range(_thunder.size() - 1, -1, -1):
+		_thunder[at].x -= delta
+		if _thunder[at].x <= 0.0:
+			var near: float = _thunder[at].y
+			_thunder.remove_at(at)
+			audio.play(&"thunder", lerpf(0.35, 1.0, near))
+			rumble.play(&"thunder", lerpf(0.3, 1.0, near))
+			if near > 0.6:
+				audio.remark(&"announcer_thunder", 0.25)
+				audio.quip(&"color_thunder", 0.3)
 	if _hit_stop_left > 0.0:
 		# delta is scaled by the hit-stop itself; count down in real time.
 		_hit_stop_left -= delta / maxf(Engine.time_scale, 0.0001) * base_time_scale
@@ -660,4 +677,27 @@ func camera_behind(team: Team) -> void:
 ## The ball came down in a puddle.
 func _on_ball_splashed(strength: float) -> void:
 	field.fx.pop(&"splash", ball.position, Vector3.ZERO, strength, null)
+	audio.play(&"splash", clampf(strength, 0.4, 1.0))
 	rumble.play(&"splash")
+	audio.quip(&"color_splash", 0.4)
+
+
+## Lightning, `near` the stadium (0 far off, 1 overhead): the flash now, the
+## thunder after it. (On an online match's other machines only the flash: the
+## thunder is the server's to start.)
+func lightning(near: float) -> void:
+	if NetEvents.recording:
+		NetEvents.tell(NetEvents.Part.GAME, &"lightning", [near])
+	if weather_fx != null:
+		weather_fx.flash_now(near)
+	if net_mode != NetMode.CLIENT:
+		_thunder.append(Vector2(lerpf(THUNDER_LATE, 0.2, near), near))
+
+
+## What was to come of the weather has come: the screen says so and the booth
+## calls it.
+func _on_weather_turned(to: int) -> void:
+	var what: String = Conditions.KIND_NAMES[to]
+	hud.show_weather_note("CLEARING UP!" if to == Conditions.Kind.CLEAR else what.to_upper() + "!")
+	audio.announce([StringName("announcer_turn_" + what)])
+	audio.quip(StringName("color_turn_" + what), 1.0)

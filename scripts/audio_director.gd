@@ -190,6 +190,14 @@ const BREAKAWAY_RETURN_YARDS: float = 40.0
 static var _intro_bags: Dictionary[StringName, Array] = {}
 static var _last_intros: Dictionary[StringName, int] = {}
 
+## The loops of what falls, by Conditions.Kind (snow's is the wind).
+const WEATHER_LOOPS: Dictionary[int, StringName] = {
+	Conditions.Kind.RAIN: &"rain_loop",
+	Conditions.Kind.HAIL: &"hail_loop",
+	Conditions.Kind.SNOW: &"wind_loop",
+}
+var _weather: Dictionary[int, AudioStreamPlayer] = {}
+
 var game: Game
 var tuning: Tuning
 ## How worked up the crowd is, 0..1. Drives the roar under the steady murmur.
@@ -330,6 +338,11 @@ func setup(p_game: Game) -> void:
 	_bed = _make_loop(&"crowd_bed", BUS_CROWD)
 	_roar = _make_loop(&"crowd_roar", BUS_CROWD)
 	_huddle = _make_loop(&"huddle_murmur", BUS_VOICE)
+	# What falls is heard: rain, hail, and for snow the wind.
+	for of: int in WEATHER_LOOPS:
+		var loop: AudioStreamPlayer = _make_loop(WEATHER_LOOPS[of], BUS_SFX)
+		loop.volume_linear = SILENT
+		_weather[of] = loop
 	_chant = _make_player(BUS_CROWD)
 	_voice = _make_player(BUS_VOICE)
 	_pa = _make_player(BUS_PA)
@@ -574,8 +587,43 @@ func intro() -> bool:
 	for stream: AudioStream in opening[&"parts"]:
 		_exchange_parts.append([tony, stream])
 		tony = not tony
+	# And a word about the weather, where there is any.
+	var skies: Array = _exchanges.get(sky_moment(game.conditions), [])
+	if not skies.is_empty():
+		var sky: Dictionary = skies.pick_random()
+		tony = sky[&"tony_first"]
+		for stream: AudioStream in sky[&"parts"]:
+			_exchange_parts.append([tony, stream])
+			tony = not tony
 	exchange_counts[&"started"] += 1
 	return true
+
+
+## The moment whose exchanges are about the weather the match starts in
+## (`chat_sky_rain_j1_1`, ...), or none on a clear, dry day.
+static func sky_moment(conditions: Conditions) -> StringName:
+	if conditions == null:
+		return &""
+	match conditions.kind:
+		Conditions.Kind.RAIN:
+			return &"color_sky_rain"
+		Conditions.Kind.HAIL:
+			return &"color_sky_hail"
+		Conditions.Kind.SNOW:
+			return &"color_sky_snow"
+	return &"color_sky_wet" if conditions.wetness > 0.3 else &""
+
+
+## How loud the sound of `of` (a Conditions.Kind: rain, hail, or snow for the
+## wind) is now, linear.
+func weather_level(of: int) -> float:
+	if game.conditions == null:
+		return 0.0
+	var amount: float = game.conditions.amount(of as Conditions.Kind)
+	if of == Conditions.Kind.SNOW:
+		# The wind: with the snow, and a little with the hail.
+		amount = maxf(amount * 0.7, game.conditions.amount(Conditions.Kind.HAIL) * 0.35)
+	return amount * tuning.audio_weather_level
 
 
 ## Which of the `count` openings of `moment` comes next: each once in a random
@@ -1456,6 +1504,16 @@ func _process(_delta: float) -> void:
 		excitement = maxf(maxf(excitement - tuning.audio_crowd_decay * delta, 0.0), _live_excitement())
 	elif _huddle_on and not _huddle.playing and tuning.audio_enabled:
 		_huddle.play()
+	# The weather: its own sound, and a crowd that is thinner and quieter in it.
+	for of: int in _weather:
+		var loop: AudioStreamPlayer = _weather[of]
+		var level: float = weather_level(of)
+		loop.volume_linear = maxf(level, SILENT)
+		if level > 0.005 and not loop.playing and loop.stream != null and tuning.audio_enabled:
+			loop.play()
+		elif level <= 0.005 and loop.playing:
+			loop.stop()
+	_bed.volume_linear = tuning.audio_crowd_bed_level * (1.0 - tuning.audio_crowd_weather_cut * (game.conditions.gloom() if game.conditions != null else 0.0))
 	# Quick to rise, slow to settle.
 	var rate: float = 3.0 if excitement > _roar_level else 0.8
 	_roar_level = move_toward(_roar_level, excitement, rate * delta)

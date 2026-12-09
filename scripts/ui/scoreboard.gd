@@ -19,6 +19,8 @@ const LIGHT_COLOR: float = 0.55
 var game: Game
 ## The number in the play clock's box. Hidden when no clock is running.
 var play_clock: Label
+## The sky as it is, beside the clock.
+var weather_icon: WeatherIcon
 
 var _font: SystemFont
 ## Home, then away.
@@ -66,6 +68,8 @@ func refresh() -> void:
 		_strip_style.bg_color = _offense.team_color.darkened(0.12)
 		_down.add_theme_color_override(&"font_color", _ink(_strip_style.bg_color))
 	_write(_half, game.half_text())
+	if game.conditions != null:
+		weather_icon.show_conditions(game.conditions)
 	var time: String = game.time_text()
 	_write(_time, time)
 	_time.visible = time != ""
@@ -178,6 +182,8 @@ func _build_middle() -> Control:
 	row.add_theme_constant_override(&"separation", 12)
 	clock.add_child(row)
 
+	weather_icon = WeatherIcon.new()
+	row.add_child(weather_icon)
 	_half = _label("", 22, DIM)
 	_half.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_half)

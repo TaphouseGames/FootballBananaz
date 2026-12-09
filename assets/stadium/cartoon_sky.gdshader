@@ -5,6 +5,7 @@ shader_type sky;
 // The clouds are left out of the picture the lighting is taken from, so the
 // light on the field does not change as they move.
 
+global uniform float lightning;
 uniform vec3 top_color : source_color = vec3(0.07, 0.42, 0.96);
 uniform vec3 horizon_color : source_color = vec3(0.56, 0.86, 1.0);
 uniform vec3 ground_color : source_color = vec3(0.3, 0.52, 0.34);
@@ -108,5 +109,6 @@ void sky() {
 		vec3 cloud = mix(cloud_shade_color, cloud_color, smoothstep(0.012, -0.012, lit));
 		color = mix(color, cloud, smoothstep(0.006, -0.006, d));
 	}
-	COLOR = color;
+	// Lightning: the whole sky goes white for an instant.
+	COLOR = mix(color, vec3(0.92, 0.95, 1.0), lightning * 0.75);
 }

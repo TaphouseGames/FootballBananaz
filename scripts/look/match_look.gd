@@ -281,6 +281,9 @@ static func save_values() -> Error:
 ## on it, how hard it rains. The main menu, which is always by day and dry,
 ## sets them back (no `conditions`).
 static func set_shaders(night: float, conditions: Conditions = null) -> void:
+	if conditions == null:
+		# (The menu: no flash of a match's lightning is left in its sky.)
+		RenderingServer.global_shader_parameter_set(&"lightning", 0.0)
 	shown = {
 		&"night": night,
 		&"wetness": conditions.wetness if conditions != null else 0.0,

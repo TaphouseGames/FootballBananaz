@@ -242,6 +242,10 @@ night={
 "type": "float",
 "value": 0.0
 }
+lightning={
+"type": "float",
+"value": 0.0
+}
 rim_scale={
 "type": "float",
 "value": 1.0

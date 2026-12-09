@@ -211,7 +211,7 @@ func _build() -> void:
 		_ground_sliders[name] = made[0]
 		_ground_numbers[name] = made[1]
 		_hold_while_dragged(made[0])
-	_hold = _button_row(weather, [["HOLD", _on_hold], ["CHANGE NOW", _on_change_now], ["RE-ROLL", _on_weather_reroll], ["DRY", _on_dry]])[0]
+	_hold = _button_row(weather, [["HOLD", _on_hold], ["CHANGE NOW", _on_change_now], ["RE-ROLL", _on_weather_reroll], ["DRY", _on_dry], ["LIGHTNING", _on_lightning]])[0]
 	_coming = _label("", 0.0)
 	_coming.modulate = TAB_OFF
 	weather.add_child(_coming)
@@ -431,6 +431,11 @@ func _on_weather_reroll() -> void:
 	weather.lay_puddles(_game.tuning.field_length, _game.tuning.field_width, _game.tuning.end_zone_depth)
 	_game.light()
 	_note.text = "A new roll: %s at %.2f. %s." % [Conditions.KIND_NAMES[weather.kind], weather.strength, coming_text(weather).capitalize()]
+
+
+func _on_lightning() -> void:
+	_game.conditions.strike_now()
+	_note.text = "Lightning."
 
 
 func _on_dry() -> void:

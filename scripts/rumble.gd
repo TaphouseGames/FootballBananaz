@@ -37,6 +37,8 @@ const PRESETS: Dictionary[StringName, Array] = {
 	&"lateral": [[0.35, 0.2, 0.08, 0.0]],
 	&"catch": [[0.4, 0.25, 0.1, 0.0]],
 	&"tip": [[0.3, 0.0, 0.06, 0.0]],
+	# Thunder right over the stadium: a crack, and it rolls away.
+	&"thunder": [[0.3, 0.8, 0.25, 0.0], [0.1, 0.45, 0.5, 0.25], [0.0, 0.2, 0.6, 0.75]],
 	# The ball came down in a puddle.
 	&"splash": [[0.35, 0.15, 0.12, 0.0]],
 	&"fake_out": [[0.3, 0.0, 0.07, 0.0]],

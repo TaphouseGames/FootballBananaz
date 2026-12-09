@@ -54,6 +54,11 @@ var _turbo_bars: Array[ProgressBar] = []
 @onready var banner: Label = $Banner
 @onready var sub_banner: Label = $SubBanner
 var _comic: ComicBanner
+## What the weather has just turned to, for a few seconds (show_weather_note).
+const WEATHER_NOTE_TIME: float = 3.0
+const WEATHER_NOTE_TOP: float = 112.0
+var weather_note: Label
+var _weather_note_left: float = 0.0
 @onready var hint: Label = $Hint
 @onready var turbo_box: Control = $TurboBox
 @onready var turbo_bar: ProgressBar = $TurboBox/TurboBar
@@ -121,6 +126,19 @@ func setup(p_game: Game) -> void:
 	move_child(_comic, sub_banner.get_index() + 1)
 	banner.self_modulate.a = 0.0
 	sub_banner.self_modulate.a = 0.0
+	weather_note = Label.new()
+	weather_note.name = "WeatherNote"
+	weather_note.add_theme_font_size_override(&"font_size", 44)
+	weather_note.add_theme_color_override(&"font_color", Color(1.0, 0.86, 0.2))
+	weather_note.add_theme_color_override(&"font_outline_color", Color(0.05, 0.05, 0.1))
+	weather_note.add_theme_constant_override(&"outline_size", 12)
+	weather_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	weather_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	weather_note.visible = false
+	add_child(weather_note)
+	weather_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	weather_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	weather_note.offset_top = WEATHER_NOTE_TOP
 	hide_banner()
 	hide_play_select()
 	hide_countdown()
@@ -164,7 +182,27 @@ func _split_play_select() -> void:
 		panel.title.get_parent().add_child(panel.hint)
 
 
-func _process(_delta: float) -> void:
+## The weather has turned: `text` ("RAIN!") stands under the score bug for a
+## few seconds, popping in and fading out. It is nobody's banner: what a play
+## or the match has to say stays up beside it.
+func show_weather_note(text: String) -> void:
+	if NetEvents.recording:
+		NetEvents.tell(NetEvents.Part.HUD, &"show_weather_note", [text])
+	weather_note.text = text
+	weather_note.visible = text != ""
+	_weather_note_left = WEATHER_NOTE_TIME
+
+
+func _process(delta: float) -> void:
+	if weather_note.visible:
+		# (In real time: a hit-stop does not hold it up.)
+		_weather_note_left -= delta / maxf(Engine.time_scale, 0.01)
+		var age: float = WEATHER_NOTE_TIME - _weather_note_left
+		weather_note.pivot_offset = weather_note.size * 0.5
+		weather_note.scale = Vector2.ONE * lerpf(1.6, 1.0, clampf(age / 0.18, 0.0, 1.0))
+		weather_note.modulate.a = clampf(_weather_note_left / 0.5, 0.0, 1.0)
+		if _weather_note_left <= 0.0:
+			weather_note.visible = false
 	_draw_next_card()
 	if game == null or game.offense == null:
 		return

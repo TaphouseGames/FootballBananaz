@@ -1,0 +1,166 @@
+extends SceneTree
+## Check of how the weather is shown and told: lightning and its thunder, the
+## call when the weather turns, what the intro card and the score bug say, the
+## rain's and the wind's sound, a thinner crowd, and what the players and the
+## crowd look like in it.
+##
+## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/weather_show_check.gd
+
+var _failures: PackedStringArray = PackedStringArray()
+var _turns: Array[int] = []
+var _strikes: Array[float] = []
+
+
+func _initialize() -> void:
+	_expect(_check_events(), "the check of the events did not get to its end")
+	_expect(await _check_match(), "the check of the match did not get to its end")
+	_finish()
+
+
+## What Conditions says happened: the weather turned, lightning struck.
+func _check_events() -> bool:
+	var weather: Conditions = Conditions.at(13.0, true)
+	weather.turned.connect(func(to: int) -> void: _turns.append(to))
+	weather.struck.connect(func(near: float) -> void: _strikes.append(near))
+	weather.changes = [[5.0, Conditions.Kind.RAIN, 1.0], [200.0, Conditions.Kind.CLEAR, 0.0]]
+	for i: int in 40:
+		weather.step(0.1)
+	_expect(_turns.is_empty(), "the weather turned before its time")
+	for i: int in 20:
+		weather.step(0.1)
+	_expect(_turns == [Conditions.Kind.RAIN], "at its time the weather turned %s" % str(_turns))
+	_expect(_strikes.is_empty(), "lightning before the rain is hard")
+	for i: int in 1200:
+		weather.step(0.1)
+	_expect(_strikes.size() >= 3 and _strikes.size() <= 16, "two minutes of the hardest rain had %d strikes of lightning" % _strikes.size())
+	for near: float in _strikes:
+		_expect(near >= 0.0 and near <= 1.0, "a strike is %.2f near" % near)
+	for i: int in 800:
+		weather.step(0.1)
+	_expect(_turns == [Conditions.Kind.RAIN, Conditions.Kind.CLEAR], "the weather turned %s in all" % str(_turns))
+	var before: int = _strikes.size()
+	for i: int in 600:
+		weather.step(0.1)
+	_expect(_strikes.size() == before, "lightning from a clear sky")
+	# No lightning in snow or in a light rain; always some in hail.
+	for quiet: Array in [[Conditions.Kind.SNOW, 1.0], [Conditions.Kind.RAIN, 0.4]]:
+		var calm: Conditions = Conditions.at(13.0, true).set_weather(quiet[0], quiet[1], 10.0)
+		_strikes.clear()
+		calm.struck.connect(func(near: float) -> void: _strikes.append(near))
+		for i: int in 1200:
+			calm.step(0.1)
+		_expect(_strikes.is_empty(), "lightning in %s at %.1f" % [Conditions.KIND_NAMES[quiet[0]], quiet[1]])
+	var squall: Conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.HAIL, 1.0, 1.0)
+	_strikes.clear()
+	squall.struck.connect(func(near: float) -> void: _strikes.append(near))
+	for i: int in 600:
+		squall.step(0.1)
+	_expect(_strikes.size() >= 2, "a minute of hail had %d strikes" % _strikes.size())
+	squall.strike_now()
+	_expect(_strikes.size() >= 3, "asked for, no lightning came")
+
+	# What the intro card and the score bug say of it.
+	_expect(Conditions.at(13.0, true).describe() == "CLEAR", "a clear day reads %s" % Conditions.at(13.0, true).describe())
+	_expect(Conditions.at(13.0, true).set_weather(Conditions.Kind.RAIN, 1.0, 5.0).describe() == "HEAVY RAIN", "the hardest rain reads %s" % Conditions.at(13.0, true).set_weather(Conditions.Kind.RAIN, 1.0, 5.0).describe())
+	_expect(Conditions.at(13.0, true).set_weather(Conditions.Kind.SNOW, 0.35, 5.0).describe() == "LIGHT SNOW", "a little snow reads %s" % Conditions.at(13.0, true).set_weather(Conditions.Kind.SNOW, 0.35, 5.0).describe())
+	_expect(Conditions.at(13.0, true).set_weather(Conditions.Kind.RAIN, 0.6, 5.0).describe() == "RAIN", "a middling rain reads %s" % Conditions.at(13.0, true).set_weather(Conditions.Kind.RAIN, 0.6, 5.0).describe())
+	_expect(Conditions.at(13.0, true).set_weather(Conditions.Kind.HAIL, 1.0, 1.0).describe() == "HAIL", "hail reads %s" % Conditions.at(13.0, true).set_weather(Conditions.Kind.HAIL, 1.0, 1.0).describe())
+	var after: Conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.RAIN, 1.0, 30.0)
+	after.set_weather(Conditions.Kind.CLEAR, 0.0, 0.0)
+	_expect(after.describe() == "CLEAR, WET FIELD", "a clear sky over a soaked field reads %s" % after.describe())
+	var white: Conditions = Conditions.at(13.0, true).set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	white.set_weather(Conditions.Kind.CLEAR, 0.0, 0.0)
+	_expect(white.describe() == "CLEAR, SNOW ON THE FIELD", "a clear sky over snow reads %s" % white.describe())
+	_expect(Conditions.clock_text(19.5) == "7:30 PM" and Conditions.clock_text(0.2) == "12:12 AM" and Conditions.clock_text(12.0) == "12:00 PM", "the clock reads %s, %s, %s" % [Conditions.clock_text(19.5), Conditions.clock_text(0.2), Conditions.clock_text(12.0)])
+	return true
+
+
+func _check_match() -> bool:
+	await process_frame
+	Settings.use(Settings.Quality.LOW)
+	var game: Game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as Game
+	game.autoplay = true
+	root.add_child(game)
+	await process_frame
+	var weather: Conditions = game.conditions
+	var audio: AudioDirector = game.audio
+	var pc: PlayController = game.play_controller
+	game.start_drive(game.home, 50.0)
+	pc.line_up(game.offense_playbook.plays[0], game.defense_playbook.plays[0])
+	await _frames(5)
+	game.human.team = game.home
+	game.human.controlled = pc.eligible[0]
+
+	# The intro card and the score bug.
+	weather.time = 22.5
+	weather.set_weather(Conditions.Kind.SNOW, 1.0, 20.0)
+	_expect(IntroCard.conditions_line(weather) == "10:30 PM  -  HEAVY SNOW", "the intro card's line reads %s" % IntroCard.conditions_line(weather))
+	await _frames(3)
+	var icon: WeatherIcon = game.hud.scoreboard.weather_icon
+	_expect(icon != null and icon.kind == Conditions.Kind.SNOW and icon.night, "the score bug shows %s" % ("nothing" if icon == null else "%s, %s" % [Conditions.KIND_NAMES[icon.kind], "night" if icon.night else "day"]))
+	weather.dry()
+	weather.time = 13.0
+	await _frames(3)
+	_expect(icon.kind == Conditions.Kind.CLEAR and not icon.night, "on a clear day the score bug shows %s" % Conditions.KIND_NAMES[icon.kind])
+
+	# The weather turns: a note on the screen, and the booth calls it.
+	weather.changes = [[0.0, Conditions.Kind.RAIN, 1.0]]
+	weather.held = false
+	weather.elapsed = 1.0
+	await _frames(3)
+	_expect(game.hud.weather_note.visible and game.hud.weather_note.text == "RAIN!", "the weather turned and the screen says: %s" % game.hud.weather_note.text)
+	_expect(audio.play_counts.get(&"announcer_turn_rain", 0) + audio.remark_asks.get(&"announcer_turn_rain", 0) >= 1 and audio.quip_asks.get(&"color_turn_rain", 0) >= 1, "the booth did not call the rain")
+	game.hud._weather_note_left = 0.05
+	await _frames(10)
+	_expect(not game.hud.weather_note.visible, "the note stays up")
+
+	# The rain is heard, and the crowd is thinner under it.
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 5.0)
+	await _frames(5)
+	var bed_rain: float = audio._bed.volume_linear
+	_expect(audio.weather_level(Conditions.Kind.RAIN) > 0.2 and audio.weather_level(Conditions.Kind.SNOW) < 0.01, "in the hardest rain the rain's sound is at %.2f, the wind's at %.2f" % [audio.weather_level(Conditions.Kind.RAIN), audio.weather_level(Conditions.Kind.SNOW)])
+	weather.dry()
+	await _frames(5)
+	_expect(audio.weather_level(Conditions.Kind.RAIN) < 0.01, "the rain is heard under a clear sky")
+	_expect(bed_rain < audio._bed.volume_linear * 0.9, "the crowd is as loud in the rain (%.3f) as on a clear day (%.3f)" % [bed_rain, audio._bed.volume_linear])
+
+	# Lightning: the flash at once, the thunder after it, and it is felt.
+	game.lightning(0.9)
+	_expect(game.weather_fx.flash > 0.5, "lightning did not flash (%.2f)" % game.weather_fx.flash)
+	_expect(audio.play_counts.get(&"thunder", 0) == 0, "the thunder came with the flash")
+	await _frames(90)
+	_expect(audio.play_counts.get(&"thunder", 0) == 1 and game.rumble.play_counts.get(&"thunder", 0) == 1, "after the flash: thunder %d, rumble %d" % [audio.play_counts.get(&"thunder", 0), game.rumble.play_counts.get(&"thunder", 0)])
+	_expect(game.weather_fx.flash < 0.05, "the flash is still on after a second and a half")
+	# It strikes by itself in a storm.
+	weather.set_weather(Conditions.Kind.HAIL, 1.0, 1.0)
+	weather.held = false
+	weather.strike_now()
+	_expect(game.weather_fx.flash > 0.0, "the storm's own lightning did not flash")
+
+	# A slip and a splash are heard.
+	pc.eligible[0].slip()
+	_expect(audio.play_counts.get(&"slip", 0) == 1, "a slip made no sound")
+	game.ball.splashed.emit(0.8)
+	_expect(audio.play_counts.get(&"splash", 0) == 1, "a splash made no sound")
+	game.free()
+	return true
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await process_frame
+
+
+func _expect(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("weather_show_check PASSED")
+		quit(0)
+		return
+	for failure: String in _failures:
+		print("FAIL: ", failure)
+	quit(1)

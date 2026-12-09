@@ -7,6 +7,12 @@ extends RefCounted
 ## MatchLook lights the match by it, the turf and WeatherFx show it.
 
 ## What can fall.
+## The weather has turned to `to` (a Kind): what was to come has come.
+signal turned(to: int)
+## Lightning: `near` from 0 (far off, the thunder late and faint) to 1 (right
+## over the stadium).
+signal struck(near: float)
+
 enum Kind { CLEAR, RAIN, HAIL, SNOW }
 const KIND_NAMES: PackedStringArray = ["clear", "rain", "hail", "snow"]
 
@@ -85,6 +91,13 @@ const MAX_PUDDLES: int = 16
 const PUDDLE_RADIUS: Vector2 = Vector2(1.5, 4.0)
 const PUDDLES_LAST: float = 0.7
 const PUDDLE_GROWS: float = 0.3
+## Rain this hard and harder brings lightning; seconds between two strikes in
+## the hardest storm (longer in a lesser one).
+const STORM_FROM: float = 0.6
+const STRIKE_GAP: Vector2 = Vector2(8.0, 22.0)
+## What describe() calls heavy, and light.
+const HEAVY_FROM: float = 0.8
+const LIGHT_UNDER: float = 0.5
 ## How wet the hardest snow makes the ball.
 const SNOW_WETS_BALL: float = 0.3
 
@@ -107,6 +120,8 @@ var hail_cover: float = 0.0
 ## How wet the ball is, from 0 to 1: it soaks while rain or hail falls and in
 ## a puddle (wet_ball), and dries in about a minute.
 var ball_wet: float = 0.0
+var _strike_in: float = 6.0
+var _bolts: RandomNumberGenerator
 ## Where the puddles lie comes from this.
 var seed: int = 0
 ## Still to come, soonest first, each [the second of `elapsed` it starts at,
@@ -169,6 +184,7 @@ func step(delta: float) -> void:
 		var next: Array = changes.pop_front()
 		kind = next[1] as Kind
 		strength = clampf(float(next[2]), 0.0, 1.0)
+		turned.emit(kind)
 	var before: float = _shown()
 	var moved: float = 0.0
 	for of: int in _amounts.size():
@@ -178,6 +194,12 @@ func step(delta: float) -> void:
 		_amounts[of] = now
 	_settle(delta)
 	stale += moved + absf(_shown() - before)
+	# Lightning, the more often the harder the storm.
+	var storming: float = storm()
+	if storming > 0.0:
+		_strike_in -= delta * storming
+		if _strike_in <= 0.0:
+			strike_now()
 
 
 ## A new weather, as `rng` has it: what falls and how hard, how long it has
@@ -282,6 +304,45 @@ func amount(of: Kind) -> float:
 func gloom() -> float:
 	var most: float = maxf(_amounts[Kind.RAIN], maxf(_amounts[Kind.HAIL], _amounts[Kind.SNOW]))
 	return smoothstep(0.0, 0.25, most) * (0.6 + 0.4 * most)
+
+
+## How much of a thunderstorm it is, from 0 to 1: rain from STORM_FROM up, and
+## any hail.
+func storm() -> float:
+	return clampf(maxf(inverse_lerp(STORM_FROM, 1.0, _amounts[Kind.RAIN]), _amounts[Kind.HAIL]), 0.0, 1.0)
+
+
+## Lightning strikes now (and the next waits its time).
+func strike_now() -> void:
+	if _bolts == null:
+		_bolts = RandomNumberGenerator.new()
+		_bolts.seed = hash([seed, 77])
+	_strike_in = _bolts.randf_range(STRIKE_GAP.x, STRIKE_GAP.y)
+	struck.emit(_bolts.randf())
+
+
+## The weather in a word or two, for the intro card: "HEAVY RAIN", "LIGHT
+## SNOW", "HAIL", "CLEAR, WET FIELD".
+func describe() -> String:
+	if kind != Kind.CLEAR:
+		var what: String = KIND_NAMES[kind].to_upper()
+		if kind == Kind.HAIL:
+			return what
+		if strength >= HEAVY_FROM:
+			return "HEAVY " + what
+		return "LIGHT " + what if strength < LIGHT_UNDER else what
+	if snow > 0.3:
+		return "CLEAR, SNOW ON THE FIELD"
+	if wetness > 0.3:
+		return "CLEAR, WET FIELD"
+	return "CLEAR"
+
+
+## `hours` of the day as people say them: 19.5 is "7:30 PM".
+static func clock_text(hours: float) -> String:
+	var minutes: int = int(round(fposmod(hours, 24.0) * 60.0)) % 1440
+	var hour: int = (minutes / 60) % 12
+	return "%d:%02d %s" % [12 if hour == 0 else hour, minutes % 60, "AM" if minutes < 720 else "PM"]
 
 
 ## Floats in what net_pack() makes.
