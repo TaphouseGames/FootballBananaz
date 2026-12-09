@@ -148,6 +148,18 @@ const QUIP_BLAZE: StringName = &"color_blaze"
 const BLAZE_DOWN: int = 4
 const BLAZE_YARDS: int = 20
 ## The exchanges that open the broadcast, before the first kickoff.
+## A slip's scuff: how loud for the person's own player or the carrier, and
+## the share of that for anybody else. And how likely a word about it is from
+## the carrier, a defender or a blocker within SLIP_NEAR yards of the carrier,
+## the person's own player, and anybody else.
+const SLIP_LEVEL: float = 0.6
+const SLIP_OTHERS: float = 0.3
+const SLIP_NEAR: float = 4.5
+const SLIP_WORD_CARRIER: float = 0.75
+const SLIP_WORD_TACKLER: float = 0.55
+const SLIP_WORD_BLOCKER: float = 0.3
+const SLIP_WORD_OWN: float = 0.35
+const SLIP_WORD_OTHER: float = 0.06
 const QUIP_SKY_WET: StringName = &"color_sky_wet"
 const QUIP_INTRO: StringName = &"color_intro"
 ## What the booth says about the season. A moment's lines for a game of the
@@ -1447,6 +1459,38 @@ func hit(attacker: Player, victim: Player, big: bool) -> void:
 ## person is not controlling.
 func action(player: Player, sound: StringName) -> void:
 	play(sound, _action_volume(player))
+
+
+## `player` has lost their footing: a scuff, quiet unless it is the person's
+## own player or the carrier, now and then a word from them about it (likelier
+## the more they matter to the play), and the booth's if they had the ball.
+func slipped(player: Player) -> void:
+	play(&"slip", slip_volume(player))
+	player_say(player, &"ouch", slip_word_chance(player))
+	if player.has_ball:
+		remark(&"announcer_slip", 0.5)
+		quip(&"color_slip", 0.5)
+
+
+func slip_volume(player: Player) -> float:
+	return SLIP_LEVEL * (1.0 if player.human != null or player.has_ball else SLIP_OTHERS)
+
+
+## How likely `player` is to say something on slipping: the carrier most, then
+## a defender who was closing on the carrier (a tackle that never came), a
+## blocker beside the carrier, the person's own player, and anybody else rarely.
+func slip_word_chance(player: Player) -> float:
+	var carrier: Player = game.ball.carrier if game.ball != null else null
+	if player.has_ball or player == carrier:
+		return SLIP_WORD_CARRIER
+	var chance: float = SLIP_WORD_OTHER
+	if player.human != null:
+		chance = SLIP_WORD_OWN
+	if carrier != null:
+		var apart: float = Vector2(player.position.x - carrier.position.x, player.position.z - carrier.position.z).length()
+		if apart <= SLIP_NEAR:
+			chance = maxf(chance, SLIP_WORD_TACKLER if player.team != carrier.team else SLIP_WORD_BLOCKER)
+	return chance
 
 
 func _action_volume(player: Player) -> float:

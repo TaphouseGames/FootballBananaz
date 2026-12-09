@@ -276,8 +276,28 @@ func _check_match() -> bool:
 	_expect(audio.quip_asks.get(&"color_sky_wet", 0) == wet_asks + 1, "a clearing over a dry field got the wet field's exchange")
 
 	# A slip and a splash are heard.
-	pc.eligible[0].slip()
+	var slipper: Player = pc.eligible[0]
+	var asked: int = audio.line_asks.get(&"ouch", 0)
+	slipper.slip()
 	_expect(audio.play_counts.get(&"slip", 0) == 1, "a slip made no sound")
+	_expect(audio.line_asks.get(&"ouch", 0) == asked + 1, "who slips is not asked for a word about it")
+	# Who matters to the play is likelier to say something: the carrier, then
+	# a defender who was about to tackle the carrier, then anybody else.
+	var carrier: Player = slipper
+	var others: Array[Player] = pc.players.filter(func(one: Player) -> bool: return one.team != carrier.team and one.human == null)
+	var chaser: Player = others[0]
+	var far_off: Player = others[1]
+	game.ball.carrier = carrier
+	carrier.has_ball = true
+	chaser.position = carrier.position + Vector3(2.0, 0.0, 0.0)
+	far_off.position = carrier.position + Vector3(25.0, 0.0, 10.0)
+	var by_carrier: float = audio.slip_word_chance(carrier)
+	var by_chaser: float = audio.slip_word_chance(chaser)
+	var by_other: float = audio.slip_word_chance(far_off)
+	_expect(by_carrier >= 0.6 and by_chaser >= 0.4 and by_carrier > by_chaser and by_other <= 0.1 and by_other > 0.0, "a word after a slip: carrier %.2f, a tackler beaten by it %.2f, somebody far off %.2f" % [by_carrier, by_chaser, by_other])
+	_expect(audio.slip_volume(far_off) < audio.slip_volume(carrier) * 0.6, "a slip far from the play is as loud (%.2f) as the carrier's (%.2f)" % [audio.slip_volume(far_off), audio.slip_volume(carrier)])
+	carrier.has_ball = false
+	game.ball.carrier = null
 	var splashes: int = audio.play_counts.get(&"splash", 0)
 	game.ball.splashed.emit(0.8)
 	_expect(audio.play_counts.get(&"splash", 0) == splashes + 1, "a splash made no sound")

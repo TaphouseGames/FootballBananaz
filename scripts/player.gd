@@ -1002,10 +1002,7 @@ func slip() -> void:
 		return
 	play.game.add_stat(&"slips")
 	if play.game.audio != null:
-		play.game.audio.play(&"slip")
-		if has_ball:
-			play.game.audio.remark(&"announcer_slip", 0.5)
-			play.game.audio.quip(&"color_slip", 0.5)
+		play.game.audio.slipped(self)
 	if play.game.field != null and play.game.field.fx != null:
 		play.game.field.fx.pop(&"slip", position, going, 0.6, team)
 	if play.game.rumble != null:
