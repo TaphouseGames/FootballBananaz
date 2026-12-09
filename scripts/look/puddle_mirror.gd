@@ -55,7 +55,7 @@ static func mirrored(seen: Transform3D) -> Transform3D:
 func _process(_delta: float) -> void:
 	if _game == null or _game.conditions == null or _game.field == null or _game.camera_rig == null:
 		return
-	var wanted: bool = enabled and _game.conditions.puddles > FROM and Settings.quality != Settings.Quality.LOW
+	var wanted: bool = enabled and Settings.reflections and _game.conditions.puddles > FROM and Settings.quality != Settings.Quality.LOW
 	if wanted != active:
 		active = wanted
 		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED

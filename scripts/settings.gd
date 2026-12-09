@@ -19,6 +19,9 @@ const DEFAULT_QUALITY: Quality = Quality.HIGH
 static var quality: Quality = DEFAULT_QUALITY
 static var fullscreen: bool = false
 static var vsync: bool = true
+## The puddles mirror the players and the stadium (PuddleMirror): a second
+## drawing of the match, about a tenth of a frame. Never on LOW.
+static var reflections: bool = true
 ## The file says how the window is to be: without that the window stays as the
 ## game opened it.
 static var window_set: bool = false
@@ -40,12 +43,14 @@ static func read() -> void:
 	fullscreen = false
 	vsync = true
 	window_set = false
+	reflections = true
 	var file: ConfigFile = ConfigFile.new()
 	if file.load(save_path) != OK:
 		return
 	var saved: Variant = file.get_value(SECTION, "quality", int(DEFAULT_QUALITY))
 	if (saved is int or saved is float) and int(saved) >= 0 and int(saved) < Quality.size():
 		quality = int(saved) as Quality
+	reflections = file.get_value(SECTION, "reflections", true) != false
 	if file.has_section_key(SECTION, "fullscreen") and file.has_section_key(SECTION, "vsync"):
 		fullscreen = file.get_value(SECTION, "fullscreen", false) == true
 		vsync = file.get_value(SECTION, "vsync", true) == true
@@ -55,6 +60,7 @@ static func read() -> void:
 static func save() -> void:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION, "quality", int(quality))
+	file.set_value(SECTION, "reflections", reflections)
 	if window_set:
 		file.set_value(SECTION, "fullscreen", fullscreen)
 		file.set_value(SECTION, "vsync", vsync)

@@ -23,6 +23,16 @@ func _initialize() -> void:
 	Settings.read()
 	_expect(Settings.quality == Settings.Quality.HIGH, "HIGH was written and %d read" % Settings.quality)
 	_expect(not Settings.window_set, "a file without the window in it set the window")
+	_expect(Settings.reflections, "reflections are off though nobody turned them off")
+	Settings.reflections = false
+	Settings.save()
+	Settings.reflections = true
+	Settings.read()
+	_expect(not Settings.reflections, "reflections turned off were read as on")
+	Settings.reflections = true
+	Settings.save()
+	Settings.read()
+	_expect(Settings.reflections, "reflections turned on again were read as off")
 
 	Settings.quality = Settings.Quality.LOW
 	Settings.fullscreen = true

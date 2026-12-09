@@ -317,6 +317,14 @@ func _check_match() -> bool:
 	Settings.quality = Settings.Quality.LOW
 	await _frames(3)
 	_expect(not mirror.active, "the mirror draws on the lowest quality")
+	Settings.quality = Settings.Quality.HIGH
+	Settings.reflections = false
+	await _frames(3)
+	_expect(not mirror.active, "the mirror draws though reflections are off in the options")
+	Settings.reflections = true
+	await _frames(3)
+	_expect(mirror.active, "reflections on again in the options, and nothing is mirrored")
+	Settings.quality = Settings.Quality.LOW
 	weather.dry()
 
 	# A slip and a splash are heard.

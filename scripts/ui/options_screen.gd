@@ -8,9 +8,10 @@ signal closed
 ## The line or its setting changed (the click).
 signal moved
 
-enum Row { QUALITY, FULLSCREEN, VSYNC }
+enum Row { QUALITY, REFLECTIONS, FULLSCREEN, VSYNC }
 
-const ROW_NAMES: PackedStringArray = ["GRAPHICS", "FULL SCREEN", "V-SYNC"]
+const ROW_NAMES: PackedStringArray = ["GRAPHICS", "REFLECTIONS", "FULL SCREEN", "V-SYNC"]
+const REFLECTIONS_NOTE: String = "Puddles mirror the players and the stadium. Off is a little faster. LOW graphics never has them."
 ## What each level of GRAPHICS is, said under the lines.
 const QUALITY_NOTES: PackedStringArray = [
 	"FOR A SLOWER GRAPHICS CARD: PLAINER SHADOWS, NO SOFT SHADE",
@@ -130,6 +131,8 @@ func change(by: int) -> void:
 		Row.QUALITY:
 			Settings.quality = posmod(int(Settings.quality) + by, Settings.Quality.size()) as Settings.Quality
 			Settings.apply_quality(get_viewport(), null)
+		Row.REFLECTIONS:
+			Settings.reflections = not Settings.reflections
 		Row.FULLSCREEN:
 			Settings.fullscreen = not Settings.fullscreen
 			Settings.window_set = true
@@ -145,6 +148,7 @@ func change(by: int) -> void:
 func _refresh() -> void:
 	var values: PackedStringArray = [
 		Settings.QUALITY_NAMES[Settings.quality],
+		"ON" if Settings.reflections else "OFF",
 		"ON" if Settings.fullscreen else "OFF",
 		"ON" if Settings.vsync else "OFF"]
 	for i: int in Row.size():
@@ -153,7 +157,7 @@ func _refresh() -> void:
 		_names[i].add_theme_color_override(&"font_color", Color.WHITE if on else DIM)
 		_values[i].add_theme_color_override(&"font_color", MainMenu.GOLD if on else DIM)
 		_backs[i].visible = on
-	_note.text = QUALITY_NOTES[Settings.quality] if row == Row.QUALITY else ""
+	_note.text = QUALITY_NOTES[Settings.quality] if row == Row.QUALITY else (REFLECTIONS_NOTE if row == Row.REFLECTIONS else "")
 
 
 # --- Building blocks -----------------------------------------------------------------
