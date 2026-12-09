@@ -33,7 +33,7 @@ var _title: Label
 var _note: Label
 var _tab_row: HBoxContainer
 ## Per tab's name: what it shows, and its button.
-var _tabs: Dictionary[String, VBoxContainer] = {}
+var _tabs: Dictionary[String, Control] = {}
 var _tab_buttons: Dictionary[String, Button] = {}
 ## Per name in MatchLook.TUNABLES.
 var _sliders: Dictionary[String, HSlider] = {}
@@ -48,7 +48,9 @@ var _speed_number: Label
 var _freeze: Button
 ## The WEATHER tab: which kind, how hard, the ground (by Conditions' own names
 ## for it), and MatchLook.weather's numbers.
-const GROUND: PackedStringArray = ["wetness", "puddles", "snow", "hail_cover"]
+const GROUND: PackedStringArray = ["wetness", "puddles", "snow", "hail_cover", "ball_wet"]
+## The FEEL tab is long: it scrolls in this much height.
+const FEEL_HEIGHT: float = 430.0
 var _kind_label: Label
 var _strength: HSlider
 var _strength_number: Label
@@ -57,6 +59,10 @@ var _ground_numbers: Dictionary[String, Label] = {}
 var _weather_sliders: Dictionary[String, HSlider] = {}
 var _weather_numbers: Dictionary[String, Label] = {}
 var _hold: Button
+## The FEEL tab: per name in WeatherFeel.DEFAULTS, and what they come to now.
+var _feel_sliders: Dictionary[String, HSlider] = {}
+var _feel_numbers: Dictionary[String, Label] = {}
+var _feel_now: Label
 var _coming: Label
 ## Sliders of the WEATHER tab the person has hold of: they do not follow.
 var _weather_held: int = 0
@@ -124,9 +130,11 @@ func _process(_delta: float) -> void:
 			_ground_numbers[name].text = "%.2f" % float(weather.get(name))
 		_strength_number.text = "%.2f" % _strength.value
 		_filling = false
+	if _tabs["FEEL"].visible:
+		_show_feel_now()
 
 
-## Shows the tab called `tab` ("LOOK", "TIME").
+## Shows the tab called `tab` ("LOOK", "TIME", "WEATHER", "FEEL").
 func show_tab(tab: String) -> void:
 	for name: String in _tabs:
 		_tabs[name].visible = name == tab
@@ -214,6 +222,21 @@ func _build() -> void:
 		_weather_numbers[name] = made[1]
 	_button_row(weather, [["SAVE", _on_save], ["RELOAD", _on_reload]])
 
+	# What the weather does to the game (WeatherFeel).
+	var feel: VBoxContainer = _tab("FEEL", FEEL_HEIGHT)
+	_feel_now = _label("", 0.0)
+	_feel_now.modulate = TAB_ON
+	_feel_now.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feel.add_child(_feel_now)
+	_button_row(feel, [["SAVE", _on_feel_save], ["RELOAD", _on_feel_reload], ["DEFAULTS", _on_feel_defaults]])
+	for name: String in WeatherFeel.DEFAULTS:
+		var range: Array = WeatherFeel.RANGES[name]
+		var made: Array = _slider_row(feel, name.replace("_", " "), range[0], range[1], range[2], _on_feel.bind(name))
+		# The wheel scrolls the tab, not whatever slider is under the mouse.
+		(made[0] as HSlider).scrollable = false
+		_feel_sliders[name] = made[0]
+		_feel_numbers[name] = made[1]
+
 	_note = Label.new()
 	_note.add_theme_font_size_override(&"font_size", 13)
 	_note.modulate = Color(0.75, 0.8, 0.9)
@@ -223,14 +246,24 @@ func _build() -> void:
 	show_tab("LOOK")
 
 
-## A new tab called `tab`: its button, and what to put its rows in.
-func _tab(tab: String) -> VBoxContainer:
+## A new tab called `tab`: its button, and what to put its rows in. With a
+## `height` the rows scroll in that much of the panel.
+func _tab(tab: String, height: float = 0.0) -> VBoxContainer:
 	var button: Button = _button(tab, show_tab.bind(tab))
 	_tab_row.add_child(button)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", 4)
-	_column.add_child(rows)
-	_tabs[tab] = rows
+	if height > 0.0:
+		var scroll: ScrollContainer = ScrollContainer.new()
+		scroll.custom_minimum_size = Vector2(0.0, height)
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(rows)
+		_column.add_child(scroll)
+		_tabs[tab] = scroll
+	else:
+		_column.add_child(rows)
+		_tabs[tab] = rows
 	_tab_buttons[tab] = button
 	return rows
 
@@ -315,7 +348,11 @@ func _fill() -> void:
 		_weather_numbers[name].text = _weather_text(name, MatchLook.weather[name])
 	_speed.value = _game.conditions.hours_per_minute
 	_speed_number.text = "%.2f" % _game.conditions.hours_per_minute
+	for name: String in _feel_sliders:
+		_feel_sliders[name].value = WeatherFeel.get_value(name)
+		_feel_numbers[name].text = _feel_text(name, WeatherFeel.get_value(name))
 	_filling = false
+	_show_feel_now()
 
 
 func _text(name: String, number: float) -> String:
@@ -409,6 +446,42 @@ func _on_weather_look(to: float, name: String) -> void:
 	MatchLook.weather[name] = to
 	_game.light()
 	_note.text = "Changed, not saved."
+
+
+func _feel_text(name: String, number: float) -> String:
+	return ("%.0f" if float(WeatherFeel.RANGES[name][2]) >= 1.0 else "%.2f") % number
+
+
+## What the FEEL tab's numbers come to in the match's weather as it is now.
+func _show_feel_now() -> void:
+	var weather: Conditions = _game.conditions
+	_feel_now.text = "now: slick %.2f, grip of feet %.2f, of the ground %.2f, catch x%.2f, fumble x%.2f, slip at a move %.0f%%, at a cut %.0f%%, ball %.2f wet" % [weather.slick(), weather.grip_feet(), weather.grip_ground(_game.ball.position), weather.catch_factor(), weather.fumble_factor(), weather.slip_chance(false) * 100.0, weather.slip_chance(true) * 100.0, weather.ball_wet]
+
+
+func _on_feel(to: float, name: String) -> void:
+	_feel_numbers[name].text = _feel_text(name, to)
+	if _filling:
+		return
+	WeatherFeel.values[name] = to
+	_show_feel_now()
+	_note.text = "Changed, not saved."
+
+
+func _on_feel_save() -> void:
+	var result: Error = WeatherFeel.save_values()
+	_note.text = "Saved the feel to %s" % WeatherFeel.file if result == OK else "Could not save (%s)" % error_string(result)
+
+
+func _on_feel_reload() -> void:
+	WeatherFeel.load_values()
+	_fill()
+	_note.text = "The feel is back to what was last saved."
+
+
+func _on_feel_defaults() -> void:
+	WeatherFeel.values = WeatherFeel.DEFAULTS.duplicate()
+	_fill()
+	_note.text = "The built-in feel. Not saved until SAVE."
 
 
 func _on_clock(to: float) -> void:

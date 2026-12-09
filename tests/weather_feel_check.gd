@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_expect(await _check_feet(), "the check of the feet did not get to its end")
 	_expect(await _check_ball(), "the check of the ball did not get to its end")
 	_expect(await _check_cpu(), "the check of the CPU did not get to its end")
+	_expect(await _check_panel(), "the check of the panel did not get to its end")
 	DirAccess.remove_absolute(FEEL_PATH)
 	WeatherFeel.file = kept
 	WeatherFeel.load_values()
@@ -400,6 +401,40 @@ func _runs_called(game: Game, count: int, category: OffensePlay.Category = Offen
 		if game.play_caller.pick_offense(game.offense_playbook.plays, game).category == category:
 			found += 1
 	return found
+
+
+## The dev panel's FEEL tab changes the numbers of the match it is open over.
+func _check_panel() -> bool:
+	var game: Game = await _match()
+	var panel: LookPanel = null
+	for child: Node in game.get_children():
+		if child is LookPanel:
+			panel = child as LookPanel
+	if panel == null:
+		panel = LookPanel.new()
+		panel.setup(game)
+		game.add_child(panel)
+		await process_frame
+	panel.show_tab("FEEL")
+	_expect(panel._tabs["FEEL"].visible and not panel._tabs["WEATHER"].visible, "the FEEL tab does not show alone")
+	for name: String in WeatherFeel.DEFAULTS:
+		_expect(panel._feel_sliders.has(name), "the FEEL tab has no slider for %s" % name)
+	game.conditions.set_weather(Conditions.Kind.SNOW, 1.0, 60.0)
+	panel._feel_sliders["feet_loss"].value = 0.2
+	_expect(is_equal_approx(game.conditions.grip_feet(), 0.8), "feet_loss at 0.2 on deep snow leaves a grip of %.2f" % game.conditions.grip_feet())
+	panel._on_feel_save()
+	WeatherFeel.values["feet_loss"] = 0.7
+	panel._on_feel_reload()
+	_expect(is_equal_approx(WeatherFeel.get_value("feet_loss"), 0.2) and is_equal_approx(panel._feel_sliders["feet_loss"].value, 0.2), "saved and read again, feet_loss is %.2f and its slider at %.2f" % [WeatherFeel.get_value("feet_loss"), panel._feel_sliders["feet_loss"].value])
+	panel._on_feel_defaults()
+	_expect(WeatherFeel.get_value("feet_loss") == WeatherFeel.DEFAULTS["feet_loss"], "DEFAULTS left feet_loss at %.2f" % WeatherFeel.get_value("feet_loss"))
+	await _frames(2)
+	_expect(panel._feel_now.text.contains("grip"), "the FEEL tab does not say what the numbers come to: %s" % panel._feel_now.text)
+	# The ball's wetness is on the WEATHER tab, with the ground.
+	panel._ground_sliders["ball_wet"].value = 0.6
+	_expect(is_equal_approx(game.conditions.ball_wet, 0.6) and game.conditions.held, "the ball's slider at 0.6: ball %.2f" % game.conditions.ball_wet)
+	game.free()
+	return true
 
 
 func _match() -> Game:

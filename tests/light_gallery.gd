@@ -152,7 +152,7 @@ func _run() -> void:
 			var panel: LookPanel = child as LookPanel
 			if panel == null:
 				continue
-			for tab: String in ["LOOK", "TIME", "WEATHER"]:
+			for tab: String in ["LOOK", "TIME", "WEATHER", "FEEL"]:
 				panel.show_tab(tab)
 				await _wait(0.2)
 				await _shoot("look_panel_" + tab.to_lower(), Vector3(t.field_length * 0.5 - 18.0, 14.0, 0.0), Vector3(t.field_length * 0.5 + 6.0, 0.0, 0.0), 50.0, 0.0)
