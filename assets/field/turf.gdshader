@@ -154,6 +154,21 @@ vec4 decal(sampler2D tex, vec2 uv) {
 	return texture(tex, uv) * inside.x * inside.y;
 }
 
+// Rings the rain makes on still water at `q`: in each cell of a grid `size`
+// yards wide, in two turns out of three, one ring that opens from a place of
+// its own, a new place every turn. `beats` turns a second.
+float pool_rings(vec2 q, float size, float seed, float beats, float aa) {
+	vec2 at = q / size;
+	vec2 cell = floor(at) + seed;
+	float beat = TIME * beats + chance(cell) * 7.0;
+	float turn = floor(beat);
+	float age = fract(beat);
+	vec2 where = 0.3 + 0.4 * vec2(chance(cell + turn * 1.37), chance(cell + turn * 2.11 + 4.0));
+	float falls = step(chance(cell + turn * 0.73 + 8.0), 0.66);
+	return band(length(fract(at) - where) - age * 0.3, 0.035 / size * 0.7, max(aa / size, 0.02)) * (1.0 - age) * falls;
+}
+
+
 void fragment() {
 	vec2 p = world_pos.xz;
 	float x = p.x;
@@ -380,11 +395,10 @@ void fragment() {
 	if (water > 0.0) {
 		vec3 pool = mix(color * 0.5, puddle_color * 0.5, 0.3);
 		pool = mix(pool, vec3(0.6, 0.66, 0.74), snow_cover * 0.6);
-		vec2 drops = p / 0.7;
-		vec2 drop_cell = floor(drops);
-		float age = fract(TIME * 1.7 + chance(drop_cell));
-		float ring = band(length(fract(drops) - 0.5) - age * 0.45, 0.035, max(aa_n, 0.02)) * (1.0 - age) * rain;
-		pool += ring * 0.12;
+		// Two layers of rings, turned against each other and of different
+		// sizes, so that no rows or columns of them show.
+		float rings = pool_rings(p, 0.8, 0.0, 1.7, aa_n) + pool_rings(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p + 3.7, 0.57, 17.0, 2.3, aa_n);
+		pool += min(rings, 1.0) * rain * 0.12;
 		color = mix(color, pool, water);
 		rough = mix(rough, 0.1, water);
 		shine = mix(shine, 0.22, water);
