@@ -152,6 +152,11 @@ const BLAZE_YARDS: int = 20
 ## the share of that for anybody else. And how likely a word about it is from
 ## the carrier, a defender or a blocker within SLIP_NEAR yards of the carrier,
 ## the person's own player, and anybody else.
+## What falls is blamed for a drop from this amount of it, and how likely
+## Jim's word and Tony's are then.
+const BLAME_FROM: float = 0.25
+const REMARK_DROP_WEATHER: float = 0.5
+const QUIP_DROP_WEATHER: float = 0.8
 const SLIP_LEVEL: float = 0.6
 const SLIP_OTHERS: float = 0.3
 const SLIP_NEAR: float = 4.5
@@ -308,6 +313,8 @@ var _stories: Dictionary[StringName, Array] = {}
 var _story_pending: StringName = &""
 ## The exchange about a field the rain has left wet is to come (sky_cleared).
 var _wet_field_due: bool = false
+## How often a drop or a fumble in bad weather is put down to the weather.
+var weather_blame: float = 0.6
 var _story_playing: StringName = &""
 ## The thread of the chapter being told, and the chapters of each thread
 ## heard to the end in this match.
@@ -1459,6 +1466,35 @@ func hit(attacker: Player, victim: Player, big: bool) -> void:
 ## person is not controlling.
 func action(player: Player, sound: StringName) -> void:
 	play(sound, _action_volume(player))
+
+
+## A pass went through a receiver's hands: Tony's word on it, or, in rain,
+## snow or hail, `weather_blame` of the time, Jim's and Tony's on the weather.
+func dropped() -> void:
+	var sky: String = _falling()
+	if sky != "" and randf() < weather_blame:
+		remark(&"announcer_drop_weather", REMARK_DROP_WEATHER)
+		quip(StringName("color_drop_" + sky), QUIP_DROP_WEATHER)
+	else:
+		quip(&"color_drop", QUIP_DROP)
+
+
+## The ball is out of a carrier's hands: Tony's word on it, or, when the
+## weather makes the ball harder to hold, `weather_blame` of the time on that.
+func fumbled() -> void:
+	if game.conditions != null and game.conditions.fumble_factor() > 1.05 and randf() < weather_blame:
+		quip(&"color_fumble_wet", QUIP_FUMBLE)
+	else:
+		quip(&"color_fumble", QUIP_FUMBLE)
+
+
+## What falls hard enough to be blamed for a mistake: "rain", "snow", "hail",
+## or "" under a sky that is clear or nearly.
+func _falling() -> String:
+	var conditions: Conditions = game.conditions
+	if conditions == null or conditions.kind == Conditions.Kind.CLEAR or conditions.amount(conditions.kind) < BLAME_FROM:
+		return ""
+	return Conditions.KIND_NAMES[conditions.kind]
 
 
 ## `player` has lost their footing: a scuff, quiet unless it is the person's

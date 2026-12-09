@@ -2895,7 +2895,7 @@ func _resolve_pass_arrival() -> void:
 		drop.y = randf_range(tuning.tip_drop_up_min, tuning.tip_drop_up_max)
 		game.add_stat(&"drops")
 		game.audio.player_say(receiver, &"ouch", 0.4)
-		game.audio.quip(&"color_drop", AudioDirector.QUIP_DROP)
+		game.audio.dropped()
 		_tip_pass(receiver, drop)
 	else:
 		_tip_pass(null, ball.flight_velocity_now())
@@ -3863,7 +3863,7 @@ func fumble_chance(carrier: Player, kind: PlayerFall.Kind, secured: float) -> fl
 func _ball_out(carrier: Player, forcer: Player) -> void:
 	carrier.flash(Color(1.0, 0.1, 0.1), tuning.fumble_flash)
 	game.audio.shout(&"announcer_fumble")
-	game.audio.quip(&"color_fumble", AudioDirector.QUIP_FUMBLE)
+	game.audio.fumbled()
 	game.audio.quip(&"color_confused", AudioDirector.QUIP_CONFUSED)
 	fumbler = carrier
 	fumble_forcer = forcer

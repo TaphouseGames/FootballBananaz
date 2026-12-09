@@ -275,6 +275,29 @@ func _check_match() -> bool:
 	audio._on_state_changed(&"Live", &"PlaySelect")
 	_expect(audio.quip_asks.get(&"color_sky_wet", 0) == wet_asks + 1, "a clearing over a dry field got the wet field's exchange")
 
+	# A pass dropped or a ball lost in bad weather: the booth blames the weather.
+	audio.weather_blame = 1.0
+	weather.dry()
+	var plain_drop: int = audio.quip_asks.get(&"color_drop", 0)
+	var plain_fumble: int = audio.quip_asks.get(&"color_fumble", 0)
+	audio.dropped()
+	audio.fumbled()
+	_expect(audio.quip_asks.get(&"color_drop", 0) == plain_drop + 1 and audio.quip_asks.get(&"color_fumble", 0) == plain_fumble + 1, "on a dry day a drop or a fumble is not talked about as ever")
+	for blamed: Array in [[Conditions.Kind.RAIN, &"color_drop_rain"], [Conditions.Kind.SNOW, &"color_drop_snow"], [Conditions.Kind.HAIL, &"color_drop_hail"]]:
+		weather.dry()
+		weather.set_weather(blamed[0], 1.0, 5.0)
+		var before: int = audio.quip_asks.get(blamed[1], 0)
+		var jim: int = audio.remark_asks.get(&"announcer_drop_weather", 0)
+		audio.dropped()
+		_expect(audio.quip_asks.get(blamed[1], 0) == before + 1 and audio.remark_asks.get(&"announcer_drop_weather", 0) == jim + 1, "a drop in %s is not put down to it" % Conditions.KIND_NAMES[blamed[0]])
+	var wet_fumble: int = audio.quip_asks.get(&"color_fumble_wet", 0)
+	audio.fumbled()
+	_expect(audio.quip_asks.get(&"color_fumble_wet", 0) == wet_fumble + 1 and audio.quip_asks.get(&"color_fumble", 0) == plain_fumble + 1, "a ball lost in hail is not put down to the wet")
+	audio.weather_blame = 0.0
+	audio.dropped()
+	_expect(audio.quip_asks.get(&"color_drop", 0) == plain_drop + 2, "with no blame on the weather a drop in hail has no line")
+	weather.dry()
+
 	# A slip and a splash are heard.
 	var slipper: Player = pc.eligible[0]
 	var asked: int = audio.line_asks.get(&"ouch", 0)

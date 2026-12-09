@@ -354,6 +354,32 @@ come during a live play. A ball carrier's slip, a ball in a puddle and thunder
 right overhead have lines of their own. Nobody has listened to the takes;
 `announcer_turn_hail_1` was transcribed as "That is hell!".
 
+#### A drop or a fumble put down to the weather
+
+Recorded 2026-12-08 (asked for by Andreas: "after a dropped pass during snow
+... about how the snow or rain might have made them drop it"). Six times in
+ten a pass dropped while rain, snow or hail falls gets these in place of
+`color_drop` (`AudioDirector.dropped`), and a ball lost when the weather makes
+it harder to hold gets `color_fumble_wet` in place of `color_fumble`
+(`fumbled`). Nobody has listened to the takes.
+
+| File | Who | Line |
+|---|---|---|
+| `color_drop_rain_1` | Tony | That ball is a bar of SOAP out there! |
+| `color_drop_rain_2` | Tony | You try catching a wet FISH, Jim! |
+| `color_drop_rain_3` | Tony | The RAIN took that one away! |
+| `color_drop_snow_1` | Tony | Frozen fingers, Jim, FROZEN FINGERS! |
+| `color_drop_snow_2` | Tony | Like catching a SNOWBALL with oven mitts! |
+| `color_drop_snow_3` | Tony | Blame the SNOW for that one! |
+| `color_drop_hail_1` | Tony | Nobody catches ANYTHING in this hail! |
+| `color_drop_hail_2` | Tony | Hard to catch with ice bouncing off your HEAD! |
+| `announcer_drop_weather_1` | Jim | Dropped, and you can thank the weather! |
+| `announcer_drop_weather_2` | Jim | Right through the hands, slick as can be! |
+| `announcer_drop_weather_3` | Jim | The conditions win that one! |
+| `color_fumble_wet_1` | Tony | SLIPPERY ball, Jim, slippery ball! |
+| `color_fumble_wet_2` | Tony | It squirted out like a wet bar of SOAP! |
+| `color_fumble_wet_3` | Tony | Nobody can hold on to that thing today! |
+
 #### Pregame exchanges (Jim first, then Tony)
 
 | File | Who | Text |
