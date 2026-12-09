@@ -298,6 +298,27 @@ func _check_match() -> bool:
 	_expect(audio.quip_asks.get(&"color_drop", 0) == plain_drop + 2, "with no blame on the weather a drop in hail has no line")
 	weather.dry()
 
+	# The puddles' mirror: a camera under the ground, only while there are puddles.
+	var mirror: PuddleMirror = game.puddle_mirror
+	_expect(mirror != null and not mirror.active, "no mirror for the puddles, or one drawing over a dry field")
+	# (This check runs on the lowest quality, which has no mirror.)
+	Settings.quality = Settings.Quality.HIGH
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 30.0)
+	await _frames(3)
+	var seen: Transform3D = game.camera_rig.camera.global_transform
+	_expect(mirror.active and mirror.view.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "with puddles on the field nothing is mirrored")
+	_expect(mirror.camera.global_position.is_equal_approx(seen.origin * Vector3(1.0, -1.0, 1.0)) and seen.origin.y > 1.0, "the mirror's camera is at %s for the game's at %s" % [mirror.camera.global_position, seen.origin])
+	var ahead: Vector3 = -seen.basis.z
+	_expect((-mirror.camera.global_transform.basis.z).is_equal_approx(ahead * Vector3(1.0, -1.0, 1.0)) and mirror.camera.global_transform.basis.determinant() > 0.0, "the mirror's camera does not look the game's way, turned over")
+	weather.dry()
+	await _frames(3)
+	_expect(not mirror.active and mirror.view.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the mirror goes on drawing over a dry field")
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 30.0)
+	Settings.quality = Settings.Quality.LOW
+	await _frames(3)
+	_expect(not mirror.active, "the mirror draws on the lowest quality")
+	weather.dry()
+
 	# A slip and a splash are heard.
 	var slipper: Player = pc.eligible[0]
 	var asked: int = audio.line_asks.get(&"ouch", 0)

@@ -66,6 +66,13 @@ global uniform float rain;
 // The puddles (Field.set_puddles): x, z and radius of each, in yards.
 uniform vec4 puddle_discs[16];
 uniform int puddle_count = 0;
+// What the puddles mirror (PuddleMirror), and whether there is such a picture.
+uniform sampler2D mirror_tex : source_color, filter_linear, repeat_disable;
+uniform float mirror_on = 0.0;
+// How much of what is seen in a puddle is the mirror's picture.
+const float MIRROR_SHARE = 0.75;
+// How bright the mirror's picture is beside what it shows.
+const float MIRROR_LIGHT = 0.8;
 // What standing water shows of the sky.
 uniform vec3 puddle_color : source_color = vec3(0.56, 0.86, 1.0);
 uniform vec3 snow_color : source_color = vec3(0.9, 0.93, 0.97);
@@ -417,10 +424,24 @@ void fragment() {
 	// Water as a mirror from any angle, the high game camera's too: as a
 	// metal it shows what is reflected in it in full, tinted by a pale colour
 	// of its own, where as plain water it only would at a glancing look.
-	color = mix(color, mix(color, vec3(0.62, 0.68, 0.75), 0.6), mirror);
-	METALLIC = mirror * 0.8;
-	// (A mirror shows nothing painted on it: the rain's rings as light.)
-	EMISSION = vec3(0.6, 0.66, 0.72) * ring_light * mirror;
+	if (mirror > 0.0 && mirror_on > 0.5) {
+		// The match as the camera under the ground sees it (PuddleMirror),
+		// its picture read from the bottom up, shaken a little by the rain's
+		// rings. It is a picture already lit, so it goes on as light, and the
+		// water's own colour stays under it, dimmed.
+		vec2 at = vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + vec2(ring_light, -ring_light) * 0.06;
+		// Dimmer than what it mirrors, as water is, and the more so the
+		// brighter that is: a white sky does not make a white puddle.
+		vec3 shown = texture(mirror_tex, at).rgb;
+		shown *= MIRROR_LIGHT / (1.0 + 0.9 * dot(shown, vec3(0.3, 0.6, 0.1)));
+		color = mix(color, color * (1.0 - MIRROR_SHARE), mirror);
+		EMISSION = shown * MIRROR_SHARE * mirror + vec3(0.6, 0.66, 0.72) * ring_light * mirror;
+	} else {
+		// No mirror's picture (the lowest quality): the sky's light on it.
+		color = mix(color, mix(color, vec3(0.62, 0.68, 0.75), 0.6), mirror);
+		METALLIC = mirror * 0.8;
+		EMISSION = vec3(0.6, 0.66, 0.72) * ring_light * mirror;
+	}
 	ALBEDO = color;
 	ROUGHNESS = clamp(rough, 0.02, 1.0);
 	SPECULAR = shine;

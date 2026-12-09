@@ -57,6 +57,8 @@ static var start_conditions: Conditions = null
 var conditions: Conditions
 ## What falls, drawn round the camera.
 var weather_fx: WeatherFx
+## What the puddles show (null on a server).
+var puddle_mirror: PuddleMirror
 ## Thunder still to come: seconds until it does (x), how near the lightning was (y).
 ## When (seconds) each player last threw a wave up (null: nobody in particular).
 var _waved_at: Dictionary = {}
@@ -188,6 +190,9 @@ func _ready() -> void:
 		weather_fx = WeatherFx.new()
 		weather_fx.setup(self)
 		add_child(weather_fx)
+		puddle_mirror = PuddleMirror.new()
+		puddle_mirror.setup(self)
+		add_child(puddle_mirror)
 	light()
 	field.fx.bled.connect(_on_bled)
 	field.fx.waved.connect(_on_waved)
