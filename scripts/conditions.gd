@@ -306,6 +306,22 @@ func gloom() -> float:
 	return smoothstep(0.0, 0.25, most) * (0.6 + 0.4 * most)
 
 
+## How wet the players are, from 0 to 1: as wet as what falls (snow only damp).
+func soak() -> float:
+	return clampf(maxf(_amounts[Kind.RAIN], maxf(_amounts[Kind.HAIL] * 0.7, _amounts[Kind.SNOW] * 0.25)), 0.0, 1.0)
+
+
+## How much snow lies on the players' heads and shoulders, from 0 to 1.
+func frost() -> float:
+	return clampf(_amounts[Kind.SNOW], 0.0, 1.0)
+
+
+## How cold it is, from 0 to 1: breath shows in it. Cold while snow or hail
+## falls or lies.
+func cold() -> float:
+	return clampf(maxf(maxf(_amounts[Kind.SNOW], snow), maxf(_amounts[Kind.HAIL], hail_cover)), 0.0, 1.0)
+
+
 ## How much of a thunderstorm it is, from 0 to 1: rain from STORM_FROM up, and
 ## any hail.
 func storm() -> float:

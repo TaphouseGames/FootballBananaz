@@ -66,6 +66,7 @@ const WEATHER: Dictionary[String, float] = {
 	"ambient_cut": 0.2,
 	"saturation_cut": 0.25,
 	"fog_density": 0.0025,
+	"mist": 0.0012,
 	"snow_fog": 0.002,
 	# Snow on the ground throws the lamps' light back up: so much more light
 	# in the shadows on a white field at night.
@@ -78,6 +79,7 @@ const WEATHER_RANGES: Dictionary[String, Array] = {
 	"ambient_cut": [0.0, 1.0, 0.01],
 	"saturation_cut": [0.0, 1.0, 0.01],
 	"fog_density": [0.0, 0.03, 0.0005],
+	"mist": [0.0, 0.01, 0.0002],
 	"snow_fog": [0.0, 0.03, 0.0005],
 	"snow_glow": [0.0, 3.0, 0.05],
 }
@@ -135,6 +137,8 @@ static func apply(game: Game) -> void:
 	game.field.set_puddles(game.conditions.puddle_shapes())
 	game.field.fx.night = game.conditions.is_night()
 	game.field.stadium.set_night(night)
+	# Umbrellas go up in the rain and the hail, fewer in the snow.
+	game.field.stadium.set_umbrellas(maxf(maxf(game.conditions.amount(Conditions.Kind.RAIN), game.conditions.amount(Conditions.Kind.HAIL)) * 1.3, game.conditions.amount(Conditions.Kind.SNOW) * 0.5))
 
 	var sun: DirectionalLight3D = game.get_node(^"Sun") as DirectionalLight3D
 	sun.light_color = color(SUN_COLOR, time)
@@ -161,7 +165,9 @@ static func apply(game: Game) -> void:
 	environment.ambient_light_color = AMBIENT_COLOR
 	environment.ambient_light_energy = value("ambient_energy", time) * (1.0 - weather["ambient_cut"] * dim) * (1.0 + weather["snow_glow"] * game.conditions.snow * night)
 	environment.fog_light_color = color(FOG_COLOR, time).lerp(OVERCAST_AIR * overcast, 0.8 * gloom)
-	environment.fog_density = CLEAR_FOG + weather["fog_density"] * gloom + weather["snow_fog"] * game.conditions.amount(Conditions.Kind.SNOW)
+	# Mist rises off a soaked field once the sky has cleared.
+	var mist: float = weather["mist"] * game.conditions.wetness * (1.0 - gloom)
+	environment.fog_density = CLEAR_FOG + weather["fog_density"] * gloom + weather["snow_fog"] * game.conditions.amount(Conditions.Kind.SNOW) + mist
 	environment.glow_intensity = value("glow_intensity", time)
 	environment.glow_hdr_threshold = value("glow_threshold", time)
 	environment.tonemap_exposure = value("exposure", time)
@@ -290,6 +296,9 @@ static func set_shaders(night: float, conditions: Conditions = null) -> void:
 		&"snow_cover": conditions.snow if conditions != null else 0.0,
 		&"hail_cover": conditions.hail_cover if conditions != null else 0.0,
 		&"rain": conditions.amount(Conditions.Kind.RAIN) if conditions != null else 0.0,
+		# The players: wet through, and white on top (stains.gdshaderinc).
+		&"soak": conditions.soak() if conditions != null else 0.0,
+		&"frost": conditions.frost() if conditions != null else 0.0,
 	}
 	for name: StringName in shown:
 		RenderingServer.global_shader_parameter_set(name, shown[name])

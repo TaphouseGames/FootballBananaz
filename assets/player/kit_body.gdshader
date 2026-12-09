@@ -57,6 +57,8 @@ varying vec4 share;
 
 void vertex() {
 	rest = CUSTOM0;
+	// How far this bit of him faces the sky, as he is now (stains.gdshaderinc).
+	frost_up = (MODEL_NORMAL_MATRIX * NORMAL).y;
 	share = COLOR;
 }
 

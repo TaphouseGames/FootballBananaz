@@ -31,6 +31,10 @@ const CUT: float = 15.0
 const FALL_SPEED: PackedFloat32Array = [0.0, 26.0, 30.0, 2.4]
 ## Seconds a flake of snow falls for.
 ## Seconds a flash of lightning takes to fade, and how bright its light is.
+## How cold it has to be for breath to show, and the seconds between two of a
+## player's breaths.
+const COLD_FROM: float = 0.2
+const BREATH_EVERY: Vector2 = Vector2(1.8, 3.2)
 const FLASH_TIME: float = 0.55
 const BOLT_ENERGY: float = 2.4
 const SNOW_LIFE: float = 3.5
@@ -43,6 +47,8 @@ const SNOW_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
 var flash: float = 0.0
 var _flash_age: float = 0.0
 var _bolt: DirectionalLight3D
+## Seconds until each player's next breath shows.
+var _breath: Dictionary[Player, float] = {}
 
 var centre: Vector3 = Vector3.ZERO
 
@@ -86,6 +92,18 @@ func flash_now(near: float) -> void:
 func _process(delta: float) -> void:
 	if _game == null or _game.conditions == null:
 		return
+	# Breath shows in the cold: every player's, each in a rhythm of his own,
+	# quicker when he has been running.
+	var cold: float = _game.conditions.cold()
+	if cold > COLD_FROM and _game.play_controller != null:
+		for player: Player in _game.play_controller.players:
+			if not player.visible:
+				continue
+			var left: float = float(_breath.get(player, randf() * BREATH_EVERY.y)) - delta * (1.6 if player.turbo < 0.6 else 1.0)
+			if left <= 0.0:
+				left = randf_range(BREATH_EVERY.x, BREATH_EVERY.y)
+				_game.field.fx.breath(player.head_position(), player.facing)
+			_breath[player] = left
 	if flash > 0.0 or _bolt.visible:
 		_flash_age += delta
 		flash = maxf(flash - delta / FLASH_TIME, 0.0)

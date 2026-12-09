@@ -69,6 +69,8 @@ varying vec4 rest;
 
 void vertex() {
 	rest = CUSTOM0;
+	// How far this bit of him faces the sky, as he is now (stains.gdshaderinc).
+	frost_up = (MODEL_NORMAL_MATRIX * NORMAL).y;
 	if (UV.x > 0.999) {
 		float wave = sin(TIME * 19.0 + dot(rest.xyz, vec3(23.0, 17.0, 31.0)) / max(stain_top, 0.001));
 		VERTEX += (cloth_lag + NORMAL * (wave * cloth_flutter)) * UV.y;

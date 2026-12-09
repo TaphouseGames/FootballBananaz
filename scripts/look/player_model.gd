@@ -83,6 +83,8 @@ const SWAY_STIFF: float = 180.0
 const SWAY_DAMP: float = 14.0
 const SWAY_TRAIL: float = 0.004
 const SWAY_MOST: float = 0.05
+## The share of the flutter that cloth wet through loses.
+const SOAKED_FLUTTER_CUT: float = 0.75
 const SWAY_FLUTTER: float = 0.012
 const SWAY_FULL_SPEED: float = 8.0
 var _kit_view: SubViewport
@@ -244,7 +246,9 @@ func sway(delta: float, velocity: Vector3) -> void:
 	var into_mesh: Basis = body_mesh.global_transform.basis.inverse()
 	var hang: Vector3 = (_lag - velocity * SWAY_TRAIL).limit_length(SWAY_MOST)
 	_material.set_shader_parameter(&"cloth_lag", into_mesh * hang)
-	_material.set_shader_parameter(&"cloth_flutter", into_mesh.x.length() * SWAY_FLUTTER * clampf(velocity.length() / SWAY_FULL_SPEED, 0.0, 1.0))
+	# Wet cloth clings: it hardly flutters.
+	var dry: float = 1.0 - SOAKED_FLUTTER_CUT * float(MatchLook.shown.get(&"soak", 0.0))
+	_material.set_shader_parameter(&"cloth_flutter", into_mesh.x.length() * SWAY_FLUTTER * dry * clampf(velocity.length() / SWAY_FULL_SPEED, 0.0, 1.0))
 
 
 ## The shape of his trunk for PlayerAnimator, in the skeleton's own units as it

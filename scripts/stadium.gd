@@ -30,6 +30,15 @@ const PEOPLE_MASK: String = "res://assets/stadium/crowd_people_mask.png"
 const PEOPLE_NORMAL: String = "res://assets/stadium/crowd_people_normal.png"
 ## Share of the fans who hold a sign over their heads.
 const SIGN_SHARE: float = 0.007
+## Share of the fans who have an umbrella with them, how wide one is and how
+## high over the seat it is held (yards), and what colours they come in.
+const UMBRELLA_SHARE: float = 0.16
+const UMBRELLA_RADIUS: float = 0.62
+const UMBRELLA_HEIGHT: float = 1.75
+const UMBRELLA_COLORS: Array[Color] = [
+	Color(0.12, 0.13, 0.16), Color(0.12, 0.13, 0.16), Color(0.85, 0.15, 0.15), Color(0.15, 0.3, 0.75),
+	Color(0.95, 0.8, 0.15), Color(0.2, 0.55, 0.3), Color(0.9, 0.9, 0.92), Color(0.55, 0.25, 0.6),
+]
 ## Nobody holds a sign within this many seats of somebody else who does.
 const SIGN_SPACING_SEATS: float = 8.0
 ## The levels of detail. A fan is a head, an outfit and legs at each of them
@@ -375,6 +384,8 @@ var tuning: Tuning
 var fan_count: int = 0
 ## Where each one sits (headless Godot cannot read a MultiMesh back).
 var fan_positions: PackedVector3Array = PackedVector3Array()
+## The crowd's umbrellas (set_umbrellas puts them up).
+var umbrellas: MultiMeshInstance3D
 ## Where the ones with a sign sit.
 var sign_positions: PackedVector3Array = PackedVector3Array()
 var home_side_fans: Vector2i = Vector2i.ZERO
@@ -1440,6 +1451,68 @@ func _build_crowd() -> void:
 		_seat(seated[index][0], seated[index][1], holders.has(index))
 	for record: Array in records:
 		_add_chunk(crowd, record[0], record[1])
+	_build_umbrellas()
+
+
+## The umbrellas of the fans who brought one (UMBRELLA_SHARE of them, none of
+## them with a sign): one MultiMesh, in no order, of which set_umbrellas shows
+## as many as the weather calls for.
+func _build_umbrellas() -> void:
+	if umbrellas != null:
+		umbrellas.free()
+	var seats: Array[Vector3] = []
+	for at: Vector3 in fan_positions:
+		# By the seat, not by _rng: the crowd is the same with or without them.
+		if hash(at) % 1000 < int(UMBRELLA_SHARE * 1000.0) and not sign_positions.has(at):
+			seats.append(at)
+	var order: RandomNumberGenerator = RandomNumberGenerator.new()
+	order.seed = tuning.crowd_seed + 31
+	for i: int in range(seats.size() - 1, 0, -1):
+		var other: int = order.randi_range(0, i)
+		var swap: Vector3 = seats[i]
+		seats[i] = seats[other]
+		seats[other] = swap
+	var dome: CylinderMesh = CylinderMesh.new()
+	dome.top_radius = 0.03
+	dome.bottom_radius = UMBRELLA_RADIUS
+	dome.height = UMBRELLA_RADIUS * 0.45
+	dome.radial_segments = 8
+	dome.rings = 1
+	dome.cap_bottom = false
+	var cloth: StandardMaterial3D = StandardMaterial3D.new()
+	cloth.vertex_color_use_as_albedo = true
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cloth.roughness = 0.6
+	dome.material = cloth
+	var many: MultiMesh = MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = dome
+	many.instance_count = seats.size()
+	for i: int in seats.size():
+		var tilt: Basis = Basis.from_euler(Vector3(order.randf_range(-0.2, 0.2), order.randf() * TAU, order.randf_range(-0.2, 0.2)))
+		many.set_instance_transform(i, Transform3D(tilt.scaled(Vector3.ONE * order.randf_range(0.85, 1.15)), seats[i] + Vector3(0.0, UMBRELLA_HEIGHT + order.randf_range(-0.06, 0.1), 0.0)))
+		var color: Color = UMBRELLA_COLORS[order.randi() % UMBRELLA_COLORS.size()]
+		if order.randf() < 0.35:
+			color = _home_color if order.randf() < 0.5 else _away_color
+		many.set_instance_color(i, color.srgb_to_linear())
+	many.visible_instance_count = 0
+	umbrellas = MultiMeshInstance3D.new()
+	umbrellas.name = "Umbrellas"
+	umbrellas.multimesh = many
+	umbrellas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	umbrellas.visible = false
+	# Beside the crowd, not in it: its pieces are all fans.
+	add_child(umbrellas)
+
+
+## `share` of the umbrellas are up (0: none, 1 and over: every one).
+func set_umbrellas(share: float) -> void:
+	if umbrellas == null:
+		return
+	var up: int = int(clampf(share, 0.0, 1.0) * float(umbrellas.multimesh.instance_count))
+	umbrellas.multimesh.visible_instance_count = up
+	umbrellas.visible = up > 0
 
 
 ## Which of the fans (by their place in fan_positions) hold a sign: SIGN_SHARE

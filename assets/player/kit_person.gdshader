@@ -54,6 +54,8 @@ varying vec4 rest;
 
 void vertex() {
 	rest = CUSTOM0;
+	// How far this bit of him faces the sky, as he is now (stains.gdshaderinc).
+	frost_up = (MODEL_NORMAL_MATRIX * NORMAL).y;
 }
 
 float print_alpha(vec3 box, vec2 cell_from, vec2 cell_size, float side) {

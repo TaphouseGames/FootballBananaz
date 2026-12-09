@@ -109,7 +109,7 @@ func _check_match() -> bool:
 	weather.elapsed = 1.0
 	await _frames(3)
 	_expect(game.hud.weather_note.visible and game.hud.weather_note.text == "RAIN!", "the weather turned and the screen says: %s" % game.hud.weather_note.text)
-	_expect(audio.play_counts.get(&"announcer_turn_rain", 0) + audio.remark_asks.get(&"announcer_turn_rain", 0) >= 1 and audio.quip_asks.get(&"color_turn_rain", 0) >= 1, "the booth did not call the rain")
+	_expect((audio._announcer_queue.has(&"announcer_turn_rain") or audio.play_counts.get(&"announcer_turn_rain", 0) >= 1) and audio.quip_asks.get(&"color_turn_rain", 0) >= 1, "the booth did not call the rain")
 	game.hud._weather_note_left = 0.05
 	await _frames(10)
 	_expect(not game.hud.weather_note.visible, "the note stays up")
@@ -136,6 +136,44 @@ func _check_match() -> bool:
 	weather.held = false
 	weather.strike_now()
 	_expect(game.weather_fx.flash > 0.0, "the storm's own lightning did not flash")
+
+	# The players are wet in the rain and white-shouldered in the snow, the
+	# crowd puts umbrellas up, and breath shows in the cold.
+	weather.dry()
+	game.light()
+	var breaths_before: int = game.field.fx.fired.get(&"breath", 0)
+	await _frames(240)
+	var stadium: Stadium = game.field.stadium
+	var breaths: int = game.field.fx.fired.get(&"breath", 0) - breaths_before
+	_expect(MatchLook.shown[&"soak"] == 0.0 and MatchLook.shown[&"frost"] == 0.0, "players are wet or white on a clear day")
+	_expect(stadium.umbrellas != null and stadium.umbrellas.multimesh.instance_count > 200, "the crowd has no umbrellas to put up")
+	_expect(stadium.umbrellas.multimesh.visible_instance_count == 0, "umbrellas are up under a clear sky")
+	_expect(breaths == 0, "breath shows on a warm day (%d)" % breaths)
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 5.0)
+	game.light()
+	_expect(MatchLook.shown[&"soak"] > 0.9 and MatchLook.shown[&"frost"] == 0.0, "in the hardest rain players are %.2f wet" % MatchLook.shown[&"soak"])
+	_expect(stadium.umbrellas.multimesh.visible_instance_count > stadium.umbrellas.multimesh.instance_count * 0.8, "in the hardest rain %d of %d umbrellas are up" % [stadium.umbrellas.multimesh.visible_instance_count, stadium.umbrellas.multimesh.instance_count])
+	weather.dry()
+	weather.set_weather(Conditions.Kind.SNOW, 1.0, 30.0)
+	game.light()
+	_expect(MatchLook.shown[&"frost"] > 0.9 and MatchLook.shown[&"soak"] < 0.4, "in the hardest snow players are %.2f white and %.2f wet" % [MatchLook.shown[&"frost"], MatchLook.shown[&"soak"]])
+	_expect(weather.cold() > 0.9, "deep snow is %.2f cold" % weather.cold())
+	await _frames(240)
+	var in_snow: int = game.field.fx.fired.get(&"breath", 0) - breaths_before - breaths
+	_expect(in_snow >= pc.players.size(), "in four seconds of snow breath showed %d times for %d players" % [in_snow, pc.players.size()])
+	weather.dry()
+
+	# Mist over a soaked field under a sky that has cleared.
+	game.light()
+	var clear_air: float = MatchLook.CLEAR_FOG
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 30.0)
+	weather.set_weather(Conditions.Kind.CLEAR, 0.0, 0.0)
+	game.light()
+	var env: Environment = (game.find_child("WorldEnvironment", true, false) as WorldEnvironment).environment
+	_expect(env.fog_density > clear_air + 0.0008, "the air over a soaked field under a clear sky is %.4f thick, a dry day's %.4f" % [env.fog_density, clear_air])
+	weather.dry()
+	game.light()
+	_expect(is_equal_approx(env.fog_density, clear_air), "dry again, the air is %.4f thick" % env.fog_density)
 
 	# A slip and a splash are heard.
 	pc.eligible[0].slip()

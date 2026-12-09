@@ -11,6 +11,13 @@
 // (knees, seat, elbows...); the rest are single marks, the newest over the
 // oldest.
 
+// How wet the players are and how much snow lies on them (MatchLook).
+global uniform float soak;
+global uniform float frost;
+
+// How far the surface faces the sky (1 straight up), from each shader's vertex().
+varying float frost_up;
+
 const int STAIN_MAX = 32;
 // How many of the stains are in use: 0 on a model nobody plays with.
 uniform int stain_count = 0;
@@ -62,6 +69,24 @@ float stain_grain(vec3 p, float freq, float px) {
 void stain(vec3 place, float facing, float cloth, float light, inout vec3 albedo, inout float rough) {
 	vec3 p = place / stain_top;
 	float px = length(fwidth(p));
+	// The weather first, under the dirt. Wet through: cloth goes dark and
+	// clings and shines, in streaks that run down it; skin and hair only shine.
+	if (soak > 0.0) {
+		float run = stain_grain(p * vec3(4.0, 4.0, 0.5), 44.0, px);
+		float wet = soak * (0.75 + 0.25 * run);
+		albedo *= mix(1.0, mix(0.9, 0.66, cloth), wet);
+		rough = mix(rough, mix(0.28, 0.4, cloth), wet * 0.8);
+	}
+	// Snow settles, in patches, on whatever of him faces the sky as he stands
+	// or crouches: the top of the head, the shoulders, a bent back. Not on
+	// what is below the waist at rest (legs kick it off).
+	if (frost > 0.0) {
+		float patches = stain_grain(p + vec3(1.9, 4.4, 7.3), 26.0, px) * 0.6 + stain_grain(p, 70.0, px) * 0.4;
+		float on_top = smoothstep(0.55, 0.85, frost_up + (patches - 0.5) * 0.3) * smoothstep(0.45, 0.6, p.z);
+		float lies = on_top * smoothstep(0.55 - frost * 0.3, 0.7 - frost * 0.3, patches) * frost;
+		albedo = mix(albedo, vec3(0.93, 0.95, 1.0), lies * 0.9);
+		rough = mix(rough, 0.9, lies);
+	}
 	if (stain_count <= 0) {
 		return;
 	}

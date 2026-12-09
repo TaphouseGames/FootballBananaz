@@ -21,6 +21,8 @@ const DIRT_COLOR: Color = Color(0.25, 0.18, 0.09, 0.62)
 ## A step in snow, snow kicked up, and the spray off a wet field.
 const SNOW_PRINT_COLOR: Color = Color(0.42, 0.5, 0.62, 0.5)
 const SNOW_DUST_COLOR: Color = Color(0.95, 0.97, 1.0)
+const BREATH_COLOR: Color = Color(0.95, 0.97, 1.0, 0.55)
+const BREATH_FORCE: float = 0.22
 const SPRAY_COLOR: Color = Color(0.72, 0.8, 0.86)
 const BLOOD_COLOR: Color = Color(0.42, 0.015, 0.02, 0.93)
 ## Dust off the grass, and off the worn strip between the hash marks.
@@ -708,6 +710,15 @@ func _bits_tint(pos: Vector3) -> Color:
 ## picture.
 func _moves_on() -> bool:
 	return tuning != null and tuning.move_fx_enabled and Game.net_mode != Game.NetMode.SERVER
+
+
+## A player's breath in the cold: a small white puff from `pos` (his head) the
+## way he faces.
+func breath(pos: Vector3, dir: Vector3) -> void:
+	if not _moves_on():
+		return
+	_count(&"breath")
+	_wisp(pos, _flat(dir) * 0.6 + Vector3(0.0, 0.25, 0.0), BREATH_FORCE, BREATH_COLOR)
 
 
 func _count(kind: StringName) -> void:

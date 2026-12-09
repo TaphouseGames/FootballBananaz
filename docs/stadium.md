@@ -304,6 +304,21 @@ Whole CPU games, 2026-12-08, an hour of the hardest of each all game long (`test
 
 Check: `tests/weather_feel_check.gd` (headless, `--fixed-fps 60`).
 
+### Showing and telling it
+
+- **Lightning** (`Conditions.struck`, `Game.lightning(near)`): in rain from 0.6 up and in any hail, every 8 to 22 seconds in the hardest storm. The sky goes white (the `lightning` global in `cartoon_sky.gdshader`) and a light from above flickers twice over the stadium (`WeatherFx.flash_now`); the thunder comes 0.2 to 3.5 seconds later by how near it was (`thunder_1..3`, rumble `thunder`), and the booth may say a word. F4, WEATHER: LIGHTNING.
+- **The weather turns** (`Conditions.turned`): "RAIN!", "SNOW!", "HAIL!" or "CLEARING UP!" stands under the score bug for three seconds (`HUD.show_weather_note`, its own label: no play's banner is touched), Jim calls it (`announcer_turn_<kind>`) and Tony has a thought (`color_turn_<kind>`).
+- **Before the game** the intro card's last line is the hour and the weather (`IntroCard.conditions_line`: "7:30 PM  -  HEAVY SNOW"; `Conditions.describe()`), and after their opening the booth has an exchange about the weather where there is any (`chat_sky_rain|snow|hail|wet_*`, `AudioDirector.sky_moment`).
+- **The score bug** has the sky beside the half (`WeatherIcon`): sun, moon, or a cloud with rain, hail or snow under it.
+- **Sound**: `rain_loop`, `hail_loop` and (for snow, and a little for hail) `wind_loop` by how hard it falls (`AudioDirector.weather_level`, `Tuning.audio_weather_level`); the crowd's murmur loses up to 30 % in the gloom (`audio_crowd_weather_cut`); a slip and a ball in a puddle have their own sounds (`slip`, `splash`) and lines (`announcer_slip`, `color_slip`, `color_splash`).
+- **The players** (`assets/player/stains.gdshaderinc`, globals `soak` and `frost` from `Conditions.soak()` and `frost()`): wet through, cloth goes dark and shiny in streaks and hardly flutters (`PlayerModel.SOAKED_FLUTTER_CUT`); in snow it lies in patches on whatever of a player faces the sky above the waist. In the cold (`Conditions.cold()`) every player's breath shows (`WeatherFx`, `FieldFx.breath`).
+- **The crowd**: 16 % of the fans have an umbrella (`Stadium.umbrellas`, one MultiMesh), and they go up by how hard it rains or hails, half as many in snow (`set_umbrellas`).
+- **Mist**: a soaked field under a sky that has cleared thickens the air a little (`MatchLook.weather["mist"]`).
+
+Online all of it follows the server: lightning, the note and every sound are sent as they happen (`NetEvents`: `Game.lightning`, `HUD.show_weather_note`, the audio's own starts); the looks come of the conditions each machine is sent.
+
+Check: `tests/weather_show_check.gd` (headless, `--fixed-fps 60`).
+
 ### Online
 
 The server rolls the hour and the weather once, when the match is called (`NetServer`, like an exhibition), and START carries them: the conditions' `seed` (the puddles' places) and `Conditions.net_pack()`, twelve numbers: the hour, the kind, its strength, the ground's four values, the ball's wetness and how much falls of each kind. The same twelve go with every state (`NetState`, the last of "the rest"). The other machines make theirs with `Conditions.from_net()`: clock stopped and weather held, moved only by `net_apply()`, which also says when the match is to be lit again. So the changes to come, the halftime's half hour and a squall of hail are the server's alone, and everybody sees them. The game there is as slippery and the ball as hard to hold as on the server, for the player a person runs ahead of it; nobody slips over there by their own dice (`Player._slips`): the server's slip is shown. The server must play by the same `WeatherFeel` numbers as the others, so `assets/look/weather.cfg` is in both exports' include filters (and FEEL on a client's F4 changes that machine only). The server draws nothing that falls (no `WeatherFx`). Protocol 11. `-- weather=rain|hail|snow` on a debug server (and on `tests/net_view_check.gd`, which then checks that this end shows it) plays in an hour of the hardest of it.

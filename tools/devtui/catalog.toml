@@ -249,6 +249,10 @@ note = "The time of day and the weather: the rolls, the clock, the ground, the c
 seconds = 60
 note = "What the weather does to the game: the numbers and their file, hands, feet, slides, slips, the ball and the CPU's calls."
 
+[check.weather_show_check]
+seconds = 60
+note = "How the weather is shown and told: lightning and thunder, the call when it turns, the intro card and score bug, the loops, wet and snowy players, umbrellas, breath, mist."
+
 [check.rumble_check]
 seconds = 300
 note = "Plays a whole game: about 5 minutes."

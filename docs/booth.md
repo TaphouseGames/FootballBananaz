@@ -343,6 +343,86 @@ Played by `MenuBooth`, asked for by `MainMenu` and `SeasonHub`.
 - j1: The season is over. A new one is one button away.
 - t1: It's OVER, Jim! Let's do ANOTHER one!
 
+### The weather
+
+Recorded 2026-12-08 in the second booth flow, one take each. Before the game the
+two of them have an exchange about the weather the match starts in
+(`chat_sky_<rain|snow|hail|wet>_j<k>_<part>`, after their opening; `wet` is a
+clear sky over a soaked field). When the weather turns Jim calls it and Tony has
+a thought (`announcer_turn_<kind>`, `color_turn_<kind>`): short, because it can
+come during a live play. A ball carrier's slip, a ball in a puddle and thunder
+right overhead have lines of their own. Nobody has listened to the takes;
+`announcer_turn_hail_1` was transcribed as "That is hell!".
+
+#### Pregame exchanges (Jim first, then Tony)
+
+| File | Who | Text |
+|---|---|---|
+| chat_sky_rain_j1_1 | J | It is RAINING here, folks, and that ball is going to be slick! |
+| chat_sky_rain_j1_2 | T | I LOVE the rain, Jim! Biscuit HATES it! We do NOT discuss it at home! |
+| chat_sky_rain_j2_1 | J | A wet one today! Hold on to the football, everybody! |
+| chat_sky_rain_j2_2 | T | Rain is just the sky SWEATING, Jim! It's NERVOUS about this game! |
+| chat_sky_snow_j1_1 | J | Snow on the field today! The footing will be an ADVENTURE! |
+| chat_sky_snow_j1_2 | T | It's a SNOW GLOBE, Jim! Somebody SHOOK us! |
+| chat_sky_snow_j2_1 | J | It is snowing, it is beautiful, and somebody is going to SLIP! |
+| chat_sky_snow_j2_2 | T | I already slipped, Jim! In the PARKING LOT! TWICE! |
+| chat_sky_hail_j1_1 | J | That is HAIL coming down, folks! Nobody wants to be out in this! |
+| chat_sky_hail_j1_2 | T | The sky is throwing ICE at us, Jim! What did we DO?! |
+| chat_sky_hail_j2_1 | J | Hail to start us off! It should pass, and it will STING until it does! |
+| chat_sky_hail_j2_2 | T | FREE ICE, Jim! For the NACHOS! No, wait! That's WRONG! |
+| chat_sky_wet_j1_1 | J | The rain has stopped, but that field is still SOAKED! |
+| chat_sky_wet_j1_2 | T | PUDDLES, Jim! The field has PUDDLES! I want to jump in EVERY one! |
+| chat_sky_wet_j2_1 | J | Clear skies now, and a very wet ball! Careful hands today! |
+| chat_sky_wet_j2_2 | T | The ball took a BATH, Jim! Good for the ball! Good for ALL of us! |
+
+## The weather turns (short: they can come during a live play)
+
+| File | Who | Text |
+|---|---|---|
+| announcer_turn_rain_1 | J | Here comes the RAIN! |
+| announcer_turn_rain_2 | J | And now it's raining! |
+| announcer_turn_rain_3 | J | The rain has arrived! |
+| color_turn_rain_1 | T | It's RAINING, Jim! |
+| color_turn_rain_2 | T | The sky is LEAKING! |
+| color_turn_rain_3 | T | I felt a DROP! I felt TWO! |
+| announcer_turn_snow_1 | J | And here comes the SNOW! |
+| announcer_turn_snow_2 | J | It has started to snow! |
+| announcer_turn_snow_3 | J | Snow is falling now! |
+| color_turn_snow_1 | T | SNOW, Jim! SNOW! |
+| color_turn_snow_2 | T | It's a SNOW DAY! |
+| color_turn_snow_3 | T | Catch one on your TONGUE, Jim! |
+| announcer_turn_hail_1 | J | That is HAIL! |
+| announcer_turn_hail_2 | J | Hail! Take cover, everybody! |
+| announcer_turn_hail_3 | J | Now it's hailing! |
+| color_turn_hail_1 | T | OW! The sky is HITTING me! |
+| color_turn_hail_2 | T | ICE from the SKY, Jim! |
+| color_turn_hail_3 | T | Who is THROWING those?! |
+| announcer_turn_clear_1 | J | And the skies are clearing! |
+| announcer_turn_clear_2 | J | That is the end of that! |
+| announcer_turn_clear_3 | J | It has stopped, folks! |
+| color_turn_clear_1 | T | The sky gave UP, Jim! |
+| color_turn_clear_2 | T | It STOPPED! I did that! |
+| color_turn_clear_3 | T | Aw! I was ENJOYING that! |
+
+## Slips, splashes, thunder
+
+| File | Who | Text |
+|---|---|---|
+| announcer_slip_1 | J | Lost the footing! |
+| announcer_slip_2 | J | Down on the slick turf! |
+| announcer_slip_3 | J | The feet went right out! |
+| color_slip_1 | T | WHOOPS! |
+| color_slip_2 | T | Like a deer on ICE, Jim! |
+| color_slip_3 | T | The ground MOVED, Jim! I SAW it! |
+| color_slip_4 | T | Biscuit does that on the kitchen floor! |
+| color_splash_1 | T | SPLASH! |
+| color_splash_2 | T | Right in the PUDDLE! |
+| announcer_thunder_1 | J | That one was close! |
+| announcer_thunder_2 | J | Thunder over the stadium! |
+| color_thunder_1 | T | That was LOUD, Jim! |
+| color_thunder_2 | T | The sky is ANGRY, Jim! |
+| color_thunder_3 | T | I'm not scared! YOU'RE scared! |
+
 ## Rules
 
 - The game has no punts and no kicks. Nothing either of them says may imply
