@@ -37,8 +37,11 @@ const WAVE_APART: float = 0.45
 const WAVE_LENGTH: float = 1.1
 const WAVE_LEAN: float = 0.28
 const WAVE_RISE: Vector2 = Vector2(4.0, 10.5)
-const BREATH_COLOR: Color = Color(0.95, 0.97, 1.0, 0.55)
-const BREATH_FORCE: float = 0.22
+## Breath: a shade off white (it has to show over snow), how fast it leaves
+## the mouth (yards a second), and how many can be in the air at once.
+const BREATH_COLOR: Color = Color(0.9, 0.94, 1.0, 1.0)
+const BREATH_SPEED: Vector2 = Vector2(0.7, 1.6)
+const BREATH_POOL: int = 14
 const SPRAY_COLOR: Color = Color(0.72, 0.8, 0.86)
 const BLOOD_COLOR: Color = Color(0.42, 0.015, 0.02, 0.93)
 ## Dust off the grass, and off the worn strip between the hash marks.
@@ -191,6 +194,7 @@ var _next_impact: int = 0
 ## Each made at its first use; the one at the front is the next to go.
 var _puffs: Array[CPUParticles3D] = []
 var _waves: Array[CPUParticles3D] = []
+var _breaths: Array[CPUParticles3D] = []
 var _wave_turn: int = 0
 var _wisps: Array[CPUParticles3D] = []
 var _clouds: Array[CPUParticles3D] = []
@@ -338,7 +342,7 @@ func dust_showing() -> int:
 
 
 func _bursts() -> Array[CPUParticles3D]:
-	return _dust + _star_bursts + _puffs + _waves + _wisps + _clouds + _bits + _streaks + _pops + _hit_sparks + _comets + _fireworks + _rays + _glitter + _flashes + _smokes
+	return _dust + _star_bursts + _puffs + _waves + _breaths + _wisps + _clouds + _bits + _streaks + _pops + _hit_sparks + _comets + _fireworks + _rays + _glitter + _flashes + _smokes
 
 
 ## How many cleat prints, scuffs and splats have been left so far (each stops
@@ -744,7 +748,11 @@ func breath(pos: Vector3, dir: Vector3) -> void:
 	if not _moves_on():
 		return
 	_count(&"breath")
-	_wisp(pos, _flat(dir) * 0.6 + Vector3(0.0, 0.25, 0.0), BREATH_FORCE, BREATH_COLOR)
+	var puff: CPUParticles3D = _take(_breaths, BREATH_POOL, _make_breath)
+	puff.color = BREATH_COLOR
+	var ahead: Vector3 = _flat(dir)
+	# From the mouth: in front of the head and a little under its middle.
+	_fire(puff, pos + ahead * 0.22 + Vector3(0.0, -0.08, 0.0), (ahead + Vector3(0.0, 0.2, 0.0)).normalized(), 16.0, BREATH_SPEED.x, BREATH_SPEED.y)
 
 
 func _count(kind: StringName) -> void:
@@ -1021,6 +1029,21 @@ func _make_cloud() -> CPUParticles3D:
 	cloud.damping_max = 7.0
 	cloud.scale_amount_curve = swell
 	return cloud
+
+
+## A breath in the cold: a few soft puffs blown out ahead that slow, swell,
+## rise a little and are gone in a second.
+func _make_breath() -> CPUParticles3D:
+	var breath: CPUParticles3D = _make_dust()
+	breath.amount = 10
+	breath.lifetime = 1.4
+	breath.explosiveness = 0.6
+	breath.gravity = Vector3(0.0, 0.5, 0.0)
+	breath.damping_min = 1.2
+	breath.damping_max = 2.0
+	breath.scale_amount_min = 0.55
+	breath.scale_amount_max = 1.0
+	return breath
 
 
 func _make_wisp() -> CPUParticles3D:

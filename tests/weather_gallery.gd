@@ -85,6 +85,18 @@ func _run() -> void:
 			# The sky over the far stand.
 			await _shoot(name + "_sky", Vector3(50.0, 1.7, 20.0), Vector3(50.0, 30.0, -40.0), 70.0)
 			if weather.snow > 0.5:
+				# Breath in the cold, from close by and from the game's camera.
+				for frame: int in 3:
+					await _wait(0.5)
+					# Everybody breathes out together, a moment before the picture.
+					for player: Player in pc.players:
+						_game.field.fx.breath(player.head_position(), player.facing)
+					await _wait(0.12 + 0.3 * float(frame))
+					await _shoot("%s_breath%d" % [name, frame], at + Vector3(-4.0 * dir, 1.5, 3.5), at + Vector3(0.0, 1.3, 0.0), 35.0)
+				for player: Player in pc.players:
+					_game.field.fx.breath(player.head_position(), player.facing)
+				await _wait(0.3)
+				await _shoot("%s_breath_game" % name, at + Vector3(-13.0 * dir, 9.0, 0.0), at + Vector3(2.0 * dir, 0.5, 0.0), 45.0)
 				# A lot of blood on deep snow, from the game's camera and close by.
 				for burst: int in 14:
 					_game.field.fx.blood_burst(Vector3(44.0 + float(burst % 7) * 2.0, 0.0, -4.0 + float(burst / 7) * 5.0), Vector3.RIGHT.rotated(Vector3.UP, float(burst)), 30, true)
