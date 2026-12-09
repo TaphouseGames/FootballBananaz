@@ -84,6 +84,15 @@ func _run() -> void:
 			await _shoot(name + "_low", at + Vector3(-7.0 * dir, 1.7, 5.0), at + Vector3(1.0 * dir, 1.0, 0.0), 40.0)
 			# The sky over the far stand.
 			await _shoot(name + "_sky", Vector3(50.0, 1.7, 20.0), Vector3(50.0, 30.0, -40.0), 70.0)
+			if weather.snow > 0.5:
+				# A lot of blood on deep snow, from the game's camera and close by.
+				for burst: int in 14:
+					_game.field.fx.blood_burst(Vector3(44.0 + float(burst % 7) * 2.0, 0.0, -4.0 + float(burst / 7) * 5.0), Vector3.RIGHT.rotated(Vector3.UP, float(burst)), 30, true)
+				await _wait(1.5)
+				_game.field.fx.settle()
+				for frame: int in 2:
+					await _shoot("%s_bloodsnow%d" % [name, frame], at + Vector3(-t.camera_distance * dir, t.camera_height, 0.0), at + Vector3(t.camera_look_ahead * dir, 0.0, 0.0), t.camera_fov)
+				await _shoot(name + "_bloodsnow_near", Vector3(50.0, 2.5, 9.0), Vector3(50.0, 0.0, 0.0), 40.0)
 			if weather.puddles > 0.3:
 				# The mud of a soaked field on the kits.
 				for player: Player in pc.players:

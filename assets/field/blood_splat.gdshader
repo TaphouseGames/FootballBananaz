@@ -9,6 +9,8 @@ render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 // round drops flung round it), so the edge can be as soft as a pixel is wide:
 // sharp close up, and no jagged steps from the game's camera.
 
+// How much snow lies on the field (MatchLook).
+global uniform float snow_cover;
 varying vec4 custom;
 // Where on the field, in yards: the grass shows through the same from any splat.
 varying vec2 ground;
@@ -95,10 +97,17 @@ void fragment() {
 	float px = length(fwidth(ground));
 	float blades = mix(0.5, vnoise(ground * 48.0), clamp(1.6 - px * 62.0, 0.0, 1.0));
 	float soaked = mix(mix(0.4, 1.0, smoothstep(0.3, 0.65, blades)), 1.0, thick);
+	// On snow there are no blades to stand through it: it soaks in whole.
+	// (White showing through in a fine pattern shimmers as the camera moves:
+	// the blood and the snow seem to fight over who is on top.)
+	float on_snow = smoothstep(0.15, 0.5, snow_cover);
+	soaked = mix(soaked, 1.0, on_snow);
 	// Darker where it is deep, a darker line where its edge has set, and
 	// uneven all over.
 	float rim = 1.0 - 0.2 * smoothstep(0.07, 0.0, inside);
 	ALBEDO = COLOR.rgb * mix(1.0, 0.5, thick) * rim * (0.82 + 0.36 * clouds(c * 5.0 + seed.yx));
+	// Brighter on the white, and thinning to pink at its edge.
+	ALBEDO = mix(ALBEDO, ALBEDO * 1.35 + vec3(0.16, 0.03, 0.04) * (1.0 - thick), on_snow);
 	// Low specular: at the game camera's shallow angle a mirror-like splat would
 	// reflect the sky and turn pink.
 	ROUGHNESS = mix(0.6, 0.28, thick);
