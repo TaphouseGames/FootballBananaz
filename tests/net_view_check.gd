@@ -31,6 +31,9 @@ var _predict: bool = true
 var _jitter: int = 0
 var _loss: float = 0.0
 var _touchdown: bool = false
+## weather=rain|hail|snow: the server plays in an hour of the hardest of it,
+## and it must be that here too.
+var _weather: String = ""
 ## A whole (short) match, to the final whistle.
 var _full: bool = false
 ## Frames with a mascot among the players, and states shown when it first was.
@@ -75,6 +78,8 @@ func _initialize() -> void:
 			_predict = false
 		elif arg == "touchdown":
 			_touchdown = true
+		elif arg.begins_with("weather="):
+			_weather = arg.trim_prefix("weather=")
 		elif arg == "full":
 			_full = true
 			_seconds = 900.0
@@ -88,6 +93,8 @@ func _initialize() -> void:
 	server_args.append_array(["--", "port=%d" % PORT])
 	if _touchdown:
 		server_args.append("touchdown=400")
+	if _weather != "":
+		server_args.append("weather=" + _weather)
 	if _full:
 		server_args.append("length=40")
 	bot_args.append_array(["--", "join=127.0.0.1", "port=%d" % PORT, "bot"])
@@ -172,6 +179,13 @@ func _judge(seconds: float) -> void:
 	var game: Game = _play.game
 	var view: NetView = _play.view
 	var names: Array = _states_seen.keys()
+	# The hour and the weather are the server's: this end's only follow.
+	var weather: Conditions = game.conditions
+	print("conditions here: %.2f o'clock, %s at %.2f, wet %.2f, puddles %.2f, snow %.2f, ball %.2f, seed %d" % [weather.time, Conditions.KIND_NAMES[weather.kind], weather.strength, weather.wetness, weather.puddles, weather.snow, weather.ball_wet, weather.seed])
+	if not (weather.frozen and weather.held) or weather.seed == 0:
+		_fail("this end's hour and weather are its own, not the server's")
+	if _weather != "" and (Conditions.KIND_NAMES[weather.kind] != _weather or weather.amount(weather.kind) < 0.9 or weather.wetness + weather.snow + weather.hail_cover < 0.5):
+		_fail("the server plays in %s, this end shows %s" % [_weather, Conditions.KIND_NAMES[weather.kind]])
 	print("this end: %.0f frames a second, states received %d, refused %d" % [Engine.get_frames_per_second(), view.received, view.refused])
 	var traffic: PackedInt64Array = _play.client.traffic()
 	print("the line: %.1f kB a second in, %.1f out (%.2f and %.2f Mbit/s)" % [traffic[1] / seconds / 1000.0, traffic[0] / seconds / 1000.0, traffic[1] * 8.0 / seconds / 1e6, traffic[0] * 8.0 / seconds / 1e6])

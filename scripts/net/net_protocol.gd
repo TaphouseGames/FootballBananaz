@@ -10,7 +10,7 @@ extends RefCounted
 ##            those it was started for, each once
 ##   WELCOME  to one person   [seat]
 ##   REJECT   to one person   [reason]
-##   START    to everyone     [home's team pick, away's]
+##   START    to everyone     [home's team pick, away's, the conditions' seed, Conditions.net_pack()]
 ##   READY    to the server   []   the match is loaded on that machine
 ##   INPUT    to the server   [size, bytes]: [newest tick, [that tick's buttons, the
 ##            tick before's, ...], the newest state this machine has whole]
@@ -34,7 +34,7 @@ enum Kind { HELLO, WELCOME, REJECT, START, INPUT, END, STATE, EVENTS, READY, PAU
 
 ## Goes up with every change to the messages or to what the game does with them:
 ## two machines only play each other on the same one.
-const VERSION: int = 10
+const VERSION: int = 11
 ## The longest pass a HELLO may carry.
 const MAX_PASS: int = 128
 const DEFAULT_PORT: int = 24642

@@ -284,6 +284,65 @@ func gloom() -> float:
 	return smoothstep(0.0, 0.25, most) * (0.6 + 0.4 * most)
 
 
+## Floats in what net_pack() makes.
+const NET_FLOATS: int = 12
+
+
+## The hour, the weather, the ground and the ball as an online match's server
+## sends them with every state: [time, kind, strength, wetness, puddles, snow,
+## hail_cover, ball_wet, and how much falls of each kind]. (The puddles' places
+## come of `seed`, which goes once, at the start.)
+func net_pack() -> PackedFloat32Array:
+	var sent: PackedFloat32Array = PackedFloat32Array([time, float(kind), strength, wetness, puddles, snow, hail_cover, ball_wet])
+	sent.append_array(_amounts)
+	return sent
+
+
+## Whether `sent` can be what net_pack() made.
+static func net_fits(sent: Variant) -> bool:
+	if typeof(sent) != TYPE_PACKED_FLOAT32_ARRAY or (sent as PackedFloat32Array).size() != NET_FLOATS:
+		return false
+	var values: PackedFloat32Array = sent
+	for value: float in values:
+		if not is_finite(value):
+			return false
+	return values[0] >= 0.0 and values[0] <= 24.0 and int(values[1]) >= 0 and int(values[1]) < KIND_NAMES.size()
+
+
+## The server's hour and weather (net_pack(), checked with net_fits()) put on
+## this one, which only follows. What the match is drawn by has moved by as
+## much as `stale` grows.
+func net_apply(sent: PackedFloat32Array) -> void:
+	var before: float = _shown() + gloom()
+	time = fposmod(sent[0], 24.0)
+	kind = int(sent[1]) as Kind
+	strength = clampf(sent[2], 0.0, 1.0)
+	wetness = clampf(sent[3], 0.0, 1.0)
+	puddles = clampf(sent[4], 0.0, 1.0)
+	snow = clampf(sent[5], 0.0, 1.0)
+	hail_cover = clampf(sent[6], 0.0, 1.0)
+	ball_wet = clampf(sent[7], 0.0, 1.0)
+	var moved: float = 0.0
+	for of: int in _amounts.size():
+		var now: float = clampf(sent[8 + of], 0.0, 1.0)
+		moved += absf(now - _amounts[of])
+		_amounts[of] = now
+	stale += moved + absf(_shown() + gloom() - before)
+
+
+## The conditions of an online match on a machine that is not its server: as
+## the server sent them at the start, and from then on moved only by what it
+## sends (net_apply), never by themselves.
+static func from_net(p_seed: int, sent: PackedFloat32Array) -> Conditions:
+	var conditions: Conditions = Conditions.new()
+	conditions.seed = p_seed
+	conditions.frozen = true
+	conditions.held = true
+	conditions.net_apply(sent)
+	conditions.stale = 0.0
+	return conditions
+
+
 ## How slippery the ground is, from 0 on a dry field to 1 under deep snow.
 func slick() -> float:
 	return clampf(maxf(snow * WeatherFeel.get_value("snow_slick"), maxf(wetness * WeatherFeel.get_value("wet_slick"), hail_cover * WeatherFeel.get_value("hail_slick"))), 0.0, 1.0)

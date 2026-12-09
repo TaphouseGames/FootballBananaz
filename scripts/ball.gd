@@ -352,6 +352,7 @@ func fumble(p_velocity: Vector3) -> void:
 	_loose_velocity = p_velocity
 	_wild = true
 	grounded = false
+	_splash_wait = 0.0
 	landing_marker.visible = false
 
 
@@ -362,6 +363,7 @@ func spike(p_velocity: Vector3) -> void:
 	_loose_velocity = p_velocity
 	_wild = false
 	grounded = false
+	_splash_wait = 0.0
 	landing_marker.visible = false
 
 

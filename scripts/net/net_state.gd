@@ -112,6 +112,8 @@ static func pack(game: Game, acks: PackedInt32Array = PackedInt32Array()) -> Arr
 		# The scoring team's mascot is one of the players while it celebrates.
 		-1 if pc.mascot_team() == null else (0 if pc.mascot_team() == game.home else 1),
 		game.net_pause,
+		# The hour, the weather, the ground and how wet the ball is.
+		game.conditions.net_pack(),
 	]
 	return [players, ball, play, match_now, rest]
 
@@ -121,9 +123,9 @@ static func fits(game: Game, state: Variant) -> bool:
 	if typeof(state) != TYPE_ARRAY:
 		return false
 	var parts: Array = state
-	if parts.size() != 5 or typeof(parts[4]) != TYPE_ARRAY or (parts[4] as Array).size() != 13:
+	if parts.size() != 5 or typeof(parts[4]) != TYPE_ARRAY or (parts[4] as Array).size() != 14:
 		return false
-	if typeof(parts[4][11]) != TYPE_INT:
+	if typeof(parts[4][11]) != TYPE_INT or not Conditions.net_fits(parts[4][13]):
 		return false
 	if typeof(parts[4][12]) != TYPE_PACKED_INT32_ARRAY or (parts[4][12] as PackedInt32Array).size() != 6:
 		return false
@@ -194,6 +196,7 @@ static func unpack(game: Game, state: Array, seat: int) -> void:
 		game.audio._chant_fading = bool(sound[3])
 	game.net_acks = rest[10] if typeof(rest[10]) == TYPE_PACKED_INT32_ARRAY else PackedInt32Array()
 	game.net_pause = rest[12]
+	game.conditions.net_apply(rest[13])
 	# Last, with everything else in place: whoever listens for a new state of
 	# the match (the rumble, for one) hears of it here too.
 	if state_name != was:

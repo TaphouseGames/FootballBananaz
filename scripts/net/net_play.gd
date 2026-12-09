@@ -287,9 +287,8 @@ func _on_started(home_pick: int, away_pick: int) -> void:
 		_waiting.get_parent().queue_free()
 		_waiting = null
 	game = _scene.instantiate() as Game
-	# Both machines of an online match show it at Game.PLAIN_TIME, the clock
-	# stopped, until the hour is sent from one to the other.
-	Game.start_conditions = null
+	# The server's hour and weather; from here on they only follow it.
+	Game.start_conditions = Conditions.from_net(client.start_seed, client.start_weather) if Conditions.net_fits(client.start_weather) else null
 	add_child(game)
 	view = NetView.new()
 	add_child(view)

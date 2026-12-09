@@ -361,6 +361,7 @@ func _check_match() -> void:
 	_expect(await _check_halftime(), "the check of the halftime did not get to its end")
 	_expect(await _check_falling(), "the check of the falling did not get to its end")
 	_expect(await _check_panel(), "the check of the panel did not get to its end")
+	_expect(await _check_net(), "the check of the sending did not get to its end")
 	_match_checked = true
 
 
@@ -397,6 +398,62 @@ func _check_panel() -> bool:
 	_expect(LookPanel.coming_text(waiting) == "next: hail in 2:10", "hail in 130 seconds reads: %s" % LookPanel.coming_text(waiting))
 	waiting.changes = [[Conditions.AT_HALF, Conditions.Kind.SNOW, 1.0]]
 	_expect(LookPanel.coming_text(waiting) == "next: snow at halftime", "snow at halftime reads: %s" % LookPanel.coming_text(waiting))
+	game.free()
+	return true
+
+
+## An online match: the server's hour and weather go to the other machines at
+## the start and with every state, and theirs only follow.
+func _check_net() -> bool:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5
+	var served: Conditions = Conditions.roll(rng)
+	served.set_weather(Conditions.Kind.RAIN, 0.8, 40.0)
+	served.ball_wet = 0.4
+	served.lay_puddles(100.0, 53.33, 10.0)
+	var sent: PackedFloat32Array = served.net_pack()
+	_expect(Conditions.net_fits(sent), "what the server packs does not fit")
+	_expect(not Conditions.net_fits(PackedFloat32Array([1.0, 2.0])) and not Conditions.net_fits("rain") and not Conditions.net_fits(null), "nonsense fits")
+	var wild: PackedFloat32Array = sent.duplicate()
+	wild[1] = 9.0
+	_expect(not Conditions.net_fits(wild), "a kind of weather there is not fits")
+	wild = sent.duplicate()
+	wild[3] = NAN
+	_expect(not Conditions.net_fits(wild), "a wetness that is no number fits")
+	var shown: Conditions = Conditions.from_net(served.seed, sent)
+	shown.lay_puddles(100.0, 53.33, 10.0)
+	_expect(shown.frozen and shown.held, "a client's weather runs by itself")
+	_expect(is_equal_approx(shown.time, served.time) and shown.kind == served.kind and is_equal_approx(shown.strength, served.strength), "the hour or the weather did not come over")
+	_expect(is_equal_approx(shown.wetness, served.wetness) and is_equal_approx(shown.puddles, served.puddles) and is_equal_approx(shown.ball_wet, 0.4), "the ground or the ball did not come over")
+	for kind: Conditions.Kind in [Conditions.Kind.RAIN, Conditions.Kind.HAIL, Conditions.Kind.SNOW]:
+		_expect(is_equal_approx(shown.amount(kind), served.amount(kind)), "what falls of %s did not come over" % Conditions.KIND_NAMES[kind])
+	_expect(shown.puddle_shapes() == served.puddle_shapes() and not shown.puddle_shapes().is_empty(), "the puddles are not where the server has them")
+	_expect(is_equal_approx(shown.catch_factor(), served.catch_factor()) and is_equal_approx(shown.grip_feet(), served.grip_feet()), "the game is not as hard here as there")
+	# It only follows: a minute of its own changes nothing, the next state does.
+	for i: int in 60:
+		shown.step(1.0)
+		served.step(1.0)
+	_expect(is_equal_approx(shown.time, sent[0]) and is_equal_approx(shown.ball_wet, 0.4), "a client's weather moved by itself")
+	shown.stale = 0.0
+	served.snow = 0.5
+	shown.net_apply(served.net_pack())
+	_expect(is_equal_approx(shown.time, served.time) and is_equal_approx(shown.ball_wet, served.ball_wet) and shown.ball_wet > 0.5, "the next state did not move the client's weather")
+	_expect(shown.stale > 0.0, "the client's match is not to be lit again for the new weather")
+	shown.stale = 0.0
+	shown.net_apply(served.net_pack())
+	_expect(shown.stale == 0.0, "the same weather again is a reason to light the match again")
+
+	# With the match's state: packed here, put back here.
+	var game: Game = await _match()
+	game.conditions.set_weather(Conditions.Kind.SNOW, 1.0, 30.0)
+	var state: Array = NetState.pack(game)
+	_expect(NetState.fits(game, state), "a state with the weather in it does not fit")
+	var snow: float = game.conditions.snow
+	game.conditions.dry()
+	NetState.unpack(game, state, -1)
+	_expect(is_equal_approx(game.conditions.snow, snow) and game.conditions.kind == Conditions.Kind.SNOW, "the state did not bring the snow back")
+	(state[4] as Array)[13] = PackedFloat32Array([1.0])
+	_expect(not NetState.fits(game, state), "a state with a broken weather fits")
 	game.free()
 	return true
 

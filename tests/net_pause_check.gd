@@ -72,7 +72,7 @@ func _read_notes(i: int, notes: Array) -> void:
 
 
 func _read_state(i: int, state: Variant) -> void:
-	if typeof(state) == TYPE_ARRAY and (state as Array).size() == 5 and (state[4] as Array).size() == 13:
+	if typeof(state) == TYPE_ARRAY and (state as Array).size() == 5 and (state[4] as Array).size() == 14:
 		_pause_seen[i] = state[4][12]
 
 

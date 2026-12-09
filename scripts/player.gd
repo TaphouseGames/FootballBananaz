@@ -973,11 +973,11 @@ func stamina_refill() -> float:
 ## True, and he goes over, if his feet go from under him: only on slippery
 ## ground, only while the ball is live (not lining up, in motion before the
 ## snap or after the whistle), only going fast, and then by chance; at a hard
-## `cut`, or at a spin or a juke. Never on a tick a client works out ahead of
-## the server (net_predict): the server decides it.
+## `cut`, or at a spin or a juke. Never on an online match's other machines:
+## the server decides it, and they are shown it.
 func _slips(cut: bool) -> bool:
 	var conditions: Conditions = weather()
-	if conditions == null or _predicting or play.ball_dead:
+	if conditions == null or _predicting or play.ball_dead or Game.net_mode == Game.NetMode.CLIENT:
 		return false
 	var chance: float = conditions.slip_chance(cut)
 	if chance <= 0.0:

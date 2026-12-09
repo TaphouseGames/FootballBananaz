@@ -11,6 +11,10 @@ signal welcomed(seat: int)
 signal rejected(reason: String)
 ## Both people are in and the match is on, with these league teams.
 signal started(home_pick: int, away_pick: int)
+## The hour and the weather the match starts in, as START brought them: for
+## Conditions.from_net().
+var start_seed: int = 0
+var start_weather: PackedFloat32Array = PackedFloat32Array()
 ## The match is over: NetProtocol's END body.
 signal ended(result: Dictionary)
 ## The line to the server is gone with no END.
@@ -231,7 +235,9 @@ func _on_message(from: int, kind: int, body: Variant) -> void:
 			rejected.emit(str(reject[0]) if reject.size() == 1 else "")
 		NetProtocol.Kind.START:
 			var start: Array = body if typeof(body) == TYPE_ARRAY else []
-			if seat >= 0 and start.size() == 2 and typeof(start[0]) == TYPE_INT and typeof(start[1]) == TYPE_INT:
+			if seat >= 0 and start.size() == 4 and typeof(start[0]) == TYPE_INT and typeof(start[1]) == TYPE_INT and typeof(start[2]) == TYPE_INT and Conditions.net_fits(start[3]):
+				start_seed = start[2]
+				start_weather = start[3]
 				playing = true
 				tick = -1
 				_sent.clear()

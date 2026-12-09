@@ -70,6 +70,10 @@ var _linger: int = -1
 ## Both are here and were told to start; who has the match loaded, and how many
 ## ticks they have had.
 var _told_to_start: bool = false
+var _conditions: Conditions
+## For the tests, in a debug build only (`-- weather=rain|hail|snow`): the match
+## is played in an hour of the hardest of it.
+var _test_weather: int = 0
 var _loaded: Array[bool] = [false, false]
 var _ready_wait: int = 0
 var _scene: PackedScene
@@ -113,6 +117,8 @@ func _ready() -> void:
 			game_length = maxf(float(arg.trim_prefix("length=")), 0.0)
 		elif arg.begins_with("wait="):
 			wait_seconds = maxf(float(arg.trim_prefix("wait=")), 0.0)
+		elif arg.begins_with("weather=") and OS.is_debug_build():
+			_test_weather = maxi(Conditions.KIND_NAMES.find(arg.trim_prefix("weather=")), 0)
 		elif arg.begins_with("touchdown=") and OS.is_debug_build():
 			_test_touchdown = int(arg.trim_prefix("touchdown="))
 	_host = NetHost.from_environment()
@@ -283,7 +289,13 @@ func _on_hello(from: int, body: Variant) -> void:
 	if seated() == SEATS:
 		_told_to_start = true
 		_ready_wait = 0
-		_socket.send(0, NetProtocol.Kind.START, [_picks[0], _picks[1]])
+		# The match's hour and weather are rolled here, once, for everybody.
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.randomize()
+		_conditions = Conditions.roll(rng)
+		if _test_weather != 0:
+			_conditions.set_weather(_test_weather as Conditions.Kind, 1.0, 60.0)
+		_socket.send(0, NetProtocol.Kind.START, [_picks[0], _picks[1], _conditions.seed, _conditions.net_pack()])
 
 
 ## One tick's buttons and the ticks before it, newest first.
@@ -355,9 +367,8 @@ func _start() -> void:
 		game.tuning.comeback_enabled = false
 	if game_length > 0.0:
 		game.tuning.game_length = game_length
-	# Both machines of an online match show it at Game.PLAIN_TIME, the clock
-	# stopped, until the hour is sent from one to the other.
-	Game.start_conditions = null
+	# As rolled when the match was called (START told the others).
+	Game.start_conditions = _conditions
 	add_child(game)
 	# The box score goes out whenever the match moves on to something else.
 	game.play_controller.state_machine.state_changed.connect(func(_from: StringName, _to: StringName) -> void: _send_stats())
