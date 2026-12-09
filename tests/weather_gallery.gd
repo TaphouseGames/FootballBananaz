@@ -113,6 +113,13 @@ func _run() -> void:
 						pool = shape
 				var water: Vector3 = Vector3(pool.x, 0.0, pool.y)
 				var fx: FieldFx = _game.field.fx
+				# Somebody standing in it, from the game's camera and from low:
+				# the puddle shows them.
+				var stood: Vector3 = pc.players[0].position
+				pc.players[0].position = water + Vector3(0.0, 0.0, -pool.z * 0.4)
+				await _shoot(name + "_mirror_high", water + Vector3(-t.camera_distance * dir * 0.6, t.camera_height * 0.6, 0.0), water, t.camera_fov)
+				await _shoot(name + "_mirror_low", water + Vector3(0.0, 1.6, pool.z + 6.0), water + Vector3(0.0, 0.8, 0.0), 45.0)
+				pc.players[0].position = stood
 				fx.blood_burst(water + Vector3(-0.7, 0.0, 0.6), Vector3.RIGHT, 14, true)
 				fx.blood_burst(water + Vector3(-0.7, 0.0, pool.z + 2.0), Vector3.RIGHT, 14, true)
 				await _wait(1.5)

@@ -383,6 +383,8 @@ void fragment() {
 	// slush where snow lies.
 	float water = 0.0;
 	float mud = 0.0;
+	float mirror = 0.0;
+	float ring_light = 0.0;
 	for (int i = 0; i < puddle_count; i++) {
 		vec4 disc = puddle_discs[i];
 		float reach = disc.z * (0.9 + 0.1 * clamp(texture(patch_noise, p / 5.0 + disc.xy * 0.13).r * 1.6 - 0.3 + (n_fine - 0.5) * 0.3, 0.0, 1.0));
@@ -399,6 +401,7 @@ void fragment() {
 		// sizes, so that no rows or columns of them show.
 		float rings = pool_rings(p, 0.8, 0.0, 1.7, aa_n) + pool_rings(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p + 3.7, 0.57, 17.0, 2.3, aa_n);
 		pool += min(rings, 1.0) * rain * 0.12;
+		ring_light = min(rings, 1.0) * rain * 0.22;
 		color = mix(color, pool, water);
 		// Still water is a mirror, more of one the flatter it is looked at:
 		// the sky in it, and (where the screen's reflections are on: see
@@ -407,8 +410,17 @@ void fragment() {
 		rough = mix(rough, 0.06 + 0.1 * min(rings, 1.0) * rain, water);
 		shine = mix(shine, mix(0.5, 1.0, glance), water);
 		blades = mix(blades, 0.0, water);
+		// (Less of a mirror under slush.)
+		mirror = water * (1.0 - snow_cover * 0.7);
 	}
 
+	// Water as a mirror from any angle, the high game camera's too: as a
+	// metal it shows what is reflected in it in full, tinted by a pale colour
+	// of its own, where as plain water it only would at a glancing look.
+	color = mix(color, mix(color, vec3(0.62, 0.68, 0.75), 0.6), mirror);
+	METALLIC = mirror * 0.8;
+	// (A mirror shows nothing painted on it: the rain's rings as light.)
+	EMISSION = vec3(0.6, 0.66, 0.72) * ring_light * mirror;
 	ALBEDO = color;
 	ROUGHNESS = clamp(rough, 0.02, 1.0);
 	SPECULAR = shine;
