@@ -83,6 +83,17 @@ func _run() -> void:
 			await _shoot(name + "_high", Vector3(50.0, 62.0, 34.0), Vector3(50.0, 0.0, 2.0), 50.0)
 			await _shoot(name + "_low", at + Vector3(-7.0 * dir, 1.7, 5.0), at + Vector3(1.0 * dir, 1.0, 0.0), 40.0)
 			if weather.puddles > 0.3:
+				# The mud of a soaked field on the kits.
+				for player: Player in pc.players:
+					if player.stains == null:
+						continue
+					# Half a game's falls, and a sheet of puddle water.
+					player.stains.age_to(0.5)
+					player.stains.splash_mud(0.0, 1.0, 1.0)
+					player.stains.update(1.0)
+				await _wait(0.8)
+				await _shoot(name + "_mud", at + Vector3(-7.0 * dir, 1.7, 5.0), at + Vector3(1.0 * dir, 1.0, 0.0), 40.0)
+				await _shoot(name + "_mud_front", at + Vector3(5.0 * dir, 1.5, 3.0), at + Vector3(-1.0 * dir, 0.9, 0.0), 40.0)
 				# Blood on the grass and in the deepest puddle, a step and a
 				# slide through it, from close by.
 				var pool: Vector3 = weather.puddle_shapes()[0]

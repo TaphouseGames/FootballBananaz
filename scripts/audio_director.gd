@@ -148,6 +148,7 @@ const QUIP_BLAZE: StringName = &"color_blaze"
 const BLAZE_DOWN: int = 4
 const BLAZE_YARDS: int = 20
 ## The exchanges that open the broadcast, before the first kickoff.
+const QUIP_SKY_WET: StringName = &"color_sky_wet"
 const QUIP_INTRO: StringName = &"color_intro"
 ## What the booth says about the season. A moment's lines for a game of the
 ## season, for a playoff game and for the final (the Fruit Cup) are files under
@@ -293,6 +294,8 @@ var _show_lines: int = 0
 ## match, and the one in which the last chapter was told.
 var _stories: Dictionary[StringName, Array] = {}
 var _story_pending: StringName = &""
+## The exchange about a field the rain has left wet is to come (sky_cleared).
+var _wet_field_due: bool = false
 var _story_playing: StringName = &""
 ## The thread of the chapter being told, and the chapters of each thread
 ## heard to the end in this match.
@@ -598,6 +601,13 @@ func intro() -> bool:
 
 ## The moment whose exchanges are about the weather the match starts in
 ## (`chat_sky_rain_j1_1`, ...), or none on a clear, dry day.
+## The weather has turned: under a sky that `cleared` over a soaked field with
+## no snow on it, the booth talks about that field at the next huddle. (Null:
+## it turned to something else, and that is off.)
+func sky_cleared(cleared: Conditions) -> void:
+	_wet_field_due = cleared != null and cleared.wetness > 0.3 and cleared.snow <= 0.0
+
+
 static func sky_moment(conditions: Conditions) -> StringName:
 	if conditions == null:
 		return &""
@@ -608,7 +618,7 @@ static func sky_moment(conditions: Conditions) -> StringName:
 			return &"color_sky_hail"
 		Conditions.Kind.SNOW:
 			return &"color_sky_snow"
-	return &"color_sky_wet" if conditions.wetness > 0.3 else &""
+	return QUIP_SKY_WET if conditions.wetness > 0.3 else &""
 
 
 ## How loud the sound of `of` (a Conditions.Kind: rain, hail, or snow for the
@@ -1581,7 +1591,12 @@ func _on_state_changed(from: StringName, to: StringName) -> void:
 			# A chapter a call interrupted is taken up before anything new.
 			_story_resume = not _story_held.is_empty() and _quip_pending == &"" and _exchange_parts.is_empty() and tuning.audio_enabled
 			_story_pending = _story_due()
-			if _story_pending == &"" and not _story_resume:
+			if _wet_field_due and _story_pending == &"" and not _story_resume:
+				# The rain has stopped: a word about the field it left, once
+				# (asked for again at the next huddle if this one is taken).
+				quip(QUIP_SKY_WET, 1.0)
+				_wet_field_due = _quip_pending != QUIP_SKY_WET
+			elif _story_pending == &"" and not _story_resume:
 				quip(_idle_quip(), tuning.audio_color_idle_chance)
 			if game.human.is_active():
 				_huddle_on = true

@@ -232,6 +232,49 @@ func _check_match() -> bool:
 	_expect(sky != &"" and audio.play_counts.get(sky, 0) == skies + 1 and audio.play_counts.get(AudioDirector.QUIP_INTRO, 0) == opened + 1, "in the rain the booth opened with something other than the rain")
 	weather.dry()
 
+	# A soaked field is mud: a fall on it leaves more soil on the kit, a
+	# slide through a puddle rinses the one sliding and spatters who stands by.
+	var dry_one: Player = pc.players[2]
+	var mud_one: Player = pc.players[3]
+	var by: Player = pc.players[4]
+	_expect(dry_one.stains != null and mud_one.stains != null and by.stains != null, "players have no stains to test")
+	game.light()
+	_expect(PlayerStains.mud == 0.0, "a dry field is %.2f mud" % PlayerStains.mud)
+	dry_one.stains.land(PlayerFall.Kind.DIVE, false, 0.5, 1.0)
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 30.0)
+	game.light()
+	_expect(PlayerStains.mud > 0.8, "a field rained on for half an hour is %.2f mud" % PlayerStains.mud)
+	mud_one.stains.land(PlayerFall.Kind.DIVE, false, 0.5, 1.0)
+	var dry_soil: float = dry_one.stains.worn(PlayerStains.Zone.CHEST).x
+	var mud_soil: float = mud_one.stains.worn(PlayerStains.Zone.CHEST).x
+	_expect(mud_soil > dry_soil * 1.8, "a dive leaves %.3f soil on a chest in the mud, %.3f on a dry field" % [mud_soil, dry_soil])
+	var marks: int = by.stains.spot_count()
+	var here: Vector3 = Vector3(weather.puddle_shapes()[0].x, 0.0, weather.puddle_shapes()[0].y)
+	by.position = here + Vector3(0.0, 0.0, 2.0)
+	fx.waved.emit(here, Vector3.RIGHT, 1.0, mud_one)
+	_expect(by.stains.spot_count() > marks, "a sheet of puddle water left nothing on who stood by")
+	_expect(mud_one.stains.worn(PlayerStains.Zone.CHEST).x < mud_soil * 0.7, "a slide through a puddle rinsed nothing off (%.3f of %.3f)" % [mud_one.stains.worn(PlayerStains.Zone.CHEST).x, mud_soil])
+	var arm: Variant = mud_one.model.kit_material().get_shader_parameter(&"stain_arm")
+	_expect(arm is Vector2 and (arm as Vector2).y > (arm as Vector2).x and (arm as Vector2).x > 0.0, "the kit is not told where the arms are, to keep snow off the hands (%s)" % str(arm))
+	weather.set_weather(Conditions.Kind.SNOW, 1.0, 30.0)
+	game.light()
+	_expect(PlayerStains.mud < 0.1, "a field under snow is %.2f mud" % PlayerStains.mud)
+
+	# The rain stops on a soaked field: at the next huddle the booth has its
+	# exchange about the wet field, once.
+	weather.dry()
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 30.0)
+	weather.set_weather(Conditions.Kind.CLEAR, 0.0, 0.0)
+	var wet_asks: int = audio.quip_asks.get(&"color_sky_wet", 0)
+	weather.turned.emit(Conditions.Kind.CLEAR)
+	_expect(audio.quip_asks.get(&"color_sky_wet", 0) == wet_asks, "the wet field is talked about before the ball is dead")
+	audio._on_state_changed(&"Live", &"PlaySelect")
+	_expect(audio.quip_asks.get(&"color_sky_wet", 0) == wet_asks + 1, "the booth said nothing of the wet field at the huddle after the rain")
+	weather.dry()
+	weather.turned.emit(Conditions.Kind.CLEAR)
+	audio._on_state_changed(&"Live", &"PlaySelect")
+	_expect(audio.quip_asks.get(&"color_sky_wet", 0) == wet_asks + 1, "a clearing over a dry field got the wet field's exchange")
+
 	# A slip and a splash are heard.
 	pc.eligible[0].slip()
 	_expect(audio.play_counts.get(&"slip", 0) == 1, "a slip made no sound")

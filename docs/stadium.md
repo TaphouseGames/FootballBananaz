@@ -316,6 +316,9 @@ Check: `tests/weather_feel_check.gd` (headless, `--fixed-fps 60`).
 - **Mist**: a soaked field under a sky that has cleared thickens the air a little (`MatchLook.weather["mist"]`).
 
 - **Puddles** (`FieldFx.water_at`): blood that lands in one runs into the water, a wider, paler cloud with no hard edge (`blood_splat.gdshader`, the custom's third number); a foot in one leaves a ripple and a little spray and no print (`footprint`); a slide through one throws a sheet of water up on either side every 0.8 yards (`slide_mark`, `_make_wave`), heard once a slide, felt by the one sliding (rumble `splash`) and breaking over whoever stands within 3.5 yards to the side (`Game._on_waved`, pop `doused`).
+- **Mud** (`PlayerStains.mud`, set by `MatchLook`: the field's wetness where no snow lies): a fall or a slide on a soaked field leaves up to 3.2 times the soil on the kit and less green (`MUD_SOIL`, `MUD_GRASS_CUT`). A slide through a puddle washes half the dirt off the one sliding (`rinse`, `Game.WAVE_RINSE`) and leaves specks and runs of muddy water on those it breaks over (`splash_mud`).
+- Snow lies no further out than the upper arm (`stain_arm`): not on forearms and hands.
+- When the rain stops over a soaked field the booth has its exchange about the wet field at the next huddle (`AudioDirector.sky_cleared`, `color_sky_wet`).
 - A clear match always starts dry: puddles under a clear sky are only seen where the rain was seen to stop.
 
 Online all of it follows the server: lightning, the note and every sound are sent as they happen (`NetEvents`: `Game.lightning`, `HUD.show_weather_note`, the audio's own starts); the looks come of the conditions each machine is sent.

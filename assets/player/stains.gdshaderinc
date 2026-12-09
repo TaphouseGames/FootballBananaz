@@ -23,6 +23,9 @@ const int STAIN_MAX = 32;
 uniform int stain_count = 0;
 // The player's height in the mesh's own units.
 uniform float stain_top = 1.0;
+// How far out from the middle of him the shoulder and the elbow are, in the
+// same units as the stains' places.
+uniform vec2 stain_arm = vec2(0.12, 0.28);
 // xyz the middle, w how far it reaches at full strength.
 uniform vec4 stain_at[STAIN_MAX];
 // xyz the way it is smeared (a unit vector), w how many times longer that way.
@@ -82,7 +85,9 @@ void stain(vec3 place, float facing, float cloth, float light, inout vec3 albedo
 	// what is below the waist at rest (legs kick it off).
 	if (frost > 0.0) {
 		float patches = stain_grain(p + vec3(1.9, 4.4, 7.3), 26.0, px) * 0.6 + stain_grain(p, 70.0, px) * 0.4;
-		float on_top = smoothstep(0.55, 0.85, frost_up + (patches - 0.5) * 0.3) * smoothstep(0.45, 0.6, p.z);
+		// Not on the forearms and the hands, which never keep still.
+		float trunk = 1.0 - smoothstep(mix(stain_arm.x, stain_arm.y, 0.35), stain_arm.y, abs(p.x));
+		float on_top = smoothstep(0.55, 0.85, frost_up + (patches - 0.5) * 0.3) * smoothstep(0.45, 0.6, p.z) * trunk;
 		float lies = on_top * smoothstep(0.55 - frost * 0.3, 0.7 - frost * 0.3, patches) * frost;
 		albedo = mix(albedo, vec3(0.93, 0.95, 1.0), lies * 0.9);
 		rough = mix(rough, 0.9, lies);

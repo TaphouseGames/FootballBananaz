@@ -42,6 +42,8 @@ const RELIGHT_STALE: float = 0.004
 ## either side, and a slide is heard again only after so many seconds.
 const WAVE_REACH: float = 3.5
 const WAVE_QUIET: float = 1.2
+## The share of the dirt on him that a slide through a puddle washes off.
+const WAVE_RINSE: float = 0.5
 const THUNDER_LATE: float = 3.5
 ## The hour of a match nobody gave one: a check's or a gallery's, by day.
 const PLAIN_TIME: float = 13.0
@@ -250,6 +252,8 @@ func _on_waved(pos: Vector3, dir: Vector3, force: float, who: Player) -> void:
 	audio.play(&"splash", 0.6 + 0.4 * force)
 	if who != null:
 		rumble.play_mine(&"splash", who)
+		if who.stains != null:
+			who.stains.rinse(WAVE_RINSE * force)
 	if play_controller == null:
 		return
 	var side: Vector3 = Vector3(-dir.z, 0.0, dir.x)
@@ -261,6 +265,10 @@ func _on_waved(pos: Vector3, dir: Vector3, force: float, who: Player) -> void:
 		if off.length() > WAVE_REACH or absf(off.dot(side)) < absf(off.dot(dir)):
 			continue
 		field.fx.pop(&"doused", player.position + Vector3(0.0, 0.9, 0.0), off.normalized(), force, null)
+		if player.stains != null and tuning.kit_stains_enabled:
+			# It comes from where the puddle is, as he stands.
+			var from: Vector3 = -off.normalized()
+			player.stains.splash_mud(from.dot(player.facing), from.dot(player.facing.rotated(Vector3.UP, PI * 0.5)), force)
 		rumble.play_mine(&"splash", player)
 
 
@@ -737,3 +745,4 @@ func _on_weather_turned(to: int) -> void:
 	hud.show_weather_note("CLEARING UP!" if to == Conditions.Kind.CLEAR else what.to_upper() + "!")
 	audio.announce([StringName("announcer_turn_" + what)])
 	audio.quip(StringName("color_turn_" + what), 1.0)
+	audio.sky_cleared(conditions if to == Conditions.Kind.CLEAR else null)

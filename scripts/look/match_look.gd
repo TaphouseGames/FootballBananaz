@@ -302,3 +302,5 @@ static func set_shaders(night: float, conditions: Conditions = null) -> void:
 	}
 	for name: StringName in shown:
 		RenderingServer.global_shader_parameter_set(name, shown[name])
+	# A wet field that is not under snow is mud on whoever falls on it.
+	PlayerStains.mud = clampf(conditions.wetness * (1.0 - conditions.snow), 0.0, 1.0) if conditions != null else 0.0

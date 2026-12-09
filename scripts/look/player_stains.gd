@@ -33,6 +33,15 @@ const STREAK_EVERY: float = 1.0
 ## is used for a new one.
 const KEPT: float = 0.3
 
+## How much more soil a fall or a slide leaves in full mud, and how much less
+## green.
+const MUD_SOIL: float = 2.2
+const MUD_GRASS_CUT: float = 0.6
+
+## How muddy the field is, from 0 to 1 (MatchLook sets it: a wet field that
+## is not under snow). All players are on the same field.
+static var mud: float = 0.0
+
 var _material: ShaderMaterial
 var _dirt_rate: float = 1.0
 var _blood_rate: float = 1.0
@@ -114,6 +123,9 @@ func setup(model: PlayerModel, tuning: Tuning) -> void:
 	_zone(Zone.ARMS, _elbow.lerp(_wrist, 0.3), 0.055, arm, 2.6, ALL_ROUND, true)
 
 	_material.set_shader_parameter(&"stain_top", model.kit_top())
+	# How far out his shoulder and his elbow are: snow lies no further out
+	# than the upper arm (stains.gdshaderinc).
+	_material.set_shader_parameter(&"stain_arm", Vector2(absf(_shoulder.x), maxf(absf(_elbow.x), absf(_shoulder.x) + 0.01)))
 	_material.set_shader_parameter(&"stain_count", count)
 	_send()
 
@@ -238,11 +250,54 @@ func wear(zone: Zone, amount: float) -> void:
 		return
 	var now: Vector4 = _mix[zone]
 	# Grass goes on first; soil is ground into what is already green.
+	# In the mud it is mostly soil, and it needs no green to hold on to.
 	_mix[zone] = Vector4(
-		minf(now.x + amount * (0.35 + 0.65 * now.y), 1.0),
-		minf(now.y + amount, 0.9),
+		minf(now.x + amount * (0.35 + 0.65 * now.y) + amount * MUD_SOIL * mud, 1.0),
+		minf(now.y + amount * (1.0 - MUD_GRASS_CUT * mud), 0.9),
 		now.z, now.w)
 	_changed = true
+
+
+## Water washes `share` (0..1) of the soil and the grass off him, and half as
+## much of the blood: a slide through a puddle.
+func rinse(share: float) -> void:
+	var keep: float = 1.0 - clampf(share, 0.0, 1.0)
+	var keep_blood: float = 1.0 - clampf(share, 0.0, 1.0) * 0.5
+	for zone: int in ZONES:
+		_mix[zone] = Vector4(_mix[zone].x * keep, _mix[zone].y * keep, _mix[zone].z * keep_blood, _mix[zone].w)
+	for spot: int in SPOTS:
+		_full[spot] = Vector4(_full[spot].x * keep, _full[spot].y * keep, _full[spot].z * keep_blood, _full[spot].w)
+		var i: int = ZONES + spot
+		_mix[i] = Vector4(_mix[i].x * keep, _mix[i].y * keep, _mix[i].z * keep_blood, _mix[i].w)
+	_changed = true
+
+
+## Muddy water thrown over him, `amount` of it (1 is a sheet off a slide
+## through a puddle), from where splash_blood's `to_front` and `to_left` say:
+## specks and runs of soil on that side of him.
+func splash_mud(to_front: float, to_left: float, amount: float) -> void:
+	var much: float = clampf(amount, 0.0, 1.5) * _dirt_rate
+	if much <= 0.02:
+		return
+	var side: float = ALL_ROUND
+	if to_front > 0.25:
+		side = FRONT
+	elif to_front < -0.25:
+		side = REAR
+	for i: int in 2 + int(much * 2.0 + _rng.randf()):
+		# From the knees to the collar.
+		var up: float = _rng.randf_range(_knee.z, _neck.z)
+		var left: float = signf(to_left) if absf(to_left) > 0.3 and _rng.randf() < 0.8 else (1.0 if _rng.randf() < 0.5 else -1.0)
+		var at: Vector3 = Vector3(_rng.randf_range(0.0, _shoulder.x) * left, _hip.y + side * 0.05, up)
+		var zone: int = Zone.CHEST if side == FRONT else Zone.BACK
+		if side == ALL_ROUND:
+			at = Vector3(left * _shoulder.x * _rng.randf_range(0.6, 1.0), _hip.y, up)
+			zone = Zone.SHOULDERS if up > _hip.z else Zone.THIGHS
+		elif up < _hip.z:
+			zone = Zone.THIGHS if side == FRONT else Zone.SEAT
+		# Muddy water runs down.
+		var run: Vector3 = Vector3(_rng.randf_range(-0.2, 0.2), 0.0, 1.0).normalized()
+		_spot(at, _rng.randf_range(0.022, 0.045), run, _rng.randf_range(1.2, 2.6), Vector3(clampf(_rng.randf_range(0.45, 0.8) * much, 0.0, 1.0), 0.0, 0.0), side, zone)
 
 
 ## Each frame: new marks fade in, blood dries.
@@ -344,8 +399,9 @@ func _soil_spot(side: float, hard: float, streak: bool) -> void:
 		along = Vector3(1.0, 0.0, 0.0).rotated(Vector3.UP, _rng.randf_range(0.0, PI))
 		stretch = _rng.randf_range(1.1, 2.0)
 		reach = _rng.randf_range(0.04, 0.07) * (0.8 + 0.3 * minf(hard, 1.0))
-	var soil: float = clampf(_rng.randf_range(0.4, 0.85) * hard, 0.0, 1.0)
-	var grass: float = clampf(_rng.randf_range(0.35, 0.9) * hard, 0.0, 0.9)
+	var soil: float = clampf(_rng.randf_range(0.4, 0.85) * hard * (1.0 + 0.8 * mud), 0.0, 1.0)
+	var grass: float = clampf(_rng.randf_range(0.35, 0.9) * hard * (1.0 - MUD_GRASS_CUT * mud), 0.0, 0.9)
+	reach *= 1.0 + 0.35 * mud
 	_spot(Vector3(across, _hip.y + side * 0.05, up), reach, along, stretch, Vector3(soil, grass, 0.0), side, zone)
 
 
