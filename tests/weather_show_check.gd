@@ -163,6 +163,44 @@ func _check_match() -> bool:
 	_expect(in_snow >= pc.players.size(), "in four seconds of snow breath showed %d times for %d players" % [in_snow, pc.players.size()])
 	weather.dry()
 
+	# In a puddle blood runs into the water and a foot leaves a ripple, not a print.
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 30.0)
+	var fx: FieldFx = game.field.fx
+	var pool: Vector3 = weather.puddle_shapes()[0]
+	var in_water: Vector3 = Vector3(pool.x, 0.0, pool.y)
+	var on_grass: Vector3 = in_water
+	for x: int in range(8, 92, 2):
+		if weather.puddle_at(Vector3(x, 0.0, 14.0)) == 0.0:
+			on_grass = Vector3(x, 0.0, 14.0)
+			break
+	_expect(weather.puddle_at(in_water) > 0.9 and weather.puddle_at(on_grass) == 0.0, "no puddle and dry spot to test on")
+	var watered: int = fx.fired.get(&"blood_in_water", 0)
+	fx.blood_burst(on_grass, Vector3.RIGHT, 0, true)
+	_expect(fx.fired.get(&"blood_in_water", 0) == watered, "blood on the grass ran as if into water")
+	fx.blood_burst(in_water - Vector3.RIGHT * 0.7, Vector3.RIGHT, 0, true)
+	_expect(fx.fired.get(&"blood_in_water", 0) == watered + 1, "blood in a puddle lay as on grass")
+	var prints: int = fx._prints.next
+	var wades: int = fx.fired.get(&"wade", 0)
+	fx.footprint(on_grass, Vector3.RIGHT)
+	_expect(fx._prints.next == prints + 1 and fx.fired.get(&"wade", 0) == wades, "a step on the grass left no print")
+	fx.footprint(in_water, Vector3.RIGHT)
+	_expect(fx._prints.next == prints + 1 and fx.fired.get(&"wade", 0) == wades + 1, "a step in a puddle left a print and no ripple")
+	# A slide through a puddle throws a sheet of water up on either side,
+	# and it is heard; on grass it tears the turf as ever.
+	var waves: int = fx.fired.get(&"bow_wave", 0)
+	var heard: int = audio.play_counts.get(&"splash", 0)
+	var scuffs: int = fx._scuffs.next
+	fx.slide_mark(on_grass, Vector3.RIGHT, 6.0, null)
+	_expect(fx.fired.get(&"bow_wave", 0) == waves and fx._scuffs.next == scuffs + 1, "a slide over grass threw water up or left no skid")
+	fx.slide_mark(in_water, Vector3.RIGHT, 6.0, null)
+	_expect(fx.fired.get(&"bow_wave", 0) == waves + 1 and fx._scuffs.next == scuffs + 1, "a slide through a puddle threw no water up, or left a skid")
+	_expect(audio.play_counts.get(&"splash", 0) == heard + 1, "a slide through a puddle was not heard")
+	fx.slide_mark(in_water, Vector3.RIGHT, 6.0, null)
+	_expect(audio.play_counts.get(&"splash", 0) == heard + 1, "every yard of a slide through a puddle is heard")
+	fx.slide_mark(in_water, Vector3.RIGHT, 0.5, null)
+	_expect(fx.fired.get(&"bow_wave", 0) == waves + 2, "somebody barely moving in a puddle threw up a sheet of water")
+	weather.dry()
+
 	# Mist over a soaked field under a sky that has cleared.
 	game.light()
 	var clear_air: float = MatchLook.CLEAR_FOG
@@ -175,11 +213,31 @@ func _check_match() -> bool:
 	game.light()
 	_expect(is_equal_approx(env.fog_density, clear_air), "dry again, the air is %.4f thick" % env.fog_density)
 
+	# A flash does not stand still while the game is paused, the note is
+	# under the menus, and in weather the booth opens with the weather alone
+	# (an opening and the weather together outlast the intro).
+	game.weather_fx.flash_now(1.0)
+	paused = true
+	await _frames(60)
+	_expect(game.weather_fx.flash == 0.0 and not game.weather_fx._bolt.visible, "paused, the flash stays on (%.2f)" % game.weather_fx.flash)
+	paused = false
+	_expect(game.hud.weather_note.get_index() == 0, "the weather's note is drawn over %d other parts of the HUD" % game.hud.weather_note.get_index())
+	var opened: int = audio.play_counts.get(AudioDirector.QUIP_INTRO, 0)
+	audio.intro()
+	_expect(audio.play_counts.get(AudioDirector.QUIP_INTRO, 0) == opened + 1, "on a dry day the booth did not open as ever")
+	weather.set_weather(Conditions.Kind.RAIN, 1.0, 5.0)
+	var sky: StringName = AudioDirector.sky_moment(weather)
+	var skies: int = audio.play_counts.get(sky, 0)
+	audio.intro()
+	_expect(sky != &"" and audio.play_counts.get(sky, 0) == skies + 1 and audio.play_counts.get(AudioDirector.QUIP_INTRO, 0) == opened + 1, "in the rain the booth opened with something other than the rain")
+	weather.dry()
+
 	# A slip and a splash are heard.
 	pc.eligible[0].slip()
 	_expect(audio.play_counts.get(&"slip", 0) == 1, "a slip made no sound")
+	var splashes: int = audio.play_counts.get(&"splash", 0)
 	game.ball.splashed.emit(0.8)
-	_expect(audio.play_counts.get(&"splash", 0) == 1, "a splash made no sound")
+	_expect(audio.play_counts.get(&"splash", 0) == splashes + 1, "a splash made no sound")
 	game.free()
 	return true
 

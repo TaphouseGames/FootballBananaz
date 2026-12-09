@@ -35,10 +35,6 @@ const START_SNOW: float = 0.16
 ## How hard it falls, at the least, and how long it has, at the most (minutes).
 const LEAST_STRENGTH: float = 0.3
 const MOST_AGE: float = 90.0
-## A clear match this often comes after rain or snow that ended up to so many
-## minutes ago.
-const AFTERMATH: float = 0.3
-const AFTERMATH_AGO: Vector2 = Vector2(2.0, 30.0)
 ## This share of matches that do not start in hail see the weather change, so
 ## many seconds in. (One that starts in hail always sees it pass.)
 const CHANGE_SHARE: float = 0.3
@@ -78,6 +74,8 @@ const PUDDLES_DRY_IN: float = 1500.0
 ## Seconds of the hardest snow to cover the field, of the hardest rain to wash
 ## it off, and of clear sky to melt it.
 const SNOW_IN: float = 900.0
+## Snow a match starts in has been falling for at least this many minutes.
+const SNOW_START_AGE: float = 5.0
 const SNOW_WASHED_IN: float = 120.0
 const SNOW_MELTS_IN: float = 3000.0
 ## Seconds of the hardest hail to cover the field, and for it to melt.
@@ -218,18 +216,17 @@ func roll_weather(rng: RandomNumberGenerator) -> void:
 	var hard: float = rng.randf_range(LEAST_STRENGTH, 1.0)
 	var age: float = rng.randf_range(0.0, MOST_AGE)
 	if pick < START_CLEAR:
+		# Dry: puddles under a clear sky are only for a match that saw the
+		# rain stop (they read as a mistake to somebody who did not).
 		_fall(Kind.CLEAR, 0.0)
-		if rng.randf() < AFTERMATH:
-			_fall(Kind.RAIN if rng.randf() < 0.7 else Kind.SNOW, hard)
-			_age(age)
-			_fall(Kind.CLEAR, 0.0)
-			_age(rng.randf_range(AFTERMATH_AGO.x, AFTERMATH_AGO.y))
 	elif pick < START_CLEAR + START_RAIN:
 		_fall(Kind.RAIN, hard)
 		_age(age)
 	elif pick < START_CLEAR + START_RAIN + START_SNOW:
 		_fall(Kind.SNOW, hard)
-		_age(age)
+		# Long enough that some lies: snow coming down on a green field
+		# reads as a mistake.
+		_age(maxf(age, SNOW_START_AGE))
 	else:
 		# A squall under way: it broke over a clear day or over rain, and it
 		# will pass back to that.

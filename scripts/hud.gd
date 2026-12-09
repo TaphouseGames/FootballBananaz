@@ -136,6 +136,8 @@ func setup(p_game: Game) -> void:
 	weather_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	weather_note.visible = false
 	add_child(weather_note)
+	# Under everything else: play select, a card or a menu covers it.
+	move_child(weather_note, 0)
 	weather_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	weather_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	weather_note.offset_top = WEATHER_NOTE_TOP

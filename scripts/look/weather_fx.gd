@@ -36,7 +36,7 @@ const FALL_SPEED: PackedFloat32Array = [0.0, 26.0, 30.0, 2.4]
 const COLD_FROM: float = 0.2
 const BREATH_EVERY: Vector2 = Vector2(1.8, 3.2)
 const FLASH_TIME: float = 0.55
-const BOLT_ENERGY: float = 2.4
+const BOLT_ENERGY: float = 1.6
 const SNOW_LIFE: float = 3.5
 const RAIN_COLOR: Color = Color(0.85, 0.9, 1.0, 0.55)
 const HAIL_COLOR: Color = Color(0.96, 0.97, 1.0, 0.95)
@@ -61,6 +61,9 @@ var _hops: CPUParticles3D
 
 func setup(game: Game) -> void:
 	_game = game
+	# (Always: see the flash in _process. What falls stops by itself, its
+	# emitters being children that pause.)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Lightning lights the whole stadium from above for an instant.
 	_bolt = DirectionalLight3D.new()
 	_bolt.rotation_degrees = Vector3(-70.0, 30.0, 0.0)
@@ -92,6 +95,17 @@ func flash_now(near: float) -> void:
 func _process(delta: float) -> void:
 	if _game == null or _game.conditions == null:
 		return
+	# The flash first, and while the game is paused too (this node runs
+	# always for it): a pause must not hold the sky white. One swell and a
+	# fade, no flicker: easier on the eyes than a stroke that pulses.
+	if flash > 0.0 or _bolt.visible:
+		_flash_age += delta
+		flash = maxf(flash - delta / FLASH_TIME, 0.0)
+		_bolt.visible = flash > 0.0
+		_bolt.light_energy = flash * BOLT_ENERGY
+		RenderingServer.global_shader_parameter_set(&"lightning", flash)
+	if get_tree().paused:
+		return
 	# Breath shows in the cold: every player's, each in a rhythm of his own,
 	# quicker when he has been running.
 	var cold: float = _game.conditions.cold()
@@ -104,14 +118,6 @@ func _process(delta: float) -> void:
 				left = randf_range(BREATH_EVERY.x, BREATH_EVERY.y)
 				_game.field.fx.breath(player.head_position(), player.facing)
 			_breath[player] = left
-	if flash > 0.0 or _bolt.visible:
-		_flash_age += delta
-		flash = maxf(flash - delta / FLASH_TIME, 0.0)
-		# Two quick strokes, as lightning has.
-		var flicker: float = 0.35 if _flash_age > 0.08 and _flash_age < 0.16 else 1.0
-		_bolt.visible = flash > 0.0
-		_bolt.light_energy = flash * flicker * BOLT_ENERGY
-		RenderingServer.global_shader_parameter_set(&"lightning", flash * flicker)
 	if _quality != int(Settings.quality):
 		_build()
 	var before: Vector3 = centre
@@ -169,6 +175,8 @@ func _build() -> void:
 		_falls[kind] = []
 		for tier: int in TIERS.size():
 			var fall: CPUParticles3D = _make_fall(kind, maxi(int(float(full) * SHARES[kind] / float(TIERS.size())), 1))
+			# (Stops with a pause, though this node does not.)
+			fall.process_mode = Node.PROCESS_MODE_PAUSABLE
 			add_child(fall)
 			_falls[kind].append(fall)
 	_hops = _make_ground(maxi(full / 6, 1), 0.3, Vector2(0.09, 0.09), HAIL_COLOR, 2.6)
@@ -240,6 +248,8 @@ func _make_ground(count: int, life: float, size: Vector2, tint: Color, hop: floa
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	quad.material = material
 	ground.mesh = quad
+	# (Stops with a pause, though this node does not.)
+	ground.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(ground)
 	return ground
 

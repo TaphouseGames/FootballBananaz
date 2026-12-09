@@ -82,6 +82,27 @@ func _run() -> void:
 			await _shoot(name + "_wide", at + Vector3(-t.camera_distance * dir, t.camera_height, 0.0), at + Vector3(t.camera_look_ahead * dir, 0.0, 0.0), t.camera_fov)
 			await _shoot(name + "_high", Vector3(50.0, 62.0, 34.0), Vector3(50.0, 0.0, 2.0), 50.0)
 			await _shoot(name + "_low", at + Vector3(-7.0 * dir, 1.7, 5.0), at + Vector3(1.0 * dir, 1.0, 0.0), 40.0)
+			if weather.puddles > 0.3:
+				# Blood on the grass and in the deepest puddle, a step and a
+				# slide through it, from close by.
+				var pool: Vector3 = weather.puddle_shapes()[0]
+				for shape: Vector3 in weather.puddle_shapes():
+					if shape.z > pool.z:
+						pool = shape
+				var water: Vector3 = Vector3(pool.x, 0.0, pool.y)
+				var fx: FieldFx = _game.field.fx
+				fx.blood_burst(water + Vector3(-0.7, 0.0, 0.6), Vector3.RIGHT, 14, true)
+				fx.blood_burst(water + Vector3(-0.7, 0.0, pool.z + 2.0), Vector3.RIGHT, 14, true)
+				await _wait(1.5)
+				fx.settle()
+				await _shoot(name + "_blood", water + Vector3(0.0, 5.0, pool.z + 8.0), water + Vector3(0.0, 0.0, pool.z * 0.5), 40.0)
+				# (Away from the camera, so the sheets go to its left and right.)
+				fx.slide_mark(water + Vector3(0.0, 0.0, 0.4), Vector3.FORWARD, 8.0, null)
+				_game.camera_rig.shot(water + Vector3(0.0, 3.0, pool.z + 7.0), water, true)
+				for moment: int in 3:
+					await _wait(0.2)
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png(_out_dir.path_join("%s_slide%d.png" % [name, moment]))
 	print("WEATHER GALLERY DONE: ", _out_dir)
 	_game.free()
 	_game = null

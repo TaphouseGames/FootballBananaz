@@ -110,5 +110,5 @@ void sky() {
 		color = mix(color, cloud, smoothstep(0.006, -0.006, d));
 	}
 	// Lightning: the whole sky goes white for an instant.
-	COLOR = mix(color, vec3(0.92, 0.95, 1.0), lightning * 0.75);
+	COLOR = mix(color, vec3(0.92, 0.95, 1.0), lightning * 0.5);
 }

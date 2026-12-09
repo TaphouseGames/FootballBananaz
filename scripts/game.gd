@@ -38,6 +38,10 @@ const RELIGHT_HOURS: float = 0.005
 ## And once the weather has moved this far (Conditions.stale).
 const RELIGHT_STALE: float = 0.004
 ## Seconds the thunder of the farthest lightning takes to come.
+## A sheet of water off a slide through a puddle reaches those this near on
+## either side, and a slide is heard again only after so many seconds.
+const WAVE_REACH: float = 3.5
+const WAVE_QUIET: float = 1.2
 const THUNDER_LATE: float = 3.5
 ## The hour of a match nobody gave one: a check's or a gallery's, by day.
 const PLAIN_TIME: float = 13.0
@@ -52,6 +56,8 @@ var conditions: Conditions
 ## What falls, drawn round the camera.
 var weather_fx: WeatherFx
 ## Thunder still to come: seconds until it does (x), how near the lightning was (y).
+## When (seconds) each player last threw a wave up (null: nobody in particular).
+var _waved_at: Dictionary = {}
 var _thunder: Array[Vector2] = []
 ## The hour the match was last lit for.
 var _lit_at: float = -1.0
@@ -182,6 +188,7 @@ func _ready() -> void:
 		add_child(weather_fx)
 	light()
 	field.fx.bled.connect(_on_bled)
+	field.fx.waved.connect(_on_waved)
 	field.fx.sounded.connect(func(sound: StringName, volume: float) -> void: audio.play(sound, volume))
 	ball.bounced.connect(func(strength: float) -> void: field.fx.pop(&"bounce", ball.position, Vector3.ZERO, strength, null))
 	ball.conditions = conditions
@@ -228,6 +235,35 @@ func _ready() -> void:
 ## Blood sprayed at `pos`, thrown along `dir` (see FieldFx.blood_burst): the
 ## players standing in it get it on their kits. The one it came out of most,
 ## on the side he was hit from; whoever hit him, on the side toward him.
+## Somebody slides through a puddle: it is heard (once for a slide, not for
+## every yard of it), felt by the one sliding, and those within WAVE_REACH to
+## either side get the water over them.
+func _on_waved(pos: Vector3, dir: Vector3, force: float, who: Player) -> void:
+	# (Online the server's sound, rumble and spray are sent to the others.)
+	if net_mode == NetMode.CLIENT:
+		return
+	var now: float = Time.get_ticks_msec() / 1000.0
+	var last: float = _waved_at.get(who, -10.0)
+	_waved_at[who] = now
+	if now - last < WAVE_QUIET:
+		return
+	audio.play(&"splash", 0.6 + 0.4 * force)
+	if who != null:
+		rumble.play_mine(&"splash", who)
+	if play_controller == null:
+		return
+	var side: Vector3 = Vector3(-dir.z, 0.0, dir.x)
+	for player: Player in play_controller.players:
+		if player == who or not player.visible:
+			continue
+		var off: Vector3 = player.position - pos
+		off.y = 0.0
+		if off.length() > WAVE_REACH or absf(off.dot(side)) < absf(off.dot(dir)):
+			continue
+		field.fx.pop(&"doused", player.position + Vector3(0.0, 0.9, 0.0), off.normalized(), force, null)
+		rumble.play_mine(&"splash", player)
+
+
 func _on_bled(pos: Vector3, dir: Vector3, drops: int) -> void:
 	if not tuning.kit_stains_enabled:
 		return

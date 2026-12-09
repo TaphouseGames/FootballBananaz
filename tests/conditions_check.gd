@@ -72,6 +72,7 @@ func _check_weather() -> bool:
 	var rolls: int = 4000
 	var clear: int = 0
 	var clear_wet: int = 0
+	var bare_snow: int = 0
 	var changing: int = 0
 	var at_half: int = 0
 	var several: int = 0
@@ -80,9 +81,11 @@ func _check_weather() -> bool:
 	for i: int in rolls:
 		var rolled: Conditions = Conditions.roll(rng)
 		started[rolled.kind] = started.get(rolled.kind, 0) + 1
+		if rolled.kind == Conditions.Kind.SNOW and rolled.snow < 0.08:
+			bare_snow += 1
 		if rolled.kind == Conditions.Kind.CLEAR:
 			clear += 1
-			clear_wet += int(rolled.wetness > 0.05)
+			clear_wet += int(rolled.wetness > 0.0 or rolled.puddles > 0.0 or rolled.snow > 0.0)
 		changing += int(not rolled.changes.is_empty())
 		at_half += int(not rolled.changes.is_empty() and float(rolled.changes[0][0]) >= Conditions.AT_HALF)
 		if rolled.kind == Conditions.Kind.HAIL and not rolled.changes.is_empty() and float(rolled.changes[0][0]) >= Conditions.AT_HALF:
@@ -110,7 +113,9 @@ func _check_weather() -> bool:
 	_expect(several >= rolls * 0.02 and several <= rolls * 0.09, "%d of %d matches have more than one change to come" % [several, rolls])
 	_expect(most >= 2 and most <= 5, "the most changes a match has to come is %d" % most)
 	_expect(at_half >= changing * 0.15 and at_half <= changing * 0.5, "%d of %d changes come at halftime" % [at_half, changing])
-	_expect(clear_wet >= clear * 0.05 and clear_wet <= clear * 0.45, "%d of %d clear matches start on a wet field" % [clear_wet, clear])
+	_expect(bare_snow == 0, "%d matches start in falling snow with next to none on the ground" % bare_snow)
+	# (Puddles under a clear sky only where the rain was seen to stop.)
+	_expect(clear_wet == 0, "%d of %d clear matches start on a wet or white field" % [clear_wet, clear])
 
 	var once: Conditions = Conditions.for_fixture(3, 1, 4)
 	var again: Conditions = Conditions.for_fixture(3, 1, 4)

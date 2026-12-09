@@ -85,7 +85,9 @@ void fragment() {
 			+ 0.14 * (clouds(c * 3.5 + seed) - 0.5);
 	float body = edge - r;
 	float inside = max(body, max(drops(c, 4.0, seed, loose), drops(c + 0.37, 8.0, seed + 23.0, loose)));
-	float soft = max(fwidth(inside), 0.012);
+	// In a puddle (custom.z) it is a cloud in the water: no hard edge.
+	float water = custom.z;
+	float soft = max(max(fwidth(inside), 0.012), 0.22 * water);
 	float shape = smoothstep(-soft, soft, inside);
 	// Deep in the middle, thin toward the edge.
 	float thick = smoothstep(0.0, 0.3, body);
@@ -101,5 +103,9 @@ void fragment() {
 	// reflect the sky and turn pink.
 	ROUGHNESS = mix(0.6, 0.28, thick);
 	SPECULAR = 0.12;
-	ALPHA = shape * soaked * COLOR.a;
+	// Thinned by the water, in swirls, paler, and over the grass, not in it.
+	float swirl = clouds(c * 2.6 + seed.yx * 0.7);
+	ALBEDO = mix(ALBEDO, COLOR.rgb * 1.5 + vec3(0.1, 0.02, 0.02), water * 0.6);
+	ROUGHNESS = mix(ROUGHNESS, 0.2, water);
+	ALPHA = shape * mix(soaked, 1.0, water) * COLOR.a * mix(1.0, (0.25 + 0.5 * swirl) * (0.45 + 0.55 * thick), water);
 }

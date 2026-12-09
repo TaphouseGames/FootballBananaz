@@ -575,6 +575,11 @@ func intro() -> bool:
 	var moment: StringName = QUIP_INTRO
 	if game.is_playoff() or (game.season_round >= 0 and randf() < tuning.season_intro_chance):
 		moment = _season_take(QUIP_INTRO)
+	# In weather they open with the weather instead: both would outlast the
+	# intro and run into the kickoff.
+	var sky: StringName = sky_moment(game.conditions)
+	if moment == QUIP_INTRO and not (_exchanges.get(sky, []) as Array).is_empty():
+		moment = sky
 	play_counts[moment] = play_counts.get(moment, 0) + 1
 	var openings: Array = _exchanges.get(moment, [])
 	if openings.is_empty():
@@ -587,14 +592,6 @@ func intro() -> bool:
 	for stream: AudioStream in opening[&"parts"]:
 		_exchange_parts.append([tony, stream])
 		tony = not tony
-	# And a word about the weather, where there is any.
-	var skies: Array = _exchanges.get(sky_moment(game.conditions), [])
-	if not skies.is_empty():
-		var sky: Dictionary = skies.pick_random()
-		tony = sky[&"tony_first"]
-		for stream: AudioStream in sky[&"parts"]:
-			_exchange_parts.append([tony, stream])
-			tony = not tony
 	exchange_counts[&"started"] += 1
 	return true
 

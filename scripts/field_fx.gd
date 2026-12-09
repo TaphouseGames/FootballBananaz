@@ -21,6 +21,16 @@ const DIRT_COLOR: Color = Color(0.25, 0.18, 0.09, 0.62)
 ## A step in snow, snow kicked up, and the spray off a wet field.
 const SNOW_PRINT_COLOR: Color = Color(0.42, 0.5, 0.62, 0.5)
 const SNOW_DUST_COLOR: Color = Color(0.95, 0.97, 1.0)
+## A puddle as deep as this (Conditions.puddle_at) begins to count as standing
+## water, and as this fully; blood in it spreads this much wider.
+const WATER_FROM: float = 0.1
+const WATER_FULL: float = 0.4
+const WATER_SPREAD: float = 0.9
+## A slide through a puddle throws water up from this speed (yards a second),
+## the most of it from this one, so hard at the most (of _throw_dust's force).
+const WAVE_SPEED: float = 2.5
+const WAVE_FULL_SPEED: float = 8.0
+const WAVE_FORCE: float = 2.4
 const BREATH_COLOR: Color = Color(0.95, 0.97, 1.0, 0.55)
 const BREATH_FORCE: float = 0.22
 const SPRAY_COLOR: Color = Color(0.72, 0.8, 0.86)
@@ -38,10 +48,11 @@ const IMPACT_POOL: int = 4
 const PUFF_POOL: int = 24
 const CLOUD_POOL: int = 8
 const WISP_POOL: int = 16
+const WAVE_POOL: int = 12
 const BITS_POOL: int = 8
 const STREAK_POOL: int = 8
 const POP_POOL: int = 6
-const RING_POOL: int = 6
+const RING_POOL: int = 12
 ## A hit this hard or harder (pop()'s `force`) also shows a burst of light
 ## where the bodies meet: how many of those there can be at once, how long one
 ## lasts and how wide it is, in yards.
@@ -118,6 +129,9 @@ signal bled(pos: Vector3, dir: Vector3, drops: int)
 ## A shell left its tube or burst: `sound` is to be heard, `volume` loud. Each
 ## machine times its own fireworks, so each plays these itself.
 signal sounded(sound: StringName, volume: float)
+## `who` slid through a puddle at `pos`, going `dir`, and threw water up to
+## both sides, `force` (0..1) hard.
+signal waved(pos: Vector3, dir: Vector3, force: float, who: Player)
 
 var tuning: Tuning
 ## The match's weather (Game sets it): what is thrown up off the ground and
@@ -170,6 +184,8 @@ var _star_bursts: Array[CPUParticles3D] = []
 var _next_impact: int = 0
 ## Each made at its first use; the one at the front is the next to go.
 var _puffs: Array[CPUParticles3D] = []
+var _waves: Array[CPUParticles3D] = []
+var _wave_turn: int = 0
 var _wisps: Array[CPUParticles3D] = []
 var _clouds: Array[CPUParticles3D] = []
 var _bits: Array[CPUParticles3D] = []
@@ -316,7 +332,7 @@ func dust_showing() -> int:
 
 
 func _bursts() -> Array[CPUParticles3D]:
-	return _dust + _star_bursts + _puffs + _wisps + _clouds + _bits + _streaks + _pops + _hit_sparks + _comets + _fireworks + _rays + _glitter + _flashes + _smokes
+	return _dust + _star_bursts + _puffs + _waves + _wisps + _clouds + _bits + _streaks + _pops + _hit_sparks + _comets + _fireworks + _rays + _glitter + _flashes + _smokes
 
 
 ## How many cleat prints, scuffs and splats have been left so far (each stops
@@ -427,6 +443,10 @@ func pop(kind: StringName, pos: Vector3, dir: Vector3, force: float, team: Team)
 			# Water thrown up and a ring going out over the puddle.
 			_puff(ground, Vector3.ZERO, 0.6 + 0.7 * force, SPRAY_COLOR, true)
 			_ring(pos, 0.3, lerpf(1.6, 2.8, clampf(force, 0.0, 1.0)), 0.5, Color(SPRAY_COLOR, 0.7), 0.0)
+		&"doused":
+			# A sheet of water breaks over somebody standing by.
+			_puff(pos, along, 1.1 + 0.6 * force, SPRAY_COLOR)
+			_wisp(pos, Vector3.ZERO, 0.8, Color(SPRAY_COLOR, 0.8))
 		&"slip":
 			# Snow or spray thrown up the way he was going.
 			_puff(ground, along, 0.7 + 0.6 * force, tint)
@@ -911,6 +931,21 @@ func _make_dust() -> CPUParticles3D:
 	return dust
 
 
+## One side's sheet of water off a slide through a puddle: many drops, thrown
+## far, that fall back.
+func _make_wave() -> CPUParticles3D:
+	var wave: CPUParticles3D = _make_dust()
+	wave.amount = 80
+	wave.lifetime = 0.95
+	wave.gravity = Vector3(0.0, -13.0, 0.0)
+	# Water flies: none of the dust's hanging in the air.
+	wave.damping_min = 0.3
+	wave.damping_max = 1.0
+	wave.scale_amount_min = 0.7
+	wave.scale_amount_max = 2.0
+	return wave
+
+
 func _make_puff() -> CPUParticles3D:
 	var puff: CPUParticles3D = _make_dust()
 	puff.amount = 10
@@ -1337,12 +1372,12 @@ func track(players: Array[Player]) -> void:
 			# Sliding on the ground leaves a skid.
 			if _travelled[i] >= 0.4:
 				_travelled[i] = 0.0
-				_mark(player.position, dir, 0.95, 0.6, Color(DIRT_COLOR, 0.4), 1.0)
+				slide_mark(player.position, dir, player.velocity.length(), player)
 		elif _travelled[i] >= tuning.footprint_stride:
 			_travelled[i] = 0.0
 			_foot_side[i] = -_foot_side[i]
 			var side: Vector3 = Vector3(-dir.z, 0.0, dir.x) * (0.16 * _foot_side[i])
-			_mark(player.position + side, dir, 0.38, 0.18, PRINT_COLOR.lerp(SNOW_PRINT_COLOR, smoothstep(0.05, 0.45, conditions.snow)) if conditions != null else PRINT_COLOR, 0.0)
+			footprint(player.position + side, dir)
 
 
 ## What `player` (number `i` of track()) throws up with the move he has just
@@ -1488,7 +1523,72 @@ func _land_drop(pos: Vector3, vel: Vector3, size: float) -> void:
 func _splat(pos: Vector3, dir: Vector3, length: float, width: float, pool: bool) -> void:
 	var color: Color = BLOOD_COLOR.darkened(_rng.randf_range(0.0, 0.3))
 	color.a = BLOOD_COLOR.a
-	_splats.stamp(_ground_transform(pos, dir, length, width, SPLAT_HEIGHT), color, Color(_rng.randf(), 1.0 if pool else 0.0, 0.0, 0.0))
+	# In a puddle it runs into the water: a wider, rounder, thinner cloud
+	# (blood_splat.gdshader draws it so by the custom's third number).
+	var water: float = water_at(pos)
+	if water > 0.0:
+		_count(&"blood_in_water")
+		var across: float = maxf(length, width) * (1.0 + WATER_SPREAD * water)
+		length = lerpf(length, across, water)
+		width = lerpf(width, across, water)
+		if pool and _moves_on():
+			_ring(pos, 0.3, across * 1.2, 0.6, Color(SPRAY_COLOR, 0.6), 0.0)
+	_splats.stamp(_ground_transform(pos, dir, length, width, SPLAT_HEIGHT), color, Color(_rng.randf(), 1.0 if pool else 0.0, water, 0.0))
+
+
+## How much standing water is at `pos`, from 0 (none, or only a film at a
+## puddle's edge) to 1.
+func water_at(pos: Vector3) -> float:
+	if conditions == null:
+		return 0.0
+	return smoothstep(WATER_FROM, WATER_FULL, conditions.puddle_at(pos))
+
+
+## A foot comes down at `at`, going `dir`: a cleat print in the turf or the
+## snow, or in a puddle a ripple and a little spray and nothing that stays.
+func footprint(at: Vector3, dir: Vector3) -> void:
+	if water_at(at) > 0.5:
+		_wade(at, dir, 0.9)
+		return
+	_mark(at, dir, 0.38, 0.18, PRINT_COLOR.lerp(SNOW_PRINT_COLOR, smoothstep(0.05, 0.45, conditions.snow)) if conditions != null else PRINT_COLOR, 0.0)
+
+
+## `who` slides over `at` on the ground, going `dir` at `speed`: a skid in the
+## turf, or through a puddle a sheet of water thrown up on either side, like a
+## truck's through a flooded road (Game wets who stands in it).
+func slide_mark(at: Vector3, dir: Vector3, speed: float, who: Player) -> void:
+	if water_at(at) <= 0.5:
+		_mark(at, dir, 0.95, 0.6, Color(DIRT_COLOR, 0.4), 1.0)
+		return
+	if speed < WAVE_SPEED:
+		_wade(at, dir, 1.6)
+		return
+	_count(&"bow_wave")
+	var force: float = clampf(speed / WAVE_FULL_SPEED, 0.4, 1.0)
+	waved.emit(at, dir, force, who)
+	# Every other mark of a slide (they come 0.4 yards apart): a sheet is in
+	# the air for a second, and there are only so many.
+	_wave_turn += 1
+	if not _moves_on() or _wave_turn % 2 == 0:
+		return
+	var side: Vector3 = Vector3(-dir.z, 0.0, dir.x)
+	for way: float in [-1.0, 1.0]:
+		var out: Vector3 = (side * way + dir * 0.35).normalized()
+		var from: Vector3 = Vector3(at.x, 0.1, at.z) + side * (way * 0.35)
+		# A fan of water out and up, and a lower, wider one under it.
+		var sheet: CPUParticles3D = _take(_waves, WAVE_POOL, _make_wave)
+		sheet.color = SPRAY_COLOR
+		_fire(sheet, from, (out + Vector3(0.0, 0.8, 0.0)).normalized(), 30.0, 3.0 * force, WAVE_FORCE * 4.4 * force)
+		_puff(from, out, WAVE_FORCE * force, SPRAY_COLOR)
+	_ring(at, 0.4, 2.6, 0.5, Color(SPRAY_COLOR, 0.6), 0.0)
+
+
+func _wade(at: Vector3, dir: Vector3, size: float) -> void:
+	_count(&"wade")
+	if not _moves_on():
+		return
+	_ring(at, 0.15, size, 0.45, Color(SPRAY_COLOR, 0.5), 0.0)
+	_wisp(Vector3(at.x, 0.05, at.z), dir * 0.5 + Vector3(0.0, 0.5, 0.0), 0.35, SPRAY_COLOR)
 
 
 ## `kind` is 0 for a cleat print, 1 for a scuff (see ground_mark.gdshader).
