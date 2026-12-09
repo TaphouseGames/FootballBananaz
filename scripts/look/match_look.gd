@@ -186,6 +186,7 @@ static func apply(game: Game) -> void:
 		drawn[&"sun_size"] = float(drawn[&"sun_size"]) * (1.0 - gloom)
 		drawn[&"stars"] = float(drawn[&"stars"]) * (1.0 - gloom)
 		drawn[&"cloud_cover"] = lerpf(CLEAR_CLOUDS, 1.0, gloom)
+		drawn[&"overcast"] = gloom
 		for name: StringName in drawn:
 			sky.set_shader_parameter(name, drawn[name])
 		# Standing water shows the sky.

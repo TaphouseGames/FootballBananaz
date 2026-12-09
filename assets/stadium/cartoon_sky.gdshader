@@ -14,6 +14,8 @@ uniform vec3 cloud_shade_color : source_color = vec3(0.74, 0.86, 1.0);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.93, 0.55);
 /// Share of the places for a cloud that hold one (0 to 1).
 uniform float cloud_cover : hint_range(0.0, 1.0) = 0.65;
+/// How much of the sky is one sheet of cloud (0 a clear day, 1 the worst weather).
+uniform float overcast : hint_range(0.0, 1.0) = 0.0;
 /// Places for a cloud once round the horizon: more makes smaller clouds.
 uniform float cloud_columns = 20.0;
 /// How fast the clouds drift round, in places a second.
@@ -34,9 +36,35 @@ float smooth_min(float a, float b, float k) {
 	return mix(b, a, h) - k * h * (1.0 - h);
 }
 
-// Distance to the edge of the cloud of one cell (negative inside): a row of
-// four round puffs on a flat base, the middle ones bigger and higher. Only the
-// two rows of cells nearest the horizon hold clouds.
+float smooth_max(float a, float b, float k) {
+	return -smooth_min(-a, -b, k);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Soft mottling for a sky that is all cloud: four sizes of noise, each turned
+// against the last.
+float billows(vec2 p) {
+	const mat2 turn = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
+	float sum = 0.0;
+	float weight = 0.5;
+	for (int i = 0; i < 4; i++) {
+		sum += weight * vnoise(p);
+		p = turn * p * 2.03 + 7.1;
+		weight *= 0.5;
+	}
+	return sum / 0.9375;
+}
+
+// Distance to the edge of the cloud of one cell (negative inside): a heap of
+// seven round puffs, each cloud's of its own sizes and places, big and high in
+// the middle and small at the ends, on an underside that is soft and nearly
+// flat. Only the two rows of cells nearest the horizon hold clouds.
 float cloud_distance(vec2 p, vec2 cell) {
 	if (cell.y < 0.0 || cell.y > 1.0) {
 		return 1.0;
@@ -51,18 +79,23 @@ float cloud_distance(vec2 p, vec2 cell) {
 	// sky the cameras on the field get to see.
 	float height = cell.y < 0.5 ? 0.2 + 0.4 * hash(id + 3.7) : 0.3 + 0.4 * hash(id + 3.7);
 	vec2 centre = cell + vec2(0.3 + 0.4 * hash(id + 7.1), height);
-	float size = 0.8 + 0.6 * pick;
+	float size = 0.85 + 0.75 * pick;
 	vec2 q = (p - centre) / size;
+	// Wider than it is high, some clouds more than others.
+	float wide = 0.5 + 0.22 * hash(id + 5.3);
 	float d = 1.0;
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < 7; i++) {
 		float fi = float(i);
-		float bump = hash(id + fi * 1.9 + 11.0);
-		bool end = i == 0 || i == 3;
-		float radius = end ? 0.07 + 0.02 * bump : 0.1 + 0.035 * bump;
-		vec2 at = vec2((fi - 1.5) * 0.115, end ? 0.02 : 0.05 + 0.03 * bump);
-		d = smooth_min(d, length(q - at) - radius, 0.03);
+		float t = (fi + 0.5) / 7.0 - 0.5;
+		vec2 jitter = vec2(hash(id + fi * 1.9 + 11.0), hash(id + fi * 2.7 + 23.0));
+		float arch = 1.0 - 4.0 * t * t;
+		float radius = mix(0.04, 0.1, arch) * (0.75 + 0.5 * jitter.x);
+		vec2 at = vec2(t * wide + (jitter.y - 0.5) * 0.05, radius * 0.6 + arch * 0.05 * jitter.y);
+		d = smooth_min(d, length(q - at) - radius, 0.04);
 	}
-	d = max(d, -q.y - 0.02);
+	// The underside: rounded at the corners, and a little wavy.
+	float under = -q.y - 0.012 + 0.006 * sin(q.x * 41.0 + seed * 20.0);
+	d = smooth_max(d, under, 0.03);
 	return d * size;
 }
 
@@ -104,10 +137,25 @@ void sky() {
 		vec2 p = vec2(atan(EYEDIR.x, EYEDIR.z) / TAU + 0.5, asin(clamp(up, 0.0, 1.0)) / TAU) * cloud_columns;
 		p.x += cloud_speed * TIME;
 		float d = clouds_at(p);
-		// A darker underside.
-		float lit = clouds_at(p - vec2(0.025, 0.05));
-		vec3 cloud = mix(cloud_shade_color, cloud_color, smoothstep(0.012, -0.012, lit));
-		color = mix(color, cloud, smoothstep(0.006, -0.006, d));
+		// Lit from above: the underside in shade, going over softly, and the
+		// crowns a touch brighter than the body.
+		float lit = clouds_at(p - vec2(0.02, 0.045));
+		vec3 cloud = mix(cloud_shade_color, cloud_color, smoothstep(0.03, -0.03, lit));
+		cloud = mix(cloud, cloud_shade_color, 0.25 * smoothstep(-0.02, -0.14, d));
+		// Under an overcast the single clouds sink into the grey.
+		color = mix(color, cloud, smoothstep(0.006, -0.006, d) * (1.0 - 0.75 * overcast));
+	}
+	if (!AT_CUBEMAP_PASS && up > -0.02 && overcast > 0.0) {
+		// A sky all of cloud: a low ceiling of soft billows that drifts,
+		// darker in its folds, closing in toward the horizon.
+		vec2 over = EYEDIR.xz / (max(up, 0.0) + 0.22);
+		over += vec2(cloud_speed * TIME * 1.5, 0.0);
+		float fold = billows(over * 1.3);
+		float fine = billows(over * 3.1 + 13.0);
+		float body = smoothstep(0.25, 0.8, fold * 0.75 + fine * 0.25);
+		vec3 deck = mix(cloud_shade_color * 0.72, mix(cloud_shade_color, cloud_color, 0.6), body);
+		deck = mix(deck, horizon_color, 0.35 * smoothstep(0.25, 0.0, up));
+		color = mix(color, deck, overcast * 0.85);
 	}
 	// Lightning: the whole sky goes white for an instant.
 	COLOR = mix(color, vec3(0.92, 0.95, 1.0), lightning * 0.5);
