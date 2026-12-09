@@ -817,7 +817,7 @@ extends Resource
 ## gone home, and the rest are under their coats).
 @export var audio_crowd_weather_cut: float = 0.3
 ## How loud the hardest rain, hail and (for snow) wind are.
-@export var audio_weather_level: float = 0.55
+@export var audio_weather_level: float = 0.42
 @export var audio_crowd_roar_level: float = 0.9
 @export var audio_chant_level: float = 0.7
 @export var audio_huddle_level: float = 0.6
