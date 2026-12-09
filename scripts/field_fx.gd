@@ -27,10 +27,16 @@ const WATER_FROM: float = 0.1
 const WATER_FULL: float = 0.4
 const WATER_SPREAD: float = 0.9
 ## A slide through a puddle throws water up from this speed (yards a second),
-## the most of it from this one, so hard at the most (of _throw_dust's force).
+## the most of it from this one.
 const WAVE_SPEED: float = 2.5
 const WAVE_FULL_SPEED: float = 8.0
-const WAVE_FORCE: float = 2.4
+## The walls of water stand this far to either side of him, each is this
+## long, leans out this much (0 straight up) and its streaks leave the ground
+## at between these speeds (yards a second) at the most.
+const WAVE_APART: float = 0.45
+const WAVE_LENGTH: float = 1.1
+const WAVE_LEAN: float = 0.28
+const WAVE_RISE: Vector2 = Vector2(4.0, 10.5)
 const BREATH_COLOR: Color = Color(0.95, 0.97, 1.0, 0.55)
 const BREATH_FORCE: float = 0.22
 const SPRAY_COLOR: Color = Color(0.72, 0.8, 0.86)
@@ -931,18 +937,45 @@ func _make_dust() -> CPUParticles3D:
 	return dust
 
 
-## One side's sheet of water off a slide through a puddle: many drops, thrown
-## far, that fall back.
+## One side's wall of water off a slide through a puddle, like the one a
+## truck throws up from a flooded road: a thin curtain of streaks that stands
+## along the way he slides, shoots straight up and falls back where it rose.
 func _make_wave() -> CPUParticles3D:
-	var wave: CPUParticles3D = _make_dust()
-	wave.amount = 80
-	wave.lifetime = 0.95
-	wave.gravity = Vector3(0.0, -13.0, 0.0)
-	# Water flies: none of the dust's hanging in the air.
-	wave.damping_min = 0.3
-	wave.damping_max = 1.0
-	wave.scale_amount_min = 0.7
-	wave.scale_amount_max = 2.0
+	var streak: QuadMesh = QuadMesh.new()
+	streak.size = Vector2(0.09, 0.5)
+	var fill: Gradient = Gradient.new()
+	fill.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+	fill.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	var soft: GradientTexture2D = GradientTexture2D.new()
+	soft.gradient = fill
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	soft.width = 16
+	soft.height = 32
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.albedo_texture = soft
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	var fade: Gradient = Gradient.new()
+	fade.set_color(0, Color(1.0, 1.0, 1.0, 0.95))
+	fade.set_color(1, Color(0.85, 0.93, 1.0, 0.0))
+	fade.add_point(0.7, Color(0.9, 0.96, 1.0, 0.8))
+	var wave: CPUParticles3D = _make_burst(streak, material, 110, 0.95)
+	# Each streak stands along the way it flies.
+	wave.set_particle_flag(CPUParticles3D.PARTICLE_FLAG_ALIGN_Y_TO_VELOCITY, true)
+	wave.explosiveness = 0.85
+	# A line along his way (the emitter's x), no thicker than a hand.
+	wave.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	wave.emission_box_extents = Vector3(WAVE_LENGTH * 0.5, 0.02, 0.04)
+	wave.spread = 5.0
+	wave.gravity = Vector3(0.0, -17.0, 0.0)
+	wave.scale_amount_min = 0.6
+	wave.scale_amount_max = 1.5
+	wave.color_ramp = fade
 	return wave
 
 
@@ -1573,13 +1606,13 @@ func slide_mark(at: Vector3, dir: Vector3, speed: float, who: Player) -> void:
 		return
 	var side: Vector3 = Vector3(-dir.z, 0.0, dir.x)
 	for way: float in [-1.0, 1.0]:
-		var out: Vector3 = (side * way + dir * 0.35).normalized()
-		var from: Vector3 = Vector3(at.x, 0.1, at.z) + side * (way * 0.35)
-		# A fan of water out and up, and a lower, wider one under it.
+		var from: Vector3 = Vector3(at.x, 0.05, at.z) + side * (way * WAVE_APART)
+		# A wall of water: straight up, leaning out only a little.
 		var sheet: CPUParticles3D = _take(_waves, WAVE_POOL, _make_wave)
-		sheet.color = SPRAY_COLOR
-		_fire(sheet, from, (out + Vector3(0.0, 0.8, 0.0)).normalized(), 30.0, 3.0 * force, WAVE_FORCE * 4.4 * force)
-		_puff(from, out, WAVE_FORCE * force, SPRAY_COLOR)
+		sheet.color = Color(SPRAY_COLOR, 0.95)
+		# (Its x along his way: the line the water rises from.)
+		sheet.rotation = Vector3(0.0, atan2(-dir.z, dir.x), 0.0)
+		_fire(sheet, from, (Vector3.UP + side * (way * WAVE_LEAN)).normalized(), 5.0, WAVE_RISE.x * force, WAVE_RISE.y * force)
 	_ring(at, 0.4, 2.6, 0.5, Color(SPRAY_COLOR, 0.6), 0.0)
 
 
