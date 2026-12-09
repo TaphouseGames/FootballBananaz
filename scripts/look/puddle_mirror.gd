@@ -16,6 +16,10 @@ const CROWD_LAYER: int = 2
 ## Names and other lettering that hangs in the air goes on this one, likewise.
 const LABEL_LAYER: int = 4
 
+## Off: nothing is mirrored whatever the weather (tests/stadium_perf.gd
+## measures what the mirror costs with it).
+static var enabled: bool = true
+
 ## Drawing now.
 var active: bool = false
 var view: SubViewport
@@ -51,7 +55,7 @@ static func mirrored(seen: Transform3D) -> Transform3D:
 func _process(_delta: float) -> void:
 	if _game == null or _game.conditions == null or _game.field == null or _game.camera_rig == null:
 		return
-	var wanted: bool = _game.conditions.puddles > FROM and Settings.quality != Settings.Quality.LOW
+	var wanted: bool = enabled and _game.conditions.puddles > FROM and Settings.quality != Settings.Quality.LOW
 	if wanted != active:
 		active = wanted
 		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED

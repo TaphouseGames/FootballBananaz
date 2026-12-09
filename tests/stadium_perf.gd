@@ -4,7 +4,7 @@ extends SceneTree
 ## the stadium on and off. Needs a window (no --headless), since headless does
 ## not render. V-sync is switched off for the run.
 ##
-## Run:  godot --path . --resolution 1280x720 --script res://tests/stadium_perf.gd -- [stadium=on|off|both] [seconds=3] [stop=jumbotron] [size=1280x720] [quality=low|medium|high] [night] [weather=rain|hail|snow] [off=ssao,glow,grade,blend,soft]
+## Run:  godot --path . --resolution 1280x720 --script res://tests/stadium_perf.gd -- [stadium=on|off|both] [seconds=3] [stop=jumbotron] [size=1280x720] [quality=low|medium|high] [night] [weather=rain|hail|snow] [off=ssao,glow,grade,blend,soft,mirror]
 ## off= switches passes of the Environment off, to see what each costs.
 ## A debug run opens full screen whatever --resolution says: size= makes it a
 ## window of that size.
@@ -84,6 +84,7 @@ func _open() -> void:
 		Game.start_conditions.set_weather(_weather as Conditions.Kind, 1.0, 60.0)
 	root.add_child(_game)
 	var environment: Environment = (_game.get_node(^"WorldEnvironment") as WorldEnvironment).environment
+	PuddleMirror.enabled = not _off.has("mirror")
 	if _off.has("ssao"):
 		environment.ssao_enabled = false
 	if _off.has("glow"):
