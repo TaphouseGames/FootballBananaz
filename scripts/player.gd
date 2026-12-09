@@ -661,6 +661,8 @@ func set_controlled(value: bool) -> void:
 ## a player nearer the camera who overlaps it is drawn over it.
 func _make_name_tag() -> Label3D:
 	var tag: Label3D = Label3D.new()
+	# (Not in the puddles' mirror: a name upside down in the water.)
+	tag.layers = PuddleMirror.LABEL_LAYER
 	tag.text = PlayerLook.last_name(ratings.display_name)
 	tag.position = control_ring.position
 	tag.pixel_size = NAME_TAG_PIXEL
@@ -740,6 +742,8 @@ func _make_dance_prompt() -> void:
 
 func _dance_label(text: String, font_size: int, outline: int, spot: Vector2) -> Label3D:
 	var label: Label3D = Label3D.new()
+	# (Not in the puddles' mirror: a name upside down in the water.)
+	label.layers = PuddleMirror.LABEL_LAYER
 	label.text = text
 	label.pixel_size = DANCE_PROMPT_PIXEL
 	label.offset = spot

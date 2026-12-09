@@ -28,6 +28,8 @@ var _letter: Label3D
 
 func _init() -> void:
 	_disc = Sprite3D.new()
+	# (Not in the puddles' mirror.)
+	_disc.layers = PuddleMirror.LABEL_LAYER
 	_disc.texture = ButtonBadge.disc_texture()
 	_disc.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_disc.no_depth_test = true
@@ -35,6 +37,7 @@ func _init() -> void:
 	_disc.render_priority = DISC_PRIORITY
 	add_child(_disc)
 	_letter = Label3D.new()
+	_letter.layers = PuddleMirror.LABEL_LAYER
 	_letter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_letter.no_depth_test = true
 	_letter.render_priority = DISC_PRIORITY + 2
