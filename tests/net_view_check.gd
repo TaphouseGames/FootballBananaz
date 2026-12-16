@@ -220,6 +220,10 @@ func _judge(seconds: float) -> void:
 	for part: int in NetEvents.Part.values():
 		by_part.append("%s %d" % [NetEvents.Part.keys()[part], view.replayed_on.get(part, 0)])
 	print("done once, by part: %s; two states a tick %d times" % [", ".join(by_part), view.caught_up])
+	# Nothing is decided at this end: every cloud here is one the server sent.
+	print("farts shown here: %d (decided here: %d)" % [game.field.fx.fired.get(&"fart", 0), game.farts.total])
+	if game.farts.total > 0:
+		_fail("%d farts were decided at this end" % game.farts.total)
 	for part: int in [NetEvents.Part.PLAYER, NetEvents.Part.AUDIO, NetEvents.Part.HUD, NetEvents.Part.RUMBLE, NetEvents.Part.FIELD]:
 		if view.replayed_on.get(part, 0) <= 0:
 			_failures.append("nothing was done here on %s" % NetEvents.Part.keys()[part])

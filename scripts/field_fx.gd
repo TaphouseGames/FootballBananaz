@@ -41,6 +41,14 @@ const WAVE_RISE: Vector2 = Vector2(4.0, 10.5)
 ## the mouth (yards a second), and how many can be in the air at once.
 const BREATH_COLOR: Color = Color(0.9, 0.94, 1.0, 1.0)
 const BREATH_SPEED: Vector2 = Vector2(0.7, 1.6)
+## Breaking wind (fart()): the sickly green of it, the yellower green some of
+## them lean to, and how many puffs and hazes there are to go round.
+const FART_GREEN: Color = Color(0.42, 1.0, 0.08, 1.0)
+const FART_YELLOW: Color = Color(0.72, 0.95, 0.1, 1.0)
+const FART_PUFF_POOL: int = 30
+const FART_HAZE_POOL: int = 8
+## Seconds between the puffs of one that keeps coming.
+const FART_EVERY: float = 0.09
 const BREATH_POOL: int = 14
 const SPRAY_COLOR: Color = Color(0.72, 0.8, 0.86)
 const BLOOD_COLOR: Color = Color(0.42, 0.015, 0.02, 0.93)
@@ -195,6 +203,12 @@ var _next_impact: int = 0
 var _puffs: Array[CPUParticles3D] = []
 var _waves: Array[CPUParticles3D] = []
 var _breaths: Array[CPUParticles3D] = []
+var _fart_puffs: Array[CPUParticles3D] = []
+var _fart_hazes: Array[CPUParticles3D] = []
+## The ones still coming (a long one, a stutter): what _run_farts needs of each.
+var _fart_runs: Array[Dictionary] = []
+## What the last fart() made of its seed, for the tests.
+var last_fart: Dictionary = {}
 var _wave_turn: int = 0
 var _wisps: Array[CPUParticles3D] = []
 var _clouds: Array[CPUParticles3D] = []
@@ -311,6 +325,7 @@ func settle() -> void:
 		ring.visible = false
 	_shells.clear()
 	_flights.clear()
+	_fart_runs.clear()
 	_flash_age = -1.0
 	if _flash != null:
 		_flash.visible = false
@@ -342,7 +357,7 @@ func dust_showing() -> int:
 
 
 func _bursts() -> Array[CPUParticles3D]:
-	return _dust + _star_bursts + _puffs + _waves + _breaths + _wisps + _clouds + _bits + _streaks + _pops + _hit_sparks + _comets + _fireworks + _rays + _glitter + _flashes + _smokes
+	return _dust + _star_bursts + _puffs + _waves + _breaths + _wisps + _clouds + _bits + _streaks + _pops + _hit_sparks + _comets + _fireworks + _rays + _glitter + _flashes + _smokes + _fart_puffs + _fart_hazes
 
 
 ## How many cleat prints, scuffs and splats have been left so far (each stops
@@ -755,6 +770,174 @@ func breath(pos: Vector3, dir: Vector3) -> void:
 	_fire(puff, pos + ahead * 0.22 + Vector3(0.0, -0.08, 0.0), (ahead + Vector3(0.0, 0.2, 0.0)).normalized(), 16.0, BREATH_SPEED.x, BREATH_SPEED.y)
 
 
+## `player` breaks wind: a sickly green cloud from the seat of the pants with
+## the team's colour through it. `kind` is one of Farts.KINDS and sets the
+## shape (a wisp, a puff, a jet that keeps coming, a heavy blob, a row of
+## pops, a slow haze), `size` (about 0.3 to 2) how much of it there is, and
+## everything else about this one comes out of `roll`, so it looks the same on
+## every machine.
+func fart(player: Player, kind: StringName, size: float, roll: int) -> void:
+	if NetEvents.recording:
+		NetEvents.tell(NetEvents.Part.FX, &"fart", [player, kind, size, roll])
+	if player == null or tuning == null or not tuning.farts_enabled or Game.net_mode == Game.NetMode.SERVER:
+		return
+	_count(&"fart")
+	_count(StringName("fart_%s" % kind))
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = roll
+	var tints: Array[Color] = fart_tints(player.team.team_color if player.team != null else Color.WHITE, rng.randf())
+	var look: Dictionary = {
+		"player": player, "kind": kind, "size": size, "green": tints[0], "team": tints[1],
+		# How far it fans out, how hard it comes, how long it hangs, and how
+		# far up of straight back it goes: no two alike.
+		"spread": rng.randf_range(0.75, 1.35), "speed": rng.randf_range(0.8, 1.3),
+		"life": rng.randf_range(0.85, 1.25), "tilt": rng.randf_range(0.15, 0.75),
+		"swerve": rng.randf_range(-0.35, 0.35), "share": rng.randf_range(0.38, 0.48),
+		"left": 0.0, "wait": 0.0, "every": FART_EVERY, "puffs": 0,
+	}
+	match kind:
+		&"squeak":
+			_fart_puff(look, 7, 16.0, Vector2(1.6, 3.0), 0.6, 0.8)
+		&"rip":
+			look["left"] = rng.randf_range(0.9, 1.6)
+		&"stutter":
+			look["every"] = rng.randf_range(0.13, 0.2)
+			look["left"] = look["every"] * (float(rng.randi_range(3, 5)) - 0.5)
+		&"wet":
+			look["green"] = (look["green"] as Color).darkened(0.22)
+			look["tilt"] = -0.25
+			_fart_puff(look, 18, 62.0, Vector2(0.8, 2.4), 0.95, 1.5, -0.9)
+			_fart_haze(look, 0.6, 2.2)
+		&"silent":
+			_fart_puff(look, 9, 80.0, Vector2(0.3, 0.9), 0.9, 2.8, 0.35)
+			_fart_haze(look, 1.0, rng.randf_range(4.0, 5.0))
+		_:
+			_fart_puff(look, 16, 30.0, Vector2(2.0, 4.2), 0.85, 1.25)
+	# What rises off any of them but the smallest: a few slow wisps of stink.
+	if size >= 0.7 and float(look["left"]) <= 0.0:
+		_fart_wisps(look)
+	if float(look["left"]) > 0.0:
+		_fart_runs.append(look)
+	elif size >= 1.25 and kind != &"wet" and kind != &"silent":
+		_fart_haze(look, 0.55, 2.4)
+	last_fart = look.duplicate()
+	last_fart.erase("player")
+
+
+## The green and the team's colour for one cloud; `lean` (0 to 1) is how far
+## toward yellow this one's green is. A team whose colour is near that green
+## has it lightened and the green made murkier, so the two can be told apart.
+static func fart_tints(team_color: Color, lean: float) -> Array[Color]:
+	var team: Color = team_color
+	var apart: float = absf(team.h - FART_GREEN.h)
+	apart = minf(apart, 1.0 - apart)
+	# Next to a yellow team it stays green.
+	var green: Color = FART_GREEN.lerp(FART_YELLOW, lean * 0.6 * clampf((apart - 0.1) / 0.1, 0.0, 1.0))
+	if apart < 0.07 and team.s > 0.3:
+		team = team.lightened(0.55)
+		green = green.darkened(0.1)
+	return [green, team]
+
+
+## Where `player`'s cloud comes from and the way it goes: out behind and a
+## little up, or straight up from somebody lying on the turf.
+func _fart_from(look: Dictionary) -> Array[Vector3]:
+	var player: Player = look["player"]
+	var back: Vector3 = -_flat(player.facing)
+	if player.is_down() or back == Vector3.ZERO:
+		return [player.seat_position() + Vector3(0.0, 0.12, 0.0), Vector3.UP]
+	var side: Vector3 = Vector3(-back.z, 0.0, back.x)
+	var dir: Vector3 = (back + side * float(look["swerve"]) + Vector3(0.0, float(look["tilt"]), 0.0)).normalized()
+	return [player.seat_position() + back * 0.2, dir]
+
+
+## One push of it: `amount` puffs within `spread` degrees at `speed` (slowest
+## to fastest), each `scale` across for a `size` of 1 and gone in `life`
+## seconds; `lift` is how they rise (or, below zero, sink). The green ones,
+## and with them the team's share in its colour.
+func _fart_puff(look: Dictionary, amount: int, spread: float, speed: Vector2, scale: float, life: float, lift: float = 0.6) -> void:
+	var from: Array[Vector3] = _fart_from(look)
+	var size: float = look["size"]
+	if Settings.quality == Settings.Quality.LOW:
+		amount = maxi(amount / 2, 2)
+	var team_amount: int = maxi(roundi(float(amount) * float(look["share"])), 2)
+	# The team's go a little their own way, so they show as blobs of their own.
+	var looks: Array = [[look["green"], amount - team_amount + 1, 1.0, 1.0], [look["team"], team_amount, 0.85, 1.25]]
+	for one: Array in looks:
+		var puff: CPUParticles3D = _take(_fart_puffs, FART_PUFF_POOL, _make_fart_puff)
+		puff.amount = maxi(int(one[1]), 1)
+		puff.lifetime = life * float(look["life"])
+		puff.color = one[0]
+		puff.gravity = Vector3(0.0, lift, 0.0)
+		puff.scale_amount_min = scale * size * 0.6 * float(one[2])
+		puff.scale_amount_max = scale * size * 1.15 * float(one[2])
+		_fire(puff, from[0], from[1], spread * float(look["spread"]) * float(one[3]), speed.x * float(look["speed"]), speed.y * float(look["speed"]) * lerpf(0.8, 1.2, clampf(size - 0.5, 0.0, 1.0)))
+	look["puffs"] = int(look["puffs"]) + 1
+
+
+## What hangs about afterwards: a few big soft blobs of both colours that
+## swell, drift up and thin out over `life` seconds.
+func _fart_haze(look: Dictionary, scale: float, life: float) -> void:
+	var from: Array[Vector3] = _fart_from(look)
+	var size: float = look["size"]
+	var tints: Array[Color] = [look["green"], (look["team"] as Color).lerp(look["green"], 0.25)]
+	for tint: Color in tints:
+		var haze: CPUParticles3D = _take(_fart_hazes, FART_HAZE_POOL, _make_fart_haze)
+		haze.lifetime = life
+		haze.color = tint
+		haze.scale_amount_min = scale * size * 0.7
+		haze.scale_amount_max = scale * size * 1.1
+		_fire(haze, from[0] + from[1] * 0.3, from[1], 70.0, 0.2, 0.7)
+
+
+func _fart_wisps(look: Dictionary) -> void:
+	var from: Array[Vector3] = _fart_from(look)
+	var wisp: CPUParticles3D = _take(_fart_puffs, FART_PUFF_POOL, _make_fart_puff)
+	wisp.amount = 3
+	wisp.lifetime = 1.9
+	wisp.color = (look["green"] as Color).lightened(0.15)
+	wisp.gravity = Vector3(0.0, 0.5, 0.0)
+	wisp.scale_amount_min = 0.25 * float(look["size"])
+	wisp.scale_amount_max = 0.4 * float(look["size"])
+	_fire(wisp, from[0] + Vector3(0.0, 0.2, 0.0), Vector3.UP, 28.0, 0.6, 1.4)
+
+
+## The ones that keep coming: a long one is a jet of small fast puffs from
+## wherever its owner has got to by now (a trail, if they are running), with a
+## ring in the team's colour off the biggest; a stutter is a pop at a time.
+func _run_farts(delta: float) -> void:
+	var at: int = 0
+	while at < _fart_runs.size():
+		var look: Dictionary = _fart_runs[at]
+		var player: Player = look["player"]
+		if not is_instance_valid(player) or not player.visible:
+			_fart_runs.remove_at(at)
+			continue
+		look["left"] = float(look["left"]) - delta
+		look["wait"] = float(look["wait"]) - delta
+		if float(look["wait"]) <= 0.0:
+			look["wait"] = float(look["wait"]) + float(look["every"])
+			if look["kind"] == &"stutter":
+				_fart_puff(look, 8, 34.0, Vector2(1.8, 3.6), 0.7, 1.0)
+			else:
+				_fart_puff(look, 5, 13.0, Vector2(4.0, 7.0), 0.6, 1.0)
+		if float(look["left"]) <= 0.0:
+			_fart_runs.remove_at(at)
+			_fart_wisps(look)
+			if look["kind"] == &"rip":
+				_fart_haze(look, 0.6, 2.8)
+				if float(look["size"]) >= 1.3:
+					var where: Vector3 = _fart_from(look)[0]
+					_ring(where, 0.4, 2.4 * float(look["size"]), 0.45, Color((look["team"] as Color).lightened(0.3), 0.75), 0.0)
+			continue
+		at += 1
+
+
+## How many farts are still coming out.
+func farts_running() -> int:
+	return _fart_runs.size()
+
+
 func _count(kind: StringName) -> void:
 	fired[kind] = fired.get(kind, 0) + 1
 
@@ -1044,6 +1227,62 @@ func _make_breath() -> CPUParticles3D:
 	breath.scale_amount_min = 0.55
 	breath.scale_amount_max = 1.0
 	return breath
+
+
+## A puff of a fart: soft and round as dust is, but it comes in bright and
+## goes murky as it thins, and hangs where dust would fall.
+func _make_fart_puff() -> CPUParticles3D:
+	var ball: QuadMesh = QuadMesh.new()
+	ball.size = Vector2(1.0, 1.0)
+	# A cartoon ball of gas: full in the middle, a darker rim, a soft edge.
+	var fill: Gradient = Gradient.new()
+	fill.offsets = PackedFloat32Array([0.0, 0.45, 0.78, 1.0])
+	fill.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.95), Color(0.62, 0.66, 0.5, 0.8), Color(0.5, 0.55, 0.4, 0.0)])
+	var disc: GradientTexture2D = GradientTexture2D.new()
+	disc.gradient = fill
+	disc.fill = GradientTexture2D.FILL_RADIAL
+	disc.fill_from = Vector2(0.5, 0.5)
+	disc.fill_to = Vector2(1.0, 0.5)
+	disc.width = 64
+	disc.height = 64
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.albedo_texture = disc
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	# In at once, bright; murky as it thins.
+	var sour: Gradient = Gradient.new()
+	sour.offsets = PackedFloat32Array([0.0, 0.08, 0.6, 1.0])
+	sour.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.0), Color(1.0, 1.0, 1.0, 0.95), Color(0.8, 0.84, 0.62, 0.7), Color(0.55, 0.62, 0.38, 0.0)])
+	var swell: Curve = Curve.new()
+	swell.add_point(Vector2(0.0, 0.3))
+	swell.add_point(Vector2(0.25, 0.85))
+	swell.add_point(Vector2(1.0, 1.35))
+	var puff: CPUParticles3D = _make_burst(ball, material, 12, 1.0)
+	puff.explosiveness = 0.8
+	puff.damping_min = 1.2
+	puff.damping_max = 2.4
+	puff.scale_amount_curve = swell
+	puff.color_ramp = sour
+	return puff
+
+
+## The haze a big one leaves: the fireworks' smoke, smaller and nearer the turf.
+func _make_fart_haze() -> CPUParticles3D:
+	var haze: CPUParticles3D = _make_smoke()
+	var blob: QuadMesh = QuadMesh.new()
+	blob.size = Vector2(2.4, 2.4)
+	haze.mesh = blob
+	haze.amount = 5
+	haze.gravity = Vector3(0.0, 0.22, 0.0)
+	var thin: Gradient = Gradient.new()
+	thin.offsets = PackedFloat32Array([0.0, 0.12, 0.6, 1.0])
+	thin.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.0), Color(1.0, 1.0, 1.0, 0.62), Color(0.8, 0.84, 0.62, 0.36), Color(0.6, 0.66, 0.4, 0.0)])
+	haze.color_ramp = thin
+	return haze
 
 
 func _make_wisp() -> CPUParticles3D:
@@ -1536,6 +1775,7 @@ func _watch(i: int, player: Player, was: int, moved: float) -> void:
 
 func _process(delta: float) -> void:
 	_run_rings(delta)
+	_run_farts(delta)
 	_run_celebration(delta)
 	var count: int = _drop_pos.size()
 	if count == 0:

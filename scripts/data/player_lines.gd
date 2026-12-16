@@ -36,6 +36,13 @@ static func taunts_of(player: Player) -> Array:
 	return entry.get("taunts", [])
 
 
+## How often `player` says something about a fart of their own (0 never, 1
+## always): by character, and somebody made in the team editor as often as not.
+static func fart_says(player: Player) -> float:
+	var entry: Dictionary = players().get(id_of(player), {})
+	return float(entry.get("fart_says", 0.6))
+
+
 ## The words of line `line` (`tackle_1`) of player `id` in `language`, in
 ## English where it has not been translated, "" if there is no such line.
 static func text(id: String, line: String, language: String = "en") -> String:

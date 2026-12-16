@@ -159,6 +159,9 @@ const REMARK_DROP_WEATHER: float = 0.5
 const QUIP_DROP_WEATHER: float = 0.8
 const SLIP_LEVEL: float = 0.6
 const SLIP_OTHERS: float = 0.3
+## A fart by a player nobody is watching, against one by the person's own
+## player or the carrier: still plainly heard, that being the joke.
+const FART_OTHERS: float = 0.7
 const SLIP_NEAR: float = 4.5
 const SLIP_WORD_CARRIER: float = 0.75
 const SLIP_WORD_TACKLER: float = 0.55
@@ -1506,6 +1509,15 @@ func slipped(player: Player) -> void:
 	if player.has_ball:
 		remark(&"announcer_slip", 0.5)
 		quip(&"color_slip", 0.5)
+
+
+## `player` has broken wind: the sound of that `kind` of one (Farts.KINDS),
+## louder and lower the bigger it is (`size`, about 0.3 to 2), and quieter
+## from the players nobody is watching.
+func fart(player: Player, kind: StringName, size: float) -> void:
+	var big: float = clampf((size - 0.35) / 1.4, 0.0, 1.0)
+	var near: bool = player.human != null or player.has_ball
+	play(StringName("fart_%s" % kind), tuning.fart_volume * lerpf(0.75, 1.15, big) * (1.0 if near else FART_OTHERS), lerpf(1.22, 0.84, big))
 
 
 func slip_volume(player: Player) -> float:

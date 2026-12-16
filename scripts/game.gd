@@ -121,6 +121,8 @@ var season_round: int = -1
 
 ## Shakes the gamepad of each person playing.
 var rumble: Rumble = Rumble.new()
+## Who breaks wind and when (Farts).
+var farts: Farts = Farts.new()
 ## The people playing, player one first: one against the CPU, two against each
 ## other, nobody in autoplay. `human` is the first of them (and there with no
 ## team when nobody plays).
@@ -210,6 +212,8 @@ func _ready() -> void:
 	play_controller.setup(self)
 	add_child(rumble)
 	rumble.setup(self)
+	add_child(farts)
+	farts.setup(self)
 	hud.setup(self)
 	audio.setup(self)
 	var hole_debug: HoleDebug = HoleDebug.new()

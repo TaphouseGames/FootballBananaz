@@ -41,6 +41,8 @@ one more line for that moment.
 | `taunt` | the taunter | `do_taunt`, always, over anybody else | 1 |
 | `oof` | whoever is knocked down while saying something | `Player.knock_down` -> `AudioDirector.knocked`: the line is cut off by it | always |
 | `chatter` | anybody on their feet | once a play, 0.9 s after the whistle (`_chatter`) | `Tuning.chatter_chance` |
+| `fart` | whoever broke wind | 0.6 s after it (`Farts`, see "Farts" below) | the player's own `fart_says` |
+| `whiff` | whoever stands nearest, within `Tuning.fart_reach` | after one its owner kept quiet about, a big one or a silent one | 0.35, 0.6, 0.85 |
 | `cadence`, `hut`, `call`, `silly`, `motion` | the quarterback | lining up, the snap, the (B) shout, in place of either now and then, sending a man in motion | as before |
 
 A player with no line for a moment says one for a near moment
@@ -96,6 +98,40 @@ gestures (arms only, over whatever the legs are doing). To add one: a name in
 `TAUNTS`, a branch in `_taunt()`, and look at it with `tests/taunt_gallery.gd`
 on a thin and a fat player (`player=4`, `player=1`): the arms are kept out of
 a big belly, which moves them.
+
+## Farts
+
+Now and then somebody on the field breaks wind (`scripts/farts.gd`, reached
+as `game.farts`; the "Farts" group of `Tuning`): lined up, running, on the
+turf, in the middle of a taunt or a dance. It is comedy only. Nothing about
+the play changes, it costs no stamina and there is no button for it.
+
+- **When.** One timer for the whole field (`fart_gap`, 14 to 38 seconds,
+  quicker before the snap by `fart_presnap_hurry`) picks somebody in the
+  picture, a big body likelier. Four moments have a chance of their own
+  (`Farts.maybe`): taking a big hit, being pancaked, the `bow` and `flex`
+  taunts, and the scorer's dance. None during play select, halftime or after
+  the final whistle. The mascot does it too.
+- **Kinds** (`Farts.KINDS`): `squeak`, `toot`, `rip` (long; a trail behind
+  somebody running), `wet`, `stutter` and `silent` (a hiss, the biggest
+  cloud, and the neighbour's complaint after a pause). A big body leans to
+  the heavy ones. The sounds are `assets/audio/fart_<kind>_<n>.ogg`, lower
+  and louder the bigger it is (`AudioDirector.fart`).
+- **The cloud** (`FieldFx.fart`): sickly green with the team's colour through
+  it, from the seat of the pants (`Player.seat_position`); everything else
+  about one cloud comes from one number, so it is the same on every machine
+  in an online match, where the server alone decides (`NetEvents`). A team
+  whose colour is near that green has it lightened (`FieldFx.fart_tints`).
+- **Words.** Whoever did it says one of their `fart` lines, `fart_says` of
+  the time (a number per player in the table: 1 for somebody who always
+  apologises, 0.3 for somebody who says nothing about anything), scaled by
+  `Tuning.fart_line_chance`. If they keep quiet, or it was a big or a silent
+  one, whoever stands nearest may say their `whiff` line. The mascot says
+  nothing. The booth: see "Farts" in `docs/booth.md`.
+- **Felt** by the person whose player it was: rumble preset `fart`.
+- **Checks:** `tests/fart_check.gd` (headless, seconds);
+  `tests/fart_gallery.gd -- out=<folder> [home=<team>] [away=<team>] [only=<text>]`
+  (window) saves a picture of every kind at three sizes for both teams.
 
 ## Writing lines
 

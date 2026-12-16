@@ -449,6 +449,30 @@ it harder to hold gets `color_fumble_wet` in place of `color_fumble`
 | color_thunder_2 | T | The sky is ANGRY, Jim! |
 | color_thunder_3 | T | I'm not scared! YOU'RE scared! |
 
+## Farts
+
+Players break wind now and then (`scripts/farts.gd`; see "Farts" in
+`docs/player_lines.md`). Tony or Jim has a word about a big one with the ball
+dead or before the snap, or any by the ball carrier: `Tuning.fart_booth_chance`
+of the time for Tony, a little less for Jim, and never both.
+
+| File | Who | Text |
+|---|---|---|
+| announcer_fart_1 | J | And a little something extra from the backfield! |
+| announcer_fart_2 | J | Wind out of the south there! |
+| announcer_fart_3 | J | No flag on that! There really should be! |
+| color_fart_1 | T | OH! That one had STRUCTURE, Jim! |
+| color_fart_2 | T | I FELT that up HERE! In the BOOTH! |
+| color_fart_3 | T | That cloud is GREEN! Clouds shouldn't be GREEN! |
+| color_fart_4 | T | Somebody had the stadium CHILI! |
+| color_fart_5 | T | Best thing I've heard all DAY! |
+| chat_fart_t1 | T | Jim, was that YOU?! |
+| | J | That was on the field, Tony! |
+| | T | Then why is it up HERE?! |
+| chat_fart_j1 | J | Is that a penalty, Tony? |
+| | T | Illegal use of the BEANS! |
+| | J | I'll allow it! |
+
 ## Rules
 
 - The game has no punts and no kicks. Nothing either of them says may imply

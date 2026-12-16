@@ -1,13 +1,13 @@
 """Listens to the players' recorded lines and says which do not match the script.
 
-    uv run --no-project --with faster-whisper --with soundfile --with numpy python tools/check_lines.py [language] [only=<player id>]
+    uv run --no-project --with faster-whisper --with soundfile --with numpy python tools/check_lines.py [language] [only=<player id>] [moments=<moment>,<moment>]
 
 Each recording under assets/audio/players/<language> is transcribed (Whisper
 `small`, on the CPU, about 3 s a clip) and set against its words in
 resources/player_lines.json. A line is listed when under half of its words
 were heard. Shouted one-word lines and made-up words ("Opa!", "Harrumph!")
 are often misheard, so a listed line is one to listen to, not one that is
-wrong. Nobody's ear replaces this: it only finds takes that went badly astray.
+wrong. `moments=fart,whiff` checks only the lines for those moments. Nobody's ear replaces this: it only finds takes that went badly astray.
 """
 import json
 import os
@@ -39,9 +39,12 @@ def main():
     sys.stdout.reconfigure(errors="replace")
     language = "en"
     only = ""
+    moments = []
     for arg in sys.argv[1:]:
         if arg.startswith("only="):
             only = arg[5:]
+        elif arg.startswith("moments="):
+            moments = [moment for moment in arg[8:].split(",") if moment]
         else:
             language = arg
     players = json.load(open(os.path.join(ROOT, "resources", "player_lines.json"), encoding="utf-8"))["players"]
@@ -55,6 +58,8 @@ def main():
         for name in sorted(os.listdir(os.path.join(folder, player))):
             line, ext = os.path.splitext(name)
             if ext != ".ogg" or line not in players[player]["lines"]:
+                continue
+            if moments and line.rsplit("_", 1)[0] not in moments:
                 continue
             want = players[player]["lines"][line].get(language, "")
             segments, _info = model.transcribe(load(os.path.join(folder, player, name)), language=language, beam_size=5)

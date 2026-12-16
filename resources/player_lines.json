@@ -1,10 +1,11 @@
 {
-  "_about": "What each player says, and in whose voice. The only place a line's words live. `voice`: the ElevenLabs voice (`id`, `name`), the `accent` it should have and the `delivery` tags put in front of every line when it is recorded. A moment listed in `moment_delivery` is recorded with those tags in place of the player's own. `taunts`: the gestures that are this player's (PlayerAnimator). `lines`: by line id, `<moment>_<n>`; the moment is the id without its number. Each line has its words by language (`en`), and a `note` for the translator where it leans on wordplay. The recording of a line is assets/audio/players/<language>/<player id>/<line id>.ogg. Moments: tackle (made one), big (big hit, sack, pancake, ran somebody over), beat (broke a tackle, made a man miss, hurdled), got_it (catch, recovery), takeaway (interception, forced fumble), throw (completed a pass), cheer (own touchdown: screamed, every time), score (a try that is good, and for whoever has no cheer), ouch (flattened, sacked, dropped it, fumbled), taunt (with the gesture), chatter (standing about after a play), oof (knocked down in the middle of saying something: it cuts the line off); quarterbacks also have cadence (lining up), hut (the snap: \"Hike!\", which cuts off whatever the quarterback was saying), call (the (B) shout), silly (now and then in place of a cadence or shout), motion (sending a man in motion). See docs/player_lines.md.",
+  "_about": "What each player says, and in whose voice. The only place a line's words live. `voice`: the ElevenLabs voice (`id`, `name`), the `accent` it should have and the `delivery` tags put in front of every line when it is recorded. A moment listed in `moment_delivery` is recorded with those tags in place of the player's own. `taunts`: the gestures that are this player's (PlayerAnimator). `lines`: by line id, `<moment>_<n>`; the moment is the id without its number. Each line has its words by language (`en`), and a `note` for the translator where it leans on wordplay. The recording of a line is assets/audio/players/<language>/<player id>/<line id>.ogg. Moments: tackle (made one), big (big hit, sack, pancake, ran somebody over), beat (broke a tackle, made a man miss, hurdled), got_it (catch, recovery), takeaway (interception, forced fumble), throw (completed a pass), cheer (own touchdown: screamed, every time), score (a try that is good, and for whoever has no cheer), ouch (flattened, sacked, dropped it, fumbled), taunt (with the gesture), chatter (standing about after a play), oof (knocked down in the middle of saying something: it cuts the line off), fart (broke wind and says so), whiff (somebody near them did). `fart_says`: how often this player says anything about a fart of their own (0 never, 1 always); quarterbacks also have cadence (lining up), hut (the snap: \"Hike!\", which cuts off whatever the quarterback was saying), call (the (B) shout), silly (now and then in place of a cadence or shout), motion (sending a man in motion). See docs/player_lines.md.",
   "moment_delivery": {"cheer": "[screaming] [ecstatic]", "oof": "[shouting]", "hut": "[shouting]"},
   "players": {
     "handlebar_jones": {
       "voice": {"id": "dHd5gvgSOzSfduK4CvEg", "name": "Ed - Late Night Announcer", "accent": "American", "delivery": "[shouting] [theatrical]"},
       "taunts": ["bow"],
+      "fart_says": 0.8,
       "lines": {
         "cadence_1": {"en": "Places, everyone! Places!"},
         "cadence_2": {"en": "Quiet on the set!"},
@@ -37,12 +38,16 @@
         "chatter_2": {"en": "It takes an hour to look this good."},
         "chatter_3": {"en": "Has anyone seen my comb? ...Oh. Right.", "note": "He is bald."},
         "oof_1": {"en": "Oof! The indignity!"},
-        "cheer_1": {"en": "TOUCHDOWN! Roll the credits! I'M the star!"}
+        "cheer_1": {"en": "TOUCHDOWN! Roll the credits! I'M the star!"},
+        "fart_1": {"en": "And THAT is how you make an entrance!"},
+        "fart_2": {"en": "Hold your applause! And your nose!"},
+        "whiff_1": {"en": "Who is upstaging me?!"}
       }
     },
     "sourpuss_malone": {
       "voice": {"id": "LysucvtFmzi1NVAE0rKp", "name": "Marshal - Grumpy Sourpuss", "accent": "American", "delivery": "[grumbling] [annoyed]"},
       "taunts": ["wave_off"],
+      "fart_says": 0.5,
       "lines": {
         "tackle_1": {"en": "There. Happy now?"},
         "tackle_2": {"en": "Stay down. My knees hurt."},
@@ -58,12 +63,16 @@
         "chatter_3": {"en": "In my day the ball was a rock."},
         "oof_1": {"en": "Oof! Typical!"},
         "cheer_1": {"en": "TOUCHDOWN! Fine! I'm happy! HAPPY!"},
-        "cheer_2": {"en": "WOOO! Don't look at me! WOOO!"}
+        "cheer_2": {"en": "WOOO! Don't look at me! WOOO!"},
+        "fart_1": {"en": "Yeah. That was me. So what."},
+        "fart_2": {"en": "Best thing I've done all day."},
+        "whiff_1": {"en": "Great. Now the AIR is bad too."}
       }
     },
     "tiny_bunch": {
       "voice": {"id": "RsWhJadjwfxA0DsrtYJe", "name": "Joe - Deep Voice Evil Villain Final Boss", "accent": "American", "delivery": "[shouting across a football field] [warm]"},
       "taunts": ["flex"],
+      "fart_says": 0.6,
       "lines": {
         "tackle_1": {"en": "Tiny got you."},
         "tackle_2": {"en": "Down you go, little buddy."},
@@ -79,12 +88,16 @@
         "chatter_3": {"en": "Did we win yet?"},
         "oof_1": {"en": "Oof. Tiny down."},
         "cheer_1": {"en": "TINY SCORED! TINY SCORED!"},
-        "cheer_2": {"en": "TOUCHDOWN! Somebody hug me!"}
+        "cheer_2": {"en": "TOUCHDOWN! Somebody hug me!"},
+        "fart_1": {"en": "Oh. Tiny did a not-tiny one."},
+        "fart_2": {"en": "Sorry, everybody. It was sleeping in there."},
+        "whiff_1": {"en": "Somebody is sad inside."}
       }
     },
     "overripe_tanaka": {
       "voice": {"id": "Av4Fi2idMFuA8kTbVZgv", "name": "Russel - Old Man Hoarse Voice", "accent": "American", "delivery": "[gruff] [dry]"},
       "taunts": ["finger_wag"],
+      "fart_says": 0.35,
       "lines": {
         "tackle_1": {"en": "Seen it."},
         "tackle_2": {"en": "Too slow, kid."},
@@ -100,12 +113,16 @@
         "chatter_3": {"en": "I have shoes older than you."},
         "oof_1": {"en": "Oof! Kids!"},
         "cheer_1": {"en": "HA! STILL GOT IT! TOUCHDOWN!"},
-        "cheer_2": {"en": "YEEEAH! Tell the kids!"}
+        "cheer_2": {"en": "YEEEAH! Tell the kids!"},
+        "fart_1": {"en": "Overripe. It's in the name."},
+        "fart_2": {"en": "At my age, you take what comes."},
+        "whiff_1": {"en": "I've smelled worse. Not often."}
       }
     },
     "turbo_jenkins": {
       "voice": {"id": "nNXPmxHfg9PtGzFxr9Zd", "name": "VALF - Young & Energetic", "accent": "American", "delivery": "[excited] [fast]"},
       "taunts": ["point_laugh"],
+      "fart_says": 0.85,
       "lines": {
         "got_it_1": {"en": "Mom! MOM! I caught it!"},
         "got_it_2": {"en": "They threw it to ME!"},
@@ -120,12 +137,16 @@
         "chatter_1": {"en": "I have homework after this."},
         "chatter_2": {"en": "Will they put me on a poster?"},
         "oof_1": {"en": "Waah! Whoa!"},
-        "cheer_1": {"en": "TOUCHDOWN! I SCORED! I ACTUALLY SCORED!"}
+        "cheer_1": {"en": "TOUCHDOWN! I SCORED! I ACTUALLY SCORED!"},
+        "fart_1": {"en": "Turbo boost! Did you HEAR that?!"},
+        "fart_2": {"en": "New personal best!"},
+        "whiff_1": {"en": "Ew! EW! Who did that?!"}
       }
     },
     "sticky_fingers": {
       "voice": {"id": "vFLqXa8bgbofGarf6fZh", "name": "Grandma Muffins Oxley", "accent": "American", "delivery": "[cheerful] [calling out]"},
       "taunts": ["finger_wag"],
+      "fart_says": 0.7,
       "lines": {
         "got_it_1": {"en": "Got it, dear."},
         "got_it_2": {"en": "Never dropped a thing in my life."},
@@ -140,12 +161,16 @@
         "chatter_1": {"en": "Has everyone eaten?"},
         "chatter_2": {"en": "Put a sweater on, it's chilly."},
         "oof_1": {"en": "Oof! Goodness!"},
-        "cheer_1": {"en": "TOUCHDOWN, dears! WOOHOO!"}
+        "cheer_1": {"en": "TOUCHDOWN, dears! WOOHOO!"},
+        "fart_1": {"en": "Oh my. Excuse your grandmother."},
+        "fart_2": {"en": "Better out than in, dear."},
+        "whiff_1": {"en": "Somebody needs more fiber."}
       }
     },
     "slippery_rosa": {
       "voice": {"id": "0aLkhNYQFqOzWIqVTl94", "name": "Monica - Sultry Latina Storyteller", "accent": "light Spanish", "delivery": "[playful] [teasing]"},
       "taunts": ["point_laugh"],
+      "fart_says": 0.7,
       "lines": {
         "beat_1": {"en": "Ole!"},
         "beat_2": {"en": "Missed me!"},
@@ -160,12 +185,16 @@
         "chatter_1": {"en": "Catch me if you can. You can't."},
         "chatter_2": {"en": "Did somebody lose their ankles?", "note": "'Breaking ankles': making a defender stumble with a fake."},
         "oof_1": {"en": "Ay! Hey!"},
-        "cheer_1": {"en": "TOUCHDOWN! Nobody touched me! NOBODY!"}
+        "cheer_1": {"en": "TOUCHDOWN! Nobody touched me! NOBODY!"},
+        "fart_1": {"en": "Oops. Slipped out."},
+        "fart_2": {"en": "A little gift. For you."},
+        "whiff_1": {"en": "Wow. And you were PROUD of that?"}
       }
     },
     "clockwork_kim": {
       "voice": {"id": "47ztMLq1EmhhslNSINCu", "name": "Simone - warm & direct", "accent": "American", "delivery": "[brisk] [firm]"},
       "taunts": ["tap_wrist"],
+      "fart_says": 0.6,
       "lines": {
         "got_it_1": {"en": "Caught. Next."},
         "got_it_2": {"en": "As planned."},
@@ -180,12 +209,16 @@
         "chatter_1": {"en": "Focus, people."},
         "chatter_2": {"en": "Who moved the huddle? Put it back."},
         "oof_1": {"en": "Oof! Unscheduled!"},
-        "cheer_1": {"en": "TOUCHDOWN! YES! Right on TIME!"}
+        "cheer_1": {"en": "TOUCHDOWN! YES! Right on TIME!"},
+        "fart_1": {"en": "That one was on the agenda."},
+        "fart_2": {"en": "Moving on. Nobody saw that."},
+        "whiff_1": {"en": "Who authorized that?"}
       }
     },
     "rocket_leota": {
       "voice": {"id": "RxBN8b0BXGtpQOWiJw0Z", "name": "Nick - Deep but emotive", "accent": "American", "delivery": "[shouting] [calling out across a football field]"},
       "taunts": ["yawn"],
+      "fart_says": 0.5,
       "lines": {
         "cadence_1": {"en": "T-minus ten. No rush."},
         "cadence_2": {"en": "Launch pad is clear."},
@@ -218,12 +251,16 @@
         "chatter_2": {"en": "My arm is tired of being this good."},
         "chatter_3": {"en": "Nice breeze today."},
         "oof_1": {"en": "Oof. Okay."},
-        "cheer_1": {"en": "TOUCHDOWN! WE HAVE LIFTOFF!"}
+        "cheer_1": {"en": "TOUCHDOWN! WE HAVE LIFTOFF!"},
+        "fart_1": {"en": "Liftoff."},
+        "fart_2": {"en": "No rush. It took its time."},
+        "whiff_1": {"en": "Hm. Somebody's cooking."}
       }
     },
     "coco_stands_her_ground": {
       "voice": {"id": "sIiRahyxBt2egNH9gWXf", "name": "Leslie - Sassy Cowgirl", "accent": "American", "delivery": "[shouting across a football field] [deadpan]"},
       "taunts": ["arms_crossed"],
+      "fart_says": 0.3,
       "lines": {
         "tackle_1": {"en": "No."},
         "tackle_2": {"en": "Stop."},
@@ -239,12 +276,16 @@
         "chatter_3": {"en": "Wind's changing."},
         "oof_1": {"en": "Oof. No."},
         "cheer_1": {"en": "Touchdown. ...WOO!"},
-        "cheer_2": {"en": "I MOVED! AND I SCORED!"}
+        "cheer_2": {"en": "I MOVED! AND I SCORED!"},
+        "fart_1": {"en": "...That was me."},
+        "fart_2": {"en": "I stand by it."},
+        "whiff_1": {"en": "...No."}
       }
     },
     "pardon_me_patel": {
       "voice": {"id": "K7dgBrqKg5sD1PZ5Nm1d", "name": "Shahid - Indian American Accent", "accent": "soft Indian", "delivery": "[polite] [flustered]"},
       "taunts": ["bow"],
+      "fart_says": 1.0,
       "lines": {
         "tackle_1": {"en": "Pardon me!"},
         "tackle_2": {"en": "So sorry about that!"},
@@ -260,12 +301,16 @@
         "chatter_3": {"en": "I told my wife I'd be home by six."},
         "oof_1": {"en": "Oof! Sorry!"},
         "cheer_1": {"en": "TOUCHDOWN! Sorry! NOT SORRY!"},
-        "cheer_2": {"en": "I scored! Oh my goodness, I SCORED!"}
+        "cheer_2": {"en": "I scored! Oh my goodness, I SCORED!"},
+        "fart_1": {"en": "Pardon me! Oh, PARDON me!"},
+        "fart_2": {"en": "So sorry! That was the lentils!"},
+        "whiff_1": {"en": "Oh! Was that me? Sorry anyway!"}
       }
     },
     "baby_face_tank": {
       "voice": {"id": "JjsQrIrIBD6TZ656NQfi", "name": "DYLO - Dark Anime Hero", "accent": "American", "delivery": "[intense] [growling]"},
       "taunts": ["flex"],
+      "fart_says": 0.6,
       "lines": {
         "tackle_1": {"en": "Personal. That was personal."},
         "tackle_2": {"en": "Every. Single. Snap."},
@@ -281,12 +326,16 @@
         "chatter_3": {"en": "They carded me at the gate again.", "note": "Carded: asked for proof of age."},
         "oof_1": {"en": "Gah! Noted!"},
         "cheer_1": {"en": "TOUCHDOWN! FEAR THE TANK!"},
-        "cheer_2": {"en": "YEAAAH! Who's the baby NOW?!"}
+        "cheer_2": {"en": "YEAAAH! Who's the baby NOW?!"},
+        "fart_1": {"en": "That was a WARNING."},
+        "fart_2": {"en": "Nobody laugh. NOBODY."},
+        "whiff_1": {"en": "Whoever did that is on my list."}
       }
     },
     "marathon_morales": {
       "voice": {"id": "KcKr4ICZEt7dUvSeC7gx", "name": "Sebastian - English, Spanish Accent", "accent": "light Spanish", "delivery": "[cheerful] [energetic]"},
       "taunts": ["tap_wrist"],
+      "fart_says": 0.8,
       "lines": {
         "got_it_1": {"en": "Got it! Still on pace!"},
         "got_it_2": {"en": "Catch AND cardio!"},
@@ -301,12 +350,16 @@
         "chatter_1": {"en": "I ran here this morning. From home."},
         "chatter_2": {"en": "Hydrate, everybody! Hydrate!"},
         "oof_1": {"en": "Oof! Cramp!"},
-        "cheer_1": {"en": "TOUCHDOWN! NEW PERSONAL BEST!"}
+        "cheer_1": {"en": "TOUCHDOWN! NEW PERSONAL BEST!"},
+        "fart_1": {"en": "Runner's tummy! It happens!"},
+        "fart_2": {"en": "That's just extra propulsion!"},
+        "whiff_1": {"en": "Whoa! Somebody hit the wall!"}
       }
     },
     "little_mittens": {
       "voice": {"id": "nDJIICjR9zfJExIFeSCN", "name": "Emmaline - young British girl", "accent": "British", "delivery": "[shouting across a football field] [proud]"},
       "taunts": ["dust_off"],
+      "fart_says": 0.5,
       "lines": {
         "got_it_1": {"en": "Yep."},
         "got_it_2": {"en": "That's what the hands are for."},
@@ -321,12 +374,16 @@
         "chatter_1": {"en": "Don't call me little."},
         "chatter_2": {"en": "I have a math test tomorrow."},
         "oof_1": {"en": "Eep! Hey!"},
-        "cheer_1": {"en": "TOUCHDOWN! YES! Okay. I'm calm. YES!"}
+        "cheer_1": {"en": "TOUCHDOWN! YES! Okay. I'm calm. YES!"},
+        "fart_1": {"en": "...That was the turf."},
+        "fart_2": {"en": "Don't. Say. Anything."},
+        "whiff_1": {"en": "Gross. Grown-ups are gross."}
       }
     },
     "nonno_thunder": {
       "voice": {"id": "s2wvuS7SwITYg8dqsJdn", "name": "Old Italian Man angry and nostalgic", "accent": "Italian", "delivery": "[shouting] [proud]"},
       "taunts": ["wave_off"],
+      "fart_says": 0.85,
       "lines": {
         "beat_1": {"en": "Move! Nonno coming through!"},
         "beat_2": {"en": "Like a meatball through sauce!"},
@@ -341,12 +398,16 @@
         "chatter_1": {"en": "Tired? Me? ...Somebody bring a chair."},
         "chatter_2": {"en": "After the game, everybody eats!"},
         "oof_1": {"en": "Oof! Madonna!"},
-        "cheer_1": {"en": "TOUCHDOWN! Bellissimo! BELLISSIMO!"}
+        "cheer_1": {"en": "TOUCHDOWN! Bellissimo! BELLISSIMO!"},
+        "fart_1": {"en": "Thunder! It's in the name!"},
+        "fart_2": {"en": "That is the garlic. You are welcome!"},
+        "whiff_1": {"en": "Ay! Who ate the bad clams?!"}
       }
     },
     "oopsie_daisy": {
       "voice": {"id": "uYXf8XasLslADfZ2MB4u", "name": "Hope- Your conversational bestie", "accent": "American", "delivery": "[giggly] [flustered]"},
       "taunts": ["bow"],
+      "fart_says": 0.95,
       "lines": {
         "big_1": {"en": "Oh gosh, I broke one!"},
         "tackle_1": {"en": "I barely touched you!"},
@@ -361,12 +422,16 @@
         "chatter_1": {"en": "I'm a hugger. It's a problem."},
         "chatter_2": {"en": "I tripped over the fifty-yard line."},
         "oof_1": {"en": "Oof! Oopsie!"},
-        "cheer_1": {"en": "TOUCHDOWN! I did it! ON PURPOSE!"}
+        "cheer_1": {"en": "TOUCHDOWN! I did it! ON PURPOSE!"},
+        "fart_1": {"en": "Oopsie! That was a toot!"},
+        "fart_2": {"en": "Sorry! It snuck out! Sorry!"},
+        "whiff_1": {"en": "Oh! Bless you? Is that what you say?"}
       }
     },
     "peaches_beauregard": {
       "voice": {"id": "esy0r39YPLQjOczyOib8", "name": "Brittney - Female Villain, Wicked and Deliciously Dark", "accent": "American", "delivery": "[shouting across a football field] [commanding]"},
       "taunts": ["bow"],
+      "fart_says": 0.75,
       "lines": {
         "cadence_1": {"en": "Listen closely, I'll say it once."},
         "cadence_2": {"en": "Eyes on me, darlings."},
@@ -399,12 +464,16 @@
         "chatter_2": {"en": "I've hosted tougher luncheons."},
         "chatter_3": {"en": "Somebody fix that hem."},
         "oof_1": {"en": "Oof! I never!"},
-        "cheer_1": {"en": "TOUCHDOWN! Oh, I am simply THRILLED!"}
+        "cheer_1": {"en": "TOUCHDOWN! Oh, I am simply THRILLED!"},
+        "fart_1": {"en": "A lady does NOT. That was the wind."},
+        "fart_2": {"en": "We shall never speak of this."},
+        "whiff_1": {"en": "Mercy! Somebody fetch my fan!"}
       }
     },
     "big_fuzz_melba": {
       "voice": {"id": "gKryUNZzRDpaLbPZPsQp", "name": "Jamicia - Louisiana Southern Voice", "accent": "American", "delivery": "[laughing] [booming]"},
       "taunts": ["point_laugh"],
+      "fart_says": 0.9,
       "lines": {
         "tackle_1": {"en": "Freeze! It's the Fuzz!", "note": "'The fuzz' is slang for the police; her name and her hair."},
         "tackle_2": {"en": "You're under arrest, baby!"},
@@ -420,12 +489,16 @@
         "chatter_3": {"en": "Peachy! Just peachy!"},
         "oof_1": {"en": "Oof! Ha!"},
         "cheer_1": {"en": "TOUCHDOWN! HA HA! Case CLOSED!"},
-        "cheer_2": {"en": "WOOO! Big Fuzz in the END ZONE!"}
+        "cheer_2": {"en": "WOOO! Big Fuzz in the END ZONE!"},
+        "fart_1": {"en": "HA! Did y'all HEAR that?!"},
+        "fart_2": {"en": "That one had some bass! Ha ha!"},
+        "whiff_1": {"en": "Whoo! Somebody's proud! Ha!"}
       }
     },
     "dessert_first_delgado": {
       "voice": {"id": "wGkprrTXgBM5EC3Znt6U", "name": "Gus - Natural Goofy Best Friend", "accent": "American", "delivery": "[dreamy] [happy]"},
       "taunts": ["pat_belly"],
+      "fart_says": 0.7,
       "lines": {
         "tackle_1": {"en": "You're toast. Mmm. Toast."},
         "tackle_2": {"en": "Sorry, I thought you were a churro."},
@@ -441,12 +514,16 @@
         "chatter_3": {"en": "Mmm... donuts..."},
         "oof_1": {"en": "Oof! My lunch!"},
         "cheer_1": {"en": "TOUCHDOWN! Sweet, sweet TOUCHDOWN!"},
-        "cheer_2": {"en": "WOOHOO! Dessert for EVERYBODY!"}
+        "cheer_2": {"en": "WOOHOO! Dessert for EVERYBODY!"},
+        "fart_1": {"en": "Mmm. That was the pudding."},
+        "fart_2": {"en": "Oh. There goes the cheesecake."},
+        "whiff_1": {"en": "Is somebody baking? ...No. No."}
       }
     },
     "audit_freestone": {
       "voice": {"id": "BIDecpCwOWfm9O9hqJ2Q", "name": "Connery - Grumpy, Angry Character", "accent": "American", "delivery": "[shouting across a football field] [weary]"},
       "taunts": ["finger_wag"],
+      "fart_says": 0.5,
       "lines": {
         "tackle_1": {"en": "By the book."},
         "tackle_2": {"en": "[sighs] Again?"},
@@ -462,12 +539,16 @@
         "chatter_3": {"en": "Does this count as exercise? I'm logging it."},
         "oof_1": {"en": "Oof. As expected."},
         "cheer_1": {"en": "Touchdown! I... I feel something! JOY!"},
-        "cheer_2": {"en": "YES! Put THAT in the books!"}
+        "cheer_2": {"en": "YES! Put THAT in the books!"},
+        "fart_1": {"en": "[sighs] Let the record show: that was me."},
+        "fart_2": {"en": "An unplanned expense."},
+        "whiff_1": {"en": "Noted. With regret."}
       }
     },
     "motormouth_mehta": {
       "voice": {"id": "KHDywVwjZ97ShJLe4NCr", "name": "Kymmiee - Bubbly & Friendly", "accent": "American", "delivery": "[excited] [fast]"},
       "taunts": ["finger_wag"],
+      "fart_says": 0.9,
       "lines": {
         "got_it_1": {"en": "That's going in the group chat!"},
         "got_it_2": {"en": "Extra credit!"},
@@ -482,12 +563,16 @@
         "chatter_1": {"en": "I've had four coffees. FOUR."},
         "chatter_2": {"en": "Quick question. Actually nine questions."},
         "oof_1": {"en": "Ack! Anyway!"},
-        "cheer_1": {"en": "TOUCHDOWN! Oh my gosh I'm telling EVERYONE!"}
+        "cheer_1": {"en": "TOUCHDOWN! Oh my gosh I'm telling EVERYONE!"},
+        "fart_1": {"en": "Oh my gosh, that was me! That was SO me!"},
+        "fart_2": {"en": "Four coffees! I TOLD you!"},
+        "whiff_1": {"en": "Who was it? I won't tell! I'll tell everyone!"}
       }
     },
     "pops_blossom": {
       "voice": {"id": "NOpBlnGInO9m6vDvFkFC", "name": "Grandpa Spuds Oxley", "accent": "American", "delivery": "[chuckling] [warm]"},
       "taunts": ["dust_off"],
+      "fart_says": 0.85,
       "lines": {
         "got_it_1": {"en": "Pops still got hands!"},
         "got_it_2": {"en": "Like pickin' peaches."},
@@ -502,12 +587,16 @@
         "chatter_1": {"en": "My grandkids think I'm at bingo."},
         "chatter_2": {"en": "Nap time's at four. Let's hurry."},
         "oof_1": {"en": "Oof! Heh!"},
-        "cheer_1": {"en": "TOUCHDOWN! WOO-HOO! Pops still got it!"}
+        "cheer_1": {"en": "TOUCHDOWN! WOO-HOO! Pops still got it!"},
+        "fart_1": {"en": "Heh heh! Pull my finger!"},
+        "fart_2": {"en": "That's a barking spider, that is!"},
+        "whiff_1": {"en": "Whoo! That one's older than me!"}
       }
     },
     "rusty_cobbler": {
       "voice": {"id": "P1z1v1qQU22zZKAwS1Up", "name": "Southern Cowboy Christopher", "accent": "American", "delivery": "[shouting across a football field] [laid-back]"},
       "taunts": ["wave_off"],
+      "fart_says": 0.5,
       "lines": {
         "beat_1": {"en": "Eh. No big deal."},
         "beat_2": {"en": "Whoops. 'Scuse me."},
@@ -522,12 +611,16 @@
         "chatter_1": {"en": "We winning? Eh. Either way."},
         "chatter_2": {"en": "I left the truck running."},
         "oof_1": {"en": "Oof. Eh."},
-        "cheer_1": {"en": "TOUCHDOWN! Okay, THAT'S a big deal!"}
+        "cheer_1": {"en": "TOUCHDOWN! Okay, THAT'S a big deal!"},
+        "fart_1": {"en": "Eh. Loose pipe."},
+        "fart_2": {"en": "Needs a new gasket."},
+        "whiff_1": {"en": "Somebody's got a leak."}
       }
     },
     "mama_crumble": {
       "voice": {"id": "KlbVqjdyHBG2W3hfLDer", "name": "Isla - American FIlipino Immigrant", "accent": "Filipino", "delivery": "[fussy] [warm]"},
       "taunts": ["finger_wag"],
+      "fart_says": 0.7,
       "lines": {
         "got_it_1": {"en": "Fresh out of the oven!"},
         "got_it_2": {"en": "Soft hands. From kneading."},
@@ -542,12 +635,16 @@
         "chatter_1": {"en": "Who wants a muffin? I have muffins."},
         "chatter_2": {"en": "Flour on my jersey again."},
         "oof_1": {"en": "Ay! Oof!"},
-        "cheer_1": {"en": "TOUCHDOWN! Mama's cooking NOW!"}
+        "cheer_1": {"en": "TOUCHDOWN! Mama's cooking NOW!"},
+        "fart_1": {"en": "Ay! That was the oven door!"},
+        "fart_2": {"en": "Too much yeast, anak. Too much.", "note": "'anak' is Tagalog for 'child'."},
+        "whiff_1": {"en": "Who did this? You eat more vegetables!"}
       }
     },
     "howitzer_haddad": {
       "voice": {"id": "VdfrdMTmtG3CSdtCQFZM", "name": "Osama - Tech & Business Explainer", "accent": "light Lebanese", "delivery": "[shouting] [proud]"},
       "taunts": ["flex"],
+      "fart_says": 0.85,
       "lines": {
         "cadence_1": {"en": "LISTEN! Everybody LISTEN!"},
         "cadence_2": {"en": "I have a plan! It's throwing!"},
@@ -580,12 +677,16 @@
         "chatter_2": {"en": "Harder. Always harder."},
         "chatter_3": {"en": "My arm has its own passport."},
         "oof_1": {"en": "OOF! Outrage!"},
-        "cheer_1": {"en": "TOUCHDOWN! BOOM! Did you HEAR that?!"}
+        "cheer_1": {"en": "TOUCHDOWN! BOOM! Did you HEAR that?!"},
+        "fart_1": {"en": "The cannon fires from BOTH ends!"},
+        "fart_2": {"en": "Yalla! Even THAT was powerful!", "note": "'Yalla' is Arabic for 'come on'."},
+        "whiff_1": {"en": "Outrage! Who fired without my order?!"}
       }
     },
     "granny_smith": {
       "voice": {"id": "MHPwHxLx0nmGIb5Jnbly", "name": "Empress J", "accent": "American", "delivery": "[stern] [low]"},
       "taunts": ["arms_crossed"],
+      "fart_says": 0.4,
       "lines": {
         "tackle_1": {"en": "Sit your behind down."},
         "tackle_2": {"en": "I raised six. You're nothing."},
@@ -601,12 +702,16 @@
         "chatter_3": {"en": "Lord, give me patience."},
         "oof_1": {"en": "Oof! Child!"},
         "cheer_1": {"en": "TOUCHDOWN! Granny's in the end zone, children!"},
-        "cheer_2": {"en": "HALLELUJAH! TOUCHDOWN!"}
+        "cheer_2": {"en": "HALLELUJAH! TOUCHDOWN!"},
+        "fart_1": {"en": "Six children. I do not apologise."},
+        "fart_2": {"en": "Mm-hm. Plenty more where that came from."},
+        "whiff_1": {"en": "Whoever that was: outside. Now."}
       }
     },
     "mac_intosh": {
       "voice": {"id": "oW9SYjSEDHdca81Wxhh7", "name": "Max - Nerd", "accent": "American", "delivery": "[nerdy] [earnest]"},
       "taunts": ["push_glasses"],
+      "fart_says": 0.8,
       "lines": {
         "tackle_1": {"en": "Have you tried turning around?", "note": "After the help-desk line 'have you tried turning it off and on again?'."},
         "tackle_2": {"en": "Error. Runner not found."},
@@ -622,12 +727,16 @@
         "chatter_3": {"en": "Actually..."},
         "oof_1": {"en": "Oof! Crash!"},
         "cheer_1": {"en": "TOUCHDOWN! Achievement unlocked!"},
-        "cheer_2": {"en": "YES! YES! Saving my progress!"}
+        "cheer_2": {"en": "YES! YES! Saving my progress!"},
+        "fart_1": {"en": "Error. Unexpected output."},
+        "fart_2": {"en": "Technically, that is mostly nitrogen."},
+        "whiff_1": {"en": "I'm detecting methane. A lot of methane."}
       }
     },
     "diva_delicious": {
       "voice": {"id": "YDDaC9XKjODs7hY78qEW", "name": "Mari Carmen Discute - Angry, Dramatic, Neurotic", "accent": "Spanish", "delivery": "[dramatic] [grand]"},
       "taunts": ["blow_kiss"],
+      "fart_says": 0.7,
       "lines": {
         "tackle_1": {"en": "Not on MY stage, mi amor!"},
         "tackle_2": {"en": "Down, darling. I'm working."},
@@ -643,12 +752,16 @@
         "chatter_3": {"en": "Delicious. Simply delicious."},
         "oof_1": {"en": "Ah! The drama!"},
         "cheer_1": {"en": "TOUCHDOWN! Standing ovation! FOR ME!"},
-        "cheer_2": {"en": "BRAVA! BRAVA! TOUCHDOWN!"}
+        "cheer_2": {"en": "BRAVA! BRAVA! TOUCHDOWN!"},
+        "fart_1": {"en": "That was NOT the diva! Divas do not!"},
+        "fart_2": {"en": "Even that was fabulous, mi amor."},
+        "whiff_1": {"en": "My NOSE! Who ruined my close-up?!"}
       }
     },
     "blink_warsame": {
       "voice": {"id": "WtA85syCrJwasGeHGH2p", "name": "Ember - Energetic Confident Protagonist", "accent": "American", "delivery": "[eager] [fast]"},
       "taunts": ["tap_wrist"],
+      "fart_says": 0.8,
       "lines": {
         "got_it_1": {"en": "Blink! Got it!"},
         "got_it_2": {"en": "First! I'm first!"},
@@ -663,12 +776,16 @@
         "chatter_1": {"en": "Can we start? Can we start NOW?"},
         "chatter_2": {"en": "I did my warm-up twice."},
         "oof_1": {"en": "Oof! Up!"},
-        "cheer_1": {"en": "TOUCHDOWN! FIRST! I'm ALWAYS first!"}
+        "cheer_1": {"en": "TOUCHDOWN! FIRST! I'm ALWAYS first!"},
+        "fart_1": {"en": "Starting gun! Go go go!"},
+        "fart_2": {"en": "Wind-assisted! Doesn't count!"},
+        "whiff_1": {"en": "Run! Everybody run! Upwind!"}
       }
     },
     "cool_hand_fuji": {
       "voice": {"id": "S0ypc51SmsvcKXTWvjqJ", "name": "Kai - Energetic Anime Hero", "accent": "light Filipino", "delivery": "[shouting across a football field] [cool]"},
       "taunts": ["dust_off"],
+      "fart_says": 0.4,
       "lines": {
         "got_it_1": {"en": "Caught it. Hair's still perfect."},
         "got_it_2": {"en": "One hand. Other's for the hair."},
@@ -683,12 +800,16 @@
         "chatter_1": {"en": "Forty minutes on this hair. Worth it."},
         "chatter_2": {"en": "Is it windy? Tell me it's not windy."},
         "oof_1": {"en": "Oof. The hair."},
-        "cheer_1": {"en": "TOUCHDOWN! WOO! ...I mean. Cool."}
+        "cheer_1": {"en": "TOUCHDOWN! WOO! ...I mean. Cool."},
+        "fart_1": {"en": "...Stay cool. Nobody heard."},
+        "fart_2": {"en": "It didn't touch the hair."},
+        "whiff_1": {"en": "Not near the hair. Please."}
       }
     },
     "honey_crisp": {
       "voice": {"id": "Nggzl2QAXh3OijoXD116", "name": "Candy - Girly and Sweet", "accent": "American", "delivery": "[giggly] [sweet]"},
       "taunts": ["blow_kiss"],
+      "fart_says": 0.8,
       "lines": {
         "beat_1": {"en": "Buzz buzz, bye!"},
         "beat_2": {"en": "Too sweet to catch!"},
@@ -703,12 +824,16 @@
         "chatter_1": {"en": "I'm small. Everything is a hurdle."},
         "chatter_2": {"en": "Snack time? I brought apple slices."},
         "oof_1": {"en": "Eek! Rude!"},
-        "cheer_1": {"en": "TOUCHDOWN! Eeeee! SWEET!"}
+        "cheer_1": {"en": "TOUCHDOWN! Eeeee! SWEET!"},
+        "fart_1": {"en": "[giggles] Oops! Apple gas!"},
+        "fart_2": {"en": "Tee hee! Sweet, isn't it, sugar?"},
+        "whiff_1": {"en": "Ooh! Somebody's gone rotten!"}
       }
     },
     "easy_does_it_begay": {
       "voice": {"id": "dWi43pgmQOjZTMYtl9lg", "name": "Matthew Schmitz - Old Outlaw Cowboy", "accent": "American", "delivery": "[shouting across a football field] [calm]"},
       "taunts": ["wave_off"],
+      "fart_says": 0.5,
       "lines": {
         "got_it_1": {"en": "Good throw. Finally."},
         "got_it_2": {"en": "Like I've done it before. I have."},
@@ -723,12 +848,16 @@
         "chatter_1": {"en": "I'll run when it matters."},
         "chatter_2": {"en": "Nice sky today."},
         "oof_1": {"en": "Oof. Hm."},
-        "cheer_1": {"en": "TOUCHDOWN! Alright. I'll hurry for THAT!"}
+        "cheer_1": {"en": "TOUCHDOWN! Alright. I'll hurry for THAT!"},
+        "fart_1": {"en": "Hm. There it is."},
+        "fart_2": {"en": "Been waiting on that one since morning."},
+        "whiff_1": {"en": "Wind's changed."}
       }
     },
     "scooter_huckleberry": {
       "voice": {"id": "loY1uopAz31XyhAEhNSa", "name": "VALF - Child, Young, Playful & Sarcastic", "accent": "American", "delivery": "[shouting] [cheeky]"},
       "taunts": ["point_laugh"],
+      "fart_says": 0.95,
       "lines": {
         "cadence_1": {"en": "Alright, grown-ups, listen up!"},
         "cadence_2": {"en": "Follow me! I'm fast!"},
@@ -761,12 +890,16 @@
         "chatter_2": {"en": "One day I'll be taller than all of you."},
         "chatter_3": {"en": "Is there a snack bar?"},
         "oof_1": {"en": "Oof! No fair!"},
-        "cheer_1": {"en": "TOUCHDOWN! IN YOUR FACE, GROWN-UPS!"}
+        "cheer_1": {"en": "TOUCHDOWN! IN YOUR FACE, GROWN-UPS!"},
+        "fart_1": {"en": "Ha! Smell THAT, suckers!"},
+        "fart_2": {"en": "I've been saving it all game!"},
+        "whiff_1": {"en": "Whoever smelt it dealt it!", "note": "The playground rhyme for blaming whoever complains first."}
       }
     },
     "shush_nguyen": {
       "voice": {"id": "n5UxjYFlD5aLGVRI2HXk", "name": "Jessie Dang - Cross cultural Vietnamese/Australian accent", "accent": "light Vietnamese", "delivery": "[nervous] [hushed]"},
       "taunts": ["shush"],
+      "fart_says": 0.9,
       "lines": {
         "tackle_1": {"en": "Shhh!"},
         "tackle_2": {"en": "Quiet, please!"},
@@ -782,12 +915,16 @@
         "chatter_3": {"en": "Is anyone else frightened? Just me?"},
         "oof_1": {"en": "Eep! Shh!"},
         "cheer_1": {"en": "TOUCHDOWN! Oh! I shouted! TOUCHDOWN!"},
-        "cheer_2": {"en": "YES! LOUD VOICES ALLOWED!"}
+        "cheer_2": {"en": "YES! LOUD VOICES ALLOWED!"},
+        "fart_1": {"en": "Shhh! Nobody heard that! Nobody!"},
+        "fart_2": {"en": "Oh dear. That was not a silent one."},
+        "whiff_1": {"en": "Oh my. That is overdue.", "note": "A librarian's word for a late book."}
       }
     },
     "prickly_pete": {
       "voice": {"id": "MKlLqCItoCkvdhrxgtLv", "name": "Grampa Werthers - Old & Cranky", "accent": "American", "delivery": "[cranky] [shouting]"},
       "taunts": ["shake_fist"],
+      "fart_says": 0.6,
       "lines": {
         "tackle_1": {"en": "Get off my field!"},
         "tackle_2": {"en": "And STAY down!"},
@@ -803,12 +940,16 @@
         "chatter_3": {"en": "Bah! Humbug!"},
         "oof_1": {"en": "Oof! Hooligan!"},
         "cheer_1": {"en": "TOUCHDOWN! HA! Take THAT, everybody!"},
-        "cheer_2": {"en": "WOOO! I'm still mad! WOOO!"}
+        "cheer_2": {"en": "WOOO! I'm still mad! WOOO!"},
+        "fart_1": {"en": "What? It's a free country!"},
+        "fart_2": {"en": "You try eating at MY age!"},
+        "whiff_1": {"en": "That's assault! NASAL assault!"}
       }
     },
     "mellow_briar": {
       "voice": {"id": "rHWSYoq8UlV0YIBKMryp", "name": "Jerry B. - California Surfer Dude", "accent": "American", "delivery": "[shouting across a football field] [dreamy]"},
       "taunts": ["peace_sign"],
+      "fart_says": 0.7,
       "lines": {
         "tackle_1": {"en": "Whoa. Sorry, man."},
         "tackle_2": {"en": "Peace, friend. Lie down."},
@@ -824,12 +965,16 @@
         "chatter_3": {"en": "Is anybody else hungry?"},
         "oof_1": {"en": "Oof. Whoa."},
         "cheer_1": {"en": "Touchdown, man! FAR OUT!"},
-        "cheer_2": {"en": "WHOOOA! We did it, man! GROOVY!"}
+        "cheer_2": {"en": "WHOOOA! We did it, man! GROOVY!"},
+        "fart_1": {"en": "Whoa. Just letting it go, man."},
+        "fart_2": {"en": "It's natural, dude. All natural."},
+        "whiff_1": {"en": "Duuude. Heavy vibes."}
       }
     },
     "barbecue_silva": {
       "voice": {"id": "2vQLUR1NaM9IwzJcTSW8", "name": "Saulo - Warm Brazilian Storyteller", "accent": "Brazilian", "delivery": "[cheerful] [warm]"},
       "taunts": ["pat_belly"],
+      "fart_says": 0.8,
       "lines": {
         "got_it_1": {"en": "Got it! Like the last sausage!"},
         "got_it_2": {"en": "Hot off the grill!"},
@@ -844,12 +989,16 @@
         "chatter_1": {"en": "Who's bringing the charcoal?"},
         "chatter_2": {"en": "After this, churrasco at my place!", "note": "Churrasco: Brazilian barbecue."},
         "oof_1": {"en": "Ai! Oof!"},
-        "cheer_1": {"en": "TOUCHDOWN! GOOOOL! Everybody eats!"}
+        "cheer_1": {"en": "TOUCHDOWN! GOOOOL! Everybody eats!"},
+        "fart_1": {"en": "Ha! That was the beans, my friend!"},
+        "fart_2": {"en": "Smoky! Like a good brisket!"},
+        "whiff_1": {"en": "Whoa! Somebody burned the sausages!"}
       }
     },
     "whatever_currant": {
       "voice": {"id": "Myb1gsDenT3mlMlj7vib", "name": "Cypher - Straightforward, Blunt, American, Californian voice", "accent": "American", "delivery": "[shouting across a football field] [bored]"},
       "taunts": ["slow_clap"],
+      "fart_says": 0.4,
       "lines": {
         "got_it_1": {"en": "Whatever. Caught it."},
         "got_it_2": {"en": "Ugh. Fine."},
@@ -864,12 +1013,16 @@
         "chatter_1": {"en": "You're all such conformists."},
         "chatter_2": {"en": "I didn't ask to be here."},
         "oof_1": {"en": "Oof. Ugh."},
-        "cheer_1": {"en": "TOUCHDOWN! YES! ...Whatever. YES!"}
+        "cheer_1": {"en": "TOUCHDOWN! YES! ...Whatever. YES!"},
+        "fart_1": {"en": "Whatever. Everything decays."},
+        "fart_2": {"en": "That's the most I've felt all day."},
+        "whiff_1": {"en": "Ugh. Finally, something darker than me."}
       }
     },
     "abuela_lightning": {
       "voice": {"id": "PlpkKuebOJKpERQ03iaR", "name": "Abuelita", "accent": "Mexican Spanish", "delivery": "[gleeful] [shouting]"},
       "taunts": ["point_laugh"],
+      "fart_says": 0.85,
       "lines": {
         "beat_1": {"en": "Too slow, corazon!"},
         "beat_2": {"en": "Ha ha! Abuela's still got it!"},
@@ -884,12 +1037,16 @@
         "chatter_1": {"en": "In my day I was FASTER. Imagine."},
         "chatter_2": {"en": "Who wants to race? Cowards!"},
         "oof_1": {"en": "Ay ay! Oof!"},
-        "cheer_1": {"en": "TOUCHDOWN! AY AY AY! Abuela SCORES!"}
+        "cheer_1": {"en": "TOUCHDOWN! AY AY AY! Abuela SCORES!"},
+        "fart_1": {"en": "Ha! Lightning AND thunder!"},
+        "fart_2": {"en": "That is the frijoles! Run, everybody!", "note": "'frijoles' is Spanish for 'beans'."},
+        "whiff_1": {"en": "Ay! The young ones have no control!"}
       }
     },
     "whistle_okafor": {
       "voice": {"id": "C0KiHtVXjYRdjHRQE461", "name": "Ifeoma - Bold Nigerian Ads", "accent": "Nigerian", "delivery": "[upbeat] [bossy]"},
       "taunts": ["blow_whistle"],
+      "fart_says": 0.7,
       "lines": {
         "got_it_1": {"en": "Good hands! Mine! Good hands!"},
         "got_it_2": {"en": "That's how we do it, class!"},
@@ -904,12 +1061,16 @@
         "chatter_1": {"en": "Hustle! Even standing, hustle!"},
         "chatter_2": {"en": "Does anyone here stretch? Anyone?"},
         "oof_1": {"en": "Oof! Foul!"},
-        "cheer_1": {"en": "TOUCHDOWN! That is how it is DONE, class!"}
+        "cheer_1": {"en": "TOUCHDOWN! That is how it is DONE, class!"},
+        "fart_1": {"en": "That's core strength, people!"},
+        "fart_2": {"en": "Clear the airway! Good form!"},
+        "whiff_1": {"en": "Who did that? Laps! Everybody, laps!"}
       }
     },
     "colonel_concord": {
       "voice": {"id": "TxWZERZ5Hc6h9dGxVmXa", "name": "Jerry B. - Military Commander", "accent": "American, old-fashioned", "delivery": "[blustering] [shouting]"},
       "taunts": ["salute"],
+      "fart_says": 0.75,
       "lines": {
         "cadence_1": {"en": "Attention! Fall in!"},
         "cadence_2": {"en": "Company, at the ready!"},
@@ -942,12 +1103,16 @@
         "chatter_2": {"en": "Harrumph!"},
         "chatter_3": {"en": "No discipline. None whatsoever."},
         "oof_1": {"en": "Oof! Mutiny!"},
-        "cheer_1": {"en": "TOUCHDOWN! HUZZAH! HUZZAH!"}
+        "cheer_1": {"en": "TOUCHDOWN! HUZZAH! HUZZAH!"},
+        "fart_1": {"en": "That was a tactical release!"},
+        "fart_2": {"en": "As you were! Nothing happened!"},
+        "whiff_1": {"en": "Gas! Gas! Who broke discipline?!"}
       }
     },
     "mullet_mack": {
       "voice": {"id": "Bj9UqZbhQsanLzgalpEG", "name": "Austin Knox V3 - Good ol' Texas boy", "accent": "American, rural drawl", "delivery": "[gruff] [low]"},
       "taunts": ["wave_off"],
+      "fart_says": 0.5,
       "lines": {
         "tackle_1": {"en": "Road closed."},
         "tackle_2": {"en": "Ten-four. You're down.", "note": "CB radio talk; he is a truck driver."},
@@ -963,12 +1128,16 @@
         "chatter_3": {"en": "Business in front. Party in back.", "note": "The usual description of a mullet haircut."},
         "oof_1": {"en": "Oof. Blowout."},
         "cheer_1": {"en": "TOUCHDOWN! HONK HONK, BABY!"},
-        "cheer_2": {"en": "YEEHAW! Special DELIVERY!"}
+        "cheer_2": {"en": "YEEHAW! Special DELIVERY!"},
+        "fart_1": {"en": "Air brakes."},
+        "fart_2": {"en": "Diesel. Runs rich."},
+        "whiff_1": {"en": "Somebody's hauling livestock."}
       }
     },
     "wrinkles_papadakis": {
       "voice": {"id": "PuE3KplJhtUIrmFbZ1Yn", "name": "Dimitrios Mykonos", "accent": "Greek", "delivery": "[gravelly] [proud]"},
       "taunts": ["flex"],
+      "fart_says": 0.6,
       "lines": {
         "tackle_1": {"en": "Fifty years I do this!"},
         "tackle_2": {"en": "Opa! Down you go!"},
@@ -984,12 +1153,16 @@
         "chatter_3": {"en": "My yiayia tackled harder.", "note": "Yiayia: Greek for 'grandmother'."},
         "oof_1": {"en": "Oof! Po po po!"},
         "cheer_1": {"en": "TOUCHDOWN! OPA! OPAAA!"},
-        "cheer_2": {"en": "FIFTY YEARS! And I SCORE!"}
+        "cheer_2": {"en": "FIFTY YEARS! And I SCORE!"},
+        "fart_1": {"en": "Foghorn. Ship is coming in."},
+        "fart_2": {"en": "Fifty years of feta. No regrets."},
+        "whiff_1": {"en": "Bah. Low tide smells better."}
       }
     },
     "mortar_fifita": {
       "voice": {"id": "hgnWqggl2GuD6Xmc3ymR", "name": "Nixie - Female American Millennial Deadpan", "accent": "American", "delivery": "[blunt] [flat]"},
       "taunts": ["arms_crossed"],
+      "fart_says": 0.35,
       "lines": {
         "tackle_1": {"en": "Not good enough."},
         "tackle_2": {"en": "Weak."},
@@ -1005,12 +1178,16 @@
         "chatter_3": {"en": "I lay bricks for fun. Think about that."},
         "oof_1": {"en": "Oof. Fine."},
         "cheer_1": {"en": "Touchdown. Fine. WOO!"},
-        "cheer_2": {"en": "YES! THAT was a hit!"}
+        "cheer_2": {"en": "YES! THAT was a hit!"},
+        "fart_1": {"en": "Yeah. Me. And?"},
+        "fart_2": {"en": "Structural."},
+        "whiff_1": {"en": "Somebody's foundation is cracked."}
       }
     },
     "stretch_trellis": {
       "voice": {"id": "Ho7fjSHAC1BzucANXMRy", "name": "Matthew Schmitz - African Tribal Warrior", "accent": "African", "delivery": "[shouting across a football field] [solemn]"},
       "taunts": ["arms_crossed"],
+      "fart_says": 0.4,
       "lines": {
         "tackle_1": {"en": "It is done."},
         "tackle_2": {"en": "You may rest now."},
@@ -1025,12 +1202,16 @@
         "chatter_1": {"en": "I can see the parking lot from here."},
         "chatter_2": {"en": "Silence is also an answer."},
         "oof_1": {"en": "Oof. Timber."},
-        "cheer_1": {"en": "TOUCHDOWN! Even I am shouting!"}
+        "cheer_1": {"en": "TOUCHDOWN! Even I am shouting!"},
+        "fart_1": {"en": "The wind speaks."},
+        "fart_2": {"en": "I regret nothing."},
+        "whiff_1": {"en": "It rises. I am up here. Unfortunately."}
       }
     },
     "hairnet_hernandez": {
       "voice": {"id": "tbfu7H6JPPlpF9clW89V", "name": "Emma - Fierce, Intense & Eloquent", "accent": "light Mexican Spanish", "delivery": "[stern] [shouting]"},
       "taunts": ["finger_wag"],
+      "fart_says": 0.6,
       "lines": {
         "tackle_1": {"en": "No cutting in line!"},
         "tackle_2": {"en": "Back of the line!"},
@@ -1045,12 +1226,16 @@
         "chatter_1": {"en": "Tuesday is meatloaf. No complaints."},
         "chatter_2": {"en": "Hairnets save lives."},
         "oof_1": {"en": "Oof! Detention!"},
-        "cheer_1": {"en": "TOUCHDOWN! SECONDS FOR EVERYBODY!"}
+        "cheer_1": {"en": "TOUCHDOWN! SECONDS FOR EVERYBODY!"},
+        "fart_1": {"en": "That was the meatloaf. No complaints."},
+        "fart_2": {"en": "Tuesday's special. Seconds are free."},
+        "whiff_1": {"en": "Who did that? No dessert for anybody!"}
       }
     },
     "avalanche_merlot": {
       "voice": {"id": "d3qrd1ge6zWDvUxIeXiH", "name": "Final Boss - Evil All Powerful Villain", "accent": "American", "delivery": "[shouting across a football field] [sleepy]"},
       "taunts": ["yawn"],
+      "fart_says": 0.5,
       "lines": {
         "beat_1": {"en": "Oh. Were you holding on?"},
         "beat_2": {"en": "Hm? Somebody there?"},
@@ -1065,12 +1250,16 @@
         "chatter_1": {"en": "Nice day."},
         "chatter_2": {"en": "I'll score. Then nap."},
         "oof_1": {"en": "Oh. Oof."},
-        "cheer_1": {"en": "TOUCHDOWN. ...WOO! That was fun!"}
+        "cheer_1": {"en": "TOUCHDOWN. ...WOO! That was fun!"},
+        "fart_1": {"en": "Hmm. Rumbling."},
+        "fart_2": {"en": "Did I do that? ...Interesting."},
+        "whiff_1": {"en": "Hmm. A nice day, ending."}
       }
     },
     "el_toro_malbec": {
       "voice": {"id": "hTYkcjJb7e1SYrgM4oXc", "name": "Paulo", "accent": "Argentinian Spanish", "delivery": "[furious] [shouting]"},
       "taunts": ["shake_fist"],
+      "fart_says": 0.8,
       "lines": {
         "got_it_1": {"en": "Mine! MINE! Don't argue!"},
         "got_it_2": {"en": "Finally! A decent pass!"},
@@ -1085,7 +1274,10 @@
         "chatter_1": {"en": "That was a foul! Everything is a foul!"},
         "chatter_2": {"en": "This wind! Who ordered this wind?!"},
         "oof_1": {"en": "OOF! REFEREE!"},
-        "cheer_1": {"en": "TOUCHDOWN! TOROOO! In your FACE, referee!"}
+        "cheer_1": {"en": "TOUCHDOWN! TOROOO! In your FACE, referee!"},
+        "fart_1": {"en": "THAT is the chimichurri talking!"},
+        "fart_2": {"en": "Don't look at me! Look at the REFEREE!"},
+        "whiff_1": {"en": "WHO DID THAT?! Referee! REFEREE!"}
       }
     }
   }

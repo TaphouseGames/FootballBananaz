@@ -1476,7 +1476,11 @@ func do_taunt() -> void:
 		if to.length_squared() > 0.01:
 			taunter.facing = to.normalized()
 	# Over a man who is down he leans in to say it.
-	taunter.animator.taunt(taunt_of(taunter), taunt_victim != null and taunt_victim.is_down())
+	var gesture: StringName = taunt_of(taunter)
+	taunter.animator.taunt(gesture, taunt_victim != null and taunt_victim.is_down())
+	# Bending over or straining is asking for it.
+	if gesture == &"bow" or gesture == &"flex":
+		game.farts.maybe(taunter, tuning.fart_taunt_chance, 0.5)
 	game.audio.player_say(taunter, _taunt_moment, 1.0, true)
 	game.rumble.play_mine(&"taunt", taunter)
 	game.add_stat(&"taunts")
@@ -1543,6 +1547,8 @@ func _start_celebration() -> void:
 	# good gets the scorer's calmer word.
 	game.audio.player_say(scorer, &"score" if game.conversion else &"cheer", 1.0, true)
 	game.audio.pa_touchdown(scorer)
+	# In the middle of the dance, now and then.
+	game.farts.maybe(scorer, tuning.fart_dance_chance, 2.2)
 	celebration_pick_open = scorer.human != null
 	_invite_mascot()
 	# Each teammate comes in on the side he is already on: places go round the
@@ -3724,6 +3730,8 @@ func _finish_tackle(carrier: Player, dir: Vector3, kind: PlayerFall.Kind, tackle
 	game.add_stat(&"tackles")
 	game.audio.hit(tackler, carrier, big)
 	if big:
+		# Hit hard enough and something gives.
+		game.farts.maybe(carrier, tuning.fart_hit_chance)
 		game.audio.remark(&"announcer_hit", AudioDirector.REMARK_HIT)
 		game.audio.quip(&"color_lawn_chair", AudioDirector.QUIP_LAWN_CHAIR)
 	elif not (phase == Phase.POCKET and carrier == qb):
@@ -4127,6 +4135,7 @@ func _check_block(blocker: Player, rusher: Player, push_dir: Vector3, delta: flo
 		game.audio.play(&"big_hit", 0.6)
 		game.audio.play(&"body_fall", 0.6)
 		game.rumble.play_mine(&"pancake", blocker, rusher)
+		game.farts.maybe(rusher, tuning.fart_pancake_chance)
 		game.field.fx.pop(&"pancake", rusher.position, fall, 1.0, null)
 		game.audio.player_say(blocker, &"big", 0.6)
 		_offer_taunt(blocker, rusher)

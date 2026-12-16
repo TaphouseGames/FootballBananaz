@@ -56,6 +56,8 @@ const PRESETS: Dictionary[StringName, Array] = {
 	&"hurdle": [[0.35, 0.2, 0.1, 0.0]],
 	&"wall_kick": [[0.2, 0.5, 0.1, 0.0]],
 	&"buzzer": [[0.3, 0.3, 0.4, 0.0]],
+	# Breaking wind (Farts): a low grumble, for the one whose player did it.
+	&"fart": [[0.2, 0.35, 0.15, 0.0]],
 }
 ## The steady level of a drag: the weak and the strong motor.
 const DRAG_HOLD: Vector2 = Vector2(0.15, 0.3)

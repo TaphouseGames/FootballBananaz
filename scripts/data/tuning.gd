@@ -972,6 +972,34 @@ extends Resource
 @export var move_fx_cut_speed: float = 4.0
 @export var move_fx_cut_angle: float = 55.0
 
+@export_group("Farts")
+## Players break wind now and then (Farts): a sound, a green cloud with their
+## team's colour in it, and maybe a word about it. Nothing in the play changes.
+@export var farts_enabled: bool = true
+## Seconds from one to the next, anywhere on the field (x to y, at random).
+@export var fart_gap: Vector2 = Vector2(14.0, 38.0)
+## How much faster that time runs in the hush before the snap.
+@export var fart_presnap_hurry: float = 1.5
+## One of its own for whoever takes a big hit, is pancaked, does a taunt that
+## bends or strains (bow, flex), or dances after scoring.
+@export_range(0.0, 1.0) var fart_hit_chance: float = 0.12
+@export_range(0.0, 1.0) var fart_pancake_chance: float = 0.15
+@export_range(0.0, 1.0) var fart_taunt_chance: float = 0.2
+@export_range(0.0, 1.0) var fart_dance_chance: float = 0.15
+## Scales how often the one who did it says so (each player's own `fart_says`
+## in resources/player_lines.json); 0 and nobody owns up.
+@export_range(0.0, 2.0) var fart_line_chance: float = 1.0
+## How often somebody standing near says something about a plain one that its
+## owner kept quiet about; a big or a silent one is remarked on more often.
+@export_range(0.0, 1.0) var fart_whiff_chance: float = 0.35
+## How near that somebody has to be.
+@export var fart_reach: float = 4.0
+## How often Tony has a word about a big one with the ball dead or before the
+## snap, or any by the ball carrier (Jim a little less often).
+@export_range(0.0, 1.0) var fart_booth_chance: float = 0.25
+## Loudness against the other sound effects.
+@export_range(0.0, 2.0) var fart_volume: float = 0.8
+
 @export_group("Play Flow")
 @export var pre_snap_delay: float = 0.5
 @export var cpu_snap_delay_min: float = 1.0

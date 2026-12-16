@@ -772,6 +772,13 @@ func head_position() -> Vector3:
 	return skeleton.global_transform * skeleton.get_bone_global_pose(_bone[B.HEAD]).origin
 
 
+## His hips, in world space, as he is posed now.
+func seat_position() -> Vector3:
+	if _bone[B.HIPS] < 0:
+		return player.global_position + Vector3(0.0, 0.9, 0.0)
+	return skeleton.global_transform * skeleton.get_bone_global_pose(_bone[B.HIPS]).origin
+
+
 ## How far straight out from there he can get both hands on a ball, in metres.
 func hands_reach() -> float:
 	return _hands_reach * skeleton.global_basis.get_scale().x

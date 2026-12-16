@@ -1643,3 +1643,10 @@ func head_position() -> Vector3:
 	if animator != null:
 		return animator.head_position()
 	return global_position + Vector3(0.0, body.position.y + 0.75, 0.0)
+
+
+## The seat of the pants, in world space.
+func seat_position() -> Vector3:
+	if animator != null:
+		return animator.seat_position()
+	return global_position + Vector3(0.0, body.position.y, 0.0)
