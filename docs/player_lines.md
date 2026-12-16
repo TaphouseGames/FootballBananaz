@@ -106,7 +106,7 @@ as `game.farts`; the "Farts" group of `Tuning`): lined up, running, on the
 turf, in the middle of a taunt or a dance. It is comedy only. Nothing about
 the play changes, it costs no stamina and there is no button for it.
 
-- **When.** One timer for the whole field (`fart_gap`, 14 to 38 seconds,
+- **When.** One timer for the whole field (`fart_gap`, 42 to 114 seconds,
   quicker before the snap by `fart_presnap_hurry`) picks somebody in the
   picture, a big body likelier. Four moments have a chance of their own
   (`Farts.maybe`): taking a big hit, being pancaked, the `bow` and `flex`

@@ -977,15 +977,15 @@ extends Resource
 ## team's colour in it, and maybe a word about it. Nothing in the play changes.
 @export var farts_enabled: bool = true
 ## Seconds from one to the next, anywhere on the field (x to y, at random).
-@export var fart_gap: Vector2 = Vector2(14.0, 38.0)
+@export var fart_gap: Vector2 = Vector2(42.0, 114.0)
 ## How much faster that time runs in the hush before the snap.
 @export var fart_presnap_hurry: float = 1.5
 ## One of its own for whoever takes a big hit, is pancaked, does a taunt that
 ## bends or strains (bow, flex), or dances after scoring.
-@export_range(0.0, 1.0) var fart_hit_chance: float = 0.12
-@export_range(0.0, 1.0) var fart_pancake_chance: float = 0.15
-@export_range(0.0, 1.0) var fart_taunt_chance: float = 0.2
-@export_range(0.0, 1.0) var fart_dance_chance: float = 0.15
+@export_range(0.0, 1.0) var fart_hit_chance: float = 0.04
+@export_range(0.0, 1.0) var fart_pancake_chance: float = 0.05
+@export_range(0.0, 1.0) var fart_taunt_chance: float = 0.07
+@export_range(0.0, 1.0) var fart_dance_chance: float = 0.05
 ## Scales how often the one who did it says so (each player's own `fart_says`
 ## in resources/player_lines.json); 0 and nobody owns up.
 @export_range(0.0, 2.0) var fart_line_chance: float = 1.0
