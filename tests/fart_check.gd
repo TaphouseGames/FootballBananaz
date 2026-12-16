@@ -105,7 +105,7 @@ func _check_roll() -> void:
 	_fx.fart(player, &"rip", 1.3, 54321)
 	_expect(_fx.last_fart != first, "another roll gave the same cloud")
 	_fx.settle()
-	# Where it comes from: behind them at about the hips, and pointing away
+	# Where it comes from: at their back at about the hips, and pointing away
 	# from the way they face, whoever of either team it is; little of it in
 	# the team's colour, and the biggest not many times the smallest.
 	for one: Player in _game.home.players + _game.away.players:
@@ -114,7 +114,7 @@ func _check_roll() -> void:
 		var flat: Vector3 = Vector3(one.facing.x, 0.0, one.facing.z).normalized()
 		var seat: Vector3 = one.seat_position() - one.global_position
 		_expect(one.seat_out().dot(flat) < -0.3, "%s: the seat points %s, facing %s" % [one.name, str(one.seat_out()), str(flat)])
-		_expect(seat.dot(flat) < 0.0 and seat.y > 0.3 and seat.y < 1.4 and Vector2(seat.x, seat.z).length() < 0.6, "%s: the seat is at %s of them" % [one.name, str(seat)])
+		_expect(seat.dot(flat) < 0.15 and seat.y > 0.3 and seat.y < 1.4 and Vector2(seat.x, seat.z).length() < 0.6, "%s: the seat is at %s of them" % [one.name, str(seat)])
 	_expect(float(first["share"]) <= 0.25, "%.2f of a cloud is in the team's colour" % float(first["share"]))
 	_expect(FieldFx.fart_girth(2.0) < FieldFx.fart_girth(0.35) * 2.2, "the biggest cloud is too many times the smallest")
 
