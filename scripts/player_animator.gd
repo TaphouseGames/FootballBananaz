@@ -66,6 +66,8 @@ const BELLY_IN_THE_WAY: float = 0.9
 ## How long he sinks into the landing of a jump.
 const LAND_TIME: float = 0.22
 const REST_NONE: int = 0
+## How far behind the hip joints the seat of the pants is, in metres at scale 1.
+const SEAT_DEPTH: float = 0.12
 const REST_HIPS: int = 1
 const REST_KNEES: int = 2
 ## The furthest over the turf a foot carries him while it is planted, in leg
@@ -774,9 +776,30 @@ func head_position() -> Vector3:
 
 ## His hips, in world space, as he is posed now.
 func seat_position() -> Vector3:
-	if _bone[B.HIPS] < 0:
+	var out: Vector3 = seat_out()
+	if out == Vector3.ZERO:
 		return player.global_position + Vector3(0.0, 0.9, 0.0)
-	return skeleton.global_transform * skeleton.get_bone_global_pose(_bone[B.HIPS]).origin
+	var to_world: Transform3D = skeleton.global_transform
+	var left: Vector3 = to_world * skeleton.get_bone_global_pose(_bone[B.THIGH_L]).origin
+	var right: Vector3 = to_world * skeleton.get_bone_global_pose(_bone[B.THIGH_R]).origin
+	return (left + right) * 0.5 + out * (SEAT_DEPTH * to_world.basis.get_scale().x)
+
+
+## The way the seat of the pants points, in world space, however the body is
+## bent or lying: out behind someone standing, up and back from someone
+## crouched at the line, up from someone face down. Zero without the bones to
+## tell by.
+func seat_out() -> Vector3:
+	if _bone[B.HIPS] < 0 or _bone[B.CHEST] < 0 or _bone[B.THIGH_L] < 0 or _bone[B.THIGH_R] < 0:
+		return Vector3.ZERO
+	var turn: Basis = skeleton.global_basis
+	var across: Vector3 = turn * (skeleton.get_bone_global_pose(_bone[B.THIGH_R]).origin - skeleton.get_bone_global_pose(_bone[B.THIGH_L]).origin)
+	var up: Vector3 = turn * (skeleton.get_bone_global_pose(_bone[B.CHEST]).origin - skeleton.get_bone_global_pose(_bone[B.HIPS]).origin)
+	var out: Vector3 = across.cross(up).normalized()
+	# Flat on their back it would go into the turf: out toward the feet then.
+	if out.y < -0.35:
+		out = (-up.normalized() + Vector3(0.0, 0.5, 0.0)).normalized()
+	return out
 
 
 ## How far straight out from there he can get both hands on a ball, in metres.

@@ -1647,6 +1647,17 @@ func head_position() -> Vector3:
 
 ## The seat of the pants, in world space.
 func seat_position() -> Vector3:
-	if animator != null:
+	if animator != null and animator.seat_out() != Vector3.ZERO:
 		return animator.seat_position()
-	return global_position + Vector3(0.0, body.position.y, 0.0)
+	# No bones to find it by: the middle of the body, and out to its back.
+	var middle: Vector3 = animator.seat_position() if animator != null else global_position + Vector3(0.0, body.position.y, 0.0)
+	return middle + seat_out() * 0.3
+
+
+## The way it points (see PlayerAnimator.seat_out); out behind, without a
+## skeleton to tell by.
+func seat_out() -> Vector3:
+	var out: Vector3 = animator.seat_out() if animator != null else Vector3.ZERO
+	if out == Vector3.ZERO:
+		out = -Vector3(facing.x, 0.0, facing.z).normalized()
+	return out
