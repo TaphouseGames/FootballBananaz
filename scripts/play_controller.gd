@@ -566,11 +566,10 @@ func _assign_run_blocks() -> void:
 		if depth >= 0.0 and depth <= tuning.line_depth + 1.0 and absf(player.position.z - run_hole.z) <= tuning.hole_range + 2.0:
 			front.append(player)
 
-	var body: float = tuning.player_radius * 2.0
-	var gaps: PackedFloat32Array = PackedFloat32Array([line[0].position.z - body - 0.2])
+	var gaps: PackedFloat32Array = PackedFloat32Array([line[0].position.z - line[0].radius() * 2.0 - 0.2])
 	for i: int in range(1, line.size()):
 		gaps.append((line[i - 1].position.z + line[i].position.z) * 0.5)
-	gaps.append(line[line.size() - 1].position.z + body + 0.2)
+	gaps.append(line[line.size() - 1].position.z + line[line.size() - 1].radius() * 2.0 + 0.2)
 	var drawn: float = run_hole.z
 	var best: float = INF
 	for gap: float in gaps:
@@ -621,7 +620,7 @@ func _assign_run_blocks() -> void:
 		# Each man further out on a side is taken a body further, to make room
 		# for the one inside him.
 		var slot: int = 0 if defender.hole_side < 0.0 else 1
-		defender.hole_clear = tuning.hole_clear_width + float(taken[slot]) * (body + 0.1)
+		defender.hole_clear = tuning.hole_clear_width + float(taken[slot]) * (defender.radius() * 2.0 + 0.1)
 		taken[slot] += 1
 	# A lineman with nobody over him goes up to the nearest man behind the
 	# line on his side of the hole: the linebacker who would fill it.
@@ -657,6 +656,9 @@ func hole_lane() -> Vector2:
 	var reach: float = tuning.hole_clear_width + 0.5
 	var left: float = reach
 	var right: float = reach
+	# Half the body of the man nearest on each side is in the lane.
+	var left_body: float = tuning.player_radius
+	var right_body: float = tuning.player_radius
 	for player: Player in players:
 		if player == runner or player.is_down():
 			continue
@@ -667,10 +669,13 @@ func hole_lane() -> Vector2:
 			continue
 		var across: float = player.position.z - run_hole.z
 		if across < 0.0:
-			left = minf(left, -across)
-		else:
-			right = minf(right, across)
-	return Vector2(run_hole.z + (right - left) * 0.5, maxf(left + right - tuning.player_radius * 2.0, 0.0))
+			if -across < left:
+				left = -across
+				left_body = player.radius()
+		elif across < right:
+			right = across
+			right_body = player.radius()
+	return Vector2(run_hole.z + (right - left) * 0.5, maxf(left + right - left_body - right_body, 0.0))
 
 
 ## The back goes through the line: inside an open lane and in time, he gets his

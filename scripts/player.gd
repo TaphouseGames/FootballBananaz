@@ -117,7 +117,9 @@ var frozen: bool = true
 ## Holding his spot with nothing to line up for yet (the pregame intro): he
 ## stands about as he likes instead of in his stance.
 var at_ease: bool = false
-## Yards wider than a footballer (a mascot is).
+## Yards wider (+) or narrower (-) than Tuning.player_radius and body_radius
+## say: a footballer's goes by the breadth of his or her model (body_size()),
+## a mascot's is Tuning.mascot_extra_radius.
 var extra_radius: float = 0.0
 var has_ball: bool = false
 
@@ -582,9 +584,25 @@ func _setup_look_model() -> void:
 		_meshes.append(model.head)
 	animator = PlayerAnimator.new(self, model.skeleton)
 	animator.set_body(model.trunk_rings(), model.forearm_radius(), model.thigh_inner())
+	if tuning != null:
+		extra_radius = body_size(ratings.look_or_default(), model.transform.basis.get_scale().y, tuning)
 	if tuning != null and tuning.kit_stains_enabled:
 		stains = PlayerStains.new()
 		stains.setup(model, tuning)
+
+
+## How much wider (+) or narrower (-) than Tuning.player_radius a footballer
+## with this look is, in yards: his or her model's breadth on the field
+## (`field_scale` is how much bigger than life the model stands there) set
+## against the league's median. See Tuning, "Body size".
+static func body_size(look: PlayerLook, field_scale: float, rules: Tuning) -> float:
+	var half: float = PlayerModel.body_half(look) * field_scale
+	return clampf((half - rules.body_size_reference) * rules.body_size_weight, rules.body_size_limits.x, rules.body_size_limits.y)
+
+
+## Half the room his body takes among teammates and blockers, in yards.
+func radius() -> float:
+	return tuning.player_radius + extra_radius
 
 
 ## A copy of `mesh` whose vertex colour holds, in its red, how high up the

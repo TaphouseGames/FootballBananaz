@@ -87,6 +87,20 @@ extends Resource
 ## into sliding past each other.
 @export var body_slip: float = 1.0
 
+@export_group("Body size")
+## A footballer is as wide as his or her model: half the breadth of the trunk
+## as it stands on the field (PlayerModel.body_half, in yards) is set against
+## this, the league's median (tests/body_size_probe.gd prints it), and the
+## difference is added to player_radius and body_radius for that player (see
+## Player.extra_radius). A player of this breadth is exactly as wide as those
+## two say.
+@export var body_size_reference: float = 0.34
+## How much of that difference counts: 0 makes everybody the same width again.
+@export var body_size_weight: float = 1.0
+## The most a body is narrower (x) and wider (y) than the median for it, in
+## yards of radius.
+@export var body_size_limits: Vector2 = Vector2(-0.1, 0.15)
+
 ## The meter is the stamina bar: sprinting drains it and every move spends a
 ## share of it (secure_turbo_cost and the *_stamina_cost values under Actions).
 @export_group("Turbo")

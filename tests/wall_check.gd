@@ -75,7 +75,7 @@ func _check_running() -> void:
 		splats += int(player.wall_hit > 0.0)
 	var gap: float = -Stadium.wall_distance(_tuning, player.position.x, player.position.z)
 	print("running in:   %.2f yd from the wall, state %d" % [gap, player.state])
-	_expect(gap > _tuning.wall_standoff - 0.02 and gap < 1.0, "a player run at the wall stands %.2f yd from it" % gap)
+	_expect(gap > _tuning.wall_standoff + player.extra_radius - 0.02 and gap < 1.0, "a player run at the wall stands %.2f yd from it" % gap)
 	_expect(_depth(player) <= 0.0, "he is %.2f yd into the wall" % _depth(player))
 	_expect(player.state == Player.State.NORMAL and splats == 0, "a player who ran into the wall on his feet was flattened")
 	_expect(absf(player.velocity.z) < 0.5, "he still has %.1f yd/s into the wall" % player.velocity.z)
@@ -91,7 +91,7 @@ func _check_running() -> void:
 	for i: int in 120:
 		player.integrate(DT)
 	gap = -Stadium.wall_distance(_tuning, player.position.x, player.position.z)
-	_expect(gap > _tuning.wall_standoff - 0.02 and gap < 1.0, "in the corner he is %.2f yd from the wall" % gap)
+	_expect(gap > _tuning.wall_standoff + player.extra_radius - 0.02 and gap < 1.0, "in the corner he is %.2f yd from the wall" % gap)
 	_expect(_depth(player) <= 0.0, "in the corner he is %.2f yd into the wall" % _depth(player))
 
 
@@ -145,7 +145,7 @@ func _check_knocked() -> void:
 	_expect(not player.injured, "he is still injured %d plays after the wall" % (_tuning.injury_plays + 1))
 	if up_at > hit_at:
 		var gap: float = -Stadium.wall_distance(_tuning, player.position.x, player.position.z)
-		_expect(gap >= _tuning.wall_standoff - 0.02, "back on his feet he is %.2f yd from the wall" % gap)
+		_expect(gap >= _tuning.wall_standoff + player.extra_radius - 0.02, "back on his feet he is %.2f yd from the wall" % gap)
 		_expect(absf(_thickness(player, Vector3(0.0, 0.0, 1.0)) - 1.0) < 0.02 and absf(player.body.basis.determinant() - 1.0) < 0.02, "his body did not come back to its shape")
 
 	# From further off he has slowed down by the time he gets there.
@@ -160,7 +160,7 @@ func _check_knocked() -> void:
 	_expect(deepest <= 0.0, "lying by the wall he is %.2f yd into it" % deepest)
 	_expect(soft_hits == 0, "a player who slid gently into the wall was flattened")
 	_expect(not player.injured and not player.is_dazed(), "a player who slid gently into the wall was hurt")
-	_expect(-Stadium.wall_distance(_tuning, player.position.x, player.position.z) >= _tuning.wall_standoff - 0.02, "he slid into the wall")
+	_expect(-Stadium.wall_distance(_tuning, player.position.x, player.position.z) >= _tuning.wall_standoff + player.extra_radius - 0.02, "he slid into the wall")
 
 
 ## A carrier who dives into the wall is down where he hits it.

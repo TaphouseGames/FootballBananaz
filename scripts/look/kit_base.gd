@@ -195,6 +195,18 @@ func top_z(head: String) -> float:
 	return _top if is_person else _head(head)[1]
 
 
+## Half the breadth of the trunk at its widest ring, as a share of how tall the
+## body is, head and all: the mean of half its width and half its depth there,
+## so a round belly and broad shoulders both count. 0 for a body nothing was
+## measured on.
+func trunk_half(head: String = "") -> float:
+	var widest: float = 0.0
+	for ring: Vector4 in trunk:
+		widest = maxf(widest, (ring.y + (ring.z + ring.w) * 0.5) * 0.5)
+	var top: float = top_z(head)
+	return widest / top if top > 0.0 else 0.0
+
+
 ## How high the middle of that head is.
 func head_middle_z(head: String) -> float:
 	return _head_middle if is_person else _head(head)[2]

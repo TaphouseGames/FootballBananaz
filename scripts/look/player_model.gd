@@ -42,6 +42,9 @@ const NUMBER_OUTLINE: int = 40
 ## How tall the skeleton is in its own units: what PlayerAnimator's
 ## measurements of a body are made for.
 const RIG_HEIGHT: float = 1.85
+## Half the breadth of a trunk nothing was measured on, as a share of the
+## body's height: what the whole characters come to in the middle.
+const UNMEASURED_HALF: float = 0.155
 ## The bones of an arm and of a leg, from the body out, on the left. The
 ## right has R_ for L_.
 const ARM_BONES: PackedStringArray = ["L_Upperarm", "L_Forearm", "L_Hand"]
@@ -138,6 +141,19 @@ func show_look(new_look: PlayerLook, color: Color, jersey_number: int, full_name
 	white_kit = home_kit
 	if is_node_ready():
 		refresh()
+
+
+## Half the breadth of the body a player with this look has, in metres at his
+## or her own height (see KitBase.trunk_half). A body nothing was measured on
+## goes by its height alone (UNMEASURED_HALF). Made from the look alone, so it
+## is the same wherever it is asked for, whether or not the model is ever drawn.
+static func body_half(of_look: PlayerLook) -> float:
+	var person: String = of_look.person_id()
+	var info: KitBase = KitBase.of(of_look.body_id()) if person == "" else KitBase.of_person(person)
+	var share: float = info.trunk_half(of_look.head_id())
+	if share <= 0.0:
+		share = UNMEASURED_HALF
+	return share * of_look.height_m() * info.body_scale
 
 
 ## Brings the model up to date with `look` and the other values.

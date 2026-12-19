@@ -1868,7 +1868,7 @@ func _block_hole(pc: PlayController, free_only: bool) -> void:
 	var out: float = (target.position.z - hole_z) * side
 	# Inside his man, but no nearer the middle of the lane than its edge; and
 	# while the man is still nearer than that, straight behind him.
-	var edge: float = tuning.hole_lane_half + tuning.player_radius
+	var edge: float = tuning.hole_lane_half + player.radius()
 	var wide: float = maxf(out - 0.6, minf(edge, out))
 	var spot: Vector3 = Vector3(target.position.x - pc.off_dir * 0.6, 0.0, hole_z + side * wide)
 	_seek(spot)
