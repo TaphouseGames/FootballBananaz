@@ -1,14 +1,14 @@
 extends SceneTree
 ## Headless check of the passing tweaks: the pump fake (RB tapped by itself),
-## the throw got away as the quarterback is hit or wrapped up, a pass tipped on
-## its way up out of his hand, when his feet are set, and the acrobatic throw
-## on the run.
+## the throw got away as the quarterback is hit or wrapped up, when his feet
+## are set, and the acrobatic throw on the run. (A pass batted on its way up
+## out of his hand has a check of its own: tests/line_tip_check.gd.)
 ##
 ## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/passing_tweaks_check.gd
 
-enum Case { PUMP_TAP, PUMP_WITH_PASS, PUMP_HELD_LONG, HIT_AS_THROWN, HIT_NO_LUCK, IN_THE_GRASP, TIP_BULLET, TIP_PAST_TOP, TIP_LOB_STANDING, TIP_LOB_JUMPING, FEET_AFTER_TURBO, FEET_ON_THE_MOVE, FLAIR_THROW }
+enum Case { PUMP_TAP, PUMP_WITH_PASS, PUMP_HELD_LONG, HIT_AS_THROWN, HIT_NO_LUCK, IN_THE_GRASP, FEET_AFTER_TURBO, FEET_ON_THE_MOVE, FLAIR_THROW }
 
-const CASE_NAMES: Array[String] = ["RB tapped", "RB held with a pass", "RB held long", "hit as he throws", "hit, no luck", "wrapped up", "bullet past a rusher", "rusher past the top", "lob over a rusher", "lob at a jumping rusher", "feet after turbo", "feet on the move", "throw on the run"]
+const CASE_NAMES: Array[String] = ["RB tapped", "RB held with a pass", "RB held long", "hit as he throws", "hit, no luck", "wrapped up", "feet after turbo", "feet on the move", "throw on the run"]
 const STUCK_TICKS: int = 900
 const TICK: float = 1.0 / 60.0
 const BUTTONS: Array[StringName] = [&"pass_1", &"pass_under", &"pass_lead", &"turbo", &"move_left", &"move_right", &"move_up", &"move_down"]
@@ -21,7 +21,6 @@ const SETTINGS: Dictionary[StringName, float] = {
 	&"hit_throw_chance": 1.0, &"hit_throw_dive_scale": 1.0, &"hit_throw_clean_chance_low": 0.0, &"hit_throw_clean_chance_high": 0.0, &"hit_throw_error": 0.0,
 	&"hit_throw_short_min": 0.6, &"hit_throw_short_max": 0.6,
 	&"tackle_base_chance": 100.0, &"drag_min_time": 99.0, &"fumble_chance_low": 0.0, &"fumble_chance_high": 0.0,
-	&"line_tip_chance": 1.0, &"line_tip_jump_chance": 1.0,
 }
 
 var _game: Game
@@ -159,30 +158,6 @@ func _tick() -> void:
 				_expect(_pc.phase == PlayController.Phase.AIR and _gained(&"hit_throws") == 1, "the pass button did not get the ball away")
 				_expect(qb.secure_timer <= 0.0, "he secured the ball instead")
 				_expect(qb.is_down() and _defender.state == Player.State.NORMAL and qb.drag_partner == null, "the drag did not end with him down")
-				_next()
-		Case.TIP_BULLET, Case.TIP_PAST_TOP, Case.TIP_LOB_STANDING, Case.TIP_LOB_JUMPING:
-			if _ticks == 1:
-				var lob: bool = _case == Case.TIP_LOB_STANDING or _case == Case.TIP_LOB_JUMPING
-				var off: float = 1.0
-				if _case == Case.TIP_PAST_TOP:
-					off = 7.0
-				elif lob:
-					off = 2.6
-				_defender.position = qb.position + Vector3(_dir * off, 0.0, 0.0)
-				if _case == Case.TIP_LOB_JUMPING:
-					_defender.state = Player.State.JUMPING
-					_defender.state_timer = tuning.jump_time
-				_pc.throw_ball(_receiver, 0.0 if lob else 1.0)
-			elif _ticks == 2:
-				_mark = -1
-			elif _mark < 0 and (_pc.phase != PlayController.Phase.AIR or _flat(qb.position, _pc.ball.flat_position()) > 9.0):
-				_mark = _ticks
-				var tipped: bool = _case == Case.TIP_BULLET or _case == Case.TIP_LOB_JUMPING
-				print("%-26s %s, ball %.1f yd out at %.1f yd up" % [CASE_NAMES[_case], "tipped" if _gained(&"line_tips") > 0 else "not touched", _flat(qb.position, _pc.ball.flat_position()), _pc.ball.position.y])
-				if tipped:
-					_expect(_gained(&"line_tips") == 1 and _pc.phase == PlayController.Phase.TIPPED, "it was not tipped")
-				else:
-					_expect(_gained(&"line_tips") == 0, "it was tipped")
 				_next()
 		Case.FEET_AFTER_TURBO:
 			if _ticks == 1:

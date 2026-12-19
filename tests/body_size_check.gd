@@ -3,6 +3,8 @@ extends SceneTree
 ## every roster player comes to (Player.body_size, Tuning "Body size"), that
 ## the players of a match have it, how far apart two wide, two narrow and two
 ## median bodies are held, and how near the wall a wide and a narrow one get.
+## And what else goes by size: the tall reach further for a catch and a tipped
+## ball, the small are harder to cover and to tackle.
 ##
 ## The play is lined up and snapped, then stopped, and each case moves the
 ## players by hand.
@@ -13,6 +15,8 @@ const DT: float = 1.0 / 60.0
 ## How much bigger than life the model stands on the field (the Model node of
 ## scenes/player.tscn).
 const FIELD_SCALE: float = 1.25
+## Tackles tried per build in _check_tackle().
+const TACKLES: int = 300
 
 var _game: Game
 var _pc: PlayController
@@ -40,6 +44,9 @@ func _tick() -> void:
 	_check_match()
 	_check_apart()
 	_check_wall()
+	_check_reach()
+	_check_cover()
+	_check_tackle()
 	_finish()
 
 
@@ -131,6 +138,92 @@ func _check_wall() -> void:
 	_expect(absf(narrow - (_tuning.wall_standoff + team[0].extra_radius)) < 0.03, "a narrow player stands %.3f yd from the wall, not %.3f" % [narrow, _tuning.wall_standoff + team[0].extra_radius])
 	_expect(absf(wide - (_tuning.wall_standoff + team[team.size() - 1].extra_radius)) < 0.03, "a wide player stands %.3f yd from the wall, not %.3f" % [wide, _tuning.wall_standoff + team[team.size() - 1].extra_radius])
 	_expect(wide > narrow + 0.05, "a wide player gets as near the wall as a narrow one")
+
+
+## The tall reach further and higher than the short: for a catch, for a tipped
+## ball, and their reach is what their look says.
+func _check_reach() -> void:
+	var least: Player = null
+	var most: Player = null
+	for player: Player in _pc.players:
+		var look: PlayerLook = player.ratings.look_or_default()
+		_expect(is_equal_approx(player.reach_scale, 1.0 + Player.body_reach(look, _tuning)), "%s's reach is not what his look says" % player.ratings.display_name)
+		_expect(player.reach_scale >= 1.0 + _tuning.body_reach_limits.x - 0.0001 and player.reach_scale <= 1.0 + _tuning.body_reach_limits.y + 0.0001, "%s's reach is outside the limits" % player.ratings.display_name)
+		_expect(player.build >= -1.0 and player.build <= 1.0 and is_equal_approx(player.smallness(), maxf(-player.build, 0.0)), "%s's build is %.2f, smallness %.2f" % [player.ratings.display_name, player.build, player.smallness()])
+		if player.team != _pc.defense:
+			continue
+		if least == null or player.reach_scale < least.reach_scale:
+			least = player
+		if most == null or player.reach_scale > most.reach_scale:
+			most = player
+	var spot: Vector3 = Vector3(60.0, 0.0, 0.0)
+	var short_reach: float = _pc.catch_reach(least, spot)
+	var tall_reach: float = _pc.catch_reach(most, spot)
+	print("reach:        the shortest defender %.3f yd (x%.3f), the tallest %.3f yd (x%.3f)" % [short_reach, least.reach_scale, tall_reach, most.reach_scale])
+	_expect(is_equal_approx(short_reach, _tuning.defender_catch_radius * least.reach_scale), "the shortest defender reaches %.3f yd" % short_reach)
+	_expect(is_equal_approx(tall_reach, _tuning.defender_catch_radius * most.reach_scale), "the tallest defender reaches %.3f yd" % tall_reach)
+	_expect(tall_reach > short_reach + 0.05, "the tallest defender reaches no further than the shortest")
+
+	# A tipped ball just over what a median player gets a hand to, right by both.
+	_put(least, Vector3(60.0, 0.0, 0.0))
+	_put(most, Vector3(60.0, 0.0, 0.0))
+	var kept: Vector3 = _pc.ball.position
+	_pc.ball.position = Vector3(60.2, _tuning.tip_catch_height * 1.01, 0.0)
+	var short_gets: bool = _pc.reaches_tip(least)
+	var tall_gets: bool = _pc.reaches_tip(most)
+	_pc.ball.position = kept
+	print("tipped ball:  %.2f yd up, the shortest %s, the tallest %s" % [_tuning.tip_catch_height * 1.01, "gets it" if short_gets else "does not", "gets it" if tall_gets else "does not"])
+	_expect(tall_gets and not short_gets, "a tipped ball just over the usual height: the tallest %s, the shortest %s" % ["gets it" if tall_gets else "does not", "gets it" if short_gets else "does not"])
+
+
+## The defender on a small receiver is later on his cuts than on the same
+## receiver at the median build.
+func _check_cover() -> void:
+	var defender: Player = _pc.defense.players[0]
+	var target: Player = _pc.offense.players[_pc.offense.players.size() - 1]
+	var kept: float = target.build
+	target.build = 0.0
+	var usual: float = defender.brain._cover_handicap(target)
+	target.build = 1.0
+	var big: float = defender.brain._cover_handicap(target)
+	target.build = -1.0
+	var small: float = defender.brain._cover_handicap(target)
+	target.build = kept
+	print("coverage:     handicap %.3f on a median receiver, %.3f on the smallest, %.3f on the biggest" % [usual, small, big])
+	_expect(is_equal_approx(small, usual * (1.0 + _tuning.body_small_open_gain)), "covering the smallest receiver the handicap is %.3f, not %.3f" % [small, usual * (1.0 + _tuning.body_small_open_gain)])
+	_expect(is_equal_approx(big, usual), "a big receiver is covered differently from a median one")
+
+
+## The smallest carrier breaks more tackles than the same carrier at the
+## median build. The cut is turned well up so that a few hundred tackles show it.
+func _check_tackle() -> void:
+	var kept: float = _tuning.body_small_tackle_cut
+	_tuning.body_small_tackle_cut = 0.5
+	var usual: int = _broken(0.0)
+	var small: int = _broken(-1.0)
+	var big: int = _broken(1.0)
+	_tuning.body_small_tackle_cut = kept
+	print("tackles:      of %d each, %d broken by a median carrier, %d by the smallest, %d by the biggest" % [TACKLES, usual, small, big])
+	_expect(small > usual + TACKLES / 10, "the smallest carrier broke %d of %d tackles, a median one %d" % [small, TACKLES, usual])
+	_expect(absi(big - usual) < TACKLES / 8, "the biggest carrier broke %d of %d tackles, a median one %d" % [big, TACKLES, usual])
+
+
+## How many of TACKLES tackles the quarterback breaks at this build.
+func _broken(build: float) -> int:
+	var before: int = _game.get_stat(&"broken_tackles")
+	for i: int in TACKLES:
+		_stage()
+		var carrier: Player = _pc.ball.carrier
+		var tackler: Player = _pc.defense.players[0]
+		var own: float = carrier.build
+		carrier.build = build
+		_put(carrier, Vector3(60.0, 0.0, 0.0))
+		_put(tackler, Vector3(60.8, 0.0, 0.0))
+		tackler.tackle_cooldown = 0.0
+		tackler.block_slow_timer = 0.0
+		_pc._attempt_tackle(tackler, carrier, false)
+		carrier.build = own
+	return _game.get_stat(&"broken_tackles") - before
 
 
 # --- Helpers -----------------------------------------------------------------------

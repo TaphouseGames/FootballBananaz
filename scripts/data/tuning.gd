@@ -100,6 +100,25 @@ extends Resource
 ## The most a body is narrower (x) and wider (y) than the median for it, in
 ## yards of radius.
 @export var body_size_limits: Vector2 = Vector2(-0.1, 0.15)
+## A footballer reaches as far as he or she is tall: the model's height in
+## metres (PlayerModel.body_height) is set against this, the league's median
+## (tests/body_size_probe.gd prints it), and this share of how much taller or
+## shorter he or she is, kept within the limits, is added to or taken off the
+## reach of the hands: for a catch, an interception and a tipped ball (how far
+## and how high). See Player.reach_scale. A pass batted at the line needs none
+## of it: that is the ball running into the model itself (line_tip_bounce).
+@export var body_height_reference: float = 1.75
+@export var body_reach_weight: float = 0.6
+@export var body_reach_limits: Vector2 = Vector2(-0.08, 0.08)
+## What the small get for it (see Player.smallness(): 1 is the smallest the
+## limits above allow, narrow and short both; 0 anyone of the median build or
+## bigger). There is less of them to get hold of: a tackle on the smallest
+## carrier has this much less of a chance.
+@export_range(0.0, 1.0) var body_small_tackle_cut: float = 0.12
+## And they are harder to stay with: the defender covering the smallest
+## receiver is this much later and slower on his or her cuts, and bites on
+## them this much more often (on top of the get-open rating).
+@export var body_small_open_gain: float = 0.15
 
 ## The meter is the stamina bar: sprinting drains it and every move spends a
 ## share of it (secure_turbo_cost and the *_stamina_cost values under Actions).
@@ -323,22 +342,15 @@ extends Resource
 @export var hit_throw_short_max: float = 0.8
 @export var hit_throw_error: float = 0.3
 @export var hit_throw_power: float = 0.25
-## A pass can be tipped while it is still on its way up out of the passer's
-## hand: by a defender within line_tip_radius of it (flat) with the ball no
-## higher than he reaches, standing or in the air. Each defender gets one try a
-## pass, at these chances. The tipped ball keeps between these shares of its
-## pace, turned by up to line_tip_turn radians, and goes up at between
-## line_tip_up_min and _max yd/s.
-@export var line_tip_radius: float = 1.1
-@export var line_tip_height: float = 2.4
-@export var line_tip_jump_height: float = 3.4
-@export var line_tip_chance: float = 0.3
-@export var line_tip_jump_chance: float = 0.7
-@export var line_tip_speed_share_min: float = 0.35
-@export var line_tip_speed_share_max: float = 0.7
-@export var line_tip_turn: float = 0.6
-@export var line_tip_up_min: float = 2.0
-@export var line_tip_up_max: float = 6.0
+## A pass on its way up out of the passer's hand is batted by whatever of a
+## defender it runs into: his hands, his arms, his head, his body, as he is
+## posed at that moment (PlayerAnimator.ball_blockers). Nothing is rolled for.
+## The ball is this thick (its radius, in yards). It comes off him like a ball
+## off anything: of its pace into him it keeps line_tip_bounce, back the other
+## way, and of its pace along him line_tip_keep.
+@export var line_tip_ball_radius: float = 0.12
+@export_range(0.0, 1.0) var line_tip_bounce: float = 0.35
+@export_range(0.0, 1.0) var line_tip_keep: float = 0.75
 ## A throw on the run is an acrobatic one (a spin, a leap, a fade): how long
 ## the move lasts, and the slow-motion beat and camera kick at full sprint.
 @export var flair_time: float = 0.5

@@ -2179,7 +2179,8 @@ func _surprise(target: Player) -> float:
 ## his own coverage rating against the receiver's knack for getting open.
 func _cover_handicap(target: Player) -> float:
 	var handicap: float = PlayerRatings.blend(player.ratings.coverage, tuning.coverage_scale_low, tuning.coverage_scale_high) \
-		* PlayerRatings.blend(target.ratings.get_open, tuning.get_open_scale_low, tuning.get_open_scale_high)
+		* PlayerRatings.blend(target.ratings.get_open, tuning.get_open_scale_low, tuning.get_open_scale_high) \
+		* (1.0 + target.smallness() * tuning.body_small_open_gain)
 	var pc: PlayController = player.play
 	if target == pc.read_target:
 		# He has seen this route before.
@@ -2195,6 +2196,7 @@ func _cover_spot(pc: PlayController, target: Player) -> Vector3:
 		_bust_cooldown = tuning.ai_cover_bust_cooldown
 		var chance: float = tuning.ai_cover_bust_chance
 		chance *= PlayerRatings.blend(target.ratings.get_open, tuning.bust_get_open_scale_low, tuning.bust_get_open_scale_high)
+		chance *= 1.0 + target.smallness() * tuning.body_small_open_gain
 		chance *= PlayerRatings.blend(player.ratings.coverage, tuning.bust_coverage_scale_low, tuning.bust_coverage_scale_high)
 		if target == pc.read_target:
 			chance *= 1.0 - pc.read

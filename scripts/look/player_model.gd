@@ -156,6 +156,14 @@ static func body_half(of_look: PlayerLook) -> float:
 	return share * of_look.height_m() * info.body_scale
 
 
+## How tall a player with this look is as modelled, in metres: his or her
+## height, and how much bigger than it the body makes him or her.
+static func body_height(of_look: PlayerLook) -> float:
+	var person: String = of_look.person_id()
+	var info: KitBase = KitBase.of(of_look.body_id()) if person == "" else KitBase.of_person(person)
+	return of_look.height_m() * info.body_scale
+
+
 ## Brings the model up to date with `look` and the other values.
 func refresh() -> void:
 	if look == null:

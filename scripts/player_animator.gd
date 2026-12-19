@@ -55,6 +55,17 @@ const HEAD_RADIUS: float = 0.235
 const HEAD_RISE: float = 0.18
 const TORSO_RADIUS: float = 0.14
 const ARM_RADIUS: float = 0.055
+## How thick the parts of him a ball can hit are round their bones, in
+## skeleton units, where nothing was measured on his model: the head, a hand
+## (from the wrist to the fingertips, FINGERS_PAST_PALM times as far as the
+## middle of the palm), a thigh and a shin. His upper arm is this many times
+## as thick as his forearm.
+const BALL_HEAD_RADIUS: float = 0.13
+const BALL_HAND_RADIUS: float = 0.05
+const BALL_THIGH_RADIUS: float = 0.1
+const BALL_SHIN_RADIUS: float = 0.065
+const BALL_UPPER_ARM: float = 1.25
+const FINGERS_PAST_PALM: float = 2.0
 ## The first pose branch that is a celebration.
 const MODE_CELEBRATE: int = 30
 ## The ways there are of standing about: easy on one leg, hands on hips,
@@ -713,6 +724,46 @@ func arm_depth() -> float:
 		for point: Vector3 in [elbow, elbow.lerp(hand.origin, 0.5), hand.origin, hand * palm_local]:
 			worst = maxf(worst, point.distance_to(_outside_trunk(point, _forearm_radius)))
 	return worst * skeleton.global_basis.get_scale().x
+
+
+## Every part of him a ball can hit, as he is posed now, in world space: for
+## each one [where its bone starts, where it ends, how thick he is round it].
+## His hands and arms, his head, his trunk as measured off his model, and his
+## legs. Whatever pose he is in: arms up in a jump, down at his sides, flat on
+## the turf.
+func ball_blockers() -> Array[Array]:
+	var parts: Array[Array] = []
+	var to_world: Transform3D = skeleton.global_transform
+	var scale: float = to_world.basis.get_scale().x
+	for arm: Array in [[B.ARM_L, B.FORE_L, B.HAND_L, _palm_l], [B.ARM_R, B.FORE_R, B.HAND_R, _palm_r]]:
+		if _bone[arm[0]] < 0 or _bone[arm[1]] < 0 or _bone[arm[2]] < 0:
+			continue
+		var shoulder: Vector3 = skeleton.get_bone_global_pose(_bone[arm[0]]).origin
+		var elbow: Vector3 = skeleton.get_bone_global_pose(_bone[arm[1]]).origin
+		var hand: Transform3D = skeleton.get_bone_global_pose(_bone[arm[2]])
+		var palm: Vector3 = arm[3]
+		parts.append([to_world * shoulder, to_world * elbow, _forearm_radius * BALL_UPPER_ARM * scale])
+		parts.append([to_world * elbow, to_world * hand.origin, _forearm_radius * scale])
+		parts.append([to_world * hand.origin, to_world * (hand * (palm * FINGERS_PAST_PALM)), BALL_HAND_RADIUS * scale])
+	if _bone[B.HEAD] >= 0:
+		var middle: Vector3 = to_world * (skeleton.get_bone_global_pose(_bone[B.HEAD]) * _head_centre)
+		parts.append([middle, middle, BALL_HEAD_RADIUS * scale])
+	_pose_body()
+	for i: int in _ring_at.size() - 1:
+		var low: Vector3 = _ring_size[i]
+		var high: Vector3 = _ring_size[i + 1]
+		# As round as he is wide and deep there, taken together.
+		var girth: float = (low.x + high.x + (low.y + low.z + high.y + high.z) * 0.5) * 0.25
+		parts.append([to_world * _ring_at[i], to_world * _ring_at[i + 1], girth * scale])
+	for leg: Array in [[B.THIGH_L, B.SHIN_L, B.FOOT_L], [B.THIGH_R, B.SHIN_R, B.FOOT_R]]:
+		if _bone[leg[0]] < 0 or _bone[leg[1]] < 0 or _bone[leg[2]] < 0:
+			continue
+		var hip: Vector3 = to_world * skeleton.get_bone_global_pose(_bone[leg[0]]).origin
+		var knee: Vector3 = to_world * skeleton.get_bone_global_pose(_bone[leg[1]]).origin
+		var ankle: Vector3 = to_world * skeleton.get_bone_global_pose(_bone[leg[2]]).origin
+		parts.append([hip, knee, BALL_THIGH_RADIUS * scale])
+		parts.append([knee, ankle, BALL_SHIN_RADIUS * scale])
+	return parts
 
 
 ## Each hand bone (left, right) in world space as he is posed now. For tests.

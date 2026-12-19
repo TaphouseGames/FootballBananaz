@@ -121,6 +121,12 @@ var at_ease: bool = false
 ## say: a footballer's goes by the breadth of his or her model (body_size()),
 ## a mascot's is Tuning.mascot_extra_radius.
 var extra_radius: float = 0.0
+## How far his hands reach, as a share of what Tuning says: more for a tall
+## footballer, less for a short one (body_reach()).
+var reach_scale: float = 1.0
+## How big he is next to the league's median, breadth and height together:
+## -1 the smallest Tuning's "Body size" limits allow, 1 the biggest.
+var build: float = 0.0
 var has_ball: bool = false
 
 ## Per-play speed factor from the player's job (linemen are slower).
@@ -585,7 +591,11 @@ func _setup_look_model() -> void:
 	animator = PlayerAnimator.new(self, model.skeleton)
 	animator.set_body(model.trunk_rings(), model.forearm_radius(), model.thigh_inner())
 	if tuning != null:
-		extra_radius = body_size(ratings.look_or_default(), model.transform.basis.get_scale().y, tuning)
+		var look: PlayerLook = ratings.look_or_default()
+		extra_radius = body_size(look, model.transform.basis.get_scale().y, tuning)
+		var reach: float = body_reach(look, tuning)
+		reach_scale = 1.0 + reach
+		build = (_share(extra_radius, tuning.body_size_limits) + _share(reach, tuning.body_reach_limits)) * 0.5
 	if tuning != null and tuning.kit_stains_enabled:
 		stains = PlayerStains.new()
 		stains.setup(model, tuning)
@@ -598,6 +608,26 @@ func _setup_look_model() -> void:
 static func body_size(look: PlayerLook, field_scale: float, rules: Tuning) -> float:
 	var half: float = PlayerModel.body_half(look) * field_scale
 	return clampf((half - rules.body_size_reference) * rules.body_size_weight, rules.body_size_limits.x, rules.body_size_limits.y)
+
+
+## How much further (+) or less far (-) than Tuning says a footballer with this
+## look reaches, as a share: by how tall the model is next to the league's
+## median. See Tuning, "Body size".
+static func body_reach(look: PlayerLook, rules: Tuning) -> float:
+	var taller: float = PlayerModel.body_height(look) / rules.body_height_reference - 1.0
+	return clampf(taller * rules.body_reach_weight, rules.body_reach_limits.x, rules.body_reach_limits.y)
+
+
+## `value` as a share of the limit on its side of 0: -1 at limits.x, 1 at limits.y.
+static func _share(value: float, limits: Vector2) -> float:
+	var limit: float = -limits.x if value < 0.0 else limits.y
+	return clampf(value / limit, -1.0, 1.0) if limit > 0.0 else 0.0
+
+
+## How small he is: 0 for anyone of the median build or bigger, 1 for the
+## smallest the limits allow. What it is worth is in Tuning, "Body size".
+func smallness() -> float:
+	return maxf(-build, 0.0)
 
 
 ## Half the room his body takes among teammates and blockers, in yards.

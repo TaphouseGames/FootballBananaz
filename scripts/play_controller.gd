@@ -152,6 +152,9 @@ var _mascot_guest: Mascot
 ## from the scorer that is looked for.
 const MASCOT_ENTRY_MARGIN: float = 2.0
 const MASCOT_ENTRY_MAX: float = 45.0
+## No part of a defender further than this from the ball (flat, in yards) is
+## looked at for a batted pass: further than anybody's hand is from his feet.
+const LINE_TIP_NEAR: float = 2.5
 var returner: Player
 ## The returner gave himself up in his own end zone, or ran out of the back of it.
 var was_touchback: bool = false
@@ -194,8 +197,6 @@ var _pump_count: int = 0
 var hit_throw: bool = false
 ## The tackler whose hit a throw is being got away from (see _throws_as_hit).
 var _hitter: Player
-## Defenders who have had their one go at tipping this pass on its way up.
-var _line_tip_tried: Array[Player] = []
 ## For a CPU quarterback: how much the clock pushes him to look downfield
 ## (0..1), and whether this is a last-play heave. See GameSituation.
 var qb_urgency: float = 0.0
@@ -785,7 +786,6 @@ func _reset_play() -> void:
 	_pump_count = 0
 	hit_throw = false
 	_hitter = null
-	_line_tip_tried.clear()
 	qb_urgency = 0.0
 	heave = false
 	qb = null
@@ -1405,7 +1405,7 @@ func simulate(delta: float) -> void:
 		if arrived:
 			_resolve_pass_arrival()
 		else:
-			_check_line_tip()
+			_check_line_tip(delta)
 			_check_tipped_ball()
 		_check_loose_ball(delta)
 		_check_carrier()
@@ -2715,7 +2715,6 @@ func throw_ball(target: Player, power: float = 0.5, placement: Placement = Place
 	ball.throw_to(qb, target, point, speed, tuning)
 	ball.wobbly = bad
 	hit_throw = bad
-	_line_tip_tried.clear()
 	# How far short of his run the ball comes down, whatever the reason.
 	pass_short = 0.0
 	if placement == Placement.UNDER:
@@ -2766,39 +2765,60 @@ func _flatten_passer() -> void:
 	game.field.fx.blood_burst(qb.position, dir, tuning.blood_drops_knockdown, false)
 
 
-## A pass can be got to while it is still on its way up out of the passer's
-## hand: by a defender right by its path whose hands reach as high as it is,
-## standing or in the air. He gets one go at it. Tipped, it keeps some of its
-## pace, goes up and off line, and is anybody's until it lands.
-func _check_line_tip() -> void:
+## A pass still on its way up out of the passer's hand is batted by whatever
+## of a defender it runs into on the way: a hand, an arm, his head, his body,
+## as he is posed this tick, standing or in the air. Nothing is rolled for:
+## hands that are up in its way stop it, hands that are down do not. It comes
+## off him as a ball does off anything (Tuning.line_tip_bounce, line_tip_keep)
+## and is anybody's until it lands.
+func _check_line_tip(delta: float) -> void:
 	if phase != Phase.AIR or kickoff or thrown_away or ball.state != Ball.State.FLIGHT:
 		return
 	var pace: Vector3 = ball.flight_velocity_now()
 	if pace.y <= 0.0:
 		return
-	var spot: Vector3 = ball.flat_position()
+	# Where it was a tick ago, and where it is: the stretch it has just flown.
+	var to: Vector3 = ball.position
+	var from: Vector3 = to - pace * delta
+	var flown: float = from.distance_to(to)
+	var toucher: Player = null
+	var first: float = INF
+	var at: Vector3 = to
+	var off_him: Vector3 = Vector3.ZERO
 	for defender: Player in defense.players:
-		if defender.is_down() or defender.state == Player.State.DIVING or _line_tip_tried.has(defender):
+		if defender.is_down() or defender.animator == null:
 			continue
-		var up: bool = defender.is_airborne()
-		var reach: float = tuning.line_tip_radius * (tuning.jump_catch_radius_scale if up else 1.0)
-		if ball.position.y > (tuning.line_tip_jump_height if up else tuning.line_tip_height):
+		if _flat_distance(defender.position, to) > LINE_TIP_NEAR + flown:
 			continue
-		if _flat_distance(defender.position, spot) > reach:
-			continue
-		_line_tip_tried.append(defender)
-		if randf() >= (tuning.line_tip_jump_chance if up else tuning.line_tip_chance):
-			continue
-		var off: Vector3 = Vector3(pace.x, 0.0, pace.z).rotated(Vector3.UP, randf_range(-tuning.line_tip_turn, tuning.line_tip_turn))
-		off *= randf_range(tuning.line_tip_speed_share_min, tuning.line_tip_speed_share_max)
-		off.y = randf_range(tuning.line_tip_up_min, tuning.line_tip_up_max)
-		_tip_tried.clear()
-		_tip_bad_throw = false
-		game.add_stat(&"line_tips")
-		game.audio.play(&"crowd_gasp", 0.7)
-		game.audio.crowd_react(defense, 0.4)
-		_tip_pass(defender, off)
+		for part: Array in defender.animator.ball_blockers():
+			var thick: float = part[2]
+			var nearest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(from, to, part[0], part[1])
+			var gap: Vector3 = nearest[0] - nearest[1]
+			if gap.length() > thick + tuning.line_tip_ball_radius:
+				continue
+			var along: float = from.distance_to(nearest[0])
+			if along >= first:
+				continue
+			# The way the ball is pushed off him: out from the bone it met.
+			var out: Vector3 = gap.normalized() if gap.length() > 0.001 else -pace.normalized()
+			if pace.dot(out) >= 0.0:
+				# Already on its way off him: it only brushed past.
+				continue
+			first = along
+			toucher = defender
+			at = nearest[0]
+			off_him = out
+	if toucher == null:
 		return
+	var into: float = pace.dot(off_him)
+	var off: Vector3 = (pace - off_him * into) * tuning.line_tip_keep - off_him * into * tuning.line_tip_bounce
+	ball.position = at
+	_tip_tried.clear()
+	_tip_bad_throw = false
+	game.add_stat(&"line_tips")
+	game.audio.play(&"crowd_gasp", 0.7)
+	game.audio.crowd_react(defense, 0.4)
+	_tip_pass(toucher, off)
 
 
 ## The quarterback gets rid of it: over the wall into the stands on `side`
@@ -3038,7 +3058,7 @@ func reaches_tip(player: Player) -> bool:
 	if player.is_down() and player.dive_reach_timer <= 0.0:
 		return false
 	var spot: Vector3 = ball.flat_position()
-	var height: float = tuning.tip_catch_height
+	var height: float = tuning.tip_catch_height * player.reach_scale
 	if player.is_airborne():
 		height *= tuning.jump_catch_radius_scale
 	return ball.position.y <= height and _flat_distance(player.position, spot) <= catch_reach(player, spot)
@@ -3169,7 +3189,7 @@ func _take_pass(catcher: Player) -> void:
 ## How far from the spot a pass comes down at `player` can be and still get his
 ## hands on it: further in the air, further still stretched out in a dive.
 func catch_reach(player: Player, point: Vector3) -> float:
-	var reach: float = tuning.catch_radius if player.team == offense else tuning.defender_catch_radius
+	var reach: float = (tuning.catch_radius if player.team == offense else tuning.defender_catch_radius) * player.reach_scale
 	if player.is_airborne():
 		return reach * tuning.jump_catch_radius_scale
 	if player.dive_reach_timer > 0.0:
@@ -3622,6 +3642,8 @@ func _attempt_tackle(tackler: Player, carrier: Player, big_hit: bool) -> void:
 #		chance += tuning.jump_dive_tackle_bonus
 	chance *= PlayerRatings.blend(skills.strength, tuning.strength_tackle_scale_low, tuning.strength_tackle_scale_high)
 	chance *= PlayerRatings.blend(tackler.ratings.tackling, tuning.tackling_scale_low, tuning.tackling_scale_high)
+	# There is less of a small carrier to get hold of.
+	chance *= 1.0 - carrier.smallness() * tuning.body_small_tackle_cut
 	if tackler.block_slow_timer > 0.0:
 		chance *= tuning.hole_blocked_tackle_scale if tackler.hole_block else tuning.blocked_tackle_scale
 	var spinning: bool = carrier.spin_evade_timer > 0.0
