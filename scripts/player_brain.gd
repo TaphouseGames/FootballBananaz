@@ -16,6 +16,9 @@ const KICKOFF_WALL_SHIFT: float = 0.7
 ## A route has cut once its heading is further than this (as a dot product, about
 ## 25 degrees) from the leg the receiver is on.
 const ROUTE_CUT_DOT: float = 0.9
+## A cut that turns him further round than this (as a dot product, about 105
+## degrees) is a turn back to the quarterback: sold for show only.
+const ROUTE_TURN_BACK_DOT: float = -0.25
 ## Yards short of a cut in his route at which a receiver starts to sell it.
 const ROUTE_JUKE_LEAD: float = 2.2
 
@@ -166,6 +169,9 @@ var _bust_cooldown: float = 0.0
 var _bust_ghost: Vector3 = Vector3.ZERO
 ## The point of his route whose cut this receiver has already juked at.
 var _juke_index: int = -1
+## He sold a cut with a defender near: until this live_time the defenders on him
+## are easier to fool and a step late (see _cut_gain). Negative = never.
+var juke_sold_until: float = -1.0
 ## A receiver whose route is over: how long he has waited, when he next looks
 ## for space, and the spot he is working toward.
 var _wait_time: float = 0.0
@@ -1157,10 +1163,11 @@ func _run_route(pc: PlayController) -> void:
 
 ## Coming up to a point of his route where it turns, with a defender near
 ## enough to be fooled by it: he sells the cut (PlayerAnimator.route_juke). Once
-## per cut, and only for show: whether the defender falls for it is his own
-## roll (see _cover_spot).
+## per cut. Whether the defender falls for it is his own roll (see _cover_spot),
+## but a cut that was sold is likelier to fool him and costs him a step, the more
+## so the nearer the line it is made (see _cut_gain).
 func _juke_at_cut(pc: PlayController, target: Vector3) -> void:
-	if _juke_index == route_index or player.animator == null or player.has_ball or not _is_receiver(pc):
+	if _juke_index == route_index or player.has_ball or not _is_receiver(pc):
 		return
 	if pc.phase != PlayController.Phase.POCKET or _flat_distance(player.position, target) > ROUTE_JUKE_LEAD:
 		return
@@ -1180,8 +1187,13 @@ func _juke_at_cut(pc: PlayController, target: Vector3) -> void:
 	_juke_index = route_index
 	if _open_at_spot(player, player.position, 0.0) > tuning.ai_route_juke_range:
 		return
-	# +1 when the cut takes him to his own right.
-	player.animator.route_juke(-to.dot(Vector3.UP.cross(from)))
+	if to.dot(from) > ROUTE_TURN_BACK_DOT:
+		# Not a curl or comeback: there the defender carried on would end up
+		# between the man and the quarterback.
+		juke_sold_until = pc.live_time + tuning.ai_cut_short_time
+	if player.animator != null:
+		# +1 when the cut takes him to his own right.
+		player.animator.route_juke(-to.dot(Vector3.UP.cross(from)))
 
 
 ## The CPU is still running him through the waypoints of his route.
@@ -2188,6 +2200,18 @@ func _cover_handicap(target: Player) -> float:
 	return handicap
 
 
+## What a cut the receiver has just sold (see _juke_at_cut) is worth against
+## this defender: 1 + `gain` near the line, fading to 1 on a deep route, and 1
+## when he has sold nothing lately.
+func _cut_gain(target: Player, gain: float) -> float:
+	var pc: PlayController = player.play
+	if target.brain == null or pc.live_time > target.brain.juke_sold_until:
+		return 1.0
+	var depth: float = (target.position.x - pc.los_x) * pc.off_dir
+	var span: float = maxf(tuning.ai_cut_short_end_depth - tuning.ai_cut_short_full_depth, 0.01)
+	return 1.0 + gain * (1.0 - clampf((depth - tuning.ai_cut_short_full_depth) / span, 0.0, 1.0))
+
+
 ## Where this defender thinks he has to be to stay with `target`.
 func _cover_spot(pc: PlayController, target: Player) -> Vector3:
 	_bust_cooldown = maxf(_bust_cooldown - _delta, 0.0)
@@ -2197,6 +2221,7 @@ func _cover_spot(pc: PlayController, target: Player) -> Vector3:
 		var chance: float = tuning.ai_cover_bust_chance
 		chance *= PlayerRatings.blend(target.ratings.get_open, tuning.bust_get_open_scale_low, tuning.bust_get_open_scale_high)
 		chance *= 1.0 + target.smallness() * tuning.body_small_open_gain
+		chance *= _cut_gain(target, tuning.ai_cut_short_bust_gain)
 		chance *= PlayerRatings.blend(player.ratings.coverage, tuning.bust_coverage_scale_low, tuning.bust_coverage_scale_high)
 		if target == pc.read_target:
 			chance *= 1.0 - pc.read
@@ -2212,7 +2237,13 @@ func _cover_spot(pc: PlayController, target: Player) -> Vector3:
 		_bust_timer -= _delta
 		_bust_ghost += _read_velocity * _delta
 		return _bust_ghost
-	return target.position + _read(target) * tuning.ai_cover_lead
+	var read: Vector3 = _read(target)
+	# A cut the receiver sold: until he has read it he carries on a step the
+	# way he thought the man was going, the more so the shorter the route. Not
+	# off a man who has stopped: that would put him in front of a curl.
+	var pace: float = clampf(Vector2(target.velocity.x, target.velocity.z).length() / maxf(tuning.run_speed, 0.01), 0.0, 1.0)
+	var carry: float = (_cut_gain(target, 1.0) - 1.0) * tuning.ai_cut_short_carry * pace
+	return target.position + read * tuning.ai_cover_lead + (read - target.velocity) * carry
 
 
 ## He has bitten on `target`'s cut: he lunges the way he thought the man was
@@ -2728,6 +2759,7 @@ func _reset() -> void:
 	_bust_timer = 0.0
 	_bust_cooldown = 0.0
 	_juke_index = -1
+	juke_sold_until = -1.0
 	_wait_time = 0.0
 	_open_timer = 0.0
 	_open_delay = -1.0

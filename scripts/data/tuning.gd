@@ -1281,8 +1281,19 @@ extends Resource
 ## the ratings of the two are applied.
 @export var ai_cover_bust_chance: float = 0.32
 ## A receiver on his route jukes at a cut (PlayerAnimator.route_juke) when a
-## defender is within this many yards of him. Visual only.
+## defender is within this many yards of him.
 @export var ai_route_juke_range: float = 6.0
+## A cut sold that way works better the shorter the route: for `time` seconds
+## the defenders on him bite `bust_gain` more often (0.35 = x1.35) and, until
+## they have read the cut, aim `carry` seconds further along the way they
+## thought he was going (the step of separation). In full up to `full_depth`
+## yards past the line, fading to nothing at `end_depth`: a cut on a long route
+## gains nothing.
+@export var ai_cut_short_bust_gain: float = 0.35
+@export var ai_cut_short_carry: float = 0.25
+@export var ai_cut_short_time: float = 1.2
+@export var ai_cut_short_full_depth: float = 6.0
+@export var ai_cut_short_end_depth: float = 13.0
 ## Seconds he chases the wrong way, and his speed multiplier while he does.
 @export var ai_cover_bust_time: float = 1.0
 @export var ai_cover_bust_speed: float = 0.6

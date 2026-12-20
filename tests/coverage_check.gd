@@ -8,6 +8,8 @@ extends SceneTree
 ##              tight defender is, and no further once they are deep
 ##   juke       a defender who bites on his receiver's cut is left behind for a
 ##              moment: further from his man just after it than one who does not
+##   cut        a cut the receiver sells costs his man a step on a short route
+##              (the gap after it is wider), and nothing on a deep one
 ## The test is the quarterback: it throws to the first wideout once he is a set
 ## distance downfield. Every case is run with the feature on and off.
 ##
@@ -23,6 +25,8 @@ const FRONT: float = 0.6
 const FRONT_CUSHION: float = 1.2
 ## Seconds after the snap the gap is measured in the juke runs.
 const JUKE_GAP_TIME: float = 1.6
+## Seconds after the receiver has made his cut the gap is measured in the cut runs.
+const CUT_GAP_TIME: float = 0.6
 ## Everything that would have a defender somewhere else than his coverage, or
 ## the quarterback doing something of his own.
 const QUIET: Dictionary[String, float] = {
@@ -58,12 +62,20 @@ var _runs: Array[Dictionary] = [
 	# Every sharp cut fools him, or none does; measured a moment after the slant breaks.
 	{"name": "juke off", "play": "quick slants", "set": {}, "throw": -1.0, "under": false, "gap_at": -1.0, "gap_time": JUKE_GAP_TIME},
 	{"name": "juke on", "play": "quick slants", "set": {"ai_cover_bust_chance": 5.0, "ai_cover_bust_min_time": 0.0}, "throw": -1.0, "under": false, "gap_at": -1.0, "gap_time": JUKE_GAP_TIME},
+	# The receiver is the one whose route has the deepest cut: the slant 4 yards
+	# downfield, the dig 13 (Sluggo: the wideout who does not go).
+	{"name": "cut short off", "play": "quick slants", "set": {"ai_cut_short_carry": 0.0}, "throw": -1.0, "under": false, "gap_at": -1.0, "cut": true},
+	{"name": "cut short on", "play": "quick slants", "set": {"ai_cut_short_carry": 0.25}, "throw": -1.0, "under": false, "gap_at": -1.0, "cut": true},
+	{"name": "cut deep off", "play": "sluggo", "set": {"ai_cut_short_carry": 0.0}, "throw": -1.0, "under": false, "gap_at": -1.0, "cut": true},
+	{"name": "cut deep on", "play": "sluggo", "set": {"ai_cut_short_carry": 0.25}, "throw": -1.0, "under": false, "gap_at": -1.0, "cut": true},
 ]
 var _run: int = -1
 var _left: int = 0
 var _live: bool = false
 var _thrown: bool = false
 var _measured: bool = false
+## When the receiver of a cut run made his cut (live_time), negative before it.
+var _cut_time: float = -1.0
 var _receiver: Player
 var _play: OffensePlay
 var _hits_before: int = 0
@@ -95,7 +107,7 @@ func _tick() -> void:
 		_pc = _game.play_controller
 		for key: String in QUIET:
 			_defaults[key] = _game.tuning.get(key)
-		for key: String in ["defender_catch_radius", "ai_cover_cushion", "ai_cover_bust_min_time"]:
+		for key: String in ["defender_catch_radius", "ai_cover_cushion", "ai_cover_bust_min_time", "ai_cut_short_carry"]:
 			_defaults[key] = _game.tuning.get(key)
 		_next_run()
 		return
@@ -109,6 +121,13 @@ func _tick() -> void:
 	var downfield: float = (_receiver.position.x - _pc.los_x) * _pc.off_dir
 	var gap_at: float = run["gap_at"]
 	var gap_time: float = run.get("gap_time", -1.0)
+	if run.get("cut", false):
+		if _cut_time < 0.0 and _receiver.brain.route_index >= 1:
+			_cut_time = _pc.live_time
+			if _receiver.brain.juke_sold_until >= _pc.live_time:
+				result["sold"] = int(result["sold"]) + 1
+		if _cut_time >= 0.0:
+			gap_time = _cut_time + CUT_GAP_TIME
 	if not _measured and ((gap_at >= 0.0 and downfield >= gap_at) or (gap_time >= 0.0 and _pc.live_time >= gap_time)):
 		_measured = true
 		var man: Player = _man_on(_receiver)
@@ -151,6 +170,18 @@ func _start_play() -> void:
 	for player: Player in _pc.eligible:
 		if absf(player.position.z) > absf(_receiver.position.z):
 			_receiver = player
+	if _runs[_run].get("cut", false):
+		# The man whose route turns furthest downfield.
+		var deepest: float = -1.0
+		for player: Player in _pc.eligible:
+			var route: PackedVector3Array = player.brain.route
+			if route.size() < 2 or _man_on(player) == null:
+				continue
+			var depth: float = (route[0].x - _pc.los_x) * _pc.off_dir
+			if depth > deepest:
+				deepest = depth
+				_receiver = player
+	_cut_time = -1.0
 	_hits_before = _game.get_stat(&"air_hits")
 	_catches_before = _game.get_stat(&"completions")
 	_thrown = false
@@ -190,7 +221,7 @@ func _next_run() -> void:
 		_judge()
 		return
 	_game.stats.clear()
-	_results[run["name"]] = {"gap_sum": 0.0, "gap_n": 0, "hit_plays": 0, "hit_catches": 0, "close": 0, "front": 0}
+	_results[run["name"]] = {"gap_sum": 0.0, "gap_n": 0, "hit_plays": 0, "hit_catches": 0, "close": 0, "front": 0, "sold": 0}
 	_left = _plays
 
 
@@ -239,6 +270,16 @@ func _judge() -> void:
 		_expect(int(juke_off["coverage_busts"]) == 0, "juke: defenders bit on a cut with the chance at zero")
 		_expect(int(juke_on["coverage_busts"]) * 2 >= _plays, "juke: fewer bites than one every other play with the chance at its highest")
 		_expect(_gap(juke_on) >= _gap(juke_off) + 0.5, "juke: a defender who bites is not half a yard further from his man")
+
+		var short_off: Dictionary = _results["cut short off"]
+		var short_on: Dictionary = _results["cut short on"]
+		var deep_off: Dictionary = _results["cut deep off"]
+		var deep_on: Dictionary = _results["cut deep on"]
+		print("cut: gap to his man %.1f s after a short cut %.2f yd with the gain, %.2f without (%d cuts sold, %d measured); after a deep cut %.2f and %.2f (%d sold, %d measured)" % [CUT_GAP_TIME, _gap(short_on), _gap(short_off), int(short_on["sold"]), int(short_on["gap_n"]), _gap(deep_on), _gap(deep_off), int(deep_on["sold"]), int(deep_on["gap_n"])])
+		_expect(int(short_on["gap_n"]) * 2 >= _plays and int(deep_on["gap_n"]) * 2 >= _plays, "cut: the receiver got to his cut on fewer than half the plays")
+		_expect(int(short_on["sold"]) * 2 >= _plays, "cut: the receiver sold fewer than half his short cuts")
+		_expect(_gap(short_on) >= _gap(short_off) + 0.3, "cut: a sold cut on a short route does not leave his man 0.3 yd further off")
+		_expect(absf(_gap(deep_on) - _gap(deep_off)) <= 0.15, "cut: a cut on a deep route gains from it too")
 	for failure: String in _failures:
 		print("FAIL: " + failure)
 	print("coverage_check %s" % ("PASSED" if _failures.is_empty() else "FAILED"))
